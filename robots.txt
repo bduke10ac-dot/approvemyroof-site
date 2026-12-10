@@ -5,5 +5,8 @@ Disallow: /reset-password
 Disallow: /checkout/
 Disallow: /_app/
 Disallow: /api/
+Disallow: /claims
+Disallow: /dashboard
+Disallow: /admin
 
 Sitemap: https://approvemyroof.com/sitemap.xml

@@ -1,13 +1,22 @@
 # ApproveMyRoof
 
-> Educational tool that helps homeowners understand roof insurance estimates, spot commonly overlooked scope items, and organize claim documents before accepting payment.
-
-ApproveMyRoof reviews a homeowner's insurance estimate in plain English. It explains line items, defines terms like RCV, ACV, depreciation, O&P, and supplements, and produces a downloadable report the homeowner can bring to their contractor or carrier. The site is educational and does not provide legal advice, public adjusting, or guaranteed outcomes.
+> Educational tool only — helps homeowners understand roof insurance estimates and work through the process on their own. Not an appraiser, attorney, or public adjuster; no outcome guaranteed. Middle Tennessee partner: Brian Duke (Brian the Roofer), sales and inspections insurance specialist with Quality Exteriors. Insurance/homeowner inspections free unless a formal report is required.
 
 ## Pages
+- [Home](https://approvemyroof.com/): Estimate translator, DIY tools, pricing.
+- [Pricing](https://approvemyroof.com/pricing): $0/$29/$59/$99 estimate reviews; $9-$97 DIY PDFs.
+- [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
+- [Guides](https://approvemyroof.com/guides): Plain-English roof claim guides.
+- [Free review](https://approvemyroof.com/free-review): Free Middle TN roof inspection (formal report paid).
+- [Sample report](https://approvemyroof.com/sample-report): Fictional-data example.
 
-- [Home](/): Overview, live scope translator demo, and how the estimate review works.
-
-## Optional
-
-- [Sign in](/auth): Account access for existing users.
+## Guides
+- [How to Read a Roof Insurance Estimate (Xactimate Explained for Homeowners)](https://approvemyroof.com/guides/how-to-read-roof-insurance-estimate)
+- [RCV vs ACV: What Your Roof Claim Actually Pays](https://approvemyroof.com/guides/rcv-vs-acv)
+- [What Is Recoverable Depreciation and How Do I Get It Back?](https://approvemyroof.com/guides/recoverable-depreciation)
+- [Insurance Estimate Lower Than Your Contractor's Bid — What to Do](https://approvemyroof.com/guides/estimate-lower-than-contractor)
+- [What to Do After Your Roof Claim Is Approved (Step by Step)](https://approvemyroof.com/guides/after-claim-approved)
+- [Roof Claim Denied or Underpaid: Your Next Moves](https://approvemyroof.com/guides/denied-or-underpaid)
+- [What Is a Supplement on a Roof Claim?](https://approvemyroof.com/guides/what-is-a-supplement)
+- [10 Items Adjusters Commonly Miss on Roof Estimates](https://approvemyroof.com/guides/items-adjusters-miss)
+- [How to Get Insurance to Pay for Roof Replacement: The Claim Process Step by Step](https://approvemyroof.com/guides/roof-insurance-claim-process)
