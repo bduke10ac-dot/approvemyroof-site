@@ -39,41 +39,43 @@ jobs:
               out.write_bytes(z.read(n))
           print('strip=', strip)
           PY
-      - name: Fix subpath paths
+      - name: Fix subpath paths and pages-base
         run: |
           python3 - << 'PY'
           import pathlib, re
+          B = '/approvemyroof-site'
           def patch(t):
-              t = re.sub(r'(href|src|action|poster|content)="/(?!/|approvemyroof-site/)([^"]*)"', r'\1="\2', t)
-              t = re.sub(r"url\(['\"]?/(?!/|approvemyroof-site/)([^)'\"]*)['\"]?\)", r"url(\1)", t)
-              t = t.replace('"/approvemyroof-site/', '"./')
-              t = t.replace("'/approvemyroof-site/", "'./")
-              t = t.replace('"/assets/', '"./assets/')
-              t = t.replace("'/assets/", "'./assets/")
-              t = re.sub(r'(["\'])/(?!/)([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.\-]+)*\.(?:css|js|png|jpg|jpeg|svg|webp|ico|woff2?|ttf|json))', r'\1\2', t)
-              return t
-          def patch_html(t, prefix):
-              t = re.sub(r'(href|src|action|poster|content)="/approvemyroof-site/([^"]*)"', lambda m: m.group(1) + '="' + prefix + m.group(2) + '"', t)
-              t = re.sub(r'(href|src|action|poster|content)="/(?!/)([^"]*)"', lambda m: m.group(1) + '="' + prefix + m.group(2) + '"', t)
-              t = re.sub(r"url\(['\"]?/(?!/)([^)'\"]*)['\"]?\)", lambda m: 'url(' + prefix + m.group(1) + ')', t)
-              t = re.sub(r'(["\'])/(?!/)([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.\-]+)*\.(?:css|js|png|jpg|jpeg|svg|webp|ico|woff2?|ttf|json))', lambda m: m.group(1) + prefix + m.group(2), t)
+              t = re.sub(r'(href|src|action|poster|content|srcset)="/(?!/|approvemyroof-site/)([^"]*)"', lambda m: m.group(1) + '="' + B + '/' + m.group(2) + '"', t)
+              t = re.sub(r"url\(['\"]?/(?!/|approvemyroof-site/)([^)'\"]*)['\"]?\)", lambda m: 'url(' + B + '/' + m.group(1) + ')', t)
+              t = t.replace('"/assets/', '"' + B + '/assets/')
+              t = t.replace("'/assets/", "'" + B + '/assets/')
+              t = re.sub(r'(["\'])/(?!/)(?!approvemyroof-site/)([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.\-]+)*\.(?:css|js|png|jpg|jpeg|svg|webp|ico|woff2?|ttf|json))', lambda m: m.group(1) + B + '/' + m.group(2), t)
               return t
           for p in pathlib.Path('.').rglob('*.html'):
               if '.git' in p.parts or '.github' in p.parts:
                   continue
-              depth = len(p.relative_to('.').parts) - 1
-              prefix = './' if depth == 0 else '../' * depth
               t = p.read_text(errors='ignore')
-              t = re.sub(r'<script src="(?:\./|\.\./)*pages-base\.js"></script>', '', t)
-              p.write_text(patch_html(t, prefix))
+              t = re.sub(r'<script src="(?:/approvemyroof-site/|\./|\.\./)*pages-base\.js"></script>', '', t)
+              t = patch(t)
+              t = re.sub(r'srcset="([^"]*)"', lambda m: 'srcset="' + re.sub(r'(^|,\s*)/(?!/)(?!approvemyroof-site/)', lambda mm: mm.group(1) + B + '/', m.group(1)) + '"', t)
+              p.write_text(t)
           for pat in ('*.css', '*.js'):
               for p in pathlib.Path('.').rglob(pat):
                   if '.git' in p.parts or '.github' in p.parts or p.name == 'pages-base.js':
                       continue
                   p.write_text(patch(p.read_text(errors='ignore')))
-          pb = pathlib.Path('pages-base.js')
-          if pb.exists():
-              pb.unlink()
+          pathlib.Path('pages-base.js').write_text("if(location.hostname.endsWith('github.io')&&(location.pathname==='/approvemyroof-site'||location.pathname.startsWith('/approvemyroof-site/'))){var p=location.pathname.slice('/approvemyroof-site'.length)||'/';history.replaceState(null,'',p+location.search+location.hash);}\n")
+          for p in pathlib.Path('.').rglob('*.html'):
+              if '.git' in p.parts or '.github' in p.parts:
+                  continue
+              t = p.read_text(errors='ignore')
+              if 'pages-base.js' not in t:
+                  tag = '<script src="/approvemyroof-site/pages-base.js"></script>'
+                  if '</head>' in t:
+                      t = t.replace('</head>', tag + '</head>', 1)
+                  else:
+                      t = tag + t
+                  p.write_text(t)
           idx = pathlib.Path('index.html')
           nf = pathlib.Path('404.html')
           if idx.exists() and not nf.exists():
