@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Unzip wave6 and rewrite absolute asset paths
+      - name: Unzip wave6
         run: |
           set -euo pipefail
           z=$(find . -maxdepth 2 -type f -iname '*wave6*.zip' | head -n 1)
@@ -30,31 +30,7 @@ jobs:
             cp -a _extract_tmp/. ./
           fi
           rm -rf _extract_tmp
-          python3 - << 'PY'
-          import pathlib
-          for p in pathlib.Path('.').rglob('*'):
-              if '.git' in p.parts or '.github' in p.parts: continue
-              if p.is_file() and p.suffix.lower() in {'.html','.htm','.css','.js','.json','.xml','.txt','.webmanifest'}:
-                  t=p.read_text(errors='ignore')
-                  orig=t
-                  t=t.replace('"/assets/', '"assets/').replace("'/assets/", "'assets/")
-                  t=t.replace('"/images/', '"images/').replace("'/images/", "'images/")
-                  t=t.replace('"/videos/', '"videos/').replace("'/videos/", "'videos/")
-                  t=t.replace('"/favicon', '"favicon').replace("'/favicon", "'favicon")
-                  t=t.replace('"/robots.txt', '"robots.txt').replace("'/robots.txt", "'robots.txt")
-                  t=t.replace('"/sitemap.xml', '"sitemap.xml').replace("'/sitemap.xml", "'sitemap.xml")
-                  t=t.replace('"/manifest.webmanifest', '"manifest.webmanifest').replace("'/manifest.webmanifest", "'manifest.webmanifest")
-                  t=t.replace('"/index.html', '"index.html').replace("'/index.html", "'index.html")
-                  if t!=orig:
-                      p.write_text(t); print('fixed', p)
-          PY
           rm -f ./*.zip ./*wave6*.zip
           find . -name '*wave6*.zip' -delete || true
           git add -A
           if git diff --cached --quiet; then echo "No changes"; else git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git commit -m "Deploy wave6 after subpath fix"; git push; fi
-      - name: Cleanup zip commit if still present
-        run: |
-          rm -f ./*.zip ./*wave6*.zip
-          find . -name '*wave6*.zip' -delete || true
-          git add -A
-          if git diff --cached --quiet; then echo "No cleanup changes"; else git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git commit -m "Cleanup wave6 zip"; git push; fi
