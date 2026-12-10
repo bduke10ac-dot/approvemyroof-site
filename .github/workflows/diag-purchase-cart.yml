@@ -1,0 +1,51 @@
+name: Diag purchase cart
+on:
+  push:
+    paths:
+      - '.github/workflows/diag-purchase-cart.yml'
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diagnose live blank page
+        run: |
+          python3 <<'PY'
+          import os, re, urllib.request, urllib.parse
+          print('ROOT', sorted(os.listdir('.')))
+          print('ASSETS', sorted(os.listdir('assets')) if os.path.isdir('assets') else 'NO ASSETS DIR')
+          t = open('index.html', encoding='utf-8', errors='ignore').read()
+          print('INDEX LEN', len(t))
+          print('INDEX HEAD', t[:2500])
+          refs = re.findall(r'(?:src|href)="([^"]+)"', t)
+          print('REFS', refs[:80])
+          for phrase in ['I Want This', 'Add to Cart', 'pages-base', 'Roof-Age Rescue']:
+              total = 0; hits = []
+              for root, dirs, files in os.walk('.'):
+                  dirs[:] = [d for d in dirs if d not in ('.git', '.github')]
+                  for f in files:
+                      if f.endswith('.zip'): continue
+                      p = os.path.join(root, f)
+                      try: c = open(p, encoding='utf-8', errors='ignore').read().count(phrase)
+                      except Exception: c = 0
+                      if c: total += c; hits.append((p, c))
+              print('PHRASE', phrase, total, hits[:20])
+          live = 'https://bduke10ac-dot.github.io/approvemyroof-site/'
+          def fetch(u):
+              try:
+                  req = urllib.request.Request(u, headers={'User-Agent': 'diag'})
+                  with urllib.request.urlopen(req, timeout=20) as r:
+                      body = r.read().decode('utf-8', 'ignore')
+                      print('FETCH', r.status, len(body), u)
+                      return body
+              except Exception as e:
+                  print('FETCH ERR', repr(e), u)
+                  return ''
+          body = fetch(live)
+          print('LIVE HEAD', body[:1500])
+          print('LIVE PHRASES', {p: body.count(p) for p in ['I Want This', 'Add to Cart', 'ApproveMyRoof']})
+          for ref in refs:
+              if ('assets' in ref) and (ref.endswith('.js') or ref.endswith('.css')):
+                  fetch(urllib.parse.urljoin(live, ref))
+          PY
