@@ -66,6 +66,12 @@
   .supp-alert .btn{background:#12233d;color:#fff;margin-top:6px}
   .supp-alert .btn:hover{background:#0a1f3a}
   .supp-alert a.supp-link{font-weight:700;color:#12233d}
+  /* Wave9 (Dec 10, 2026) — supplement-opportunity row inside the results
+     lines, same bright caution yellow #FFD400 as the Wave6 alert below. */
+  .line.supp-row{background:#FFD400;border:2px solid #111;border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;color:#12233d}
+  .line.supp-row span{font-size:14px}
+  .line.supp-row b{white-space:normal;text-align:right;font-size:14px}
+  .line.supp-row a{color:#12233d;text-decoration:underline;text-underline-offset:2px}
   .verdict.good{background:#e9f7ef;border:1.5px solid #a9dfc2}
   .verdict.warn{background:#fef4e2;border:1.5px solid #f5d9a8}
   .verdict.bad{background:#fdecea;border:1.5px solid #f3c0bb}
@@ -203,6 +209,7 @@
         <div class="line total"><span>Estimated first check</span><b id="rFirst">—</b></div>
         <div class="line"><span id="holdLabel">Recoverable holdback (after work is done + proof sent)</span><b id="rHold">—</b></div>
         <div class="line total"><span>Total insurer pays if completed</span><b id="rTotal">—</b></div>
+        <div class="line supp-row"><span>⚠ Supplement opportunity — first estimates often miss items</span><b><a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-row&amp;utm_campaign=supplement-request-pack&amp;wanted=true" data-gumroad-single-product="true">Check the 12 most-missed →</a></b></div>
         <div class="line"><span>Out of your pocket</span><b id="rPocket">—</b></div>
       </div>
 
