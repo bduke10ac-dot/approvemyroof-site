@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /checkout/
+Disallow: /_app/
+Disallow: /api/
+
+Sitemap: https://approvemyroof.com/sitemap.xml

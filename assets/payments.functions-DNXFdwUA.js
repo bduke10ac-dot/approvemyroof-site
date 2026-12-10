@@ -1,0 +1,1 @@
+import{n as e,t}from"./auth-middleware-DnKT7-TH.js";import{B as n}from"./index-DJsb8KHF.js";var r=e({method:`POST`}).middleware([t]).handler(n(`3d71689856def389736c8bc975b231e30fed495ffb2dfaa34d71f282fd994ea5`)),i=e({method:`POST`}).middleware([t]).handler(n(`dff80db549bb4ce081f97da15a4f37549c5d1733f8f7d90bc1284312ac640cfa`));export{r as n,i as t};

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Roof Claim Calculator — Deductible, ACV vs RCV &amp; File-or-Don't-File | ApproveMyRoof</title>
+<meta name="description" content="Free calculator: estimate your first insurance check, depreciation holdback, deductible math, and whether filing a roof claim makes sense. Educational tool only — no guarantee.">
+<style>
+  :root{
+    --navy:#0a1f3a; --navy2:#0f2c52; --lime:#b8e62e; --lime2:#9ccc1c;
+    --ink:#12233d; --muted:#5b6b82; --line:#dbe4f0; --bg:#f4f7fb;
+    --card:#fff; --good:#16794c; --warn:#b45309; --bad:#b42318; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  a{color:var(--navy2)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px 56px}
+  header{background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:34px 0 30px;margin-bottom:26px}
+  header .wrap{padding-bottom:0}
+  .brand{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13px;color:var(--lime)}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:10px 0 12px}
+  h1 .hl{color:var(--lime)}
+  .sub{font-size:17px;color:#cfe0f5;max-width:680px;margin:0}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pill{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:13px;color:#eaf2fd}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 6px 24px rgba(10,31,58,.06)}
+  .card h2{margin:0 0 4px;font-size:20px}
+  .card p.hint{margin:0 0 16px;color:var(--muted);font-size:14px}
+  label{display:block;font-weight:650;font-size:14px;margin:16px 0 6px}
+  label:first-of-type{margin-top:0}
+  .help{font-weight:400;color:var(--muted);font-size:13px}
+  input[type=number],input[type=email],select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:3px solid rgba(184,230,46,.55);border-color:var(--lime2)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  input[type=range]{width:100%;accent-color:var(--lime2)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{padding:11px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-size:15px;font-weight:650;cursor:pointer;color:var(--ink)}
+  .seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .big{font-size:40px;font-weight:850;line-height:1.05;margin:4px 0}
+  .big small{font-size:15px;font-weight:650;color:var(--muted)}
+  .lines{margin:16px 0 0;border-top:1px solid var(--line)}
+  .line{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .line b{white-space:nowrap}
+  .line.total{font-size:17px;font-weight:800}
+  .verdict{border-radius:12px;padding:16px;margin-top:18px;font-size:15px}
+  .verdict h3{margin:0 0 6px;font-size:18px}
+  .verdict.good{background:#e9f7ef;border:1.5px solid #a9dfc2}
+  .verdict.warn{background:#fef4e2;border:1.5px solid #f5d9a8}
+  .verdict.bad{background:#fdecea;border:1.5px solid #f3c0bb}
+  .bar{height:14px;border-radius:999px;background:#e8eef7;overflow:hidden;display:flex;margin:14px 0 6px}
+  .bar i{display:block;height:100%}
+  .bar .b-first{background:var(--lime2)} .bar .b-hold{background:#4b92db} .bar .b-you{background:#e0653a}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .legend .l1::before{background:var(--lime2)} .legend .l2::before{background:#4b92db} .legend .l3::before{background:#e0653a}
+  section{margin-top:26px}
+  .upsells{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:860px){.upsells{grid-template-columns:1fr 1fr}}
+  @media(max-width:460px){.upsells{grid-template-columns:1fr}}
+  .up{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column}
+  .up.featured{border-color:var(--lime2);box-shadow:0 8px 28px rgba(156,204,28,.22)}
+  .price{font-size:30px;font-weight:850}
+  .price small{font-size:13px;color:var(--muted);font-weight:650}
+  .up h3{margin:6px 0 6px;font-size:16px;line-height:1.3}
+  .up p{margin:0 0 16px;color:var(--muted);font-size:14px;flex:1}
+  .btn{display:block;text-align:center;background:var(--lime);color:var(--navy);font-weight:800;text-decoration:none;padding:13px 16px;border-radius:11px;border:0;font-size:16px;cursor:pointer;width:100%}
+  .btn:hover{background:var(--lime2)}
+  .btn.navy{background:var(--navy);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+  .cta{background:linear-gradient(150deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--radius);padding:28px}
+  .cta h2{margin:0 0 8px;font-size:26px}
+  .cta p{color:#cfe0f5;margin:0 0 18px;max-width:640px}
+  .cta .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+  @media(max-width:560px){.cta .btns{grid-template-columns:1fr}}
+  .capture{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:end}
+  @media(max-width:640px){.capture{grid-template-columns:1fr}}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .ok{display:none;background:#e9f7ef;border:1.5px solid #a9dfc2;border-radius:12px;padding:14px 16px;margin-top:14px;font-weight:650}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:10px}
+  summary{font-weight:750;cursor:pointer}
+  details p{color:var(--muted);margin:10px 0 4px}
+  footer{margin-top:34px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13.5px}
+  .share{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .share button{padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+  @media print{header,.upsells,.cta,.capture-card,.share{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">ApproveMyRoof · Free Tool</div>
+    <h1>Why is your roof claim check <span class="hl">smaller than the estimate?</span></h1>
+    <p class="sub">Run the deductible math before you file. See your estimated first check, the depreciation holdback, what comes out of your pocket — and whether filing even makes sense.</p>
+    <div class="pills">
+      <span class="pill">✓ 60 seconds</span>
+      <span class="pill">✓ No sign-up to calculate</span>
+      <span class="pill">✓ ACV vs RCV explained</span>
+      <span class="pill">✓ File-or-don't-file verdict</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+
+    <!-- INPUTS -->
+    <div class="card" aria-label="Calculator inputs">
+      <h2>Your numbers</h2>
+      <p class="hint">Use the adjuster's estimate if you have one — or a roofer's replacement quote if you don't.</p>
+
+      <label for="rcv">Replacement cost estimate (RCV) <span class="help">— full cost to replace/repair</span></label>
+      <input type="number" id="rcv" value="18000" min="0" step="100" inputmode="decimal">
+
+      <label for="dep">Depreciation <span class="help">— <span id="depLabel">42%</span> withheld for age/wear</span></label>
+      <input type="range" id="dep" value="42" min="0" max="80" step="1">
+      <div class="row2">
+        <div>
+          <label for="age">Roof age (years)</label>
+          <input type="number" id="age" value="14" min="0" max="60" step="1" inputmode="numeric">
+        </div>
+        <div>
+          <label for="life">Expected life (years)</label>
+          <input type="number" id="life" value="30" min="10" max="50" step="1" inputmode="numeric">
+        </div>
+      </div>
+      <p class="note">Tip: depreciation often tracks age ÷ life. <button type="button" id="autoDep" style="font-weight:700;background:none;border:0;color:var(--navy2);cursor:pointer;padding:0;text-decoration:underline">Set depreciation from roof age</button></p>
+
+      <label>Deductible type</label>
+      <div class="seg" role="group" aria-label="Deductible type">
+        <button type="button" id="dedFlatBtn" aria-pressed="true">Flat $ amount</button>
+        <button type="button" id="dedPctBtn" aria-pressed="false">% of home value</button>
+      </div>
+
+      <div id="dedFlatWrap">
+        <label for="dedFlat">Deductible ($)</label>
+        <input type="number" id="dedFlat" value="1000" min="0" step="50" inputmode="decimal">
+      </div>
+      <div id="dedPctWrap" hidden>
+        <div class="row2">
+          <div>
+            <label for="homeVal">Dwelling coverage / home value ($)</label>
+            <input type="number" id="homeVal" value="350000" min="0" step="5000" inputmode="decimal">
+          </div>
+          <div>
+            <label for="dedPct">Deductible (%)</label>
+            <input type="number" id="dedPct" value="1" min="0" max="10" step="0.25" inputmode="decimal">
+          </div>
+        </div>
+        <p class="note">⚠️ A 1% deductible on a $350,000 home is $3,500 — not $1,000. Wind/hail deductibles are often a percentage.</p>
+      </div>
+
+      <label for="policy">Policy type</label>
+      <select id="policy">
+        <option value="rcv" selected>Replacement Cost (RCV) — depreciation recoverable</option>
+        <option value="acv">Actual Cash Value (ACV) — depreciation NOT recoverable</option>
+        <option value="unsure">Not sure</option>
+      </select>
+
+      <label for="prior">Prior claims in last 5 years</label>
+      <select id="prior">
+        <option value="0" selected>None</option>
+        <option value="1">1 claim</option>
+        <option value="2">2 or more</option>
+      </select>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card" aria-label="Calculator results" aria-live="polite">
+      <h2>Your estimated first check</h2>
+      <p class="hint">Estimate only — your policy, estimate, and carrier decide the real numbers.</p>
+      <div class="big" id="firstCheck">$0</div>
+      <div class="bar" aria-hidden="true"><i class="b-first" id="barFirst"></i><i class="b-hold" id="barHold"></i><i class="b-you" id="barYou"></i></div>
+      <div class="legend"><span class="l1">First check</span><span class="l2">Holdback (2nd check)</span><span class="l3">Your deductible</span></div>
+
+      <div class="lines">
+        <div class="line"><span>Replacement cost (RCV)</span><b id="rRcv">—</b></div>
+        <div class="line"><span>Minus depreciation</span><b id="rDep">—</b></div>
+        <div class="line"><span>Actual cash value (ACV)</span><b id="rAcv">—</b></div>
+        <div class="line"><span>Minus your deductible</span><b id="rDed">—</b></div>
+        <div class="line total"><span>Estimated first check</span><b id="rFirst">—</b></div>
+        <div class="line"><span id="holdLabel">Recoverable holdback (after work is done + proof sent)</span><b id="rHold">—</b></div>
+        <div class="line total"><span>Total insurer pays if completed</span><b id="rTotal">—</b></div>
+        <div class="line"><span>Out of your pocket</span><b id="rPocket">—</b></div>
+      </div>
+
+      <div class="verdict warn" id="verdict">
+        <h3 id="verdictTitle">—</h3>
+        <div id="verdictBody">—</div>
+      </div>
+
+      <div class="share">
+        <button type="button" id="copyBtn">📋 Copy my results</button>
+        <button type="button" onclick="window.print()">🖨️ Print / save PDF</button>
+      </div>
+      <p class="note" id="copyNote"></p>
+    </div>
+  </div>
+
+  <!-- EMAIL CAPTURE (placeholder) -->
+  <section class="card capture-card" aria-label="Free checklist">
+    <h2>Free: Storm Damage Checklist</h2>
+    <p class="hint">The photo + paperwork checklist to use before the adjuster arrives. Enter your email and we'll send the download link.</p>
+    <!-- PLACEHOLDER: wire action to email provider / funnel endpoint before launch.
+         Suggested: POST to funnel lead endpoint with source=calculator. Do not collect until wired. -->
+    <form id="captureForm" action="#" method="post" novalidate>
+      <div class="capture">
+        <div>
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          <input type="hidden" name="source" value="roof-claim-calculator">
+        </div>
+        <button class="btn navy" type="submit">Send my free checklist →</button>
+      </div>
+      <p class="note">No spam. Unsubscribe anytime. Or grab it now, no email needed:
+        <a href="https://approvemyroof.gumroad.com/l/wrkkyu" target="_blank" rel="noopener"><b>download the free checklist on Gumroad</b></a>.</p>
+      <div class="ok" id="captureOk">✓ You're on the list — check your inbox for the checklist link. (Placeholder form: wire to email provider before launch.)</div>
+    </form>
+  </section>
+
+  <!-- UPSELLS -->
+  <section aria-label="Guides">
+    <h2 style="font-size:26px;margin:0 0 6px">Know what to say when the adjuster is in your yard</h2>
+    <p style="color:var(--muted);margin:0 0 18px">Plain-English tools homeowners use on their own to work through the process. Instant PDF download.</p>
+    <div class="upsells">
+      <div class="up featured">
+        <div class="price">$9 <small>one-time</small></div>
+        <h3>Adjuster Meeting Cheat Sheet</h3>
+        <p>27 things to say — and 12 to never say — when the insurance adjuster is at your roof.</p>
+        <a class="btn" href="https://approvemyroof.gumroad.com/l/yxjmp?utm_source=calculator&amp;utm_medium=upsell&amp;utm_campaign=cheat-sheet" target="_blank" rel="noopener">Get the $9 Cheat Sheet</a>
+      </div>
+      <div class="up">
+        <div class="price">$19 <small>one-time</small></div>
+        <h3>Denied? Appeal Letter Pack</h3>
+        <p>Denial decoder, evidence checklist, and 5 fill-in letters: claim file, reconsideration, re-inspection, supplement, escalation.</p>
+        <a class="btn ghost" href="https://approvemyroof.gumroad.com/l/dbzbs?utm_source=calculator&amp;utm_medium=upsell&amp;utm_campaign=appeal-pack" target="_blank" rel="noopener">Get the $19 Appeal Pack</a>
+      </div>
+      <div class="up">
+        <div class="price">$47 <small>one-time</small></div>
+        <h3>Homeowner Storm-Claim Kit</h3>
+        <p>The full step-by-step kit: document damage, read the estimate, track deadlines, and handle the meeting with confidence.</p>
+        <a class="btn ghost" href="https://approvemyroof.gumroad.com/l/kwwkp?utm_source=calculator&amp;utm_medium=upsell&amp;utm_campaign=claim-kit" target="_blank" rel="noopener">Get the $47 Kit</a>
+      </div>
+      <div class="up">
+        <div class="price">$97 <small>best value</small></div>
+        <h3>Complete Bundle</h3>
+        <p>Everything together — Kit plus the cheat sheets and letter packs — for homeowners who want the whole playbook.</p>
+        <a class="btn ghost" href="https://approvemyroof.gumroad.com/l/hopsmi?utm_source=calculator&amp;utm_medium=upsell&amp;utm_campaign=bundle" target="_blank" rel="noopener">Get the $97 Bundle</a>
+      </div>
+    </div>
+    <p class="note">Also helpful: <a href="https://approvemyroof.gumroad.com/l/acv-vs-rcv-decoder" target="_blank" rel="noopener">ACV vs RCV Decoder ($9)</a> ·
+      <a href="https://approvemyroof.gumroad.com/l/supplement-request-pack" target="_blank" rel="noopener">Supplement Request Pack ($19)</a> ·
+      <a href="https://approvemyroof.com" target="_blank" rel="noopener">approvemyroof.com</a></p>
+  </section>
+
+  <!-- MIDDLE TN CTA -->
+  <section class="cta" aria-label="Middle Tennessee inspection">
+    <h2>In Middle Tennessee? Get a free roof inspection first.</h2>
+    <p>Before you file, know if there's real, claim-worthy damage. Brian Duke (Brian the Roofer), sales and inspections insurance specialist with Quality Exteriors, covers Middle Tennessee and the Nashville area — straight answer, including “don't file” when that's the honest call. A claim is filed only when it's truly needed.</p>
+    <div class="btns">
+      <a class="btn" href="tel:+16159797404">📞 Call / text 615-979-7404</a>
+      <a class="btn ghost" href="sms:+16159797404?&amp;body=Hi%20Brian%2C%20I%20used%20the%20ApproveMyRoof%20calculator%20and%20want%20a%20free%20roof%20inspection.">💬 Text for a free inspection</a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section aria-label="Common questions">
+    <h2 style="font-size:24px;margin:0 0 8px">Quick answers</h2>
+    <details><summary>What is depreciation holdback?</summary>
+      <p>On a replacement-cost policy, the carrier first pays ACV (replacement cost minus depreciation, minus deductible). The withheld depreciation — the holdback — is typically released after the work is completed and you send proof (final invoice, photos). Miss the deadline in your policy and you can lose it.</p></details>
+    <details><summary>When should I NOT file?</summary>
+      <p>If the damage is at or below your deductible, or only slightly above it, filing can cost more in premium increases and claim history than it pays. That's exactly what the verdict above flags. Get an inspection first — a roofer can tell you if it's storm damage or wear and tear.</p></details>
+    <details><summary>What if my claim was denied or underpaid?</summary>
+      <p>Read the denial letter for the exact reason, request your claim file, and consider a re-inspection with new evidence. The $19 Appeal Letter Pack walks through each letter. For advice or representation on your specific claim, hire a qualified professional.</p></details>
+    <details><summary>Is this calculator accurate?</summary>
+      <p>It's an educational estimate using the numbers you enter. Real payments depend on your policy terms, the carrier's estimate, depreciation schedule, deductible, and documentation. Nothing here guarantees any outcome, coverage, or payment.</p></details>
+  </section>
+
+  <footer>
+    <p><b>Disclaimer:</b> ApproveMyRoof is only a tool to help homeowners understand the insurance process and use on their own to work through it. It does not guarantee any outcome, coverage, or payment. ApproveMyRoof is not an appraiser, attorney, or public adjuster, and it cannot act as one. We recommend hiring a qualified professional for advice or representation specific to your claim. In Middle Tennessee, our approved partner is Brian Duke (Brian the Roofer), sales and inspections insurance specialist with Quality Exteriors.</p>
+    <p>Calculator results are estimates for education only and are not insurance, legal, or financial advice. Verify your deductible, depreciation, and deadlines in your own policy declarations.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var money = function(n){
+    n = Math.max(0, Math.round(n));
+    return "$" + n.toLocaleString("en-US");
+  };
+  var num = function(id){
+    var v = parseFloat($(id).value);
+    return isNaN(v) || v < 0 ? 0 : v;
+  };
+  var dedMode = "flat";
+
+  function setDedMode(mode){
+    dedMode = mode;
+    $("dedFlatBtn").setAttribute("aria-pressed", mode === "flat" ? "true" : "false");
+    $("dedPctBtn").setAttribute("aria-pressed", mode === "pct" ? "true" : "false");
+    $("dedFlatWrap").hidden = mode !== "flat";
+    $("dedPctWrap").hidden = mode !== "pct";
+    calc();
+  }
+  $("dedFlatBtn").addEventListener("click", function(){ setDedMode("flat"); });
+  $("dedPctBtn").addEventListener("click", function(){ setDedMode("pct"); });
+
+  $("autoDep").addEventListener("click", function(){
+    var age = num("age"), life = num("life") || 30;
+    var pct = Math.min(80, Math.round((age / life) * 100));
+    $("dep").value = pct;
+    calc();
+  });
+
+  function calc(){
+    var rcv = num("rcv");
+    var depPct = num("dep");
+    $("depLabel").textContent = depPct + "%";
+    var dep = rcv * depPct / 100;
+    var acv = Math.max(0, rcv - dep);
+    var ded = dedMode === "flat" ? num("dedFlat") : num("homeVal") * num("dedPct") / 100;
+    var policy = $("policy").value;
+    var prior = parseInt($("prior").value, 10) || 0;
+
+    var first = Math.max(0, acv - ded);
+    // Holdback only recoverable on RCV policies, and only up to what was withheld,
+    // and only if ACV exceeded the deductible (otherwise nothing was paid to hold back against).
+    var hold = (policy === "acv" || acv <= ded) ? 0 : dep;
+    var total = first + hold;
+    var pocket = Math.max(0, rcv - total);
+
+    $("firstCheck").innerHTML = money(first) + " <small>estimated first check</small>";
+    $("rRcv").textContent = money(rcv);
+    $("rDep").textContent = "− " + money(dep) + " (" + depPct + "%)";
+    $("rAcv").textContent = money(acv);
+    $("rDed").textContent = "− " + money(ded);
+    $("rFirst").textContent = money(first);
+    $("rHold").textContent = policy === "acv" ? money(0) + " (ACV policy)" : money(hold);
+    $("holdLabel").textContent = policy === "unsure"
+      ? "Possible holdback if RCV policy (after work + proof)"
+      : "Recoverable holdback (after work is done + proof sent)";
+    $("rTotal").textContent = money(total);
+    $("rPocket").textContent = money(pocket) + (pocket > 0 ? " (deductible" + (policy === "acv" ? " + depreciation" : "") + ")" : "");
+
+    var denom = Math.max(1, first + hold + Math.min(ded, rcv));
+    $("barFirst").style.width = (first / denom * 100) + "%";
+    $("barHold").style.width = (hold / denom * 100) + "%";
+    $("barYou").style.width = (Math.min(ded, rcv) / denom * 100) + "%";
+
+    // Verdict: file-or-don't-file based on net benefit vs deductible + claim history risk.
+    var v = $("verdict"), title, body, cls;
+    var net = total; // what insurer ultimately pays toward the job
+    if (rcv <= 0) {
+      cls = "warn"; title = "Enter your estimate";
+      body = "Add a replacement-cost estimate above to see the math.";
+    } else if (acv <= ded) {
+      cls = "bad"; title = "⛔ Don't file on these numbers";
+      body = "Your ACV (" + money(acv) + ") is at or below your deductible (" + money(ded) + "), so the first check would be $0 — but the claim would still land on your record. Pay out of pocket or get an inspection to confirm the real damage first.";
+    } else if (net < ded * 1.5 || first < 1500) {
+      cls = "warn"; title = "⚠️ Marginal — think hard before filing";
+      body = "The insurer would pay about " + money(net) + " total against your " + money(ded) + " deductible. A claim this small can raise premiums and hurt insurability for years. Compare paying cash, and get a free inspection before deciding.";
+    } else if (prior >= 2) {
+      cls = "warn"; title = "⚠️ Numbers work, but claim history is a risk";
+      body = "About " + money(net) + " from the insurer vs. your " + money(ded) + " deductible — the math favors filing. But with 2+ claims in 5 years, another can trigger non-renewal. Talk to your agent about the risk before filing.";
+    } else {
+      cls = "good"; title = "✅ Filing looks worthwhile on these numbers";
+      body = "About " + money(first) + " up front" + (hold > 0 ? " plus " + money(hold) + " holdback after completion" : "") + ", against your " + money(ded) + " deductible. Document everything, photograph before/during/after, and calendar your holdback deadline.";
+    }
+    if (policy === "acv" && rcv > 0 && acv > ded) {
+      body += " Note: on an ACV policy the " + money(dep) + " depreciation is never paid back — your out-of-pocket is deductible + depreciation.";
+    }
+    if (policy === "unsure" && rcv > 0) {
+      body += " Check your declarations page for “Replacement Cost” vs “Actual Cash Value” — it changes the second check by " + money(dep) + ".";
+    }
+    v.className = "verdict " + cls;
+    $("verdictTitle").textContent = title;
+    $("verdictBody").textContent = body;
+
+    window.__calcSummary =
+      "ApproveMyRoof calculator: RCV " + money(rcv) + ", depreciation " + depPct + "% (" + money(dep) + "), ACV " + money(acv) +
+      ", deductible " + money(ded) + " → est. first check " + money(first) + ", holdback " + money(hold) +
+      ", total insurer pays " + money(total) + ", out of pocket " + money(pocket) + ". " + title +
+      ". Estimate only, no guarantee — approvemyroof.com";
+  }
+
+  ["rcv","dep","age","life","dedFlat","homeVal","dedPct","policy","prior"].forEach(function(id){
+    $(id).addEventListener("input", calc);
+    $(id).addEventListener("change", calc);
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    var text = window.__calcSummary || "";
+    function done(){ $("copyNote").textContent = "Copied — paste it to your roofer, agent, or spouse."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ $("copyNote").textContent = text; });
+    } else {
+      $("copyNote").textContent = text;
+    }
+  });
+
+  $("captureForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var email = $("email").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      $("email").focus();
+      $("copyNote").textContent = "";
+      alert("Please enter a valid email address.");
+      return;
+    }
+    // PLACEHOLDER: replace with real POST to email provider / funnel lead endpoint.
+    // e.g. fetch("https://YOUR-ENDPOINT", {method:"POST", body: JSON.stringify({email:email, source:"roof-claim-calculator"})});
+    $("captureOk").style.display = "block";
+    $("captureForm").querySelector("button[type=submit]").disabled = true;
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>

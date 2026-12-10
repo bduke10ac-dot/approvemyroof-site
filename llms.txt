@@ -1,0 +1,13 @@
+# ApproveMyRoof
+
+> Educational tool that helps homeowners understand roof insurance estimates, spot commonly overlooked scope items, and organize claim documents before accepting payment.
+
+ApproveMyRoof reviews a homeowner's insurance estimate in plain English. It explains line items, defines terms like RCV, ACV, depreciation, O&P, and supplements, and produces a downloadable report the homeowner can bring to their contractor or carrier. The site is educational and does not provide legal advice, public adjusting, or guaranteed outcomes.
+
+## Pages
+
+- [Home](/): Overview, live scope translator demo, and how the estimate review works.
+
+## Optional
+
+- [Sign in](/auth): Account access for existing users.
