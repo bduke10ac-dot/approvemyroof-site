@@ -11,7 +11,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib,re
-          NEW='<script id="pages-base">(function(){var B="/approvemyroof-site";if(location.pathname===B||location.pathname.indexOf(B+"/")===0){var orig=location.pathname+location.search+location.hash;history.replaceState(null,"",(location.pathname.slice(B.length)||"/")+location.search+location.hash);setTimeout(function(){if(location.pathname.indexOf(B)!==0){history.replaceState(null,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash);}},3000);}})();</script>'
+          NEW='<script id="pages-base">(function(){var B="/approvemyroof-site";if(location.pathname===B||location.pathname.indexOf(B+"/")===0){history.replaceState(null,"",(location.pathname.slice(B.length)||"/")+location.search+location.hash);}})();</script>'
           changed=[]
           for p in pathlib.Path('.').rglob('*.html'):
               if '.git' in p.parts: continue
@@ -26,5 +26,5 @@ jobs:
           git config user.name github-actions
           git config user.email actions@github.com
           git add -A
-          git diff --cached --quiet || git commit -m "Restore subpath URL after wave4 loads"
+          git diff --cached --quiet || git commit -m "Strip-only pages-base for wave4"
           git push
