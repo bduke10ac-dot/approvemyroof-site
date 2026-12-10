@@ -38,7 +38,7 @@ jobs:
           import os, re
           BASE = '/approvemyroof-site'
           restore = open('.github/workflows/restore-site.yml').read()
-          m = re.search(r"const script = `(.*?)`;", restore, re.S)
+          m = re.search(r"inject = '''(.*?)'''", restore, re.S) or re.search(r"const script = `(.*?)`;", restore, re.S)
           assert m, 'pages-base script not found in restore-site.yml'
           script = m.group(1)
           def prefix(url):
@@ -57,6 +57,7 @@ jobs:
                   if ext == '.js':
                       t = re.sub(r'(["\'`])/(?!approvemyroof-site/)((?:assets|images|fonts|media|favicon|og-|apple-touch|site\.webmanifest|manifest)[^"\'`\s]*)', r'\1' + BASE + r'/\2', t)
                       t = re.sub(r'basepath:"[^"]*"', 'basepath:""', t)
+                      t = t.replace('basepath:`/approvemyroof-site`', 'basepath:``')
                   if ext == '.html' and 'pages-base' not in t:
                       t = re.sub(r'(<head[^>]*>)', r'\1' + script, t, count=1, flags=re.I)
                   if t != o:
