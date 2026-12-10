@@ -1,0 +1,70 @@
+name: Fix subpath styling and root redirect
+on:
+  push:
+    paths:
+      - .github/workflows/fix-subpath-styling.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch absolute paths and router base
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          B = '/approvemyroof-site'
+          script = r'''<script id="pages-base">(function(){var B='/approvemyroof-site';if(!/\.github\.io$/.test(location.hostname))return;function strip(p){return p===B?'/':p.indexOf(B+'/')===0?(p.slice(B.length)||'/'):p}function add(p){if(typeof p!=='string'||!p)return p;try{var u=new URL(p,location.href);if(u.origin!==location.origin)return p;if(u.pathname===B||u.pathname.indexOf(B+'/')===0)return u.pathname+u.search+u.hash;return B+(u.pathname==='/'?'/':u.pathname)+u.search+u.hash}catch(e){return p}}var op=history.pushState.bind(history),orr=history.replaceState.bind(history);history.pushState=function(s,t,u){return op(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return orr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+'/')!==0)orr(history.state,'',B+(location.pathname==='/'?'/':location.pathname)+location.search+location.hash)}if(location.pathname===B||location.pathname.indexOf(B+'/')===0)orr(null,'',strip(location.pathname)+location.search+location.hash);window.addEventListener('popstate',function(){if(location.pathname===B||location.pathname.indexOf(B+'/')===0)orr(history.state,'',strip(location.pathname)+location.search+location.hash);setTimeout(restore,400)});window.addEventListener('load',function(){setTimeout(restore,250)});setTimeout(restore,3000);setTimeout(restore,6000);function fixAll(){document.querySelectorAll('a[href^="/"],img[src^="/"],form[action^="/"]').forEach(function(el){['href','src','action'].forEach(function(a){var v=el.getAttribute(a);if(v&&v.charAt(0)==='/'&&v.charAt(1)!=='/'&&v!==B&&v.indexOf(B+'/')!==0)el.setAttribute(a,B+v)})})}document.addEventListener('DOMContentLoaded',fixAll);var queued=false;function queue(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;fixAll()})}document.addEventListener('DOMContentLoaded',function(){new MutationObserver(queue).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href','src','action']})});document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');if(h&&h.charAt(0)==='/'&&h.charAt(1)!=='/'&&h!==B&&h.indexOf(B+'/')!==0){e.preventDefault();e.stopPropagation();location.assign(B+h)}},true)})();</script>'''
+          def patch(s):
+              s = re.sub(r'<script id="pages-base">.*?</script>', '', s, flags=re.S)
+              s = re.sub(r'((?:href|src|action|poster|content)\s*=\s*["\'])/(?!/|approvemyroof-site(?:/|["\']))', r'\1' + B + '/', s)
+              s = re.sub(r'url\(\s*(["\']?)/(?!/|approvemyroof-site/)', r'url(\1' + B + '/', s)
+              s = s.replace(', /assets/', ', ' + B + '/assets/')
+              s = re.sub(r'(["\'`])/(?!/|approvemyroof-site/)([^"\'`\s]+\.(?:css|js|mjs|png|jpe?g|svg|webp|gif|ico|json|woff2?|mp4)(?:\?[^"\'`]*)?)\1', lambda m: m.group(1) + B + '/' + m.group(2) + m.group(1), s)
+              return s
+          changed = []
+          for p in pathlib.Path('.').rglob('*.html'):
+              if '.git' in p.parts or '.github' in p.parts:
+                  continue
+              old = p.read_text(errors='ignore')
+              s = patch(old)
+              if 'id="pages-base"' not in s:
+                  m = re.search(r'<meta[^>]+charset[^>]*>', s, flags=re.I)
+                  if m:
+                      s = s[:m.end()] + script + s[m.end():]
+                  elif '<head>' in s:
+                      s = s.replace('<head>', '<head>' + script, 1)
+                  else:
+                      s = script + s
+              if s != old:
+                  p.write_text(s)
+                  changed.append(str(p))
+          assets = pathlib.Path('assets')
+          if assets.exists():
+              for p in assets.rglob('*'):
+                  if p.is_file() and p.suffix in ('.css', '.js'):
+                      old = p.read_text(errors='ignore')
+                      s = patch(old)
+                      if s != old:
+                          p.write_text(s)
+                          changed.append(str(p))
+          index = pathlib.Path('index.html').read_text(errors='ignore')
+          pathlib.Path('404.html').write_text(index)
+          print('changed', len(changed), changed[:30])
+          print('index refs', re.findall(r'(?:href|src)="[^"]+"', index)[:25])
+          assert 'id="pages-base"' in index, 'pages-base missing from index'
+          assert B + '/assets/' in index, 'no subpath asset reference in index'
+          assert 'href="/assets/' not in index and 'src="/assets/' not in index, 'root asset reference remains'
+          tools = pathlib.Path('tools/index.html')
+          if tools.exists():
+              assert 'id="pages-base"' in tools.read_text(errors='ignore'), 'pages-base missing from tools'
+          print('patch verified')
+          PY
+      - name: Commit patched site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" || (git commit -m "Fix GitHub Pages subpath styling and root redirect" && git push)
