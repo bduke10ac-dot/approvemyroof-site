@@ -39,7 +39,7 @@ jobs:
               out.write_bytes(z.read(n))
           print('strip=', strip)
           PY
-      - name: Fix subpath paths and pages-base
+      - name: Fix subpath paths
         run: |
           python3 - << 'PY'
           import pathlib, re
@@ -64,26 +64,16 @@ jobs:
               depth = len(p.relative_to('.').parts) - 1
               prefix = './' if depth == 0 else '../' * depth
               t = p.read_text(errors='ignore')
+              t = re.sub(r'<script src="(?:\./|\.\./)*pages-base\.js"></script>', '', t)
               p.write_text(patch_html(t, prefix))
           for pat in ('*.css', '*.js'):
               for p in pathlib.Path('.').rglob(pat):
                   if '.git' in p.parts or '.github' in p.parts or p.name == 'pages-base.js':
                       continue
                   p.write_text(patch(p.read_text(errors='ignore')))
-          pathlib.Path('pages-base.js').write_text("if(location.hostname.endsWith('github.io')&&(location.pathname==='/approvemyroof-site'||location.pathname.startsWith('/approvemyroof-site/'))){var p=location.pathname.slice('/approvemyroof-site'.length)||'/';history.replaceState(null,'',p+location.search+location.hash);}\n")
-          for p in pathlib.Path('.').rglob('*.html'):
-              if '.git' in p.parts or '.github' in p.parts:
-                  continue
-              t = p.read_text(errors='ignore')
-              if 'pages-base.js' not in t:
-                  depth = len(p.relative_to('.').parts) - 1
-                  prefix = './' if depth == 0 else '../' * depth
-                  tag = '<script src="' + prefix + 'pages-base.js"></script>'
-                  if '</head>' in t:
-                      t = t.replace('</head>', tag + '</head>', 1)
-                  else:
-                      t = tag + t
-                  p.write_text(t)
+          pb = pathlib.Path('pages-base.js')
+          if pb.exists():
+              pb.unlink()
           idx = pathlib.Path('index.html')
           nf = pathlib.Path('404.html')
           if idx.exists() and not nf.exists():
