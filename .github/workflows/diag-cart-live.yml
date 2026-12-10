@@ -1,0 +1,26 @@
+name: Diag cart live
+on:
+  push:
+    paths: ['.github/workflows/diag-cart-live.yml']
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diag
+        shell: bash
+        run: |
+          set -x
+          ls -la
+          ls assets | head -50
+          echo REPO-INDEX-ASSETS
+          grep -a -o -E '(src|href)="[^"]+"' index.html | head -80
+          echo REPO-ADD-TO-CART-FILES
+          grep -R -a -i -l 'add to cart' --exclude-dir=.git --exclude-dir=.github . || true
+          echo LIVE-HOME
+          curl -sS -D /tmp/h.txt -o /tmp/home.html 'https://bduke10ac-dot.github.io/approvemyroof-site/' ; cat /tmp/h.txt; wc -c /tmp/home.html; grep -a -i -c 'add to cart' /tmp/home.html || true; grep -a -o -E '(src|href)="[^"]+"' /tmp/home.html | head -80; head -c 1500 /tmp/home.html; echo
+          echo LIVE-PRICING
+          curl -sS -o /tmp/pricing.html -w '%{http_code} %{size_download}\n' 'https://bduke10ac-dot.github.io/approvemyroof-site/pricing/'; grep -a -i -c 'add to cart' /tmp/pricing.html || true; grep -a -o -E '(src|href)="[^"]+"' /tmp/pricing.html | head -80
+          echo LIVE-ASSET-STATUS
+          for u in $(grep -a -o -E '(src|href)="/approvemyroof-site/assets/[^"]+"' /tmp/home.html | sed -E 's/.*"(\/[^"]+)"/\1/' | sort -u | head -30); do echo -n "$u "; curl -sS -o /dev/null -w '%{http_code} %{size_download}\n' "https://bduke10ac-dot.github.io$u"; done
