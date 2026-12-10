@@ -39,14 +39,14 @@ jobs:
           fi
           echo "SRC=$SRC"
           test -f "$SRC/index.html"
-          echo "Cart matches in zip:"
-          grep -R -i -n "add to cart" "$SRC" | head -50 || true
-          grep -R -i -q "cart" "$SRC"
+          echo "Add to cart files in zip:"
+          grep -R -a -i -l "add to cart" "$SRC" || true
+          grep -R -a -i -q "add to cart" "$SRC"
           find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.github' ! -name "$ZIP" -exec rm -rf {} +
           cp -a "$SRC"/. .
           rm -rf __MACOSX
           find . -path ./.git -prune -o -path ./.github -prune -o -type f -name '*.html' -print0 | xargs -0 -r perl -i -pe 's#(href|src)="/(?!approvemyroof-site/)#$1="/approvemyroof-site/#g; s#(href|src)=\x27/(?!approvemyroof-site/)#$1=\x27/approvemyroof-site/#g'
-          find . -path ./.git -prune -o -path ./.github -prune -o -type f \( -name '*.js' -o -name '*.css' \) -print0 | xargs -0 -r perl -i -pe 's#(["\x27\x60\(])/((assets|images)/|favicon|cart(?=["\x27\x60/?#])|checkout(?=["\x27\x60/?#]))#$1/approvemyroof-site/$2#g'
+          find . -path ./.git -prune -o -path ./.github -prune -o -type f \( -name '*.js' -o -name '*.css' \) -print0 | xargs -0 -r perl -i -pe 's#(["\x27\x60])/((assets|images)/|favicon)#$1/approvemyroof-site/$2#g; s#url\(/((assets|images)/)#url(/approvemyroof-site/$1#g'
           python3 - <<'PYEOF'
           import os
           script = '<script data-pages-base>(function(){var base="/approvemyroof-site";function fix(){document.querySelectorAll(\'a[href^="/"],form[action^="/"]\').forEach(function(el){var attr=el.tagName==="FORM"?"action":"href";var h=el.getAttribute(attr);if(h&&h.indexOf(base+"/")!==0&&h!==base){el.setAttribute(attr,base+(h==="/"?"/":h));}});}if(document.readyState!=="loading")fix();else document.addEventListener("DOMContentLoaded",fix);new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});})();</script>'
@@ -67,7 +67,8 @@ jobs:
                   with open(path, 'w', encoding='utf-8') as f:
                       f.write(html)
           PYEOF
-          grep -R -i -n "add to cart" --exclude-dir=.git --exclude-dir=.github . | head -50 || true
+          echo "Add to cart files in site:"
+          grep -R -a -i -l "add to cart" --exclude-dir=.git --exclude-dir=.github . || true
           rm -f "$ZIP"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
