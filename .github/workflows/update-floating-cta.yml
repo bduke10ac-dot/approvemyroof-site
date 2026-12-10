@@ -1,0 +1,61 @@
+name: Update floating CTA site
+on:
+  push:
+    paths:
+      - '.github/workflows/update-floating-cta.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract floating CTA zip and adapt subpath
+        run: |
+          set -eux
+          ZIP=approvemyroof-static-floating-cta-2026-12-10.zip
+          test -f "$ZIP"
+          unzip -l "$ZIP" | head -n 100
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -q "$ZIP" -d /tmp/site
+          SRC=/tmp/site
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find /tmp/site -maxdepth 3 -name index.html | head -n1)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name "$ZIP" -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -f "$ZIP"
+          test -f index.html
+          echo "=== FLOATING MATCHES ==="
+          grep -RohiE '.{0,60}floating.{0,120}' index.html assets 2>/dev/null | head -n 30 || true
+          echo "=== FIXED MATCHES ==="
+          grep -RohiE '.{0,40}position: ?fixed.{0,100}' index.html assets 2>/dev/null | head -n 30 || true
+          find . -name '*.html' ! -path './.github/*' -print0 | xargs -0 sed -i -E 's|href="/approvemyroof-site/|href="/|g; s|src="/approvemyroof-site/|src="/|g; s|href="/([^"#])|href="/approvemyroof-site/\1|g; s|src="/([^"])|src="/approvemyroof-site/\1|g; s|href="/"|href="/approvemyroof-site/"|g; s|content="/og-image|content="/approvemyroof-site/og-image|g'
+          find assets -type f \( -name '*.js' -o -name '*.css' \) -print0 2>/dev/null | xargs -0 -r sed -i 's|"/assets/|"/approvemyroof-site/assets/|g; s|"/images/|"/approvemyroof-site/images/|g; s|"/favicon|"/approvemyroof-site/favicon|g; s|/approvemyroof-site/approvemyroof-site/|/approvemyroof-site/|g'
+          python3 - <<'PY'
+          import pathlib
+          script = '<script id="pages-base">(function(){var B="/approvemyroof-site";function fix(a){var h=a.getAttribute("href");if(!h)return;if(h==="/"||h.indexOf("/#")===0){a.setAttribute("href",B+"/"+h.slice(1));}else if(h.charAt(0)==="/"&&h.indexOf(B+"/")!==0&&h!==B){a.setAttribute("href",B+h);}}function run(){document.querySelectorAll("a[href]").forEach(fix);}document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(a)fix(a);},true);if(document.readyState!=="loading")run();else document.addEventListener("DOMContentLoaded",run);new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});})();</script>'
+          for p in pathlib.Path('.').rglob('*.html'):
+              if '.github' in p.parts: continue
+              t=p.read_text(errors='ignore')
+              if 'pages-base' not in t and '</head>' in t:
+                  p.write_text(t.replace('</head>', script+'</head>',1))
+          PY
+          grep -o 'src="[^"]*"' index.html | head
+          grep -o 'href="[^"]*"' index.html | head -n 20
+          echo "=== FLOATING AFTER ==="
+          grep -RohiE '.{0,60}floating.{0,120}' index.html assets 2>/dev/null | head -n 30 || true
+          find . -maxdepth 2 -type f | sort | head -n 100
+      - name: Commit updated site
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git status --short
+          git commit -m "Update site from floating CTA zip" || echo "no changes"
+          git push
