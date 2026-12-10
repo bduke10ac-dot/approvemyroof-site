@@ -58,6 +58,14 @@
   .line.total{font-size:17px;font-weight:800}
   .verdict{border-radius:12px;padding:16px;margin-top:18px;font-size:15px}
   .verdict h3{margin:0 0 6px;font-size:18px}
+  /* Wave6 (Dec 10, 2026) — bright caution-yellow supplement alert, mirrors
+     the React SupplementAlert component. Dark ink text on #FFD400 for contrast. */
+  .supp-alert{background:#FFD400;border:2px solid #111;border-radius:12px;padding:16px;margin-top:18px;color:#12233d;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .supp-alert h3{margin:0 0 6px;font-size:18px}
+  .supp-alert p{margin:0 0 8px;font-size:15px}
+  .supp-alert .btn{background:#12233d;color:#fff;margin-top:6px}
+  .supp-alert .btn:hover{background:#0a1f3a}
+  .supp-alert a.supp-link{font-weight:700;color:#12233d}
   .verdict.good{background:#e9f7ef;border:1.5px solid #a9dfc2}
   .verdict.warn{background:#fef4e2;border:1.5px solid #f5d9a8}
   .verdict.bad{background:#fdecea;border:1.5px solid #f3c0bb}
@@ -201,6 +209,15 @@
       <div class="verdict warn" id="verdict">
         <h3 id="verdictTitle">—</h3>
         <div id="verdictBody">—</div>
+      </div>
+
+      <!-- Wave6 supplement alert: missed line items are money left on the table -->
+      <div class="supp-alert" aria-label="Supplement opportunity — check for missed line items">
+        <h3>⚠ Caution: your first estimate may be missing money</h3>
+        <p>First estimates often miss line items — drip edge, starter shingles, code upgrades, and more. Missed items are money left on the table until you ask for a supplement in writing.</p>
+        <p>The $19 Supplement Request Pack lists the 12 line items most often missed, the proof to attach for each, and a fill-in supplement letter.</p>
+        <a class="btn" href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-alert&amp;utm_campaign=supplement-request-pack&amp;wanted=true" data-gumroad-single-product="true">I Want This — $19 →</a>
+        <p style="font-size:13px;margin:10px 0 0">Educational tool only — not an appraiser, attorney, or public adjuster. No outcome is guaranteed. <a class="supp-link" href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-alert&amp;utm_campaign=supplement-request-pack&amp;wanted=true" data-gumroad-single-product="true">See the Supplement Request Pack →</a></p>
       </div>
 
       <div class="share">
