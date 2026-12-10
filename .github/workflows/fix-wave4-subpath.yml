@@ -7,32 +7,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch asset paths
+      - name: Simplify pages-base script
         run: |
           python3 - <<'PY'
-          import pathlib
-          B='/approvemyroof-site'
+          import pathlib,re
+          NEW='<script id="pages-base">(function(){var B="/approvemyroof-site";if(location.pathname===B||location.pathname.indexOf(B+"/")===0){history.replaceState(null,"",(location.pathname.slice(B.length)||"/")+location.search+location.hash);}})();</script>'
           changed=[]
-          for p in pathlib.Path('.').rglob('*'):
-              if '.git' in p.parts or '.github' in p.parts: continue
-              if p.suffix not in ('.html','.js','.css','.json','.webmanifest'): continue
-              t=p.read_text(errors='ignore'); o=t
-              t=t.replace(B+'/','@@BASE@@/')
-              for q in ('"',"'",'`','('):
-                  for pre in ('assets/','images/','favicon','manifest','robots.txt','sitemap','og-','logo','shield','fonts/'):
-                      t=t.replace(q+'/'+pre,q+B+'/'+pre)
-              t=t.replace('@@BASE@@/',B+'/')
-              if t!=o:
-                  p.write_text(t); changed.append(str(p))
-          print('CHANGED',changed)
-          idx=pathlib.Path('index.html').read_text(errors='ignore')
-          print('INDEX_HEAD',idx[:2500])
-          print('INDEX_LEN',len(idx))
+          for p in pathlib.Path('.').rglob('*.html'):
+              if '.git' in p.parts: continue
+              t=p.read_text(errors='ignore')
+              n=re.sub(r'<script id="pages-base">.*?</script>',NEW,t,flags=re.S)
+              if n!=t:
+                  p.write_text(n); changed.append(str(p))
+          print('CHANGED',len(changed),changed[:20])
+          for p in pathlib.Path('assets').glob('index-*.js'):
+              t=p.read_text(errors='ignore')
+              print(p,len(t),'basename',t.count('basename'),'approvemyroof',t.count('approvemyroof-site'))
+              for m in re.findall(r'"/[a-zA-Z0-9_./-]{2,60}"',t)[:40]: print('ABS',m)
           PY
       - name: Commit
         run: |
           git config user.name github-actions
           git config user.email actions@github.com
           git add -A
-          git diff --cached --quiet || git commit -m "Fix wave4 JS CSS subpath asset paths"
+          git diff --cached --quiet || git commit -m "Simplify pages-base script for wave4"
           git push
