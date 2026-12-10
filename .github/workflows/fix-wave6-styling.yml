@@ -16,18 +16,28 @@ jobs:
           import pathlib, re
           B = '/approvemyroof-site'
           script = '<script id="pages-base">(()=>{try{const B="/approvemyroof-site";const p=location.pathname;if(p===B||p.startsWith(B+"/")){history.replaceState(null,"",p.slice(B.length)||"/");addEventListener("popstate",()=>{const q=location.pathname;if(q===B||q.startsWith(B+"/"))history.replaceState(null,"",q.slice(B.length)||"/")})}}catch(e){}})();</script>'
-          def patch(t):
+          def patch(t, is_html):
               t = t.replace(B + '/assets/', '/assets/')
               t = t.replace(B + '/images/', '/images/')
               t = t.replace(B + '/videos/', '/videos/')
               for q in ('"', "'", '`'):
                   t = t.replace(q + '/assets/', q + B + '/assets/')
                   t = t.replace(q + './assets/', q + B + '/assets/')
+                  t = t.replace(q + '../assets/', q + B + '/assets/')
+                  t = t.replace(q + '../../assets/', q + B + '/assets/')
                   t = t.replace(q + 'assets/', q + B + '/assets/')
                   t = t.replace(q + '/images/', q + B + '/images/')
+                  t = t.replace(q + './images/', q + B + '/images/')
+                  t = t.replace(q + '../images/', q + B + '/images/')
                   t = t.replace(q + '/videos/', q + B + '/videos/')
+                  t = t.replace(q + './videos/', q + B + '/videos/')
+              if is_html:
+                  for q in ('"', "'"):
+                      t = t.replace(q + './', q + B + '/')
+                      t = t.replace(q + '../', q + B + '/')
               t = t.replace('url(/assets/', 'url(' + B + '/assets/')
               t = t.replace('url(./assets/', 'url(' + B + '/assets/')
+              t = t.replace('url(../assets/', 'url(' + B + '/assets/')
               t = t.replace('url(assets/', 'url(' + B + '/assets/')
               t = t.replace('url("/assets/', 'url("' + B + '/assets/')
               t = t.replace("url('/assets/", "url('" + B + '/assets/')
@@ -40,7 +50,7 @@ jobs:
               if p.is_file() and p.suffix.lower() in {'.html', '.htm', '.css', '.js'}:
                   t = p.read_text(errors='ignore')
                   orig = t
-                  t = patch(t)
+                  t = patch(t, p.suffix.lower() in {'.html', '.htm'})
                   if t != orig:
                       p.write_text(t)
                       print('patched', p)
