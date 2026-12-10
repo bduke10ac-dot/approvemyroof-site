@@ -1,0 +1,61 @@
+name: Fix wave6 subpath styling
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prefix asset paths with Pages subpath
+        run: |
+          python3 - << 'PY'
+          import pathlib, re
+          B = '/approvemyroof-site'
+          script = '<script id="pages-base">(()=>{try{const B="/approvemyroof-site";const p=location.pathname;if(p===B||p.startsWith(B+"/")){history.replaceState(null,"",p.slice(B.length)||"/");addEventListener("popstate",()=>{const q=location.pathname;if(q===B||q.startsWith(B+"/"))history.replaceState(null,"",q.slice(B.length)||"/")})}}catch(e){}})();</script>'
+          def patch(t):
+              t = t.replace(B + '/assets/', '/assets/')
+              t = t.replace(B + '/images/', '/images/')
+              t = t.replace(B + '/videos/', '/videos/')
+              for q in ('"', "'", '`'):
+                  t = t.replace(q + '/assets/', q + B + '/assets/')
+                  t = t.replace(q + './assets/', q + B + '/assets/')
+                  t = t.replace(q + 'assets/', q + B + '/assets/')
+                  t = t.replace(q + '/images/', q + B + '/images/')
+                  t = t.replace(q + '/videos/', q + B + '/videos/')
+              t = t.replace('url(/assets/', 'url(' + B + '/assets/')
+              t = t.replace('url(./assets/', 'url(' + B + '/assets/')
+              t = t.replace('url(assets/', 'url(' + B + '/assets/')
+              t = t.replace('url("/assets/', 'url("' + B + '/assets/')
+              t = t.replace("url('/assets/", "url('" + B + '/assets/')
+              t = t.replace(',/assets/', ',' + B + '/assets/')
+              t = t.replace('(/assets/', '(' + B + '/assets/')
+              return t
+          for p in pathlib.Path('.').rglob('*'):
+              if '.git' in p.parts or '.github' in p.parts:
+                  continue
+              if p.is_file() and p.suffix.lower() in {'.html', '.htm', '.css', '.js'}:
+                  t = p.read_text(errors='ignore')
+                  orig = t
+                  t = patch(t)
+                  if t != orig:
+                      p.write_text(t)
+                      print('patched', p)
+          idx = pathlib.Path('index.html')
+          t = idx.read_text(errors='ignore')
+          t = re.sub(r'<script id="pages-base">.*?</script>', '', t, flags=re.S)
+          if '</head>' in t:
+              t = t.replace('</head>', script + '</head>', 1)
+          else:
+              t = script + t
+          idx.write_text(t)
+          pathlib.Path('404.html').write_text(t)
+          assert B + '/assets/' in t, 'index subpath asset missing'
+          assert '"/assets/' not in t, 'index root asset remains'
+          print('subpath styling ok')
+          PY
+          git add -A
+          if git diff --cached --quiet; then echo "No wave6 styling changes"; else git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git commit -m "Fix wave6 GitHub Pages subpath styling"; git push; fi
