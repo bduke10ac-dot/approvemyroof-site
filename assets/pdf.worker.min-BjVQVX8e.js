@@ -1,1 +1,1 @@
-var e=`/approvemyroof-site/assets/pdf.worker.min-DEtVeC4l.mjs`;export{e as default};
+var e=`/assets/pdf.worker.min-DEtVeC4l.mjs`;export{e as default};
