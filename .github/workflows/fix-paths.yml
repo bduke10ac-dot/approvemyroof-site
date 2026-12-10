@@ -1,0 +1,57 @@
+name: Fix paths for GitHub Pages subpath
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prefix absolute paths with project subpath
+        run: |
+          python3 <<'PY'
+          import os, re
+          BASE = '/approvemyroof-site'
+          tops = [t for t in os.listdir('.') if t not in ('.git', '.github', 'README.md') and not t.endswith('.zip')]
+          tops.sort(key=len, reverse=True)
+          print('Top-level entries:', tops)
+          alt = '|'.join(re.escape(t) for t in tops)
+          pat_all = re.compile(r'(["\'`(=,])/(?=(?:' + alt + r')(?:[/"\'`?#\s,\)]|$))')
+          file_tops = [t for t in tops if t in ('assets', 'images') or '.' in t]
+          alt_f = '|'.join(re.escape(t) for t in file_tops)
+          pat_js = re.compile(r'(["\'`])/(?=(?:' + alt_f + r')(?:[/"\'`?#\s,\)]|$))')
+          inject = '''<script>/*pages-base*/(function(){var B="/approvemyroof-site";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);})();</script>'''
+          changed = 0
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in ('.git', '.github')]
+              for name in files:
+                  path = os.path.join(root, name)
+                  ext = os.path.splitext(name)[1].lower()
+                  if ext not in ('.html', '.css', '.js', '.json', '.webmanifest'):
+                      continue
+                  with open(path, encoding='utf-8', errors='ignore') as f:
+                      s = f.read()
+                  orig = s
+                  if ext == '.js':
+                      s = pat_js.sub(lambda m: m.group(1) + BASE + '/', s)
+                  else:
+                      s = pat_all.sub(lambda m: m.group(1) + BASE + '/', s)
+                  if ext == '.html':
+                      s = re.sub(r'(\b(?:href|src|action)\s*=\s*["\'])/(["\'])', r'\1' + BASE + r'/\2', s)
+                      if 'pages-base' not in s:
+                          s = re.sub(r'(<head[^>]*>)', r'\1' + inject.replace('\\', '\\\\'), s, count=1, flags=re.I)
+                  if s != orig:
+                      with open(path, 'w', encoding='utf-8') as f:
+                          f.write(s)
+                      changed += 1
+                      print('Updated', path)
+          print('Files changed:', changed)
+          PY
+      - name: Commit path fixes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Adapt absolute paths for GitHub Pages project subpath" || echo "No changes to commit"
+          git push
