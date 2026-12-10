@@ -1,0 +1,104 @@
+name: Update improved site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract improved zip and adapt subpath
+        run: |
+          set -euo pipefail
+          ZIP="approvemyroof-static-improved-2026-12-10.zip"
+          test -f "$ZIP"
+          rm -rf /tmp/site-src
+          mkdir -p /tmp/site-src
+          unzip -q "$ZIP" -d /tmp/site-src
+          echo "Extracted files:"
+          find /tmp/site-src -type f | sort | head -n 300
+          python3 - <<'PY'
+          import pathlib, re, shutil, sys
+          extract = pathlib.Path('/tmp/site-src')
+          candidates = sorted(extract.rglob('index.html'), key=lambda p: (len(p.relative_to(extract).parts), str(p)))
+          if not candidates:
+              sys.exit('No index.html found in improved zip')
+          src = candidates[0].parent
+          print('Site source root:', src)
+          roof_hits = []
+          brian_hits = []
+          for p in src.rglob('*'):
+              if not p.is_file() or p.suffix.lower() in {'.png','.jpg','.jpeg','.gif','.webp','.ico','.pdf','.zip','.woff','.woff2','.ttf'}:
+                  continue
+              text = p.read_text(errors='ignore')
+              for label, pattern, hits in [('Roof-Age Rescue', r'Roof[- ]Age Rescue', roof_hits), ('Brian', r'Brian', brian_hits)]:
+                  for m in re.finditer(pattern, text, re.I):
+                      snippet = re.sub(r'\s+', ' ', text[max(0,m.start()-180):m.end()+220])
+                      hits.append((str(p.relative_to(src)), snippet))
+          print('Roof-Age Rescue hits:', len(roof_hits))
+          for h in roof_hits[:10]: print(h)
+          print('Brian hits:', len(brian_hits))
+          for h in brian_hits[:20]: print(h)
+          if not roof_hits:
+              sys.exit('Roof-Age Rescue not found in improved zip; not updating')
+          if not brian_hits:
+              sys.exit('Brian partner line not found in improved zip; not updating')
+          preserve = {'.git', '.github', 'approvemyroof-static-improved-2026-12-10.zip', 'approvemyroof-static-github-pages-2026-12-10.zip'}
+          if not (src / 'README.md').exists():
+              preserve.add('README.md')
+          for child in list(pathlib.Path('.').iterdir()):
+              if child.name in preserve:
+                  continue
+              if child.is_dir() and not child.is_symlink():
+                  shutil.rmtree(child)
+              else:
+                  child.unlink()
+          for child in src.iterdir():
+              if child.name in {'.git', '.github', '__MACOSX'}:
+                  continue
+              dest = pathlib.Path(child.name)
+              if child.is_dir():
+                  shutil.copytree(child, dest, symlinks=True)
+              else:
+                  shutil.copy2(child, dest)
+          pathlib.Path('.nojekyll').touch(exist_ok=True)
+          inject = """<script id="pages-base">(function(){var b='/approvemyroof-site';function fix(el,a){var v=el.getAttribute(a);if(v&&v.charAt(0)==='/'&&v.indexOf('//')!==0&&v.indexOf(b+'/')!==0&&v!==b){el.setAttribute(a,b+v);}}function run(){document.querySelectorAll('[href]').forEach(function(e){fix(e,'href')});document.querySelectorAll('[src]').forEach(function(e){fix(e,'src')});document.querySelectorAll('form[action]').forEach(function(e){fix(e,'action')});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);}else{run();}new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');if(h&&h.charAt(0)==='/'&&h.indexOf('//')!==0&&h.indexOf(b+'/')!==0&&h!==b){e.preventDefault();location.href=b+h;}},true);})();</script>"""
+          changed_html = 0
+          for p in pathlib.Path('.').rglob('*.html'):
+              if '.github' in p.parts:
+                  continue
+              s = p.read_text(errors='ignore')
+              if 'pages-base' not in s:
+                  s2, n = re.subn(r'(<head[^>]*>)', r'\1' + inject, s, count=1, flags=re.I)
+                  if n:
+                      p.write_text(s2)
+                      changed_html += 1
+          print('HTML files with pages-base injected:', changed_html)
+          changed_js = 0
+          for p in pathlib.Path('.').rglob('*.js'):
+              if '.github' in p.parts:
+                  continue
+              s = p.read_text(errors='ignore')
+              s2 = re.sub(r'basepath\s*:\s*"[^"]*"', 'basepath: ""', s)
+              s2 = re.sub(r"basepath\s*:\s*'[^']*'", "basepath: ''", s2)
+              if s2 != s:
+                  p.write_text(s2)
+                  changed_js += 1
+          print('JS files with basepath cleared:', changed_js)
+          index = pathlib.Path('index.html').read_text(errors='ignore')
+          print('index.html has pages-base:', 'pages-base' in index)
+          PY
+      - name: Commit updated site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update site from improved zip and restore subpath handling"
+            git push
+          fi
