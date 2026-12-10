@@ -1,1 +1,0 @@
-if(location.hostname.endsWith('github.io')&&(location.pathname==='/approvemyroof-site'||location.pathname.startsWith('/approvemyroof-site/'))){var p=location.pathname.slice('/approvemyroof-site'.length)||'/';history.replaceState(null,'',p+location.search+location.hash);}
