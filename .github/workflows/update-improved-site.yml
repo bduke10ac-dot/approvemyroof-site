@@ -19,7 +19,7 @@ jobs:
           echo "Extracted files:"
           find /tmp/site-src -type f | sort | head -n 300
           python3 - <<'PY'
-          import pathlib, re, shutil, sys
+          import os, pathlib, re, shutil, sys
           extract = pathlib.Path('/tmp/site-src')
           candidates = sorted(extract.rglob('index.html'), key=lambda p: (len(p.relative_to(extract).parts), str(p)))
           if not candidates:
@@ -63,6 +63,41 @@ jobs:
               else:
                   shutil.copy2(child, dest)
           pathlib.Path('.nojekyll').touch(exist_ok=True)
+          BASE = '/approvemyroof-site'
+          tops = [t for t in os.listdir('.') if t not in ('.git', '.github', 'README.md') and not t.endswith('.zip')]
+          tops.sort(key=len, reverse=True)
+          print('Top-level entries:', tops)
+          alt = '|'.join(re.escape(t) for t in tops)
+          file_tops = [t for t in tops if t in ('assets', 'images') or '.' in t]
+          alt_f = '|'.join(re.escape(t) for t in file_tops)
+          q = chr(34)
+          sq = chr(39)
+          end = '(?=[/' + q + sq + r'\?#\s,\)]|$)'
+          pat_all = re.compile('([' + q + sq + r'\(=,])/(?=(?:' + alt + ')' + end + ')')
+          pat_js = re.compile('([' + q + sq + r'\(])/(?=(?:' + alt_f + ')' + end + ')')
+          changed = 0
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in ('.git', '.github')]
+              for name in files:
+                  path = os.path.join(root, name)
+                  ext = os.path.splitext(name)[1].lower()
+                  if ext not in ('.html', '.css', '.js', '.json', '.webmanifest'):
+                      continue
+                  with open(path, encoding='utf-8', errors='ignore') as f:
+                      s = f.read()
+                  orig = s
+                  if ext == '.js':
+                      s = pat_js.sub(lambda m: m.group(1) + BASE + '/', s)
+                  else:
+                      s = pat_all.sub(lambda m: m.group(1) + BASE + '/', s)
+                  if ext == '.html':
+                      s = re.sub(r'(\b(?:href|src|action)\s*=\s*[' + q + sq + r'])/([' + q + sq + r'])', lambda m: m.group(1) + BASE + '/' + m.group(2), s)
+                  if s != orig:
+                      with open(path, 'w', encoding='utf-8') as f:
+                          f.write(s)
+                      changed += 1
+                      print('Path-prefixed', path)
+          print('Files path-prefixed:', changed)
           restore_text = pathlib.Path('.github/workflows/restore-site.yml').read_text()
           m = re.search(r"inject = '''(.*?)'''", restore_text, re.S)
           if not m:
@@ -93,6 +128,7 @@ jobs:
           print('JS files with basepath cleared:', changed_js)
           index = pathlib.Path('index.html').read_text(errors='ignore')
           print('index.html has pages-base:', 'pages-base' in index)
+          print('index.html has prefixed assets:', '/approvemyroof-site/assets/' in index)
           PY
       - name: Commit updated site
         run: |
