@@ -1,0 +1,73 @@
+name: Update purchase buttons site
+on:
+  push:
+    paths:
+      - '.github/workflows/update-purchase-buttons.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace site with purchase-buttons zip contents
+        run: |
+          set -euxo pipefail
+          ZIP=approvemyroof-static-purchase-buttons-2026-12-10.zip
+          test -f "$ZIP"
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -q "$ZIP" -d /tmp/site
+          SRC=$(find /tmp/site -name index.html -printf '%d\t%h\n' | sort -n | head -1 | cut -f2)
+          test -n "$SRC"
+          test -f "$SRC/index.html"
+          test -d "$SRC/assets"
+          grep -R -q "I Want This" "$SRC"
+          grep -R -q "Roof-Age Rescue" "$SRC"
+          grep -R -q "Brian" "$SRC"
+          find "$SRC" -type f | wc -l
+          ls -la "$SRC"
+          if [ -f approvemyroof-static-2026-12-10.zip ]; then mv approvemyroof-static-2026-12-10.zip /tmp/prev-site.zip; fi
+          for p in *; do [ "$p" = "$ZIP" ] && continue; rm -rf -- "$p"; done
+          cp -a "$SRC"/. .
+          rm -rf __MACOSX
+          rm -f "$ZIP"
+          if [ -f /tmp/prev-site.zip ]; then mv /tmp/prev-site.zip approvemyroof-static-2026-12-10.zip; fi
+          touch .nojekyll
+          python3 <<'PY'
+          import os, re
+          BASE = '/approvemyroof-site'
+          restore = open('.github/workflows/restore-site.yml').read()
+          m = re.search(r"const script = `(.*?)`;", restore, re.S)
+          assert m, 'pages-base script not found in restore-site.yml'
+          script = m.group(1)
+          def prefix(url):
+              return url if url.startswith(BASE) else BASE + url
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in ('.git', '.github')]
+              for f in files:
+                  p = os.path.join(root, f)
+                  ext = os.path.splitext(f)[1].lower()
+                  if ext not in ('.html', '.css', '.js', '.json'):
+                      continue
+                  t = open(p, encoding='utf-8', errors='ignore').read()
+                  o = t
+                  if ext in ('.html', '.css', '.json'):
+                      t = re.sub(r'((?:src|href|content|url\(|poster|data-src|action)=?["\'\(]?)(/(?![/"\'\s<>]+\.[a-z]{2,}\b)(?:[^"\'\s<>\)]+))', lambda mm: mm.group(1) + prefix(mm.group(2)), t)
+                  if ext == '.js':
+                      t = re.sub(r'(["\'`])/(?!approvemyroof-site/)((?:assets|images|fonts|media|favicon|og-|apple-touch|site\.webmanifest|manifest)[^"\'`\s]*)', r'\1' + BASE + r'/\2', t)
+                      t = re.sub(r'basepath:"[^"]*"', 'basepath:""', t)
+                  if ext == '.html' and 'pages-base' not in t:
+                      t = re.sub(r'(<head[^>]*>)', r'\1' + script, t, count=1, flags=re.I)
+                  if t != o:
+                      open(p, 'w', encoding='utf-8').write(t)
+                      print('fixed', p)
+          PY
+          grep -R -q "I Want This" index.html assets
+          ls -la
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update site from purchase-buttons zip"
+          git push
