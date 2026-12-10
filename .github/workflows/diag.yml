@@ -1,0 +1,15 @@
+name: Diagnose router base
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect basepath and asset refs
+        run: |
+          echo '--- basepath occurrences ---'
+          grep -rhoE '.{0,50}basepath.{0,70}' assets/*.js | head -n 20 || true
+          echo '--- BASE_URL / base occurrences ---'
+          grep -rhoE '.{0,30}baseUrl.{0,50}' assets/*.js | head -n 20 || true
+          echo '--- index href/src ---'
+          grep -oE '(href|src)="[^"]+"' index.html | head -n 40 || true
