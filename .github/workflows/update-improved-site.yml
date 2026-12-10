@@ -63,14 +63,19 @@ jobs:
               else:
                   shutil.copy2(child, dest)
           pathlib.Path('.nojekyll').touch(exist_ok=True)
-          inject = """<script id="pages-base">(function(){var b='/approvemyroof-site';function fix(el,a){var v=el.getAttribute(a);if(v&&v.charAt(0)==='/'&&v.indexOf('//')!==0&&v.indexOf(b+'/')!==0&&v!==b){el.setAttribute(a,b+v);}}function run(){document.querySelectorAll('[href]').forEach(function(e){fix(e,'href')});document.querySelectorAll('[src]').forEach(function(e){fix(e,'src')});document.querySelectorAll('form[action]').forEach(function(e){fix(e,'action')});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);}else{run();}new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href');if(h&&h.charAt(0)==='/'&&h.indexOf('//')!==0&&h.indexOf(b+'/')!==0&&h!==b){e.preventDefault();location.href=b+h;}},true);})();</script>"""
+          restore_text = pathlib.Path('.github/workflows/restore-site.yml').read_text()
+          m = re.search(r"inject = '''(.*?)'''", restore_text, re.S)
+          if not m:
+              sys.exit('Could not read pages-base inject script from restore-site.yml')
+          inject = m.group(1)
+          print('Using exact pages-base inject from restore-site.yml, length:', len(inject))
           changed_html = 0
           for p in pathlib.Path('.').rglob('*.html'):
               if '.github' in p.parts:
                   continue
               s = p.read_text(errors='ignore')
               if 'pages-base' not in s:
-                  s2, n = re.subn(r'(<head[^>]*>)', r'\1' + inject, s, count=1, flags=re.I)
+                  s2, n = re.subn(r'(<head[^>]*>)', lambda mm: mm.group(1) + inject, s, count=1, flags=re.I)
                   if n:
                       p.write_text(s2)
                       changed_html += 1
@@ -80,8 +85,8 @@ jobs:
               if '.github' in p.parts:
                   continue
               s = p.read_text(errors='ignore')
-              s2 = re.sub(r'basepath\s*:\s*"[^"]*"', 'basepath: ""', s)
-              s2 = re.sub(r"basepath\s*:\s*'[^']*'", "basepath: ''", s2)
+              s2 = s.replace("basepath:'/approvemyroof-site'", "basepath:''")
+              s2 = s2.replace('basepath:"/approvemyroof-site"', 'basepath:""')
               if s2 != s:
                   p.write_text(s2)
                   changed_js += 1
