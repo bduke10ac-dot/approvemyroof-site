@@ -1,0 +1,38 @@
+name: Fix wave4 subpath assets
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch asset paths
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          B='/approvemyroof-site'
+          changed=[]
+          for p in pathlib.Path('.').rglob('*'):
+              if '.git' in p.parts or '.github' in p.parts: continue
+              if p.suffix not in ('.html','.js','.css','.json','.webmanifest'): continue
+              t=p.read_text(errors='ignore'); o=t
+              t=t.replace(B+'/','@@BASE@@/')
+              for q in ('"',"'",'`','('):
+                  for pre in ('assets/','images/','favicon','manifest','robots.txt','sitemap','og-','logo','shield','fonts/'):
+                      t=t.replace(q+'/'+pre,q+B+'/'+pre)
+              t=t.replace('@@BASE@@/',B+'/')
+              if t!=o:
+                  p.write_text(t); changed.append(str(p))
+          print('CHANGED',changed)
+          idx=pathlib.Path('index.html').read_text(errors='ignore')
+          print('INDEX_HEAD',idx[:2500])
+          print('INDEX_LEN',len(idx))
+          PY
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git diff --cached --quiet || git commit -m "Fix wave4 JS CSS subpath asset paths"
+          git push
