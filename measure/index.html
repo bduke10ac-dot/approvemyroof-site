@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Instant Roof Measure — Enter Your Address | ApproveMyRoof</title>
-<meta name="description" content="Free instant roof measurement estimate for Middle Tennessee homeowners. Enter your address, get roof area, squares and pitch. No questions, no ladder. Estimate only — not a field measurement.">
+<title>Free Instant Roof Estimate — Enter Your Address | ApproveMyRoof</title>
+<meta name="description" content="Free instant roof estimate for Middle Tennessee homeowners. Enter your address for an estimated roof area and squares — pitch where aerial data is available, otherwise a labeled range at a typical pitch. Estimate only — not a field measurement.">
 <link rel="canonical" href="https://approvemyroof.com/measure">
-<meta property="og:title" content="Free Instant Roof Measure | ApproveMyRoof">
-<meta property="og:description" content="Address in, roof area, squares and pitch out — free. Estimate only, verified on site before you order or sign anything.">
+<meta property="og:title" content="Free Instant Roof Estimate | ApproveMyRoof">
+<meta property="og:description" content="Address in, estimated roof area and squares out — pitch where aerial data is available, otherwise a labeled range. Free. Estimate only, verify on site before you order or sign anything.">
 <meta property="og:url" content="https://approvemyroof.com/measure">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://approvemyroof.com/images/og-default.jpg">
@@ -74,7 +74,7 @@
   .steps li{margin:6px 0}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"Free Instant Roof Measure — ApproveMyRoof","description":"Free roof area, squares and pitch estimate from your address. Estimate only, not a field measurement.","url":"https://approvemyroof.com/measure"}
+{"@context":"https://schema.org","@type":"WebPage","name":"Free Instant Roof Estimate — ApproveMyRoof","description":"Free estimated roof area and squares from your address; pitch where aerial data is available, otherwise a labeled range. Estimate only, not a field measurement.","url":"https://approvemyroof.com/measure"}
 </script>
 <script>
   /* Wave14 config: Google Solar runs through a SERVER proxy only — the API
@@ -93,25 +93,25 @@
     <a href="../">Home</a>
     <a href="../pricing/">Pricing</a>
     <a href="../calculator.html">Calculator</a>
-    <a href="../measure/">Free Measure</a>
+    <a href="../measure/">Free Estimate</a>
     <a href="../free-review/">Free Inspection</a>
   </nav>
 </header>
 <main id="main-content">
   <span class="pill">FREE &middot; NO LADDER &middot; NO QUESTIONS</span>
-  <h1>Free instant roof measure</h1>
-  <p class="lede">Type your address. Get roof area, squares, and pitch. That&rsquo;s it — we don&rsquo;t ask footprint, pitch, or roof type. Built for Middle Tennessee homeowners who want a planning estimate before they talk to a roofer or an adjuster.</p>
+  <h1>Free instant roof estimate</h1>
+  <p class="lede">Type your address. Get an estimated roof area and squares — plus pitch where aerial data is available for your home; where it isn&rsquo;t, we show a labeled range at a typical pitch instead of pretending. We don&rsquo;t ask footprint, pitch, or roof type. Built for Middle Tennessee homeowners who want a planning estimate before they talk to a roofer or an adjuster.</p>
 
   <div class="warn"><b>Estimate only — read this first.</b> These numbers are an automated <b>estimate</b>, not a field measurement and not a bid. When aerial data isn&rsquo;t available for an address yet, we show a clearly labeled range instead of pretending. Always verify on site before ordering materials or signing anything. ApproveMyRoof is an educational tool, not an appraiser, public adjuster, or attorney, and makes no guarantee about coverage or payment.</div>
 
   <section class="card" aria-labelledby="form-h">
-    <h2 id="form-h">Measure my roof</h2>
+    <h2 id="form-h">Estimate my roof</h2>
     <form id="measure-form" novalidate>
       <label for="address">Property address <span class="hint">— street, city, state</span></label>
       <input type="text" id="address" autocomplete="street-address" enterkeyhint="go" spellcheck="false" aria-describedby="addr-hint form-err" placeholder="e.g. 123 Main St, Hendersonville, TN 37075" required>
-      <div class="hint" id="addr-hint" style="margin-top:4px">Your address is used to locate the home (OpenStreetMap geocoding) and pull roof data. Nothing is emailed to you and no lead is created by this page.</div>
+      <div class="hint" id="addr-hint" style="margin-top:4px">Your address is sent to OpenStreetMap geocoding to locate the home and pull roof data, and your estimate is saved on this device. Nothing is emailed to you. A lead is created only if you submit the follow-up form below with your contact info and consent.</div>
       <div id="form-err" class="err" role="alert" style="display:none"></div>
-      <button class="btn" type="submit" id="btn-measure">Measure my roof — free</button>
+      <button class="btn" type="submit" id="btn-measure">Estimate my roof — free</button>
       <p class="fine" style="text-align:center;margin:10px 0 0">No account. No card. No questions. Your numbers appear below (usually a few seconds).</p>
     </form>
   </section>
@@ -137,7 +137,7 @@
     </div>
 
     <div class="locked" id="full-report">
-      <h3 style="margin-top:0">Want the exact number? Free in Middle Tennessee.</h3>
+      <h3 style="margin-top:0">Want it verified on site? Free in Middle Tennessee.</h3>
       <div class="unlock">
         <p>A <b>free in-person inspection</b> confirms pitch, squares, and condition — hands-on expertise, no obligation.</p>
         <div class="price-row">
@@ -181,6 +181,7 @@
 </main>
 <footer>
   <p>ApproveMyRoof — educational tool for homeowners. Not an appraiser, public adjuster, or attorney. No guarantee of coverage or payment. Estimates on this page are planning estimates only; verify on site before ordering materials or signing a contract.</p>
+  <p class="fine">Address lookup and building outlines: © OpenStreetMap contributors (ODbL).</p>
   <p><a href="../">Home</a> &middot; <a href="../pricing/">Pricing</a> &middot; <a href="../calculator.html">Calculator</a> &middot; <a href="../terms/">Terms</a> &middot; <a href="../privacy/">Privacy</a></p>
 </footer>
 <script>
@@ -220,7 +221,7 @@
       wastePct:facets.length===0?12:facets.length<=4?10:facets.length<=8?12:15,
       pitchLabel:wp?"about "+Math.round(wp)+"/12 (area-weighted)":"measured per facet below",
       facets:facets,imageryDate:img,imageryQuality:bi.imageryQuality||null,
-      note:"ESTIMATE from aerial imagery"+(img?" dated "+img:"")+". Typically within a few percent on simple roofs; tree cover, additions, or a roof replaced since the imagery date can move it. Confirm on site before ordering or signing."});
+      note:"ESTIMATE from aerial imagery"+(img?" dated "+img:"")+". Aerial estimates are often within a few percent on simple roofs — sometimes materially off. Tree cover, additions, or a roof replaced since the imagery date can move it. Confirm on site before ordering or signing."});
   }
   function fromFootprint(foot,addr){
     if(!(foot>200)||foot>20000)return null;
@@ -321,14 +322,14 @@
   });
   function summaryText(){
     if(!last)return "";
-    return "ApproveMyRoof free roof measure (ESTIMATE — not a field measurement)\nAddress: "+last.address+
+    return "ApproveMyRoof free roof estimate (ESTIMATE — not a field measurement)\nAddress: "+last.address+
       "\nSource: "+last.sourceLabel+"\nRoof area: "+fmt(last.area.low)+"\u2013"+fmt(last.area.high)+" sq ft ("+rangeTxt(last.squares,1)+" squares)"+
       "\nPitch: "+last.pitchLabel+"\nWith waste ("+last.wastePct+"%): "+rangeTxt(last.wasteSquares,1)+" squares, ~"+rangeTxt(last.bundles,0)+" bundles\n"+
       last.note+"\nApproveMyRoof is an educational tool, not an appraiser, adjuster, or attorney.";
   }
   document.getElementById("btn-mail").addEventListener("click",function(e){
     e.preventDefault();if(!last)return;
-    window.location.href="mailto:?subject="+encodeURIComponent("My free roof measure — "+last.address)+"&body="+encodeURIComponent(summaryText());
+    window.location.href="mailto:?subject="+encodeURIComponent("My free roof estimate — "+last.address)+"&body="+encodeURIComponent(summaryText());
   });
   document.getElementById("btn-print").addEventListener("click",function(e){e.preventDefault();if(last)window.print();});
   document.getElementById("btn-clear").addEventListener("click",function(e){e.preventDefault();try{localStorage.removeItem("amr-measure-last");}catch(_){}last=null;document.getElementById("results").style.display="none";document.getElementById("address").value="";document.getElementById("address").focus();});
