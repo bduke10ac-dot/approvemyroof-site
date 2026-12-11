@@ -8,5 +8,7 @@ Disallow: /api/
 Disallow: /claims
 Disallow: /dashboard
 Disallow: /admin
+Disallow: /account
+Disallow: /upload
 
 Sitemap: https://approvemyroof.com/sitemap.xml

@@ -1,12 +1,13 @@
 # ApproveMyRoof
 
-> Educational tool only — helps homeowners understand roof insurance estimates and work through the process on their own. Not an appraiser, attorney, or public adjuster; no outcome guaranteed. Middle Tennessee partner: Brian Duke (Brian the Roofer), sales and inspections insurance specialist with Quality Exteriors. Insurance/homeowner inspections free unless a formal report is required.
+> Educational tool only — helps homeowners understand roof insurance estimates and work through the process on their own. Not an appraiser, attorney, or public adjuster; no outcome guaranteed. Middle Tennessee towns covered: Nashville, Hendersonville, Gallatin, Murfreesboro, Franklin, Brentwood, Lebanon, Springfield, Dickson, Clarksville. Middle Tennessee partner: a Middle Tennessee roofing professional. Insurance/homeowner inspections free unless a formal report is required.
 
 ## Pages
 - [Home](https://approvemyroof.com/): Estimate translator, DIY tools, pricing.
 - [Pricing](https://approvemyroof.com/pricing): $0/$29/$59/$99 estimate-review plans (in final rollout — not yet open); $9-$97 DIY PDFs.
-- [Free roof measure](https://approvemyroof.com/measure/): Address in, roof measurements out — estimate only, not a field measurement.
+- [Free roof measure](https://approvemyroof.com/measure): Address-only instant roof area/squares/pitch estimate (estimate only).
 - [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
+- [Free roof measure](https://approvemyroof.com/measure): Address-only roof area/squares/pitch estimate (estimate only, not a field measurement).
 - [Guides](https://approvemyroof.com/guides): Plain-English roof claim guides.
 - [Free review](https://approvemyroof.com/free-review): Free Middle TN roof inspection (formal report paid).
 - [Sample report](https://approvemyroof.com/sample-report): Fictional-data example.

@@ -117,7 +117,7 @@
   @media print{header,.upsells,.cta,.capture-card,.share{display:none}body{background:#fff}}
 </style>
 </head>
-<body><div style="background:#FFD400;color:#12222F;text-align:center;padding:10px 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4"><strong>Free instant roof measure</strong> — roof area, squares &amp; pitch in seconds. <a href="/approvemyroof-site/measure/" style="color:#12222F;font-weight:800;text-decoration:underline">Measure my roof — free &rarr;</a></div>
+<body>
 
 <header>
   <div class="wrap">
@@ -139,7 +139,7 @@
     <!-- INPUTS -->
     <div class="card" aria-label="Calculator inputs">
       <h2>Your numbers</h2>
-      <p class="hint">Use the adjuster's estimate if you have one — or a roofer's replacement quote if you don't.</p>
+      <p class="hint">Example numbers are prefilled — replace them with yours. Use the adjuster's estimate if you have one, or a roofer's replacement quote if you don't.</p>
 
       <label for="rcv">Replacement cost estimate (RCV) <span class="help">— full cost to replace/repair</span></label>
       <input type="number" id="rcv" value="18000" min="0" step="100" inputmode="decimal">
@@ -156,7 +156,7 @@
           <input type="number" id="life" value="30" min="10" max="50" step="1" inputmode="numeric">
         </div>
       </div>
-      <p class="note">Tip: depreciation often tracks age ÷ life. <button type="button" id="autoDep" style="font-weight:700;background:none;border:0;color:var(--navy2);cursor:pointer;padding:0;text-decoration:underline">Set depreciation from roof age</button></p>
+      <p class="note">Tip: depreciation often tracks age ÷ life. <button type="button" id="autoDep" style="font-weight:700;background:none;border:0;color:var(--navy2);cursor:pointer;padding:12px 4px;min-height:44px;text-decoration:underline">Set depreciation from roof age</button></p>
 
       <label>Deductible type</label>
       <div class="seg" role="group" aria-label="Deductible type">
@@ -198,7 +198,7 @@
     </div>
 
     <!-- RESULTS -->
-    <div class="card" aria-label="Calculator results" aria-live="polite">
+    <div class="card" aria-label="Calculator results">
       <h2>Your estimated first check</h2>
       <p class="hint">Estimate only — your policy, estimate, and carrier decide the real numbers.</p>
       <div class="big" id="firstCheck">$0</div>
@@ -213,7 +213,7 @@
         <div class="line total"><span>Estimated first check</span><b id="rFirst">—</b></div>
         <div class="line"><span id="holdLabel">Recoverable holdback (after work is done + proof sent)</span><b id="rHold">—</b></div>
         <div class="line total"><span>Total insurer pays if completed</span><b id="rTotal">—</b></div>
-        <div class="line supp-row"><span>⚠ Supplement opportunity — first estimates often miss items</span><b><a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-row&amp;utm_campaign=supplement-request-pack&amp;wanted=true" data-gumroad-single-product="true">Check the 12 most-missed →</a></b></div>
+        <div class="line supp-row"><span>⚠ Supplement opportunity — first estimates often miss items</span><b><a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-row&amp;utm_campaign=supplement-request-pack" data-gumroad-single-product="true">Check 12 commonly missed items →</a></b></div>
         <div class="line"><span>Out of your pocket</span><b id="rPocket">—</b></div>
       </div>
 
@@ -226,9 +226,9 @@
       <div class="supp-alert" aria-label="Supplement opportunity — check for missed line items">
         <h3>⚠ Caution: your first estimate may be missing money</h3>
         <p>First estimates often miss line items — drip edge, starter shingles, code upgrades, and more. Missed items are money left on the table until you ask for a supplement in writing.</p>
-        <p>The $19 Supplement Request Pack lists the 12 line items most often missed, the proof to attach for each, and a fill-in supplement letter.</p>
+        <p>The $19 Supplement Request Pack lists 12 commonly missed line items to check, the proof to attach for each, and a fill-in supplement letter.</p>
         <a class="btn" href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-alert&amp;utm_campaign=supplement-request-pack&amp;wanted=true" data-gumroad-single-product="true">I Want This — $19 →</a>
-        <p style="font-size:13px;margin:10px 0 0">Educational tool only — not an appraiser, attorney, or public adjuster. No outcome is guaranteed. <a class="supp-link" href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-alert&amp;utm_campaign=supplement-request-pack&amp;wanted=true" data-gumroad-single-product="true">See the Supplement Request Pack →</a></p>
+        <p style="font-size:13px;margin:10px 0 0">Educational tool only — not an appraiser, attorney, or public adjuster. No outcome is guaranteed. <a class="supp-link" href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-alert&amp;utm_campaign=supplement-request-pack" data-gumroad-single-product="true">See the Supplement Request Pack →</a></p>
       </div>
 
       <div class="share">
@@ -239,15 +239,29 @@
     </div>
   </div>
 
-  <!-- FREE CHECKLIST — direct download, no email gate.
-       (Dec 10, 2026: the email form was removed — no lead endpoint exists
-       for this static page, so it promised an inbox email that never came.
-       The free checklist is available directly via Gumroad instead.) -->
+  <!-- FREE CHECKLIST — direct download, no email gate, PLUS an optional
+       email opt-in that REALLY saves the email (Dec 11, 2026, M2 fix).
+       The checklist itself never needs an email. The form below posts
+       straight to Supabase `email_captures` with the publishable key
+       (migration 20261211000000_email_captures.sql — must be applied to
+       the live project or the form fails honestly; see the script).
+       Success is shown ONLY on a 2xx save — never a fake "you're on
+       the list". No email is SENT by this page (no buyer-mail sender
+       exists yet); "on the list" means saved in the admin lead portal
+       for follow-up. -->
   <section class="card capture-card" aria-label="Free checklist">
     <h2>Free: Storm Damage Checklist</h2>
-    <p class="hint">The photo + paperwork checklist to use before the adjuster arrives. Grab it now — free instant download, no email needed.</p>
+    <p class="hint">The photo + paperwork checklist to use before the adjuster arrives. Grab it now — free instant download (checkout asks for an email to deliver the PDF).</p>
     <p><a class="btn navy" href="https://approvemyroof.gumroad.com/l/wrkkyu?wanted=true" data-gumroad-single-product="true">Get the free checklist →</a></p>
-    <p class="note">Free instant PDF download. No email, no spam.</p>
+    <p class="note">Free instant PDF download — checkout asks for an email to deliver it. No spam. Educational tool only; no outcome is guaranteed.</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:20px 0 4px">
+    <form id="captureForm" novalidate>
+      <label for="captureEmail">Want claim-season guidance by email? <span class="help">(optional)</span></label>
+      <input type="email" id="captureEmail" name="email" placeholder="you@example.com" autocomplete="email">
+      <p class="hint" style="margin:8px 0 12px">Claim-season guidance by email. No spam, never sold; unsubscribe anytime. See <a href="./privacy/">Privacy</a>.</p>
+      <p style="margin:0"><button class="btn" type="submit" id="captureBtn">Join the list</button></p>
+      <p class="note" id="captureMsg" role="status" aria-live="polite"></p>
+    </form>
   </section>
 
   <!-- UPSELLS -->
@@ -274,25 +288,33 @@
         <a class="btn ghost" href="https://approvemyroof.gumroad.com/l/kwwkp?utm_source=calculator&amp;utm_medium=upsell&amp;utm_campaign=claim-kit&amp;wanted=true" data-gumroad-single-product="true">I Want This — $47</a>
       </div>
       <div class="up">
-        <div class="price">$97 <small>best value</small></div>
+        <div class="price">$97 <small>one-time</small></div>
         <h3>Complete Bundle</h3>
-        <p>Kit + Bundle contents (micro-guides sold separately) — Kit plus the cheat sheets and letter packs — for homeowners who want the whole playbook.</p>
+        <p>The Kit plus its bundle-only letter pack, depreciation walkthrough, and contractor-vetting checklist in one file. (The newer $9/$19 micro-guides and $29 agent/realtor packs are sold separately.)</p>
         <a class="btn ghost" href="https://approvemyroof.gumroad.com/l/hopsmi?utm_source=calculator&amp;utm_medium=upsell&amp;utm_campaign=bundle&amp;wanted=true" data-gumroad-single-product="true">I Want This — $97</a>
       </div>
     </div>
-    <p class="note">Also helpful: <a href="https://approvemyroof.gumroad.com/l/acv-vs-rcv-decoder?wanted=true" data-gumroad-single-product="true">ACV vs RCV Decoder ($9)</a> ·
-      <a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?wanted=true" data-gumroad-single-product="true">Supplement Request Pack ($19)</a> ·
-      <a href="https://approvemyroof.com" target="_blank" rel="noopener">approvemyroof.com</a></p>
+    <p class="note">Educational tools only — not an appraiser, attorney, or public adjuster. No outcome is guaranteed. Prices before tax; tax is calculated at checkout.</p>
+    <p class="note">Also helpful: <a href="https://approvemyroof.gumroad.com/l/acv-vs-rcv-decoder?utm_source=calculator&utm_medium=also-helpful&utm_campaign=acv-decoder&wanted=true" data-gumroad-single-product="true">ACV vs RCV Decoder ($9)</a> ·
+      <a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&utm_medium=also-helpful&utm_campaign=supplement-request-pack&wanted=true" data-gumroad-single-product="true">Supplement Request Pack ($19)</a> ·
+      <a href="./">Home</a> · <a href="./measure/">Free roof measure</a> · <a href="./free-review/">Free Middle TN inspection</a></p>
   </section>
 
   <!-- MIDDLE TN CTA -->
   <section class="cta" aria-label="Middle Tennessee inspection">
     <h2>In Middle Tennessee? Get a free roof inspection first.</h2>
-    <p>Before you file, know if there's real, claim-worthy damage. Brian Duke (Brian the Roofer), sales and inspections insurance specialist with Quality Exteriors, covers Middle Tennessee and the Nashville area — straight answer, including “don't file” when that's the honest call. A claim is filed only when it's truly needed.</p>
-    <div class="btns">
-      <a class="btn" href="tel:+16159797404">📞 Call / text 615-979-7404</a>
-      <a class="btn ghost" href="sms:+16159797404?&amp;body=Hi%20Brian%2C%20I%20used%20the%20ApproveMyRoof%20calculator%20and%20want%20a%20free%20roof%20inspection.">💬 Text for a free inspection</a>
-    </div>
+    <p>Before you file, know if there's real, claim-worthy damage. our Middle Tennessee partner, Our Middle Tennessee partner covers Middle Tennessee and the Nashville area — straight answer, including “don't file” when that's the honest call. A claim is filed only when it's truly needed.</p>
+    
+      <form class="lead-form" data-lead-source="calculator" novalidate style="display:grid;gap:10px;margin-top:14px;text-align:left">
+        <p style="margin:0"><b>Tell us how to reach you</b> — our Middle Tennessee partner will follow up. No obligation.</p>
+        <label>Your name <input required name="name" autocomplete="name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
+        <label>Phone <input required name="phone" type="tel" autocomplete="tel" inputmode="tel" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
+        <label>Email <input required name="email" type="email" autocomplete="email" inputmode="email" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
+        <label>Property address <input name="property_address" autocomplete="street-address" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
+        <label style="font-size:13px"><input required type="checkbox" name="consent"> I agree to be contacted by phone, text, or email about this request. Reply STOP to opt out of texts. Message and data rates may apply.</label>
+        <button class="btn" type="submit">Request my free follow-up</button>
+        <p class="lead-msg" role="status" aria-live="polite" style="margin:0"></p>
+      </form>
   </section>
 
   <!-- FAQ -->
@@ -309,7 +331,7 @@
   </section>
 
   <footer>
-    <p><b>Disclaimer:</b> ApproveMyRoof is only a tool to help homeowners understand the insurance process and use on their own to work through it. It does not guarantee any outcome, coverage, or payment. ApproveMyRoof is not an appraiser, attorney, or public adjuster, and it cannot act as one. We recommend hiring a qualified professional for advice or representation specific to your claim. In Middle Tennessee, our Middle Tennessee partner is Brian Duke (Brian the Roofer), sales and inspections insurance specialist with Quality Exteriors.</p>
+    <p><b>Disclaimer:</b> ApproveMyRoof is only a tool to help homeowners understand the insurance process and use on their own to work through it. It does not guarantee any outcome, coverage, or payment. ApproveMyRoof is not an appraiser, attorney, or public adjuster, and it cannot act as one. We recommend hiring a qualified professional for advice or representation specific to your claim. In Middle Tennessee, our Middle Tennessee partner is a Middle Tennessee roofing professional.</p>
     <p>Calculator results are estimates for education only and are not insurance, legal, or financial advice. Verify your deductible, depreciation, and deadlines in your own policy declarations.</p>
   </footer>
 </main>
@@ -322,9 +344,10 @@
     n = Math.max(0, Math.round(n));
     return "$" + n.toLocaleString("en-US");
   };
-  var num = function(id){
+  var num = function(id, max){
     var v = parseFloat($(id).value);
-    return isNaN(v) || v < 0 ? 0 : v;
+    if (isNaN(v) || v < 0) return 0;
+    return max ? Math.min(v, max) : v;
   };
   var dedMode = "flat";
 
@@ -348,18 +371,18 @@
 
   function calc(){
     var rcv = num("rcv");
-    var depPct = num("dep");
+    var depPct = num("dep", 80);
     $("depLabel").textContent = depPct + "%";
     var dep = rcv * depPct / 100;
     var acv = Math.max(0, rcv - dep);
-    var ded = dedMode === "flat" ? num("dedFlat") : num("homeVal") * num("dedPct") / 100;
+    var ded = dedMode === "flat" ? num("dedFlat") : num("homeVal") * num("dedPct", 10) / 100;
     var policy = $("policy").value;
     var prior = parseInt($("prior").value, 10) || 0;
 
     var first = Math.max(0, acv - ded);
     // Holdback only recoverable on RCV policies, and only up to what was withheld,
     // and only if ACV exceeded the deductible (otherwise nothing was paid to hold back against).
-    var hold = (policy === "acv" || acv <= ded) ? 0 : dep;
+    var hold = policy === "acv" ? 0 : Math.min(dep, Math.max(0, rcv - ded - first));
     var total = first + hold;
     var pocket = Math.max(0, rcv - total);
 
@@ -373,10 +396,10 @@
     $("holdLabel").textContent = policy === "unsure"
       ? "Possible holdback if RCV policy (after work + proof)"
       : "Recoverable holdback (after work is done + proof sent)";
-    $("rTotal").textContent = money(total);
-    $("rPocket").textContent = money(pocket) + (pocket > 0 ? " (deductible" + (policy === "acv" ? " + depreciation" : "") + ")" : "");
+    $("rTotal").textContent = policy === "unsure" ? money(first) + "–" + money(total) + " (depends on policy type)" : money(total);
+    $("rPocket").textContent = (policy === "unsure" ? money(pocket) + "–" + money(Math.max(0, rcv - first)) : money(pocket)) + (pocket > 0 ? " (deductible" + (policy === "acv" ? " + depreciation" : "") + ")" : "");
 
-    var denom = Math.max(1, first + hold + Math.min(ded, rcv));
+    var denom = Math.max(1, rcv);
     $("barFirst").style.width = (first / denom * 100) + "%";
     $("barHold").style.width = (hold / denom * 100) + "%";
     $("barYou").style.width = (Math.min(ded, rcv) / denom * 100) + "%";
@@ -387,9 +410,12 @@
     if (rcv <= 0) {
       cls = "warn"; title = "Enter your estimate";
       body = "Add a replacement-cost estimate above to see the math.";
-    } else if (acv <= ded) {
+    } else if (acv <= ded && total <= 0) {
       cls = "bad"; title = "⛔ Don't file on these numbers";
       body = "Your ACV (" + money(acv) + ") is at or below your deductible (" + money(ded) + "), so the first check would be $0 — but the claim would still land on your record. Pay out of pocket or get an inspection to confirm the real damage first.";
+    } else if (acv <= ded) {
+      cls = "warn"; title = "⚠️ First check $0 — holdback only, if you complete the work";
+      body = "Your ACV (" + money(acv) + ") is at or below your deductible (" + money(ded) + "), so the first check would be $0. On a replacement-cost policy, completing the work could still release up to " + money(total) + " in recoverable depreciation (RCV minus deductible) — but you would front the cost and the claim lands on your record either way. Get an inspection and check your policy before deciding.";
     } else if (net < ded * 1.5 || first < 1500) {
       cls = "warn"; title = "⚠️ Marginal — think hard before filing";
       body = "The insurer would pay about " + money(net) + " total against your " + money(ded) + " deductible. A claim this small can raise premiums and hurt insurability for years. Compare paying cash, and get a free inspection before deciding.";
@@ -433,9 +459,84 @@
     }
   });
 
+  /* ---- Email capture (real, M2 fix Dec 11 2026) ----
+     Posts straight to Supabase `email_captures` with the publishable
+     (anon) key — the same key already inlined in the shipped app
+     bundle, public by design. The table's RLS policy allows ONLY an
+     INSERT of a valid email + source; no reads/updates/deletes.
+     Requires migration 20261211000000_email_captures.sql applied to the
+     live project: until then every save fails and the form says so
+     honestly (checklist link above still works). Success copy appears
+     ONLY after a 2xx response — never a fake "you're on the list". */
+  var AMR_SUPABASE_URL = "https://rygksnckojqeponmewax.supabase.co";
+  var AMR_SUPABASE_ANON_KEY = "sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca";
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  var captureForm = $("captureForm");
+  if (captureForm) {
+    captureForm.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var msg = $("captureMsg");
+      var btn = $("captureBtn");
+      var email = $("captureEmail").value.trim().toLowerCase();
+      if (!EMAIL_RE.test(email)) {
+        msg.textContent = "Enter a valid email address.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Saving…";
+      msg.textContent = "";
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 10000) : null;
+      fetch(AMR_SUPABASE_URL + "/rest/v1/email_captures", {
+        signal: ctrl ? ctrl.signal : undefined,
+        method: "POST",
+        headers: {
+          "apikey": AMR_SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal,resolution=ignore-duplicates"
+        },
+        body: JSON.stringify({ email: email, source: "calculator" })
+      }).then(function(res){
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("save failed: " + res.status);
+        msg.textContent = "✓ You're on the list — we'll follow up by email with claim-season guidance.";
+        $("captureEmail").disabled = true;
+        btn.textContent = "You're on the list";
+      }).catch(function(){
+        if (timer) clearTimeout(timer);
+        btn.disabled = false;
+        btn.textContent = "Join the list";
+        msg.textContent = "We couldn't save your email right now — the free checklist link above still works, no email needed.";
+      });
+    });
+  }
+
   calc();
 })();
 </script>
 <script src="https://gumroad.com/js/gumroad.js"></script>
+
+<script>
+(function(){
+  var U="https://rygksnckojqeponmewax.supabase.co",K="sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca";
+  document.querySelectorAll("form.lead-form").forEach(function(f){
+    f.addEventListener("submit",function(ev){
+      ev.preventDefault();
+      var msg=f.querySelector(".lead-msg"),btn=f.querySelector("button[type=submit]");
+      var d=new FormData(f);
+      var name=(d.get("name")||"").toString().trim(),phone=(d.get("phone")||"").toString().trim(),email=(d.get("email")||"").toString().trim().toLowerCase();
+      if(name.length<2||phone.length<7||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){msg.textContent="Please add your name, phone, a valid email, and check the consent box.";return;}
+      btn.disabled=true;btn.textContent="Sending\u2026";msg.textContent="";
+      fetch(U+"/rest/v1/lead_captures",{method:"POST",headers:{apikey:K,"Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify({name:name,phone:phone,email:email,property_address:(d.get("property_address")||"").toString().trim()||null,source:f.getAttribute("data-lead-source"),consent_follow_up:true})
+      }).then(function(r){if(!r.ok)throw new Error(r.status);
+        msg.textContent="\u2713 Received \u2014 we\u2019ll follow up within one business day.";
+        f.querySelectorAll("input,button").forEach(function(el){el.disabled=true;});
+      }).catch(function(){btn.disabled=false;btn.textContent="Request my free follow-up";
+        msg.textContent="We couldn\u2019t save that right now \u2014 please try again in a few minutes.";});
+    });
+  });
+})();
+</script>
 </body>
 </html>
