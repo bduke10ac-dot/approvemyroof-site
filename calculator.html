@@ -274,7 +274,7 @@
         <div class="line"><span>Minus your deductible</span><b id="rDed">—</b></div>
         <div class="line total"><span>Estimated first check</span><b id="rFirst">—</b></div>
         <div class="line"><span id="holdLabel">Recoverable holdback (after work is done + proof sent)</span><b id="rHold">—</b></div>
-        <div class="line total"><span>Total insurer pays if completed</span><b id="rTotal">—</b></div>
+        <div class="line total"><span id="totalLabel">Total insurer pays if completed</span><b id="rTotal">—</b></div>
         <div class="line supp-row"><span>⚠ Supplement opportunity — first estimates often miss items</span><b><a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-row&amp;utm_campaign=supplement-request-pack" data-gumroad-single-product="true">Check 12 commonly missed items →</a></b></div>
         <div class="line"><span>Out of your pocket</span><b id="rPocket">—</b></div>
       </div>
@@ -465,8 +465,13 @@
     $("holdLabel").textContent = policy === "unsure"
       ? "Possible holdback if RCV policy (after work + proof)"
       : "Recoverable holdback (after work is done + proof sent)";
+    $("totalLabel").textContent = policy === "acv" ? "Total insurer pays (no second check on ACV)" : "Total insurer pays if completed";
     $("rTotal").textContent = policy === "unsure" ? money(first) + "–" + money(total) + " (depends on policy type)" : money(total);
-    $("rPocket").textContent = (policy === "unsure" ? money(pocket) + "–" + money(Math.max(0, rcv - first)) : money(pocket)) + (pocket > 0 ? " (deductible" + (policy === "acv" ? " + depreciation" : "") + ")" : "");
+    // Pocket label must match the math: when the deductible alone
+    // exceeds the estimate, out-of-pocket is capped at the job cost,
+    // not equal to the deductible.
+    var pocketNote = pocket <= 0 ? "" : ded > rcv ? " (your deductible exceeds this estimate)" : " (deductible" + (policy === "acv" ? " + depreciation" : "") + ")";
+    $("rPocket").textContent = (policy === "unsure" ? money(pocket) + "–" + money(Math.max(0, rcv - first)) : money(pocket)) + pocketNote;
 
     var denom = Math.max(1, rcv);
     $("barFirst").style.width = (first / denom * 100) + "%";
@@ -475,7 +480,7 @@
 
     // Verdict: file-or-don't-file based on net benefit vs deductible + claim history risk.
     var v = $("verdict"), title, body, cls;
-    var net = total; // what insurer ultimately pays toward the job
+    var net = policy === "unsure" ? first : total; // unsure: judge on the certain first check, holdback is only possible
     if (rcv <= 0) {
       cls = "warn"; title = "Enter your estimate";
       body = "Add a replacement-cost estimate above to see the math.";
@@ -487,13 +492,13 @@
       body = "Your ACV (" + money(acv) + ") is at or below your deductible (" + money(ded) + "), so the first check would be $0. On a replacement-cost policy, completing the work could still release up to " + money(total) + " in recoverable depreciation (RCV minus deductible) — but you would front the cost and the claim lands on your record either way. Get an inspection and check your policy before deciding.";
     } else if (net < ded * 1.5 || first < 1500) {
       cls = "warn"; title = "⚠️ Marginal on these numbers — estimate only";
-      body = "The insurer would pay about " + money(net) + " total against your " + money(ded) + " deductible. A claim this small can raise premiums and hurt insurability for years. Compare paying cash, and get a free inspection before deciding.";
+      body = "The insurer would pay about " + (policy === "unsure" ? money(first) + "–" + money(total) + " depending on policy type" : money(net) + " total") + " against your " + money(ded) + " deductible. A claim this small can raise premiums and hurt insurability for years. Compare paying cash, and get a free inspection before deciding.";
     } else if (prior >= 2) {
       cls = "warn"; title = "⚠️ Numbers may work, but claim history is a risk";
-      body = "About " + money(net) + " from the insurer vs. your " + money(ded) + " deductible — the math favors filing. But with 2+ claims in 5 years, another can trigger non-renewal. Talk to your agent about the risk before filing.";
+      body = "About " + (policy === "unsure" ? money(first) + "–" + money(total) + " depending on policy type" : money(net)) + " from the insurer vs. your " + money(ded) + " deductible — the math favors filing. But with 2+ claims in 5 years, another can trigger non-renewal. Talk to your agent about the risk before filing.";
     } else {
       cls = "good"; title = "On these numbers, filing may be worthwhile — confirm first";
-      body = "About " + money(first) + " up front" + (hold > 0 ? " plus " + money(hold) + " holdback after completion" : "") + ", against your " + money(ded) + " deductible. Document everything, photograph before/during/after, and calendar your holdback deadline. Estimate only — confirm with your policy and agent before filing.";
+      body = "About " + money(first) + " up front" + (hold > 0 ? (policy === "unsure" ? " plus a possible " + money(hold) + " holdback if yours is a replacement-cost policy" : " plus " + money(hold) + " holdback after completion") : "") + ", against your " + money(ded) + " deductible. Document everything, photograph before/during/after, and calendar your holdback deadline. Estimate only — confirm with your policy and agent before filing.";
     }
     if (policy === "acv" && rcv > 0 && acv > ded) {
       body += " Note: on an ACV policy the " + money(dep) + " depreciation is never paid back — your out-of-pocket is deductible + depreciation.";
@@ -508,8 +513,9 @@
 
     window.__calcSummary =
       "ApproveMyRoof calculator: RCV " + money(rcv) + ", depreciation " + depPct + "% (" + money(dep) + "), ACV " + money(acv) +
-      ", deductible " + money(ded) + " → est. first check " + money(first) + ", holdback " + money(hold) +
-      ", total insurer pays " + money(total) + ", out of pocket " + money(pocket) + ". " + title +
+      ", deductible " + money(ded) + " → est. first check " + money(first) + ", " +
+      (policy === "unsure" ? "possible holdback if RCV " + money(hold) + ", total insurer pays " + money(first) + "–" + money(total) + " depending on policy type" : "holdback " + money(hold) + ", total insurer pays " + money(total)) +
+      ", out of pocket " + money(pocket) + ". " + title +
       ". Estimate only, no guarantee — approvemyroof.com";
   }
 
