@@ -69,9 +69,13 @@
   /* Wave9 (Dec 10, 2026) — supplement-opportunity row inside the results
      lines, same bright caution yellow #FFD400 as the Wave6 alert below. */
   .line.supp-row{background:#FFD400;border:2px solid #111;border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700;color:#12233d}
-  .line.supp-row span{font-size:14px}
-  .line.supp-row b{white-space:normal;text-align:right;font-size:14px}
-  .line.supp-row a{color:#12233d;text-decoration:underline;text-underline-offset:2px}
+  /* Wave10 (Dec 10, 2026) — live defect: the link sat in a narrow
+     right-hand column on phone because .line is a space-between flex row.
+     Stack the row vertically and make the link a full-width tap target. */
+  .line.supp-row{flex-direction:column;align-items:stretch;gap:8px}
+  .line.supp-row span{font-size:15px}
+  .line.supp-row b{display:block;width:100%;text-align:left;font-size:15px}
+  .line.supp-row a{display:block;width:100%;padding:12px 14px;background:#12233d;color:#FFD400;border-radius:10px;text-align:center;text-decoration:none;font-weight:800}
   .verdict.good{background:#e9f7ef;border:1.5px solid #a9dfc2}
   .verdict.warn{background:#fef4e2;border:1.5px solid #f5d9a8}
   .verdict.bad{background:#fdecea;border:1.5px solid #f3c0bb}
