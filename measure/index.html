@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Instant Roof Measure — Area, Squares &amp; Pitch Estimate | ApproveMyRoof</title>
-<meta name="description" content="Free instant roof measurement estimate for Middle Tennessee homeowners. Enter your address and roof footprint for roof area, squares, pitch and edge lengths in seconds. Estimate only — not a field measurement.">
+<title>Free Instant Roof Measure — Enter Your Address | ApproveMyRoof</title>
+<meta name="description" content="Free instant roof measurement estimate for Middle Tennessee homeowners. Enter your address, get roof area, squares and pitch. No questions, no ladder. Estimate only — not a field measurement.">
 <link rel="canonical" href="https://approvemyroof.com/measure/">
 <meta property="og:title" content="Free Instant Roof Measure | ApproveMyRoof">
-<meta property="og:description" content="Roof area, squares and pitch in seconds — free. Estimate only, verified on site before you order or sign anything.">
+<meta property="og:description" content="Address in, roof area, squares and pitch out — free. Estimate only, verified on site before you order or sign anything.">
 <meta property="og:url" content="https://approvemyroof.com/measure/">
 <meta property="og:type" content="website">
 <style>
@@ -66,7 +66,14 @@
   .steps li{margin:6px 0}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"Free Instant Roof Measure — ApproveMyRoof","description":"Free roof area, squares and pitch estimate for homeowners. Estimate only, not a field measurement.","url":"https://approvemyroof.com/measure/"}
+{"@context":"https://schema.org","@type":"WebPage","name":"Free Instant Roof Measure — ApproveMyRoof","description":"Free roof area, squares and pitch estimate from your address. Estimate only, not a field measurement.","url":"https://approvemyroof.com/measure/"}
+</script>
+<script>
+  /* Wave14 config: Google Solar runs through a SERVER proxy only — the API
+     key is never in this page. Set this to the deployed proxy URL
+     (Supabase Edge Function solar-measure, or /api/solar) to enable aerial
+     data. Empty = graceful fallback (footprint range -> typical range). */
+  window.AMR_MEASURE_PROXY = "";
 </script>
 </head>
 <body>
@@ -81,107 +88,55 @@
   </nav>
 </header>
 <main id="main-content">
-  <span class="pill">FREE &middot; NO LADDER &middot; NO WAIT</span>
+  <span class="pill">FREE &middot; NO LADDER &middot; NO QUESTIONS</span>
   <h1>Free instant roof measure</h1>
-  <p class="lede">Roof area, squares, pitch and edge lengths in seconds — free. Built for Middle Tennessee homeowners who want real numbers before they talk to a roofer or an adjuster.</p>
+  <p class="lede">Type your address. Get roof area, squares, and pitch. That&rsquo;s it — we don&rsquo;t ask footprint, pitch, or roof type. Built for Middle Tennessee homeowners who want real numbers before they talk to a roofer or an adjuster.</p>
 
-  <div class="warn"><b>Estimate only — read this first.</b> These numbers are calculated from the footprint and pitch <em>you</em> enter. They are <b>not</b> an aerial measurement, not a field measurement, and not a bid. Aerial verification (Google Solar API) is coming next. Always verify on site before ordering materials or signing anything. ApproveMyRoof is an educational tool, not an appraiser, public adjuster, or attorney, and makes no guarantee about coverage or payment.</div>
+  <div class="warn"><b>Estimate only — read this first.</b> These numbers are an automated <b>estimate</b>, not a field measurement and not a bid. When aerial data isn&rsquo;t available for an address yet, we show a clearly labeled range instead of pretending. Always verify on site before ordering materials or signing anything. ApproveMyRoof is an educational tool, not an appraiser, public adjuster, or attorney, and makes no guarantee about coverage or payment.</div>
 
   <section class="card" aria-labelledby="form-h">
     <h2 id="form-h">Measure my roof</h2>
     <form id="measure-form" novalidate>
       <label for="address">Property address <span class="hint">— street, city, state</span></label>
-      <input type="text" id="address" inputmode="text" autocomplete="street-address" placeholder="e.g. 123 Main St, Hendersonville, TN 37075" required>
-      <div class="hint" style="margin-top:4px">Middle Tennessee only for the free-inspection follow-up. Your address stays on this device until the full app launches.</div>
-
-      <label>House footprint <span class="hint">— length &times; width of the house at ground level, in feet</span></label>
-      <div class="presets" role="group" aria-label="Typical footprints">
-        <button type="button" data-l="28" data-w="40" aria-pressed="false">Small 28&times;40</button>
-        <button type="button" data-l="32" data-w="48" aria-pressed="true">Medium 32&times;48</button>
-        <button type="button" data-l="36" data-w="56" aria-pressed="false">Large 36&times;56</button>
-      </div>
-      <div class="grid2" style="margin-top:10px">
-        <div><label for="len">Length (ft)</label><input type="text" id="len" inputmode="decimal" value="32"></div>
-        <div><label for="wid">Width (ft)</label><input type="text" id="wid" inputmode="decimal" value="48"></div>
-      </div>
-
-      <div class="grid2">
-        <div>
-          <label for="pitch">Roof pitch</label>
-          <select id="pitch">
-            <option value="4">4/12 — low slope</option>
-            <option value="5">5/12</option>
-            <option value="6" selected>6/12 — common</option>
-            <option value="7">7/12</option>
-            <option value="8">8/12 — steep</option>
-            <option value="10">10/12 — very steep</option>
-            <option value="12">12/12 — very steep</option>
-          </select>
-        </div>
-        <div>
-          <label for="type">Roof type</label>
-          <select id="type">
-            <option value="gable" selected>Gable</option>
-            <option value="hip">Hip</option>
-            <option value="complex">Gable + hips / complex</option>
-          </select>
-        </div>
-      </div>
-
+      <input type="text" id="address" autocomplete="street-address" placeholder="e.g. 123 Main St, Hendersonville, TN 37075" required>
+      <div class="hint" style="margin-top:4px">Your address is used to locate the home (OpenStreetMap geocoding) and pull roof data. Nothing is emailed to you and no lead is created by this page.</div>
       <div id="form-err" class="err" role="alert" style="display:none"></div>
-      <button class="btn" type="submit">Measure my roof — free</button>
-      <p class="fine" style="text-align:center;margin:10px 0 0">No account. No card. Your numbers appear instantly below.</p>
+      <button class="btn" type="submit" id="btn-measure">Measure my roof — free</button>
+      <p class="fine" style="text-align:center;margin:10px 0 0">No account. No card. No questions. Your numbers appear instantly below.</p>
     </form>
   </section>
 
   <section class="card results" id="results" aria-live="polite" aria-labelledby="res-h">
     <h2 id="res-h">Your free estimate <span class="est-tag">ESTIMATE</span></h2>
     <p class="fine" id="res-addr" style="margin:0 0 6px"></p>
-    <div class="big-num"><span id="res-area">—</span> sq ft</div>
-    <p style="margin:4px 0 0"><b><span id="res-squares">—</span> squares</b> &middot; pitch <span id="res-pitch">—</span> &middot; <span id="res-type">—</span></p>
+    <div class="big-num" id="res-area">—</div>
+    <p style="margin:4px 0 0"><b><span id="res-squares">—</span> squares</b> &middot; pitch <span id="res-pitch">—</span><span id="res-facets-count"></span></p>
     <div class="stat-grid">
-      <div class="stat"><b id="res-waste">—</b><span>squares with waste (order about this many)</span></div>
+      <div class="stat"><b id="res-waste">—</b><span id="res-waste-label">squares with waste (order about this many)</span></div>
       <div class="stat"><b id="res-bundles">—</b><span>bundles of shingles (3 per square)</span></div>
-      <div class="stat"><b id="res-ridge">—</b><span>ridge, approx. ft</span></div>
-      <div class="stat"><b id="res-eave">—</b><span>eaves + rakes, approx. ft</span></div>
     </div>
-    <table aria-label="Edge lengths">
-      <tr><th scope="row">Footprint area</th><td id="res-foot">—</td></tr>
-      <tr><th scope="row">Slope factor</th><td id="res-slope">—</td></tr>
-      <tr><th scope="row">Valleys, approx.</th><td id="res-valley">—</td></tr>
-      <tr><th scope="row">Waste allowance</th><td id="res-wastepct">—</td></tr>
-    </table>
-    <p class="fine">How this was figured: roof area = footprint &times; slope factor &times; roof-type factor. Slope factor = &radic;(1 + (pitch/12)&sup2;). Gable &times;1.05, hip &times;1.08, complex &times;1.12. Waste 10% (15% complex). Edge lengths are planning approximations from footprint and pitch, not measured lines.</p>
+    <div id="res-facets"></div>
+    <p class="warn" id="res-note" style="margin:12px 0"></p>
 
     <h3>Save your estimate</h3>
-    <p class="fine">Saved on this device only. Email delivery is not live on this preview host yet — use “Email it to yourself” and it opens your own mail app with the numbers filled in. Nothing is sent to ApproveMyRoof from this page.</p>
-    <label for="email">Your email <span class="hint">(optional)</span></label>
-    <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+    <p class="fine">Saved on this device only. &ldquo;Email it to yourself&rdquo; opens your own mail app with the numbers filled in — ApproveMyRoof does not collect your email on this page.</p>
     <div class="price-row">
-      <a class="btn ghost small" href="#" id="btn-save">Save on this device</a>
       <a class="btn ghost small" href="#" id="btn-mail">Email it to yourself</a>
       <a class="btn ghost small" href="#" id="btn-print">Download / print</a>
     </div>
-    <p class="fine" id="save-note" role="status"></p>
 
     <div class="locked" id="full-report">
-      <h3 style="margin-top:0">Full measurement report <span class="est-tag">LOCKED</span></h3>
-      <div class="blurred" aria-hidden="true">
-        <table>
-          <tr><th scope="row">Facet-by-facet breakdown</th><td>12 facets</td></tr>
-          <tr><th scope="row">Waste + materials list</th><td>shingles, underlayment, flashing</td></tr>
-          <tr><th scope="row">Printable PDF report</th><td>with your address</td></tr>
-          <tr><th scope="row">Adjuster-ready summary</th><td>scope translator</td></tr>
-        </table>
-      </div>
+      <h3 style="margin-top:0">Want the exact number? Free in Middle Tennessee.</h3>
       <div class="unlock">
-        <p><b>Unlock the detail — from $9.</b> The free numbers above are yours to keep. The full breakdown pairs with the tools homeowners actually use in a claim:</p>
+        <p>A <b>free in-person inspection</b> confirms pitch, squares, and condition — hands-on expertise and free access, no obligation.</p>
+        <div class="price-row">
+          <a class="btn small" href="/approvemyroof-site/free-review/">Book a free inspection</a>
+        </div>
+        <p class="fine" style="margin-top:12px">Pair your numbers with the tools homeowners actually use in a claim:</p>
         <div class="price-row">
           <a class="btn small" href="https://approvemyroof.gumroad.com/l/yxjmp" target="_blank" rel="noopener">Adjuster Cheat Sheet — $9</a>
           <a class="btn small" href="https://approvemyroof.gumroad.com/l/supplement-request-pack" target="_blank" rel="noopener">Supplement Request Pack — $19</a>
         </div>
-        <p class="fine">A personalized full measurement report (aerial-verified, per-facet PDF with your address) launches with the full app. Your free estimate above is saved for that upgrade — no re-typing.</p>
-        <p class="fine">Live in Middle Tennessee? <a href="/approvemyroof-site/free-review/">Book a free in-person inspection</a> and get hands-on expertise and free access.</p>
       </div>
     </div>
   </section>
@@ -189,17 +144,15 @@
   <section class="card">
     <h2>How it works</h2>
     <ol class="steps">
-      <li><b>Enter your address and footprint.</b> Length &times; width at ground level — measure it on Google Maps, or pick the closest preset.</li>
-      <li><b>Get free numbers instantly.</b> Area, squares, pitch, ridge and eave lengths. No account, no card.</li>
+      <li><b>Enter your address.</b> That is the only input — no footprint, pitch, or roof-type questions.</li>
+      <li><b>We pull the roof data.</b> Aerial roof geometry where available; otherwise your home&rsquo;s building footprint at a typical Middle Tennessee pitch, shown as an honest range.</li>
       <li><b>Verify before you spend.</b> This is a planning estimate. A roofer or adjuster verifies on site before ordering or signing.</li>
     </ol>
-    <h3>What’s next: aerial verification</h3>
-    <p style="margin:0">We’re adding Google Solar API aerial roof data, so you’ll type an address and get real roof geometry — no footprint typing, no guessing pitch. That upgrade is free for the basic numbers; the full per-facet report stays $19 or less.</p>
   </section>
 
   <section class="card" id="how">
     <h2>Is this accurate enough to use?</h2>
-    <p style="margin-top:0">For a <b>ballpark</b> — yes. For an <b>order</b> — no, not yet. Footprint-and-pitch math is typically within about 5–10% for simple gable roofs and worse for complex roofs, dormers, and additions, because it can’t see them. That’s why every number on this page says ESTIMATE, and why the next version measures the actual roof from aerial data instead of asking you for the footprint.</p>
+    <p style="margin-top:0">For a <b>ballpark</b> — yes. For an <b>order</b> — verify first. Aerial estimates are typically within a few percent on simple roofs; footprint ranges are rougher because pitch is assumed typical (6/12–7/12), not measured. Every result on this page says ESTIMATE and names its source, so you always know which kind of number you&rsquo;re looking at.</p>
     <p style="margin-bottom:0">ApproveMyRoof is only a tool to help homeowners understand the insurance process and work through it on their own. It is not an appraiser, attorney, or public adjuster and cannot act as one, makes no guarantee, and recommends hiring a qualified professional. In Middle Tennessee, our partner is Brian Duke (Brian the Roofer), sales and inspections insurance specialist with Quality Exteriors.</p>
   </section>
 </main>
@@ -210,95 +163,150 @@
 <script>
 (function(){
   "use strict";
-  var TYPE_FACTOR={gable:1.05,hip:1.08,complex:1.12};
-  var TYPE_WASTE={gable:0.10,hip:0.10,complex:0.15};
-  var TYPE_LABEL={gable:"Gable",hip:"Hip",complex:"Gable + hips / complex"};
+  /* Address-only pipeline (mirrors repo/src/lib/roof-measure.ts — keep in sync):
+     Nominatim geocode -> Solar via server proxy (window.AMR_MEASURE_PROXY,
+     key NEVER here; empty/failing = fall through) -> OSM footprint range at
+     typical 6/12-7/12 -> labeled typical-home range. Never asks the user
+     footprint/pitch/type; never fabricates an address-specific number. */
+  var M2=10.763910416709722;
   function fmt(n){return Math.round(n).toLocaleString("en-US");}
-  function estimate(inp){
-    var L=inp.length,W=inp.width,pitch=inp.pitch,type=inp.type;
-    var foot=L*W;
-    var slope=Math.sqrt(1+Math.pow(pitch/12,2));
-    var area=foot*slope*TYPE_FACTOR[type];
-    var squares=area/100;
-    var waste=TYPE_WASTE[type];
-    var wasteSquares=squares*(1+waste);
-    var ridge=type==="hip"?0:L;
-    var eave=2*(L+W);
-    var rake=type==="gable"?2*W*slope:0;
-    var valley=type==="complex"?Math.round(0.35*(L+W)):type==="hip"?Math.round(0.15*(L+W)):0;
-    return {footprint:foot,slopeFactor:slope,area:area,squares:squares,wasteSquares:wasteSquares,
-      bundles:Math.ceil(wasteSquares*3),ridge:Math.round(ridge),eave:Math.round(eave+rake),
-      valley:valley,wastePct:Math.round(waste*100)};
+  function slope(p){return Math.sqrt(1+Math.pow(p/12,2));}
+  function rangeTxt(r,d){d=d||0;return Math.abs(r.high-r.low)<Math.pow(10,-d)/2?r.low.toFixed(d):r.low.toFixed(d)+"\u2013"+r.high.toFixed(d);}
+  function finish(r){
+    var w=1+r.wastePct/100;
+    r.squares={low:r.area.low/100,mid:r.area.mid/100,high:r.area.high/100};
+    r.wasteSquares={low:r.squares.low*w,mid:r.squares.mid*w,high:r.squares.high*w};
+    r.bundles={low:Math.ceil(r.wasteSquares.low*3),mid:Math.ceil(r.wasteSquares.mid*3),high:Math.ceil(r.wasteSquares.high*3)};
+    return r;
   }
-  function num(id,def){var v=parseFloat(document.getElementById(id).value);return isFinite(v)?v:def;}
-  var presets=document.querySelectorAll(".presets button");
-  presets.forEach(function(b){b.addEventListener("click",function(){
-    presets.forEach(function(x){x.setAttribute("aria-pressed","false");});
-    b.setAttribute("aria-pressed","true");
-    document.getElementById("len").value=b.getAttribute("data-l");
-    document.getElementById("wid").value=b.getAttribute("data-w");
-  });});
+  function parseSolar(raw,addr){
+    var bi=raw&&raw.buildingInsights?raw.buildingInsights:raw;
+    var whole=bi&&bi.solarPotential&&bi.solarPotential.wholeRoofStats;
+    if(!whole||!(whole.areaMeters2>0))return null;
+    var segs=((bi.solarPotential.roofSegmentStats)||[]).filter(function(s){return s.stats&&s.stats.areaMeters2>0;});
+    var facets=segs.map(function(s){
+      var a=s.stats.areaMeters2*M2,deg=s.pitchDegrees||0;
+      return {pitchPer12:12*Math.tan(deg*Math.PI/180),azimuth:s.azimuthDegrees||0,area:a,squares:a/100};
+    }).sort(function(a,b){return b.area-a.area;});
+    var fa=facets.reduce(function(s,f){return s+f.area;},0);
+    var wp=fa>0?facets.reduce(function(s,f){return s+f.pitchPer12*f.area;},0)/fa:null;
+    var d=bi.imageryDate,img=d&&d.year&&d.month?d.year+"-"+String(d.month).padStart(2,"0")+(d.day?"-"+String(d.day).padStart(2,"0"):""):null;
+    var area=whole.areaMeters2*M2;
+    return finish({source:"solar",sourceLabel:"Aerial roof data (Google Solar)",address:addr,
+      area:{low:area,mid:area,high:area},
+      wastePct:facets.length===0?12:facets.length<=4?10:facets.length<=8?12:15,
+      pitchLabel:wp?"about "+Math.round(wp)+"/12 (area-weighted)":"measured per facet below",
+      facets:facets,imageryDate:img,imageryQuality:bi.imageryQuality||null,
+      note:"ESTIMATE from aerial imagery"+(img?" dated "+img:"")+". Typically within a few percent on simple roofs; tree cover, additions, or a roof replaced since the imagery date can move it. Confirm on site before ordering or signing."});
+  }
+  function fromFootprint(foot,addr){
+    if(!(foot>200)||foot>20000)return null;
+    var low=foot*slope(6)*1.03,high=foot*slope(7)*1.03;
+    return finish({source:"footprint",sourceLabel:"Building footprint (OpenStreetMap)",address:addr,
+      area:{low:low,mid:(low+high)/2,high:high},wastePct:12,
+      pitchLabel:"typical estimate 6/12\u20137/12 (not measured)",facets:[],
+      note:"ESTIMATE RANGE from your home\u2019s building footprint at a typical Middle Tennessee pitch (6/12\u20137/12). Pitch was not measured, so treat this as a ballpark \u2014 a free inspection pins the exact pitch and squares."});
+  }
+  function typical(addr){
+    var low=1300*slope(6)*1.05,high=2000*slope(7)*1.05;
+    return finish({source:"typical-range",sourceLabel:"Typical-home range (aerial data not available for this address yet)",address:addr,
+      area:{low:low,mid:(low+high)/2,high:high},wastePct:12,
+      pitchLabel:"typical estimate 6/12\u20137/12 (not measured)",facets:[],
+      note:"We couldn\u2019t pull aerial or footprint data for this address yet, so this is a typical Middle Tennessee home range \u2014 NOT a measurement of your roof. Book the free inspection and we\u2019ll measure the real thing, no charge and no obligation."});
+  }
+  function polyAreaSqFt(pts){
+    if(pts.length<3)return 0;
+    var kx=111320*Math.cos(pts[0][0]*Math.PI/180),ky=110574,sum=0;
+    for(var i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];sum+=a[1]*kx*(b[0]*ky)-b[1]*kx*(a[0]*ky);}
+    return Math.abs(sum)/2*M2;
+  }
+  function fetchJson(url,init,ms){
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var t=ctrl?setTimeout(function(){ctrl.abort();},ms):null;
+    if(ctrl)init.signal=ctrl.signal;
+    return fetch(url,init).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});
+  }
+  function geocode(addr){
+    return fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q="+encodeURIComponent(addr),{headers:{Accept:"application/json"}},8000)
+      .then(function(d){return d&&d.length?{lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon)}:null;})
+      .catch(function(){return null;});
+  }
+  function solar(lat,lng,addr){
+    var proxy=window.AMR_MEASURE_PROXY||"";
+    if(!proxy)return Promise.resolve(null);
+    return fetchJson(proxy,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat:lat,lng:lng})},12000)
+      .then(function(d){return parseSolar(d,addr);}).catch(function(){return null;});
+  }
+  function footprint(lat,lng,addr){
+    var q="[out:json][timeout:10];way[\"building\"](around:60,"+lat+","+lng+");out geom;";
+    return fetchJson("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)},12000)
+      .then(function(d){
+        var best=null;
+        (d.elements||[]).forEach(function(el){
+          var pts=(el.geometry||[]).map(function(g){return [g.lat,g.lon];});
+          if(pts.length<4)return;
+          var area=polyAreaSqFt(pts);
+          var cLat=pts.reduce(function(s,p){return s+p[0];},0)/pts.length;
+          var cLng=pts.reduce(function(s,p){return s+p[1];},0)/pts.length;
+          var dist=Math.hypot(cLat-lat,cLng-lng);
+          if(area>200&&area<20000&&(!best||dist<best.dist))best={area:area,dist:dist};
+        });
+        return best?fromFootprint(best.area,addr):null;
+      }).catch(function(){return null;});
+  }
+  function measure(addr){
+    return geocode(addr).then(function(g){
+      if(!g)return typical(addr);
+      return solar(g.lat,g.lng,addr).then(function(s){
+        if(s)return s;
+        return footprint(g.lat,g.lng,addr).then(function(f){return f||typical(addr);});
+      });
+    });
+  }
   var last=null;
+  function render(r){
+    last=r;
+    document.getElementById("res-addr").textContent="Estimate for: "+r.address+" \u00b7 Source: "+r.sourceLabel+(r.imageryDate?" \u00b7 Imagery "+r.imageryDate:"")+(r.imageryQuality?" ("+r.imageryQuality+")":"");
+    document.getElementById("res-area").textContent=(Math.abs(r.area.high-r.area.low)<1?fmt(r.area.mid):fmt(r.area.low)+"\u2013"+fmt(r.area.high))+" sq ft";
+    document.getElementById("res-squares").textContent=rangeTxt(r.squares,1);
+    document.getElementById("res-pitch").textContent=r.pitchLabel;
+    document.getElementById("res-facets-count").textContent=r.facets.length?" \u00b7 "+r.facets.length+" roof facets":"";
+    document.getElementById("res-waste").textContent=rangeTxt(r.wasteSquares,1)+" sq";
+    document.getElementById("res-waste-label").textContent="squares with "+r.wastePct+"% waste (order about this many)";
+    document.getElementById("res-bundles").textContent=rangeTxt(r.bundles,0);
+    document.getElementById("res-note").textContent=r.note;
+    var fh="";
+    if(r.facets.length){
+      fh='<table aria-label="Roof facets"><tr><th scope="row">Facet</th><td>Pitch</td><td>Faces</td><td>Area</td></tr>'+
+        r.facets.map(function(f,i){return "<tr><th scope=\"row\">#"+(i+1)+"</th><td>"+f.pitchPer12.toFixed(1)+"/12</td><td>"+Math.round(f.azimuth)+"\u00b0</td><td>"+fmt(f.area)+" sq ft ("+f.squares.toFixed(1)+" sq)</td></tr>";}).join("")+"</table>";
+    }
+    document.getElementById("res-facets").innerHTML=fh;
+    document.getElementById("results").style.display="block";
+    document.getElementById("results").scrollIntoView({behavior:"smooth"});
+    try{localStorage.setItem("amr-measure-last",JSON.stringify(r));}catch(_){}
+  }
   document.getElementById("measure-form").addEventListener("submit",function(e){
     e.preventDefault();
     var err=document.getElementById("form-err");err.style.display="none";err.textContent="";
     var addr=document.getElementById("address").value.trim();
-    var L=num("len",NaN),W=num("wid",NaN);
     if(!addr){err.textContent="Enter your property address first.";err.style.display="block";return;}
-    if(!(L>0)||!(W>0)||L>500||W>500){err.textContent="Enter a footprint length and width in feet (each between 1 and 500).";err.style.display="block";return;}
-    var pitch=parseFloat(document.getElementById("pitch").value);
-    var type=document.getElementById("type").value;
-    last=estimate({length:L,width:W,pitch:pitch,type:type});
-    last.address=addr;last.pitch=pitch;last.type=type;last.length=L;last.width=W;
-    document.getElementById("res-addr").textContent="Estimate for: "+addr;
-    document.getElementById("res-area").textContent=fmt(last.area);
-    document.getElementById("res-squares").textContent=last.squares.toFixed(1);
-    document.getElementById("res-pitch").textContent=pitch+"/12";
-    document.getElementById("res-type").textContent=TYPE_LABEL[type];
-    document.getElementById("res-waste").textContent=last.wasteSquares.toFixed(1)+" sq";
-    document.getElementById("res-bundles").textContent=last.bundles;
-    document.getElementById("res-ridge").textContent=fmt(last.ridge)+" ft";
-    document.getElementById("res-eave").textContent=fmt(last.eave)+" ft";
-    document.getElementById("res-foot").textContent=fmt(last.footprint)+" sq ft";
-    document.getElementById("res-slope").textContent=last.slopeFactor.toFixed(3)+"×";
-    document.getElementById("res-valley").textContent=last.valley?fmt(last.valley)+" ft":"— (none on a simple gable)";
-    document.getElementById("res-wastepct").textContent=last.wastePct+"%";
-    document.getElementById("results").style.display="block";
-    document.getElementById("results").scrollIntoView({behavior:"smooth"});
-    try{localStorage.setItem("amr-measure-last",JSON.stringify(last));}catch(_){}
+    var btn=document.getElementById("btn-measure");btn.disabled=true;btn.textContent="Measuring\u2026";
+    measure(addr).then(render).catch(function(){render(typical(addr));})
+      .then(function(){btn.disabled=false;btn.textContent="Measure my roof — free";});
   });
   function summaryText(){
     if(!last)return "";
-    return "ApproveMyRoof free roof measure (ESTIMATE — not a field measurement)\n"+
-      "Address: "+last.address+"\nFootprint: "+last.length+" x "+last.width+" ft ("+fmt(last.footprint)+" sq ft)\n"+
-      "Pitch: "+last.pitch+"/12, "+TYPE_LABEL[last.type]+"\nRoof area: ~"+fmt(last.area)+" sq ft ("+last.squares.toFixed(1)+" squares)\n"+
-      "With waste ("+last.wastePct+"%): "+last.wasteSquares.toFixed(1)+" squares, ~"+last.bundles+" bundles\n"+
-      "Ridge ~"+fmt(last.ridge)+" ft | Eaves + rakes ~"+fmt(last.eave)+" ft | Valleys ~"+fmt(last.valley)+" ft\n"+
-      "Verify on site before ordering or signing. ApproveMyRoof is an educational tool, not an appraiser, adjuster, or attorney.";
+    return "ApproveMyRoof free roof measure (ESTIMATE — not a field measurement)\nAddress: "+last.address+
+      "\nSource: "+last.sourceLabel+"\nRoof area: "+fmt(last.area.low)+"\u2013"+fmt(last.area.high)+" sq ft ("+rangeTxt(last.squares,1)+" squares)"+
+      "\nPitch: "+last.pitchLabel+"\nWith waste ("+last.wastePct+"%): "+rangeTxt(last.wasteSquares,1)+" squares, ~"+rangeTxt(last.bundles,0)+" bundles\n"+
+      last.note+"\nApproveMyRoof is an educational tool, not an appraiser, adjuster, or attorney.";
   }
-  document.getElementById("btn-save").addEventListener("click",function(e){
-    e.preventDefault();
-    var note=document.getElementById("save-note");
-    if(!last){note.textContent="Run a measurement first.";return;}
-    try{localStorage.setItem("amr-measure-last",JSON.stringify(last));
-      localStorage.setItem("amr-measure-email",document.getElementById("email").value.trim());
-      note.textContent="Saved on this device. It will be here when the aerial-verified full report launches.";}catch(_){note.textContent="This browser blocked saving — use Download / print instead.";}
-  });
   document.getElementById("btn-mail").addEventListener("click",function(e){
-    e.preventDefault();
-    var note=document.getElementById("save-note");
-    if(!last){note.textContent="Run a measurement first.";return;}
-    var em=document.getElementById("email").value.trim();
-    window.location.href="mailto:"+(em||"")+"?subject="+encodeURIComponent("My free roof measure — "+last.address)+"&body="+encodeURIComponent(summaryText());
-    note.textContent="Opening your mail app with the estimate filled in — nothing was sent by ApproveMyRoof.";
+    e.preventDefault();if(!last)return;
+    window.location.href="mailto:?subject="+encodeURIComponent("My free roof measure — "+last.address)+"&body="+encodeURIComponent(summaryText());
   });
-  document.getElementById("btn-print").addEventListener("click",function(e){
-    e.preventDefault();
-    if(!last){document.getElementById("save-note").textContent="Run a measurement first.";return;}
-    window.print();
-  });
-  try{var saved=JSON.parse(localStorage.getItem("amr-measure-last")||"null");
-    if(saved&&saved.address){document.getElementById("address").value=saved.address;}}catch(_){}
+  document.getElementById("btn-print").addEventListener("click",function(e){e.preventDefault();if(last)window.print();});
+  window.AMRMeasure={parseSolar:parseSolar,fromFootprint:fromFootprint,typical:typical,polyAreaSqFt:polyAreaSqFt};
 })();
 </script>
 </body>
