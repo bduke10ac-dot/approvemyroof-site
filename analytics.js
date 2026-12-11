@@ -13,7 +13,7 @@
    validation, no analytics scripts load; UTM capture still runs so
    lead forms attach attribution either way. */
 window.AMR_ANALYTICS = {
-  ga4Id: "",
+  ga4Id: "G-DZM7B3R5Q6",
   plausibleDomain: ""
 };
 
