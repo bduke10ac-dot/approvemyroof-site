@@ -117,7 +117,7 @@
   @media print{header,.upsells,.cta,.capture-card,.share{display:none}body{background:#fff}}
 </style>
 </head>
-<body>
+<body><div style="background:#FFD400;color:#12222F;text-align:center;padding:10px 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.4"><strong>Free instant roof measure</strong> — roof area, squares &amp; pitch in seconds. <a href="/approvemyroof-site/measure/" style="color:#12222F;font-weight:800;text-decoration:underline">Measure my roof — free &rarr;</a></div>
 
 <header>
   <div class="wrap">
@@ -239,25 +239,15 @@
     </div>
   </div>
 
-  <!-- EMAIL CAPTURE (placeholder) -->
+  <!-- FREE CHECKLIST — direct download, no email gate.
+       (Dec 10, 2026: the email form was removed — no lead endpoint exists
+       for this static page, so it promised an inbox email that never came.
+       The free checklist is available directly via Gumroad instead.) -->
   <section class="card capture-card" aria-label="Free checklist">
     <h2>Free: Storm Damage Checklist</h2>
-    <p class="hint">The photo + paperwork checklist to use before the adjuster arrives. Enter your email and we'll send the download link.</p>
-    <!-- PLACEHOLDER: wire action to email provider / funnel endpoint before launch.
-         Suggested: POST to funnel lead endpoint with source=calculator. Do not collect until wired. -->
-    <form id="captureForm" action="#" method="post" novalidate>
-      <div class="capture">
-        <div>
-          <label for="email">Email address</label>
-          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
-          <input type="hidden" name="source" value="roof-claim-calculator">
-        </div>
-        <button class="btn navy" type="submit">Send my free checklist →</button>
-      </div>
-      <p class="note">No spam. Unsubscribe anytime. Or grab it now, no email needed:
-        <a href="https://approvemyroof.gumroad.com/l/wrkkyu?wanted=true" data-gumroad-single-product="true"><b>get the free checklist</b></a>.</p>
-      <div class="ok" id="captureOk">✓ You're on the list — check your inbox for the checklist link. (Placeholder form: wire to email provider before launch.)</div>
-    </form>
+    <p class="hint">The photo + paperwork checklist to use before the adjuster arrives. Grab it now — free instant download, no email needed.</p>
+    <p><a class="btn navy" href="https://approvemyroof.gumroad.com/l/wrkkyu?wanted=true" data-gumroad-single-product="true">Get the free checklist →</a></p>
+    <p class="note">Free instant PDF download. No email, no spam.</p>
   </section>
 
   <!-- UPSELLS -->
@@ -441,21 +431,6 @@
     } else {
       $("copyNote").textContent = text;
     }
-  });
-
-  $("captureForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var email = $("email").value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      $("email").focus();
-      $("copyNote").textContent = "";
-      alert("Please enter a valid email address.");
-      return;
-    }
-    // PLACEHOLDER: replace with real POST to email provider / funnel lead endpoint.
-    // e.g. fetch("https://YOUR-ENDPOINT", {method:"POST", body: JSON.stringify({email:email, source:"roof-claim-calculator"})});
-    $("captureOk").style.display = "block";
-    $("captureForm").querySelector("button[type=submit]").disabled = true;
   });
 
   calc();

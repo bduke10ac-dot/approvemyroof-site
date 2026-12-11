@@ -4,7 +4,7 @@
 
 ## Pages
 - [Home](https://approvemyroof.com/): Estimate translator, DIY tools, pricing.
-- [Pricing](https://approvemyroof.com/pricing): $0/$29/$59/$99 estimate reviews; $9-$97 DIY PDFs.
+- [Pricing](https://approvemyroof.com/pricing): $0/$29/$59/$99 estimate-review plans (in final rollout — not yet open); $9-$97 DIY PDFs.
 - [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
 - [Guides](https://approvemyroof.com/guides): Plain-English roof claim guides.
 - [Free review](https://approvemyroof.com/free-review): Free Middle TN roof inspection (formal report paid).
