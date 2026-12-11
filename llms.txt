@@ -1,6 +1,6 @@
 # ApproveMyRoof
 
-> Educational tool only — helps homeowners understand roof insurance estimates and work through the process on their own. Not an appraiser, attorney, or public adjuster; no outcome guaranteed. Middle Tennessee towns covered: Nashville, Hendersonville, Gallatin, Murfreesboro, Franklin, Brentwood, Lebanon, Springfield, Dickson, Clarksville. Middle Tennessee partner: a Middle Tennessee roofing professional. Insurance/homeowner inspections free unless a formal report is required.
+> Educational tool only — helps homeowners understand roof insurance estimates and work through the process on their own. Not an appraiser, attorney, or public adjuster; no outcome guaranteed. Middle Tennessee towns covered: Nashville, Hendersonville, Gallatin, Murfreesboro, Franklin, Brentwood, Lebanon, Springfield, Dickson, Clarksville, Mt. Juliet, Smyrna, Nolensville, Orlinda, Charlotte, Waverly, Triune. Middle Tennessee partner: a Middle Tennessee roofing professional. Insurance/homeowner inspections free unless a formal report is required.
 
 ## Pages
 - [Home](https://approvemyroof.com/): Estimate translator, DIY tools, pricing.
@@ -22,8 +22,20 @@
 - [Roof inspection in Brentwood, TN](https://approvemyroof.com/roof-inspection-brentwood-tn/)
 - [Roof inspection in Lebanon, TN](https://approvemyroof.com/roof-inspection-lebanon-tn/)
 - [Roof inspection in Clarksville, TN](https://approvemyroof.com/roof-inspection-clarksville-tn/)
+- [Roof inspection in Mt. Juliet, TN](https://approvemyroof.com/roof-inspection-mt-juliet-tn/)
+- [Roof inspection in Smyrna, TN](https://approvemyroof.com/roof-inspection-smyrna-tn/)
+- [Roof inspection in Nolensville, TN](https://approvemyroof.com/roof-inspection-nolensville-tn/)
+- [Roof inspection in Orlinda, TN](https://approvemyroof.com/roof-inspection-orlinda-tn/)
+- [Roof inspection in Charlotte, TN](https://approvemyroof.com/roof-inspection-charlotte-tn/)
+- [Roof inspection in Waverly, TN](https://approvemyroof.com/roof-inspection-waverly-tn/)
+- [Roof inspection in Triune, TN](https://approvemyroof.com/roof-inspection-triune-tn/)
 - [Realtor roof reports](https://approvemyroof.com/realtor-roof-report/): Pre-listing roof reports for Middle Tennessee agents, $149/$249/$349, ordered online.
 - [Realtor sample report](https://approvemyroof.com/sample-report#realtor-sample): Fictional, watermarked SAMPLE report showing exactly what a Listing Report contains.
+- [About](https://approvemyroof.com/about): What ApproveMyRoof is and is not.
+- [Support](https://approvemyroof.com/support): Contact and help.
+- [Privacy Policy](https://approvemyroof.com/privacy)
+- [Terms of Service](https://approvemyroof.com/terms)
+- [Refund Policy](https://approvemyroof.com/refunds)
 
 ## Guides
 - [How to Read a Roof Insurance Estimate (Xactimate Explained for Homeowners)](https://approvemyroof.com/guides/how-to-read-roof-insurance-estimate)
@@ -35,3 +47,6 @@
 - [What Is a Supplement on a Roof Claim?](https://approvemyroof.com/guides/what-is-a-supplement)
 - [10 Items Adjusters Commonly Miss on Roof Estimates](https://approvemyroof.com/guides/items-adjusters-miss)
 - [How to Get Insurance to Pay for Roof Replacement: The Claim Process Step by Step](https://approvemyroof.com/guides/roof-insurance-claim-process)
+- [Hail Damage Signs on a Roof in Middle Tennessee](https://approvemyroof.com/guides/hail-damage-signs-middle-tennessee/)
+- [Roof Replacement Cost Factors in Middle Tennessee](https://approvemyroof.com/guides/roof-replacement-cost-factors-middle-tennessee/)
+- [Repair or Replace Your Roof in Middle Tennessee?](https://approvemyroof.com/guides/repair-or-replace-roof-middle-tennessee/)
