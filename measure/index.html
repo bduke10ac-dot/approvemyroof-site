@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free Instant Roof Estimate — Enter Your Address | ApproveMyRoof</title>
-<meta name="description" content="Free instant roof estimate for Middle Tennessee homeowners. Enter your address for an estimated roof area and squares — pitch where aerial data is available, otherwise a labeled range at a typical pitch. Estimate only — not a field measurement.">
+<meta name="description" content="Free instant roof estimate for Middle Tennessee homeowners. Enter your address for an estimated roof area and squares — pitch only where aerial data is available; otherwise a labeled footprint or typical-home range at an assumed pitch. Estimate only — not a field measurement.">
 <link rel="canonical" href="https://approvemyroof.com/measure">
 <meta property="og:title" content="Free Instant Roof Estimate | ApproveMyRoof">
-<meta property="og:description" content="Address in, estimated roof area and squares out — pitch where aerial data is available, otherwise a labeled range. Free. Estimate only, verify on site before you order or sign anything.">
+<meta property="og:description" content="Address in, estimated roof area and squares out — pitch only where aerial data is available; otherwise a labeled footprint or typical-home range. Free. Estimate only, verify on site before you order or sign anything.">
 <meta property="og:url" content="https://approvemyroof.com/measure">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://approvemyroof.com/images/og-default.jpg">
@@ -74,7 +74,7 @@
   .steps li{margin:6px 0}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"Free Instant Roof Estimate — ApproveMyRoof","description":"Free estimated roof area and squares from your address; pitch where aerial data is available, otherwise a labeled range. Estimate only, not a field measurement.","url":"https://approvemyroof.com/measure"}
+{"@context":"https://schema.org","@type":"WebPage","name":"Free Instant Roof Estimate — ApproveMyRoof","description":"Free estimated roof area and squares from your address; pitch only where aerial data is available, otherwise a labeled footprint or typical-home range. Estimate only, not a field measurement.","url":"https://approvemyroof.com/measure"}
 </script>
 <script>
   /* Wave14 config: Google Solar runs through a SERVER proxy only — the API
@@ -98,27 +98,28 @@
   </nav>
 </header>
 <main id="main-content">
-  <span class="pill">FREE &middot; NO LADDER &middot; NO QUESTIONS</span>
+  <span class="pill">FREE &middot; ESTIMATE ONLY &middot; NO LADDER</span>
   <h1>Free instant roof estimate</h1>
-  <p class="lede">Type your address. Get an estimated roof area and squares — plus pitch where aerial data is available for your home; where it isn&rsquo;t, we show a labeled range at a typical pitch instead of pretending. We don&rsquo;t ask footprint, pitch, or roof type. Built for Middle Tennessee homeowners who want a planning estimate before they talk to a roofer or an adjuster.</p>
+  <p class="lede">Type your address to get an estimated roof area and squares. Pitch is shown only where aerial data is available for your home; for many addresses today it isn&rsquo;t, so the result is a labeled building-footprint range — or a generic <b>typical-home estimate</b> that is not a measurement of your roof — with pitch assumed, not measured. To run the estimate we don&rsquo;t ask footprint, pitch, or roof type. Built for Middle Tennessee homeowners who want a planning estimate before they talk to a roofer or an adjuster.</p>
 
-  <div class="warn"><b>Estimate only — read this first.</b> These numbers are an automated <b>estimate</b>, not a field measurement and not a bid. When aerial data isn&rsquo;t available for an address yet, we show a clearly labeled range instead of pretending. Always verify on site before ordering materials or signing anything. ApproveMyRoof is an educational tool, not an appraiser, public adjuster, or attorney, and makes no guarantee about coverage or payment.</div>
+  <div class="warn"><b>Estimate only — read this first.</b> These numbers are an automated <b>estimate</b>, not a field measurement and not a bid. When aerial data isn&rsquo;t available for an address yet, we show a clearly labeled range instead of pretending. Automated address matching can also pick the wrong building — a neighbor&rsquo;s home, a garage, or only part of your home — so check the matched address shown with your result, and do not use the numbers if it isn&rsquo;t your home. Always verify on site before ordering materials or signing anything. ApproveMyRoof is an educational tool, not an appraiser, public adjuster, or attorney, and makes no guarantee about coverage or payment.</div>
 
   <section class="card" aria-labelledby="form-h">
     <h2 id="form-h">Estimate my roof</h2>
     <form id="measure-form" novalidate>
       <label for="address">Property address <span class="hint">— street, city, state</span></label>
       <input type="text" id="address" autocomplete="street-address" enterkeyhint="go" spellcheck="false" aria-describedby="addr-hint form-err" placeholder="e.g. 123 Main St, Hendersonville, TN 37075" required>
-      <div class="hint" id="addr-hint" style="margin-top:4px">Your address is sent to OpenStreetMap geocoding to locate the home and pull roof data, and your estimate is saved on this device. Nothing is emailed to you. A lead is created only if you submit the follow-up form below with your contact info and consent.</div>
+      <div class="hint" id="addr-hint" style="margin-top:4px">Your address is sent to OpenStreetMap geocoding and building-outline lookup to try to locate your home, and your estimate is saved on this device. Running the estimate does not submit any contact info. The optional follow-up form further down this page is separate: if you fill it in and submit it with your consent, that creates a follow-up request for our Middle Tennessee partner.</div>
       <div id="form-err" class="err" role="alert" style="display:none"></div>
       <button class="btn" type="submit" id="btn-measure">Estimate my roof — free</button>
-      <p class="fine" style="text-align:center;margin:10px 0 0">No account. No card. No questions. Your numbers appear below (usually a few seconds).</p>
+      <p class="fine" style="text-align:center;margin:10px 0 0">No account or card to see your estimate. Your numbers appear below (usually a few seconds). Contact info is asked only in the optional follow-up form below, if you want a free in-person check.</p>
     </form>
   </section>
 
   <section class="card results" id="results" aria-live="polite" aria-labelledby="res-h">
     <h2 id="res-h">Your free estimate <span class="est-tag">ESTIMATE</span></h2>
     <p class="fine" id="res-addr" style="margin:0 0 6px"></p>
+    <p class="warn" id="res-source-banner" style="margin:12px 0;display:none"></p>
     <div class="big-num" id="res-area">—</div>
     <p style="margin:4px 0 0"><b><span id="res-squares">—</span> squares</b> &middot; pitch <span id="res-pitch">—</span><span id="res-facets-count"></span></p>
     <div class="stat-grid">
@@ -139,11 +140,11 @@
     <div class="locked" id="full-report">
       <h3 style="margin-top:0">Want it verified on site? Free in Middle Tennessee.</h3>
       <div class="unlock">
-        <p>A <b>free in-person inspection</b> confirms pitch, squares, and condition — hands-on expertise, no obligation.</p>
+        <p>A <b>free in-person inspection</b> can check pitch, squares, and condition on site — hands-on expertise, no obligation.</p>
         <div class="price-row">
           <a class="btn small" href="../free-review/">Book a free inspection</a>
       <form class="lead-form" data-lead-source="measure" novalidate style="display:grid;gap:10px;margin-top:14px;text-align:left">
-        <p style="margin:0"><b>Tell us how to reach you</b> — our Middle Tennessee partner will follow up. No obligation.</p>
+        <p style="margin:0"><b>Tell us how to reach you</b> — submitting this optional form creates a follow-up request, and our Middle Tennessee partner will follow up. No obligation.</p>
         <label>Your name <input required name="name" autocomplete="name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Phone <input required name="phone" type="tel" autocomplete="tel" inputmode="tel" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Email <input required name="email" type="email" autocomplete="email" inputmode="email" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
@@ -168,14 +169,14 @@
     <h2>How it works</h2>
     <ol class="steps">
       <li><b>Enter your address.</b> That is the only input — no footprint, pitch, or roof-type questions.</li>
-      <li><b>We pull the roof data.</b> Aerial roof geometry where available; otherwise your home&rsquo;s building footprint at a typical Middle Tennessee pitch, shown as an honest range.</li>
-      <li><b>Verify before you spend.</b> This is a planning estimate. A roofer or adjuster verifies on site before ordering or signing.</li>
+      <li><b>We look for roof data.</b> Aerial roof geometry where available; otherwise a building-footprint range at an assumed typical Middle Tennessee pitch — and if neither is available, a generic typical-home estimate, labeled as such. Pitch is measured only in the aerial case.</li>
+      <li><b>Check the building, then verify before you spend.</b> Automated matching can pick a neighboring or wrong building, so confirm the matched address is your home. This is a planning estimate; a roofer or adjuster verifies on site before ordering or signing.</li>
     </ol>
   </section>
 
   <section class="card" id="how">
     <h2>Is this accurate enough to use?</h2>
-    <p style="margin-top:0">For a <b>ballpark</b> — yes. For an <b>order</b> — verify first. Aerial and footprint estimates can be off — sometimes materially — and footprint ranges are rougher because pitch is assumed typical (6/12–7/12), not measured. Every result on this page says ESTIMATE and names its source, so you always know which kind of number you&rsquo;re looking at.</p>
+    <p style="margin-top:0">For a <b>ballpark</b> — yes. For an <b>order</b> — verify first. Aerial and footprint estimates can be off — sometimes materially — and we have not validated any fixed accuracy percentage for this tool, so do not rely on it being within a few percent. Footprint and typical-home ranges are rougher still because pitch is assumed typical (6/12–7/12), not measured, and automated matching can pick the wrong building entirely. Every result on this page says ESTIMATE and names its source, so you always know which kind of number you&rsquo;re looking at.</p>
     <p style="margin-bottom:0">ApproveMyRoof is only a tool to help homeowners understand the insurance process and work through it on their own. It is not an appraiser, attorney, or public adjuster and cannot act as one, makes no guarantee, and recommends hiring a qualified professional. In Middle Tennessee, our partner is a Middle Tennessee roofing professional.</p>
   </section>
 </main>
@@ -219,9 +220,9 @@
     return finish({source:"solar",sourceLabel:"Aerial roof data (Google Solar)",address:addr,
       area:{low:area,mid:area,high:area},
       wastePct:facets.length===0?12:facets.length<=4?10:facets.length<=8?12:15,
-      pitchLabel:wp?"about "+Math.round(wp)+"/12 (area-weighted)":"measured per facet below",
+      pitchLabel:wp?"about "+Math.round(wp)+"/12 (area-weighted aerial estimate)":"estimated per facet below",
       facets:facets,imageryDate:img,imageryQuality:bi.imageryQuality||null,
-      note:"ESTIMATE from aerial imagery"+(img?" dated "+img:"")+". Aerial estimates are often within a few percent on simple roofs — sometimes materially off. Tree cover, additions, or a roof replaced since the imagery date can move it. Confirm on site before ordering or signing."});
+      note:"ESTIMATE from aerial imagery"+(img?" dated "+img:"")+". We have not validated a fixed accuracy percentage for this tool, and aerial estimates can be materially off. The closest matched building may also be a neighboring or wrong building — check the matched address above. Tree cover, additions, or a roof replaced since the imagery date can move it. Confirm on site before ordering or signing."});
   }
   function fromFootprint(foot,addr){
     if(!(foot>200)||foot>20000)return null;
@@ -229,14 +230,14 @@
     return finish({source:"footprint",sourceLabel:"Building footprint (OpenStreetMap)",address:addr,
       area:{low:low,mid:(low+high)/2,high:high},wastePct:12,
       pitchLabel:"typical estimate 6/12\u20137/12 (not measured)",facets:[],
-      note:"ESTIMATE RANGE from your home\u2019s building footprint at a typical Middle Tennessee pitch (6/12\u20137/12). Pitch was not measured, so treat this as a ballpark \u2014 an in-person inspection can verify pitch and squares on site."});
+      note:"ESTIMATE RANGE from a building footprint matched to your address, at an assumed typical Middle Tennessee pitch (6/12\u20137/12) \u2014 pitch was not measured. The matched outline may be a neighboring building, a garage, or only part of your home, so treat this as a ballpark and check the matched address above. An in-person inspection can verify pitch and squares on site."});
   }
   function typical(addr){
     var low=1300*slope(6)*1.05,high=2000*slope(7)*1.05;
-    return finish({source:"typical-range",sourceLabel:"Typical-home range (aerial data not available for this address yet)",address:addr,
+    return finish({source:"typical-range",sourceLabel:"Typical-home estimate \u2014 generic range, NOT your roof (no aerial or footprint data for this address yet)",address:addr,
       area:{low:low,mid:(low+high)/2,high:high},wastePct:12,
       pitchLabel:"typical estimate 6/12\u20137/12 (not measured)",facets:[],
-      note:"We couldn\u2019t pull aerial or footprint data for this address yet, so this is a typical Middle Tennessee home range \u2014 NOT a measurement of your roof. Book the free inspection and we\u2019ll measure the real thing, no charge and no obligation."});
+      note:"TYPICAL-HOME ESTIMATE: we couldn\u2019t pull aerial or footprint data for this address yet, so these numbers are a generic typical Middle Tennessee home range \u2014 NOT a measurement or estimate of your specific roof, and your home may fall outside this range. Book the free inspection and our Middle Tennessee partner can check the real roof on site, no charge and no obligation."});
   }
   function polyAreaSqFt(pts){
     if(pts.length<3)return 0;
@@ -290,8 +291,13 @@
   var last=null;
   function render(r){
     last=r;
-    document.getElementById("res-addr").textContent="Estimate for: "+r.address+(r.matched&&r.matched.toLowerCase().indexOf(r.address.split(",")[0].trim().toLowerCase())<0?" (matched to: "+r.matched+" — if that is not your home, check the address and re-run)":"")+" \u00b7 Source: "+r.sourceLabel+(r.imageryDate?" \u00b7 Imagery "+r.imageryDate:"")+(r.imageryQuality?" ("+r.imageryQuality+")":"");
-    document.getElementById("res-area").textContent=(Math.abs(r.area.high-r.area.low)<1?fmt(r.area.mid):fmt(r.area.low)+"\u2013"+fmt(r.area.high))+" sq ft";
+    document.getElementById("res-addr").textContent="Estimate for: "+r.address+(r.matched?" \u00b7 Matched to: "+r.matched:" \u00b7 No address match found")+" \u00b7 Source: "+r.sourceLabel+(r.imageryDate?" \u00b7 Imagery "+r.imageryDate:"")+(r.imageryQuality?" ("+r.imageryQuality+")":"")+" \u2014 check the matched address is your home: automated matching can pick a neighboring or wrong building, and if it isn\u2019t your home, do not use these numbers.";
+    var banner=document.getElementById("res-source-banner");
+    if(r.source==="typical-range"){banner.textContent="TYPICAL-HOME ESTIMATE \u2014 NOT YOUR ROOF: no aerial or footprint data was available for this address, so the numbers below are a generic range for a typical Middle Tennessee home at an assumed pitch. They are not a measurement of your roof.";banner.style.display="block";}
+    else if(r.source==="footprint"){banner.textContent="FOOTPRINT ESTIMATE: pitch below is assumed (typical 6/12\u20137/12), not measured, and the matched outline may be the wrong building \u2014 verify on site.";banner.style.display="block";}
+    else if(r.source==="solar"){banner.textContent="AERIAL ESTIMATE: pitch and area come from aerial imagery of the closest matched building, which can be the wrong building \u2014 verify on site.";banner.style.display="block";}
+    else{banner.textContent="";banner.style.display="none";}
+    document.getElementById("res-area").textContent=(Math.abs(r.area.high-r.area.low)<1?"~"+fmt(r.area.mid):fmt(r.area.low)+"\u2013"+fmt(r.area.high))+" sq ft (estimate)";
     document.getElementById("res-squares").textContent=rangeTxt(r.squares,1);
     document.getElementById("res-pitch").textContent=r.pitchLabel;
     document.getElementById("res-facets-count").textContent=r.facets.length?" \u00b7 "+r.facets.length+" roof facets":"";
@@ -302,7 +308,7 @@
     var fh="";
     if(r.facets.length){
       fh='<table aria-label="Roof facets"><tr><th scope="col">Facet</th><th scope="col">Pitch</th><th scope="col">Faces</th><th scope="col">Area</th></tr>'+
-        r.facets.map(function(f,i){return "<tr><th scope=\"row\">#"+(i+1)+"</th><td>"+f.pitchPer12.toFixed(1)+"/12</td><td>"+["N","NE","E","SE","S","SW","W","NW"][Math.round(((f.azimuth%360)+360)%360/45)%8]+" ("+Math.round(f.azimuth)+"\u00b0)</td><td>"+fmt(f.area)+" sq ft ("+f.squares.toFixed(1)+" sq)</td></tr>";}).join("")+"</table>";
+        r.facets.map(function(f,i){return "<tr><th scope=\"row\">#"+(i+1)+"</th><td>"+"about "+Math.round(f.pitchPer12)+"/12</td><td>"+["N","NE","E","SE","S","SW","W","NW"][Math.round(((f.azimuth%360)+360)%360/45)%8]+" ("+Math.round(f.azimuth)+"\u00b0)</td><td>"+fmt(f.area)+" sq ft ("+f.squares.toFixed(1)+" sq)</td></tr>";}).join("")+"</table>";
     }
     document.getElementById("res-facets").innerHTML=fh;
     document.getElementById("results").style.display="block";
@@ -318,11 +324,11 @@
     input.removeAttribute("aria-invalid");
     var btn=document.getElementById("btn-measure");btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="Measuring\u2026 (a few seconds)";
     measure(addr).then(render).catch(function(){render(typical(addr));}).then(function(){if(window.amrTrack)window.amrTrack("measure_complete");})
-      .then(function(){btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent="Measure my roof — free";});
+      .then(function(){btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent="Estimate my roof — free";});
   });
   function summaryText(){
     if(!last)return "";
-    return "ApproveMyRoof free roof estimate (ESTIMATE — not a field measurement)\nAddress: "+last.address+
+    return "ApproveMyRoof free roof estimate (ESTIMATE — not a field measurement)"+(last.source==="typical-range"?"\nTYPICAL-HOME ESTIMATE — generic range, NOT a measurement of your roof":"")+"\nCheck the matched building is your home — automated matching can pick a neighboring or wrong building.\nAddress: "+last.address+
       "\nSource: "+last.sourceLabel+"\nRoof area: "+fmt(last.area.low)+"\u2013"+fmt(last.area.high)+" sq ft ("+rangeTxt(last.squares,1)+" squares)"+
       "\nPitch: "+last.pitchLabel+"\nWith waste ("+last.wastePct+"%): "+rangeTxt(last.wasteSquares,1)+" squares, ~"+rangeTxt(last.bundles,0)+" bundles\n"+
       last.note+"\nApproveMyRoof is an educational tool, not an appraiser, adjuster, or attorney.";

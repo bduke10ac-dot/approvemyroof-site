@@ -16,22 +16,31 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://approvemyroof.com/images/og-default.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ApproveMyRoof Roof Claim Calculator","url":"https://approvemyroof.com/calculator.html","applicationCategory":"FinanceApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Free calculator: estimate your first insurance check, depreciation holdback, deductible math, and whether filing a roof claim makes sense. Educational tool only — no guarantee.">
 <style>
   :root{
-    --navy:#0a1f3a; --navy2:#0f2c52; --lime:#b8e62e; --lime2:#9ccc1c;
-    --ink:#12233d; --muted:#5b6b82; --line:#dbe4f0; --bg:#f4f7fb;
-    --card:#fff; --good:#16794c; --warn:#b45309; --bad:#b42318; --radius:16px;
+    /* Site tokens mirrored from app/src/styles.css :root (navy/orange/Barlow) */
+    --navy:oklch(0.244420 0.033071 244.2456); --navy2:oklch(0.30 0.04 244);
+    --navy-ink:oklch(0.961224 0.006697 233.6412);
+    --accent:oklch(0.602366 0.169597 45.4207); --accent-strong:oklch(0.540187 0.152461 45.4255);
+    --accent-soft:oklch(0.962124 0.021279 65.3202);
+    --ink:oklch(0.246357 0.024685 246.4299); --muted:oklch(0.484420 0.026726 242.3288);
+    --line:oklch(0.886770 0.011081 234.8351); --bg:oklch(0.953424 0.004197 236.4980);
+    --card:#fff; --good:oklch(0.513051 0.119156 153.3768); --warn:#b45309; --bad:#b42318; --radius:14px;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  body{margin:0;font-family:"Barlow",ui-sans-serif,system-ui,sans-serif;font-size:17px;overflow-x:hidden;background:var(--bg);color:var(--ink);line-height:1.5}
   a{color:var(--navy2)}
   .wrap{max-width:980px;margin:0 auto;padding:0 18px 56px}
   header{background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:34px 0 30px;margin-bottom:26px}
   header .wrap{padding-bottom:0}
-  .brand{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13px;color:var(--lime)}
+  .brand{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:14px;color:var(--accent)}
+  h1,h2,h3,.price,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
   h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:10px 0 12px}
-  h1 .hl{color:var(--lime)}
+  h1 .hl{color:var(--accent)}
   .sub{font-size:17px;color:#cfe0f5;max-width:680px;margin:0}
   .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .pill{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:13px;color:#eaf2fd}
@@ -44,9 +53,9 @@
   label:first-of-type{margin-top:0}
   .help{font-weight:400;color:var(--muted);font-size:13px}
   input[type=number],input[type=email],select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
-  input:focus,select:focus{outline:3px solid rgba(184,230,46,.55);border-color:var(--lime2)}
+  input:focus,select:focus,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent-strong)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  input[type=range]{width:100%;accent-color:var(--lime2)}
+  input[type=range]{width:100%;accent-color:var(--accent-strong)}
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .seg button{padding:11px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-size:15px;font-weight:650;cursor:pointer;color:var(--ink)}
   .seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -81,22 +90,22 @@
   .verdict.bad{background:#fdecea;border:1.5px solid #f3c0bb}
   .bar{height:14px;border-radius:999px;background:#e8eef7;overflow:hidden;display:flex;margin:14px 0 6px}
   .bar i{display:block;height:100%}
-  .bar .b-first{background:var(--lime2)} .bar .b-hold{background:#4b92db} .bar .b-you{background:#e0653a}
+  .bar .b-first{background:var(--good)} .bar .b-hold{background:#4b92db} .bar .b-you{background:#e0653a}
   .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
   .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-  .legend .l1::before{background:var(--lime2)} .legend .l2::before{background:#4b92db} .legend .l3::before{background:#e0653a}
+  .legend .l1::before{background:var(--good)} .legend .l2::before{background:#4b92db} .legend .l3::before{background:#e0653a}
   section{margin-top:26px}
   .upsells{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   @media(max-width:860px){.upsells{grid-template-columns:1fr 1fr}}
   @media(max-width:460px){.upsells{grid-template-columns:1fr}}
   .up{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column}
-  .up.featured{border-color:var(--lime2);box-shadow:0 8px 28px rgba(156,204,28,.22)}
+  .up.featured{border-color:var(--accent);box-shadow:0 8px 28px rgba(0,0,0,.10)}
   .price{font-size:30px;font-weight:850}
   .price small{font-size:13px;color:var(--muted);font-weight:650}
   .up h3{margin:6px 0 6px;font-size:16px;line-height:1.3}
   .up p{margin:0 0 16px;color:var(--muted);font-size:14px;flex:1}
-  .btn{display:block;text-align:center;background:var(--lime);color:var(--navy);font-weight:800;text-decoration:none;padding:13px 16px;border-radius:11px;border:0;font-size:16px;cursor:pointer;width:100%}
-  .btn:hover{background:var(--lime2)}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;background:var(--accent-strong);color:#fff;font-weight:800;text-decoration:none;padding:13px 16px;border-radius:11px;border:0;font-size:16px;cursor:pointer;width:100%}
+  .btn:hover{background:var(--accent)}
   .btn.navy{background:var(--navy);color:#fff}
   .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
   .cta{background:linear-gradient(150deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--radius);padding:28px}
@@ -114,11 +123,58 @@
   footer{margin-top:34px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13.5px}
   .share{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .share button{padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
-  @media print{header,.upsells,.cta,.capture-card,.share{display:none}body{background:#fff}}
+
+  /* Agent17: tap targets + mobile + site header */
+  input[type=number],input[type=email],input[type=text],input[type=tel],select{min-height:48px;font-size:16px}
+  input[type=range]{min-height:44px;margin:0}
+  .seg button{min-height:48px}
+  .share button{min-height:48px;padding:12px 16px;font-size:16px}
+  summary{min-height:44px;display:flex;align-items:center}
+  .line.supp-row a{min-height:48px;display:flex;align-items:center;justify-content:center}
+  .lead-form label{display:block;margin:0;font-size:15px}
+  .lead-form input:not([type=checkbox]){width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink);margin-top:6px}
+  .lead-form .consent{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-size:14px;font-weight:400}
+  .lead-form input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--accent-strong)}
+  .site-header{position:sticky;top:0;z-index:30;background:var(--navy);color:var(--navy-ink);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .site-header .bar-in{max-width:1152px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:8px;color:var(--navy-ink);text-decoration:none;min-height:44px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+  .logo .my{color:var(--accent)}
+  .site-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  .site-nav a{color:var(--navy-ink);text-decoration:none;font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;padding:8px 10px;border-radius:8px}
+  .site-nav a:hover{text-decoration:underline}
+  .site-nav a.cta-link{background:var(--accent-strong);color:#fff;font-weight:700;padding:8px 14px}
+  .hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .hero-links a{min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:11px;font-weight:700;text-decoration:none}
+  .hero-links .primary{background:var(--accent-strong);color:#fff}
+  .hero-links .secondary{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+  .estimate-tag{display:inline-block;background:var(--accent-soft);color:var(--accent-strong);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .next-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .next-links a{flex:1 1 200px;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:11px;font-weight:700;text-decoration:none;color:var(--navy)}
+  .note a{display:inline-flex;align-items:center;min-height:44px;padding:6px 2px}
+  footer a{min-height:44px;display:inline-flex;align-items:center;padding:6px 4px}
+  @media(max-width:640px){
+    .wrap{padding:0 14px 48px}.card{padding:18px 16px}
+    .row2{grid-template-columns:1fr}
+    .site-nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+    .site-nav a{white-space:nowrap}
+    .big{font-size:36px}.line{flex-wrap:wrap}.line b{white-space:normal;text-align:right}
+    .hero-links a{flex:1 1 100%;justify-content:center}
+    .share button{flex:1 1 100%}
+    header{padding:26px 0 24px}
+  }
+  @media print{.site-header,header,.upsells,.cta,.capture-card,.share{display:none}body{background:#fff}}
 </style>
 <script src="./analytics.js"></script>
 </head>
 <body>
+
+<div class="site-header"><div class="bar-in">
+    <a class="logo" href="./" aria-label="ApproveMyRoof home"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 8 V19 C34 28 27.5 34.5 20 37 C12.5 34.5 6 28 6 19 V8 Z" fill="var(--accent)"/><path d="M11 21 L20 13 L29 21" stroke="var(--navy)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M14 25 L18.5 29.5 L27 21" stroke="var(--navy-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Approve<span class="my">My</span>Roof</span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="./measure/">Free Estimate</a><a href="./pricing">Pricing</a><a href="./sample-report">Sample Report</a><a href="./guides">Guides</a><a href="./about">About</a><a href="./support">Support</a>
+      <a class="cta-link" href="./measure/">Free Measure</a>
+    </nav>
+  </div></div>
 
 <header>
   <div class="wrap">
@@ -129,7 +185,11 @@
       <span class="pill">✓ 60 seconds</span>
       <span class="pill">✓ No sign-up to calculate</span>
       <span class="pill">✓ ACV vs RCV explained</span>
-      <span class="pill">✓ File-or-don't-file verdict</span>
+      <span class="pill">✓ File-or-don't-file estimate</span>
+    </div>
+    <div class="hero-links">
+      <a class="primary" href="./measure/">Free roof measure (estimate) →</a>
+      <a class="secondary" href="./pricing">See pricing →</a>
     </div>
   </div>
 </header>
@@ -200,9 +260,10 @@
 
     <!-- RESULTS -->
     <div class="card" aria-label="Calculator results">
+      <span class="estimate-tag">Estimate only</span>
       <h2>Your estimated first check</h2>
       <p class="hint">Estimate only — your policy, estimate, and carrier decide the real numbers.</p>
-      <div class="big" id="firstCheck">$0</div>
+      <div class="big" id="firstCheck" aria-live="polite">$0</div>
       <div class="bar" aria-hidden="true"><i class="b-first" id="barFirst"></i><i class="b-hold" id="barHold"></i><i class="b-you" id="barYou"></i></div>
       <div class="legend"><span class="l1">First check</span><span class="l2">Holdback (2nd check)</span><span class="l3">Your deductible</span></div>
 
@@ -218,7 +279,7 @@
         <div class="line"><span>Out of your pocket</span><b id="rPocket">—</b></div>
       </div>
 
-      <div class="verdict warn" id="verdict">
+      <div class="verdict warn" id="verdict" aria-live="polite">
         <h3 id="verdictTitle">—</h3>
         <div id="verdictBody">—</div>
       </div>
@@ -237,6 +298,10 @@
         <button type="button" onclick="window.print()">🖨️ Print / save PDF</button>
       </div>
       <p class="note" id="copyNote"></p>
+      <div class="next-links">
+        <a href="./measure/">Get a free roof measure (estimate) →</a>
+        <a href="./pricing">See pricing →</a>
+      </div>
     </div>
   </div>
 
@@ -308,13 +373,13 @@
     
       <form class="lead-form" data-lead-source="calculator" novalidate style="display:grid;gap:10px;margin-top:14px;text-align:left">
         <p style="margin:0"><b>Tell us how to reach you</b> — our Middle Tennessee partner will follow up. No obligation.</p>
-        <label>Your name <input required name="name" autocomplete="name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
-        <label>Phone <input required name="phone" type="tel" autocomplete="tel" inputmode="tel" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
-        <label>Email <input required name="email" type="email" autocomplete="email" inputmode="email" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
-        <label>Property address <input name="property_address" autocomplete="street-address" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
-        <label>Town / city <input name="city" autocomplete="address-level2" placeholder="e.g. Hendersonville" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
-        <label>ZIP <input name="zip" autocomplete="postal-code" inputmode="numeric" placeholder="e.g. 37075" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
-        <label style="font-size:13px"><input required type="checkbox" name="consent"> I agree to be contacted by phone, text, or email about this request. Reply STOP to opt out of texts. Message and data rates may apply.</label>
+        <label>Your name <input required name="name" autocomplete="name"></label>
+        <label>Phone <input required name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+        <label>Email <input required name="email" type="email" autocomplete="email" inputmode="email"></label>
+        <label>Property address <input name="property_address" autocomplete="street-address"></label>
+        <label>Town / city <input name="city" autocomplete="address-level2" placeholder="e.g. Hendersonville"></label>
+        <label>ZIP <input name="zip" autocomplete="postal-code" inputmode="numeric" placeholder="e.g. 37075"></label>
+        <label class="consent"><input required type="checkbox" name="consent"><span> I agree to be contacted by phone, text, or email about this request. Reply STOP to opt out of texts. Message and data rates may apply.</span></label>
         <button class="btn" type="submit">Request my free follow-up</button>
         <p class="lead-msg" role="status" aria-live="polite" style="margin:0"></p>
       </form>
@@ -335,6 +400,7 @@
 
   <footer>
     <p><b>Disclaimer:</b> ApproveMyRoof is only a tool to help homeowners understand the insurance process and use on their own to work through it. It does not guarantee any outcome, coverage, or payment. ApproveMyRoof is not an appraiser, attorney, or public adjuster, and it cannot act as one. We recommend hiring a qualified professional for advice or representation specific to your claim. In Middle Tennessee, our partner is a local Middle Tennessee roofing professional.</p>
+    <p><a href="./">Home</a> · <a href="./measure/">Free roof measure (estimate)</a> · <a href="./pricing">Pricing</a> · <a href="./privacy/">Privacy</a> · <a href="./terms/">Terms</a></p>
     <p>Calculator results are estimates for education only and are not insurance, legal, or financial advice. Verify your deductible, depreciation, and deadlines in your own policy declarations.</p>
   </footer>
 </main>
@@ -414,20 +480,20 @@
       cls = "warn"; title = "Enter your estimate";
       body = "Add a replacement-cost estimate above to see the math.";
     } else if (acv <= ded && total <= 0) {
-      cls = "bad"; title = "⛔ Don't file on these numbers";
-      body = "Your ACV (" + money(acv) + ") is at or below your deductible (" + money(ded) + "), so the first check would be $0 — but the claim would still land on your record. Pay out of pocket or get an inspection to confirm the real damage first.";
+      cls = "bad"; title = "On these numbers, filing may not be worthwhile";
+      body = "Your ACV (" + money(acv) + ") is at or below your deductible (" + money(ded) + "), so the estimated first check would be $0 — but a claim could still land on your record. This is an estimate, not advice: confirm the real damage and your policy terms before deciding.";
     } else if (acv <= ded) {
       cls = "warn"; title = "⚠️ First check $0 — holdback only, if you complete the work";
       body = "Your ACV (" + money(acv) + ") is at or below your deductible (" + money(ded) + "), so the first check would be $0. On a replacement-cost policy, completing the work could still release up to " + money(total) + " in recoverable depreciation (RCV minus deductible) — but you would front the cost and the claim lands on your record either way. Get an inspection and check your policy before deciding.";
     } else if (net < ded * 1.5 || first < 1500) {
-      cls = "warn"; title = "⚠️ Marginal — think hard before filing";
+      cls = "warn"; title = "⚠️ Marginal on these numbers — estimate only";
       body = "The insurer would pay about " + money(net) + " total against your " + money(ded) + " deductible. A claim this small can raise premiums and hurt insurability for years. Compare paying cash, and get a free inspection before deciding.";
     } else if (prior >= 2) {
-      cls = "warn"; title = "⚠️ Numbers work, but claim history is a risk";
+      cls = "warn"; title = "⚠️ Numbers may work, but claim history is a risk";
       body = "About " + money(net) + " from the insurer vs. your " + money(ded) + " deductible — the math favors filing. But with 2+ claims in 5 years, another can trigger non-renewal. Talk to your agent about the risk before filing.";
     } else {
-      cls = "good"; title = "✅ Filing looks worthwhile on these numbers";
-      body = "About " + money(first) + " up front" + (hold > 0 ? " plus " + money(hold) + " holdback after completion" : "") + ", against your " + money(ded) + " deductible. Document everything, photograph before/during/after, and calendar your holdback deadline.";
+      cls = "good"; title = "On these numbers, filing may be worthwhile — confirm first";
+      body = "About " + money(first) + " up front" + (hold > 0 ? " plus " + money(hold) + " holdback after completion" : "") + ", against your " + money(ded) + " deductible. Document everything, photograph before/during/after, and calendar your holdback deadline. Estimate only — confirm with your policy and agent before filing.";
     }
     if (policy === "acv" && rcv > 0 && acv > ded) {
       body += " Note: on an ACV policy the " + money(dep) + " depreciation is never paid back — your out-of-pocket is deductible + depreciation.";

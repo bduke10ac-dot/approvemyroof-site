@@ -10,5 +10,8 @@ Disallow: /dashboard
 Disallow: /admin
 Disallow: /account
 Disallow: /upload
+Disallow: /realtor-roof-report/thanks/
+Disallow: /thank-you
+Disallow: /waitlist-confirm
 
 Sitemap: https://approvemyroof.com/sitemap.xml
