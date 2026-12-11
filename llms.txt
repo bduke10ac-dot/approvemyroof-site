@@ -8,6 +8,7 @@
 - [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
 - [Free roof estimate](https://approvemyroof.com/measure): Address-only estimated roof area/squares; pitch where aerial data is available, otherwise a labeled range (estimate only, not a field measurement).
 - [Guides](https://approvemyroof.com/guides): Plain-English roof claim guides.
+- [Free Storm Damage Checklist + Claim Kit](https://approvemyroof.com/kit/): Free checklist, $9 Adjuster Meeting Cheat Sheet, $47 Homeowner Storm-Claim Kit, $97 Complete Bundle. Educational PDFs only; no outcome guaranteed.
 - [Free review](https://approvemyroof.com/free-review): Free Middle TN roof inspection (formal report paid).
 - [Sample report](https://approvemyroof.com/sample-report): Fictional-data example; formal-report scope, fee, and turnaround confirmed in writing before work; requests typically answered within 1-2 business days.
 - [Roof inspection in Middle Tennessee](https://approvemyroof.com/roof-inspection-middle-tennessee/): Hub for dated, photo-documented roof condition reports ($149 Snapshot / $249 Listing Report / $349 Closing File), ordered online, PDF within 1 business day after visit. Middle Tennessee only; documents visible condition, not a certification or guarantee.
@@ -16,6 +17,11 @@
 - [Roof inspection in Dickson, TN](https://approvemyroof.com/roof-inspection-dickson-tn/)
 - [Roof inspection in Hendersonville, TN](https://approvemyroof.com/roof-inspection-hendersonville-tn/)
 - [Roof inspection in Murfreesboro, TN](https://approvemyroof.com/roof-inspection-murfreesboro-tn/)
+- [Roof inspection in Nashville, TN](https://approvemyroof.com/roof-inspection-nashville-tn/)
+- [Roof inspection in Gallatin, TN](https://approvemyroof.com/roof-inspection-gallatin-tn/)
+- [Roof inspection in Brentwood, TN](https://approvemyroof.com/roof-inspection-brentwood-tn/)
+- [Roof inspection in Lebanon, TN](https://approvemyroof.com/roof-inspection-lebanon-tn/)
+- [Roof inspection in Clarksville, TN](https://approvemyroof.com/roof-inspection-clarksville-tn/)
 - [Realtor roof reports](https://approvemyroof.com/realtor-roof-report/): Pre-listing roof reports for Middle Tennessee agents, $149/$249/$349, ordered online.
 - [Realtor sample report](https://approvemyroof.com/sample-report#realtor-sample): Fictional, watermarked SAMPLE report showing exactly what a Listing Report contains.
 
