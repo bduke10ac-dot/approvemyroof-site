@@ -1,93 +1,56 @@
--- ApproveMyRoof wave19 security 20261211050200 — CHUNK 1 of 6
--- Section: 0 preconditions + 1 storage permissive-OR drop + 2 lead_captures source/policy
--- Source lines 1-86 of app/supabase/migrations/20261211050200_wave19_security.sql (verbatim below)
--- Paste into Supabase SQL editor IN ORDER 1->6. Idempotent: safe to re-run a chunk;
--- do not skip ahead. If a chunk errors, STOP and report the error; do not run later chunks.
--- Prereq: 050100 applied first (sequence 050100 -> 050200 chunks -> 050400).
+-- ApproveMyRoof 050200 CHUNK 1 of 6 — v2 hardened Dec 11 2026
+-- v1 errored in SQL editor: ERROR 42703 column "role" does not exist.
+-- v1 chunk-1 contains zero occurrences of the word role (verified in
+-- source AND in the pushed sql/chunk-1.sql, byte-identical), so the
+-- error cannot come from this file's text: it came from leftover/
+-- selected editor content, a different tab/query, or an object the
+-- DDL touched (existing policy/trigger/event-trigger referencing a
+-- missing role column). v2 isolates every step in its own DO block
+-- with a NOTICE naming the step, and guards column existence, so a
+-- failure names its step. Run chunk-0-preflight.sql first.
+-- Idempotent. Order: preflight -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> verify.
 
--- Wave 19 security (Dec 10, 2026 night review, P0 #6) — REVIEW BEFORE APPLYING.
--- Scope: storage permissive-OR anon CRUD; lead/email capture flood +
--- status/created_at/id spoofing; consents flood/forgery; UTM PII guard.
--- NOT in scope: unknown-admin revoke (s3-verify-revoke-unknown-admin.sql,
--- needs owner confirmation first), customer-code rotation, own-row
--- claims/documents write policies, Stripe env fix.
---
--- Properties:
---   * Idempotent: safe whether or not 20261211040000 (wave18) was applied,
---     and safe to re-run. Wave 19 supersedes wave18's trigger functions
---     (same names) and adds consents + global flood caps + advisory locks.
---   * Fails loudly if lead_captures/email_captures are missing (apply
---     20261211000000 / 20261211010000 / 20261211020000 / 20261211030000
---     first) instead of recording as applied while doing nothing.
---   * New stricter CHECKs are NOT VALID: enforced on new/updated rows,
---     never fail the migration over pre-existing rows. Validate later
---     once the verification queries at the bottom return clean.
---   * Destructive steps are limited to: dropping the storage grant
---     policy, dropping the consents INSERT policy/grants, nulling
---     non-slug utm_* values, and deleting case-variant duplicate
---     email_captures (oldest kept). No table/column drops, no data
---     backfill beyond email lowercasing.
--- Apply via Supabase dashboard SQL editor or `supabase db push`, then run
--- the verification queries at the bottom and the smoke tests in the
--- accompanying report (army-2123/05-security-sql.md).
-
--- =====================================================================
--- 0) Preconditions
--- =====================================================================
-DO $$
-BEGIN
+DO $$ BEGIN
+  RAISE NOTICE 'chunk1 step A: preconditions';
   IF to_regclass('public.lead_captures') IS NULL
      OR to_regclass('public.email_captures') IS NULL THEN
-    RAISE EXCEPTION 'lead_captures/email_captures missing — apply 20261211000000, 20261211010000, 20261211020000, 20261211030000 before wave19';
+    RAISE EXCEPTION 'lead_captures/email_captures missing';
   END IF;
 END $$;
 
--- =====================================================================
--- 1) Storage: kill the permissive-OR grant.
---    20260716212822 created policy "deny anon/auth all"
---    FOR ALL TO anon, authenticated USING (bucket_id <> 'claim-documents').
---    Postgres RLS policies are permissive-OR, so despite the name this
---    GRANTS anon/authenticated full CRUD on every bucket EXCEPT
---    claim-documents — including any bucket created in the future.
---    Drop it only. Do NOT drop/recreate "own claim-documents rw" here:
---    it already exists from 20260716221226, and recreating it would
---    silently re-open direct storage writes if this file were re-run
---    after 20261211050300 replaces it with SELECT-only
---    "own claim-documents read" (army-2153 audit, Issue 3). With only
---    the permissive-OR drop, any apply order / re-run converges.
---    No anon storage policy remains.
---    NOTE: a bucket flagged public=true is still readable via its public
---    URL regardless of RLS — check the bucket query at the bottom; this
---    migration deliberately does not flip bucket visibility blind.
--- =====================================================================
-DO $$
-BEGIN
-  IF to_regclass('storage.objects') IS NULL THEN
-    RAISE NOTICE 'storage.objects missing — skipping storage policy fix (not a Supabase DB?)';
-    RETURN;
+DO $$ BEGIN
+  RAISE NOTICE 'chunk1 step B: drop storage permissive-OR policy';
+  IF to_regclass('storage.objects') IS NOT NULL THEN
+    EXECUTE 'DROP POLICY IF EXISTS "deny anon/auth all" ON storage.objects';
   END IF;
-
-  EXECUTE 'DROP POLICY IF EXISTS "deny anon/auth all" ON storage.objects';
-  -- Intentionally nothing else: the own-folder policy is left as-is
-  -- (20260716221226 rw until 20261211050300 makes it read-only).
 END $$;
 
--- =====================================================================
--- 2) lead_captures: funnel source + insert-only policy (re-asserted).
--- =====================================================================
-ALTER TABLE public.lead_captures
-  DROP CONSTRAINT IF EXISTS lead_captures_source_check;
-ALTER TABLE public.lead_captures
-  ADD CONSTRAINT lead_captures_source_check
-  CHECK (source IN ('free-review','calculator','measure','home','funnel'))
-  NOT VALID;
+DO $$ BEGIN
+  RAISE NOTICE 'chunk1 step C: lead_captures source check';
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public' AND table_name='lead_captures'
+                AND column_name='source') THEN
+    EXECUTE 'ALTER TABLE public.lead_captures DROP CONSTRAINT IF EXISTS lead_captures_source_check';
+    EXECUTE $q$ALTER TABLE public.lead_captures ADD CONSTRAINT lead_captures_source_check
+      CHECK (source IN ('free-review','calculator','measure','home','funnel')) NOT VALID$q$;
+  ELSE
+    RAISE EXCEPTION 'lead_captures.source column missing - run preflight';
+  END IF;
+END $$;
 
-ALTER TABLE public.lead_captures ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Anyone can submit one lead" ON public.lead_captures;
-CREATE POLICY "Anyone can submit one lead" ON public.lead_captures
-  FOR INSERT TO anon, authenticated
-  WITH CHECK (
-    consent_follow_up = true
-    AND source IN ('free-review','calculator','measure','home','funnel')
-  );
-
+DO $$ BEGIN
+  RAISE NOTICE 'chunk1 step D: lead_captures RLS + insert policy';
+  EXECUTE 'ALTER TABLE public.lead_captures ENABLE ROW LEVEL SECURITY';
+  EXECUTE 'DROP POLICY IF EXISTS "Anyone can submit one lead" ON public.lead_captures';
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public' AND table_name='lead_captures'
+                AND column_name='consent_follow_up') THEN
+    EXECUTE $q$CREATE POLICY "Anyone can submit one lead" ON public.lead_captures
+      FOR INSERT TO anon, authenticated
+      WITH CHECK (consent_follow_up = true
+        AND source IN ('free-review','calculator','measure','home','funnel'))$q$;
+  ELSE
+    RAISE EXCEPTION 'lead_captures.consent_follow_up column missing - run preflight';
+  END IF;
+  RAISE NOTICE 'chunk1 DONE';
+END $$;
