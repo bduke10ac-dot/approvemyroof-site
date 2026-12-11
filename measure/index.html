@@ -83,6 +83,7 @@
      data. Empty = graceful fallback (footprint range -> typical range). */
   window.AMR_MEASURE_PROXY = "";
 </script>
+<script src="../analytics.js"></script>
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to measure form</a>
@@ -147,6 +148,8 @@
         <label>Phone <input required name="phone" type="tel" autocomplete="tel" inputmode="tel" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Email <input required name="email" type="email" autocomplete="email" inputmode="email" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Property address <input name="property_address" autocomplete="street-address" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
+        <label>Town / city <input name="city" autocomplete="address-level2" placeholder="e.g. Hendersonville" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
+        <label>ZIP <input name="zip" autocomplete="postal-code" inputmode="numeric" placeholder="e.g. 37075" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label style="font-size:13px"><input required type="checkbox" name="consent"> I agree to be contacted by phone, text, or email about this request. Reply STOP to opt out of texts. Message and data rates may apply.</label>
         <button class="btn" type="submit">Request my free follow-up</button>
         <p class="lead-msg" role="status" aria-live="polite" style="margin:0"></p>
@@ -313,7 +316,7 @@
     if(addr.length<8||!/\d/.test(addr)||!/[a-zA-Z]/.test(addr)){err.textContent="Enter a full property address with house number, street, city and state — e.g. 123 Main St, Hendersonville, TN.";err.style.display="block";input.setAttribute("aria-invalid","true");input.focus();return;}
     input.removeAttribute("aria-invalid");
     var btn=document.getElementById("btn-measure");btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="Measuring\u2026 (a few seconds)";
-    measure(addr).then(render).catch(function(){render(typical(addr));})
+    measure(addr).then(render).catch(function(){render(typical(addr));}).then(function(){if(window.amrTrack)window.amrTrack("measure_complete");})
       .then(function(){btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent="Measure my roof — free";});
   });
   function summaryText(){
@@ -335,19 +338,41 @@
 </script>
 
 <script>
+/* Lead form -> Supabase lead_captures (anon INSERT-only). Sends town/ZIP
+   + session UTM attribution (public/analytics.js). If the insert is
+   rejected, retries once without utm_* (migration 20261211030000 may
+   not be applied yet) so attribution never costs a lead. Success copy
+   only after a 2xx save. */
 (function(){
   var U="https://rygksnckojqeponmewax.supabase.co",K="sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca";
+  function post(body){
+    return fetch(U+"/rest/v1/lead_captures",{method:"POST",
+      headers:{apikey:K,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify(body)});
+  }
   document.querySelectorAll("form.lead-form").forEach(function(f){
     f.addEventListener("submit",function(ev){
       ev.preventDefault();
       var msg=f.querySelector(".lead-msg"),btn=f.querySelector("button[type=submit]");
       var d=new FormData(f);
-      var name=(d.get("name")||"").toString().trim(),phone=(d.get("phone")||"").toString().trim(),email=(d.get("email")||"").toString().trim().toLowerCase();
+      var val=function(k){return (d.get(k)||"").toString().trim();};
+      var name=val("name"),phone=val("phone"),email=val("email").toLowerCase();
       if(name.length<2||phone.length<7||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){msg.textContent="Please add your name, phone, a valid email, and check the consent box.";return;}
       btn.disabled=true;btn.textContent="Sending\u2026";msg.textContent="";
-      fetch(U+"/rest/v1/lead_captures",{method:"POST",headers:{apikey:K,"Content-Type":"application/json",Prefer:"return=minimal"},
-        body:JSON.stringify({name:name,phone:phone,email:email,property_address:(d.get("property_address")||"").toString().trim()||null,source:f.getAttribute("data-lead-source"),consent_follow_up:true})
+      var source=f.getAttribute("data-lead-source");
+      var base={name:name,phone:phone,email:email,
+        property_address:val("property_address")||null,
+        city:val("city").slice(0,80)||null,
+        zip:val("zip").slice(0,16)||null,
+        source:source,consent_follow_up:true};
+      var utm=window.amrUtm?window.amrUtm():{};
+      var withUtm=Object.assign({},base,utm);
+      post(withUtm).then(function(r){
+        if(r.ok)return r;
+        if(Object.keys(utm).length)return post(base);
+        return r;
       }).then(function(r){if(!r.ok)throw new Error(r.status);
+        if(window.amrTrack)window.amrTrack("lead_submit",{source:source});
         msg.textContent="\u2713 Received \u2014 we\u2019ll follow up within one business day.";
         f.querySelectorAll("input,button").forEach(function(el){el.disabled=true;});
       }).catch(function(){btn.disabled=false;btn.textContent="Request my free follow-up";
