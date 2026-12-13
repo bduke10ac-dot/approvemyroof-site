@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Partner CRM — ApproveMyRoof</title>
+<meta name="description" content="Private partner lead and job pipeline. Device-only until secure partner sign-in launches.">
+<style>
+:root{--ink:#12233d;--paper:#f7f4ec;--card:#fff;--line:#ddd6c6;--green:#1d7a4f;--yellow:#ffd400;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:6px 0}h2{font-size:18px;margin:0 0 8px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.yellow{background:var(--yellow);color:#111}.btn.danger{background:var(--red)}
+input,select,textarea{width:100%;min-height:46px;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:3px 0 9px;background:#fff}
+label{font-weight:600;font-size:13px}
+.small{font-size:13px;opacity:.78}.warn{background:var(--yellow);border-radius:12px;padding:12px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{font-size:22px;display:block}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.toolbar input,.toolbar select{width:auto;flex:1;min-width:150px;margin:0}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
+.col{flex:0 0 272px;background:#efe9da;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
+.col h3{margin:2px 0 4px;font-size:15px}.col .sum{font-size:12px;opacity:.75;margin-bottom:8px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;cursor:pointer}
+.job b{font-size:16px}.job .meta{font-size:13px;opacity:.8;margin-top:3px;word-break:break-word}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e7f2ea;color:var(--green)}
+.badge.over{background:#fde8e5;color:var(--red)}.badge.today{background:var(--yellow);color:#111}
+dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 24px);max-height:92vh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(10,20,35,.55)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:#fff}
+</style></head><body><div class="wrap">
+<p class="kicker">ApproveMyRoof · Partner CRM</p>
+<h1>Lead &amp; job pipeline</h1>
+<p class="warn">🔒 Private, device-only: jobs you enter are stored <strong>only in this browser on this device</strong> — nothing is uploaded, synced, or visible to website visitors. Anyone using this device/browser can see them, and clearing browser data deletes them, so export CSV regularly. Secure multi-user partner sign-in is the next step.</p>
+
+<div class="stats" id="stats"></div>
+
+<div class="toolbar">
+<button class="btn yellow" id="addBtn" type="button">+ Add lead / job</button>
+<input id="search" type="search" placeholder="Search name, address, phone, claim #…" aria-label="Search jobs">
+<select id="stageFilter" aria-label="Filter by stage"><option value="">All stages</option></select>
+<select id="dueFilter" aria-label="Filter by follow-up"><option value="">All follow-ups</option><option value="overdue">Overdue only</option><option value="today">Due today</option><option value="week">Due this week</option><option value="none">No follow-up set</option></select>
+<button class="btn alt" id="csvBtn" type="button">⬇ Export CSV</button>
+</div>
+
+<div id="empty" class="empty" hidden>
+<h2>No jobs yet</h2>
+<p>Tap <strong>+ Add lead / job</strong> to start your pipeline. Website leads will flow in automatically once secure partner sign-in launches — until then, enter leads here and export CSV as your backup.</p>
+</div>
+<div class="board" id="board" aria-label="Pipeline board"></div>
+
+<p class="small">Internal partner tool. Educational platform only — not an appraiser, attorney, or public adjuster; no claim outcome is guaranteed. Keep customer information on devices you control.</p>
+<footer><p class="small">© 2026 ApproveMyRoof. All rights reserved. <a href="../">Home</a> · <a href="../claim-photos/">Claim Photo Tool</a> · <a href="../terms/">Terms</a></p></footer>
+</div>
+
+<dialog id="dlg"><form id="form" method="dialog">
+<h2 id="dlgTitle">Add lead / job</h2>
+<input type="hidden" id="f_id">
+<label>Customer name *<input id="f_name" required placeholder="Full name"></label>
+<label>Property address<input id="f_address" placeholder="Street, town, TN"></label>
+<div class="grid2">
+<label>Phone<input id="f_phone" type="tel" placeholder="555-555-5555"></label>
+<label>Email<input id="f_email" type="email" placeholder="name@example.com"></label>
+</div>
+<div class="grid2">
+<label>Stage<select id="f_stage"></select></label>
+<label>Lead source<select id="f_source">
+<option>Website</option><option>Referral</option><option>Door knock</option><option>Storm area</option>
+<option>Realtor partner</option><option>Insurance agent partner</option><option>Social media</option><option>Other</option>
+</select></label>
+</div>
+<div class="grid2">
+<label>Roof age (years)<input id="f_roofAge" type="number" min="0" max="80" placeholder="e.g. 14"></label>
+<label>Estimate / job value ($)<input id="f_estimate" type="number" min="0" step="1" placeholder="e.g. 14500"></label>
+</div>
+<div class="grid2">
+<label>Carrier<input id="f_carrier" placeholder="Carrier name (your records only)"></label>
+<label>Claim #<input id="f_claim" placeholder="Optional"></label>
+</div>
+<label>Next follow-up date<input id="f_followUp" type="date"></label>
+<label>Notes<textarea id="f_notes" rows="4" placeholder="Damage, adjuster visit, supplement items, next step…"></textarea></label>
+<div class="row">
+<button class="btn" id="saveBtn" type="submit">Save job</button>
+<button class="btn alt" id="cancelBtn" type="button">Cancel</button>
+<button class="btn danger" id="deleteBtn" type="button" hidden>Delete</button>
+</div>
+</form></dialog>
+
+<script>
+const STAGES=["New Lead","Contacted","Inspection","Estimate Sent","Claim Filed","Approved","Scheduled","Installed","Collected","Lost"];
+const KEY="amr-crm-v1";
+const $=id=>document.getElementById(id);
+let jobs=[];
+try{jobs=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(jobs))jobs=[];}catch(e){jobs=[];}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(jobs));
+const money=n=>"$"+Math.round(+n||0).toLocaleString("en-US");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function dueState(j){
+  if(!j.followUp||j.stage==="Collected"||j.stage==="Lost")return"";
+  const t=todayStr();
+  if(j.followUp<t)return"overdue"; if(j.followUp===t)return"today";
+  const wk=new Date();wk.setDate(wk.getDate()+7);
+  const wkStr=wk.getFullYear()+"-"+String(wk.getMonth()+1).padStart(2,"0")+"-"+String(wk.getDate()).padStart(2,"0");
+  return j.followUp<=wkStr?"week":"later";
+}
+for(const s of STAGES){
+  $("stageFilter").insertAdjacentHTML("beforeend",`<option>${s}</option>`);
+  $("f_stage").insertAdjacentHTML("beforeend",`<option>${s}</option>`);
+}
+function filtered(){
+  const q=$("search").value.trim().toLowerCase(),sf=$("stageFilter").value,df=$("dueFilter").value;
+  return jobs.filter(j=>{
+    if(sf&&j.stage!==sf)return false;
+    if(df){const d=dueState(j);if(df==="none"?!!j.followUp:d!==df)return false;}
+    if(!q)return true;
+    return [j.name,j.address,j.phone,j.email,j.claim,j.carrier,j.source,j.notes].join(" ").toLowerCase().includes(q);
+  });
+}
+function render(){
+  const open=jobs.filter(j=>j.stage!=="Lost"&&j.stage!=="Collected");
+  const pipeline=open.reduce((a,j)=>a+(+j.estimate||0),0);
+  const collected=jobs.filter(j=>j.stage==="Collected").reduce((a,j)=>a+(+j.estimate||0),0);
+  const overdue=jobs.filter(j=>dueState(j)==="overdue").length;
+  const dueToday=jobs.filter(j=>dueState(j)==="today").length;
+  $("stats").innerHTML=
+    `<div class="stat"><b>${open.length}</b>Open jobs</div>`+
+    `<div class="stat"><b>${money(pipeline)}</b>Pipeline value</div>`+
+    `<div class="stat"><b>${money(collected)}</b>Collected</div>`+
+    `<div class="stat"><b>${overdue}</b>⚠ Overdue follow-ups</div>`+
+    `<div class="stat"><b>${dueToday}</b>Due today</div>`;
+  $("empty").hidden=jobs.length>0;
+  const list=filtered();
+  $("board").innerHTML=STAGES.map(stage=>{
+    const inStage=list.filter(j=>j.stage===stage)
+      .sort((a,b)=>(a.followUp||"9999").localeCompare(b.followUp||"9999"));
+    const sum=inStage.reduce((a,j)=>a+(+j.estimate||0),0);
+    const cards=inStage.map(j=>{
+      const d=dueState(j);
+      const badge=d==="overdue"?`<span class="badge over">⚠ Follow-up overdue ${esc(j.followUp)}</span>`
+        :d==="today"?`<span class="badge today">Follow up today</span>`
+        :j.followUp&&d?`<span class="badge">Follow up ${esc(j.followUp)}</span>`:"";
+      return `<article class="job" data-id="${esc(j.id)}" tabindex="0" role="button" aria-label="Edit ${esc(j.name)}">
+        <b>${esc(j.name)}</b>
+        <div class="meta">${esc(j.address||"")}</div>
+        <div class="meta">${j.estimate?money(j.estimate)+" · ":""}${esc(j.source||"")}${j.claim?" · Claim "+esc(j.claim):""}</div>
+        ${badge?`<div style="margin-top:6px">${badge}</div>`:""}
+      </article>`;
+    }).join("");
+    return `<section class="col"><h3>${stage} (${inStage.length})</h3><div class="sum">${sum?money(sum):""}</div>${cards||'<p class="small">—</p>'}</section>`;
+  }).join("");
+  document.querySelectorAll(".job").forEach(el=>{
+    el.addEventListener("click",()=>openEdit(el.dataset.id));
+    el.addEventListener("keydown",e=>{if(e.key==="Enter")openEdit(el.dataset.id);});
+  });
+}
+function openAdd(){
+  $("form").reset();$("f_id").value="";$("f_stage").value="New Lead";
+  $("dlgTitle").textContent="Add lead / job";$("deleteBtn").hidden=true;
+  $("dlg").showModal();$("f_name").focus();
+}
+function openEdit(id){
+  const j=jobs.find(x=>x.id===id);if(!j)return;
+  $("f_id").value=j.id;$("f_name").value=j.name||"";$("f_address").value=j.address||"";
+  $("f_phone").value=j.phone||"";$("f_email").value=j.email||"";$("f_stage").value=j.stage||"New Lead";
+  $("f_source").value=j.source||"Website";$("f_roofAge").value=j.roofAge||"";
+  $("f_estimate").value=j.estimate||"";$("f_carrier").value=j.carrier||"";
+  $("f_claim").value=j.claim||"";$("f_followUp").value=j.followUp||"";$("f_notes").value=j.notes||"";
+  $("dlgTitle").textContent="Edit job";$("deleteBtn").hidden=false;
+  $("dlg").showModal();
+}
+$("addBtn").addEventListener("click",openAdd);
+$("cancelBtn").addEventListener("click",()=>$("dlg").close());
+$("deleteBtn").addEventListener("click",()=>{
+  const id=$("f_id").value;
+  if(confirm("Delete this job from this device? This cannot be undone.")){
+    jobs=jobs.filter(j=>j.id!==id);save();render();$("dlg").close();
+  }
+});
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const now=new Date().toISOString();
+  const data={name:$("f_name").value.trim(),address:$("f_address").value.trim(),
+    phone:$("f_phone").value.trim(),email:$("f_email").value.trim(),
+    stage:$("f_stage").value,source:$("f_source").value,
+    roofAge:$("f_roofAge").value,estimate:$("f_estimate").value,
+    carrier:$("f_carrier").value.trim(),claim:$("f_claim").value.trim(),
+    followUp:$("f_followUp").value,notes:$("f_notes").value.trim(),updatedAt:now};
+  if(!data.name)return;
+  const id=$("f_id").value;
+  if(id){const j=jobs.find(x=>x.id===id);if(j)Object.assign(j,data);}
+  else jobs.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),createdAt:now,...data});
+  save();render();$("dlg").close();
+});
+["search","stageFilter","dueFilter"].forEach(id=>$(id).addEventListener("input",render));
+$("csvBtn").addEventListener("click",()=>{
+  const cols=["name","address","phone","email","stage","source","roofAge","carrier","claim","estimate","followUp","notes","createdAt","updatedAt"];
+  const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=[cols.join(",")].concat(jobs.map(j=>cols.map(c=>cell(j[c])).join(","))).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="approvemyroof-crm-"+todayStr()+".csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+render();
+</script>
+</body></html>
