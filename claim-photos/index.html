@@ -3,6 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free Claim Photo Tool — ApproveMyRoof</title>
 <meta name="description" content="Free room-by-room claim photo documentation for Middle Tennessee homeowners: date-stamped photos, contents list, checklist, printable claim packet.">
+<link rel="canonical" href="https://approvemyroof.com/claim-photos">
+<meta property="og:title" content="Free Claim Photo Tool — ApproveMyRoof"><meta property="og:description" content="Date-stamped, room-by-room claim photos and a printable packet. Photos stay on your device."><meta property="og:url" content="https://approvemyroof.com/claim-photos"><meta property="og:type" content="website"><meta property="og:image" content="https://approvemyroof.com/images/og-default.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://approvemyroof.com/images/og-default.jpg">
 <style>
 :root{--ink:#12233d;--paper:#f7f4ec;--card:#fff;--line:#ddd6c6;--green:#1d7a4f;--yellow:#ffd400}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
@@ -85,7 +88,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){ale
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function render(){
   $('count').textContent=state.photos.length+' photo(s) saved on this device';
-  $('grid').innerHTML=state.photos.map((p,i)=>`<figure><img src="${p.src}" alt=""><figcaption><strong>${esc(p.room)}</strong> · ${esc(p.stage)}<br>${esc(p.when)}<br>${esc(p.note)}<br><button type="button" onclick="delPhoto(${i})">Remove</button></figcaption></figure>`).join('');
+  $('grid').innerHTML=state.photos.map((p,i)=>`<figure><img src="${p.src}" alt="Claim photo: ${esc(p.room)}, ${esc(p.stage)}"><figcaption><strong>${esc(p.room)}</strong> · ${esc(p.stage)}<br>${esc(p.when)}<br>${esc(p.note)}<br><button type="button" onclick="delPhoto(${i})">Remove</button></figcaption></figure>`).join('');
   $('contents').innerHTML=state.contents.map((c,i)=>`<div><label>Item<input value="${esc(c.item)}" onchange="state.contents[${i}].item=this.value;save();packet()"></label><label>Room<input value="${esc(c.room)}" onchange="state.contents[${i}].room=this.value;save();packet()"></label><label>Age / replacement cost<input value="${esc(c.cost)}" onchange="state.contents[${i}].cost=this.value;save();packet()"></label><button type="button" onclick="state.contents.splice(${i},1);save();render()">Remove item</button></div>`).join('');
   $('checks').innerHTML=CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" ${state.checks[i]?'checked':''} onchange="state.checks[${i}]=this.checked;save();packet()"><span>${c}</span></label>`).join('');
   packet();
@@ -94,7 +97,7 @@ function packet(){
   const m=state.meta;
   $('packet').innerHTML=`<h3>Claim packet</h3><p><strong>Property:</strong> ${esc(m.addr||'—')}<br><strong>Date of loss:</strong> ${esc(m.dol||'—')}<br><strong>Claim #:</strong> ${esc(m.claim||'—')}<br><strong>What happened:</strong> ${esc(m.what||'—')}</p>
   <h3>Evidence log (${state.photos.length} photos)</h3>`+
-  state.photos.map(p=>`<figure style="margin:8px 0"><img src="${p.src}" style="height:auto" alt=""><figcaption>${esc(p.room)} · ${esc(p.stage)} · added ${esc(p.when)} ${esc(p.note)}</figcaption></figure>`).join('')+
+  state.photos.map(p=>`<figure style="margin:8px 0"><img src="${p.src}" style="height:auto" alt="Claim photo: ${esc(p.room)}, ${esc(p.stage)}"><figcaption>${esc(p.room)} · ${esc(p.stage)} · added ${esc(p.when)} ${esc(p.note)}</figcaption></figure>`).join('')+
   `<h3>Contents</h3><ul>${state.contents.map(c=>`<li>${esc(c.item)} — ${esc(c.room)} — ${esc(c.cost)}</li>`).join('')||'<li>None listed</li>'}</ul>
   <h3>Checklist</h3><ul>${CHECKS.map((c,i)=>`<li>${state.checks[i]?'☑':'☐'} ${c}</li>`).join('')}</ul>`;
 }
