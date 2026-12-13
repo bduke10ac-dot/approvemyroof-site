@@ -180,7 +180,7 @@
 
   <section class="card" id="how">
     <h2>Is this accurate enough to use?</h2>
-    <p style="margin-top:0">For a <b>ballpark</b> — yes. For an <b>order</b> — verify first. Aerial and footprint estimates can be off — sometimes materially — and we have not validated any fixed accuracy percentage for this tool, so do not rely on it being within a few percent. Footprint and typical-home ranges are rougher still because pitch is assumed typical (6/12–7/12), not measured, and automated matching can pick the wrong building entirely. Every result on this page says ESTIMATE and names its source, so you always know which kind of number you&rsquo;re looking at.</p>
+    <p style="margin-top:0">For a <b>ballpark</b> — yes. For an <b>order</b> — verify first. Aerial and footprint estimates can be off — sometimes materially — and we have not validated any fixed accuracy percentage for this tool, so do not rely on it being within a few percent. Footprint and typical-home ranges are rougher still because pitch is not measured, and automated matching can pick the wrong building entirely. Every result on this page says ESTIMATE and names its source, so you always know which kind of number you&rsquo;re looking at.</p>
     <p style="margin-bottom:0">ApproveMyRoof is only a tool to help homeowners understand the insurance process and work through it on their own. It is not an appraiser, attorney, or public adjuster and cannot act as one, makes no guarantee, and recommends hiring a qualified professional. In Middle Tennessee, our partner is a Middle Tennessee roofing professional.</p>
   </section>
 </main>
@@ -231,14 +231,16 @@
   }
   function fromFootprint(foot,addr,label){
     if(!(foot>200)||foot>20000)return null;
-    /* x1.133 = 1.03 eave overhang x1.10 calibration (Dec 13 2026: footprint
-       missed porch/garage roof + overhangs vs aerial measurement; calibrated
-       so a 1,768 sq ft footprint yields 22.4-23.2 squares vs 22.8 actual). */
-    var low=foot*slope(6)*1.133,high=foot*slope(7)*1.133;
+    /* Calibrated Dec 13 2026 vs 38 Roofr aerial reports: actual roof area /
+       FEMA footprint ratio ranged ~1.02-1.44 for 33/38 homes (pitch 4/12-14/12,
+       footprint includes/excludes porches+garages unevenly). Old narrow
+       6/12-7/12 x1.133 range contained only 6/38 actuals. Wide honest range:
+       low=foot x1.02, high=foot x1.44, mid=foot x1.23. */
+    var low=foot*1.02,high=foot*1.44;
     return finish({source:"footprint",sourceLabel:label||"Building footprint (OpenStreetMap)",address:addr,
-      area:{low:low,mid:(low+high)/2,high:high},wastePct:12,
-      pitchLabel:"typical estimate 6/12\u20137/12 (not measured)",facets:[],
-      note:"ESTIMATE RANGE from a building footprint matched to your address, at an assumed typical Middle Tennessee pitch (6/12\u20137/12) \u2014 pitch was not measured. The matched outline may be a neighboring building, a garage, or only part of your home, so treat this as a ballpark and check the matched address above. An in-person inspection can verify pitch and squares on site."});
+      area:{low:low,mid:foot*1.23,high:high},wastePct:12,
+      pitchLabel:"not measured \u2014 range covers shallow to steep roofs",facets:[],
+      note:"ESTIMATE RANGE from a building footprint matched to your address. Pitch was not measured, so the range is wide on purpose \u2014 it covers shallow through steep roofs. The matched outline may be a neighboring building, a garage, or only part of your home, so treat this as a ballpark and check the matched address above. An in-person inspection can verify pitch and squares on site."});
   }
   function typical(addr){
     var low=1300*slope(6)*1.05,high=2000*slope(7)*1.05;
@@ -348,7 +350,7 @@
     document.getElementById("res-addr").textContent="Estimate for: "+r.address+(r.matched?" \u00b7 Matched to: "+r.matched:" \u00b7 No address match found")+" \u00b7 Source: "+r.sourceLabel+(r.imageryDate?" \u00b7 Imagery "+r.imageryDate:"")+(r.imageryQuality?" ("+r.imageryQuality+")":"")+" \u2014 check the matched address is your home: automated matching can pick a neighboring or wrong building, and if it isn\u2019t your home, do not use these numbers.";
     var banner=document.getElementById("res-source-banner");
     if(r.source==="typical-range"){banner.textContent="TYPICAL-HOME ESTIMATE \u2014 NOT YOUR ROOF: no aerial or footprint data was available for this address, so the numbers below are a generic range for a typical Middle Tennessee home at an assumed pitch. They are not a measurement of your roof.";banner.style.display="block";}
-    else if(r.source==="footprint"){banner.textContent="FOOTPRINT ESTIMATE: pitch below is assumed (typical 6/12\u20137/12), not measured, and the matched outline may be the wrong building \u2014 verify on site.";banner.style.display="block";}
+    else if(r.source==="footprint"){banner.textContent="FOOTPRINT ESTIMATE: pitch is not measured, so this is a wide calibrated range, and the matched outline may be the wrong building \u2014 verify on site.";banner.style.display="block";}
     else if(r.source==="solar"){banner.textContent="AERIAL ESTIMATE: pitch and area come from aerial imagery of the closest matched building, which can be the wrong building \u2014 verify on site.";banner.style.display="block";}
     else{banner.textContent="";banner.style.display="none";}
     document.getElementById("res-area").textContent=(Math.abs(r.area.high-r.area.low)<1?"~"+fmt(r.area.mid):fmt(r.area.low)+"\u2013"+fmt(r.area.high))+" sq ft (estimate)";
