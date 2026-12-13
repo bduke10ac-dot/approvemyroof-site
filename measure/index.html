@@ -70,6 +70,10 @@
   .ok{color:var(--ok);font-weight:700}
   .err{color:#b3261e;font-weight:700;font-size:14px}
   footer{max-width:680px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--muted)}
+  .pr-step{border:2px solid var(--orange-d);background:#fff7f0;border-radius:12px;padding:16px;margin:16px 0}
+  .pr-step h3{margin-top:0}
+  .pr-step .btn{margin-top:10px}
+  .card.pr-active{border:2px solid var(--orange-d)}
   .steps{margin:0;padding-left:20px}
   .steps li{margin:6px 0}
 </style>
@@ -129,6 +133,18 @@
     <div id="res-facets"></div>
     <p class="warn" id="res-note" style="margin:12px 0"></p>
 
+    <div class="pr-step" id="pr-step">
+      <h3 id="pr-step-h">Step 2 — Cross-check with your county property record</h3>
+      <p id="pr-step-txt" style="margin:6px 0">Your county assessor record is free and public. Open it, search your address, and copy the <b>living area</b> and <b>stories</b> into the cross-check below — you&rsquo;ll get a second squares estimate from your actual tax record to compare against the number above.</p>
+      <p class="fine" id="pr-step-addr" style="margin:6px 0"></p>
+      <a class="btn" id="pr-step-link" target="_blank" rel="noopener" href="https://assessment.cot.tn.gov/TPAD/">Open my property record &#8599;</a>
+      <div class="price-row">
+        <a class="btn ghost small" href="#" id="pr-copy-addr">Copy my address</a>
+        <a class="btn ghost small" href="#property-record" id="pr-goto-inputs">Enter living area &darr;</a>
+      </div>
+      <p class="fine" style="margin:8px 0 0">County sites don&rsquo;t offer a public data feed, so this one tap opens the official record — nothing is scraped, and nothing you type in the cross-check is sent anywhere.</p>
+    </div>
+
     <h3>Save your estimate</h3>
     <p class="fine">Saved on this device only and restored when you come back. Use “Clear saved estimate” to remove it. &ldquo;Email it to yourself&rdquo; opens your own mail app with the numbers filled in — ApproveMyRoof only collects your contact info if you submit the follow-up form below.</p>
     <div class="price-row">
@@ -166,13 +182,13 @@
   </section>
 
   <section class="card" id="property-record">
-    <h2>Cross-check with your property record <span class="est-tag">ESTIMATE</span></h2>
-    <p>County assessor records are public and free. Look up your home&rsquo;s living area, stories, year built, and garage/porch areas, then enter them here for a second squares estimate to compare against the result above. Records can be stale after additions — this is a cross-check, not a measurement. Nothing you type here is sent anywhere.</p>
+    <h2 id="pr-h">Cross-check with your property record <span class="est-tag">ESTIMATE</span></h2>
+    <p id="pr-intro">County assessor records are public and free. Look up your home&rsquo;s living area, stories, year built, and garage/porch areas, then enter them here for a second squares estimate to compare against the result above. Records can be stale after additions — this is a cross-check, not a measurement. Nothing you type here is sent anywhere.</p>
     <p>
-      <a class="btn ghost small" target="_blank" rel="noopener" href="https://assessment.cot.tn.gov/TPAD/">Tennessee TPAD lookup (Sumner, Wilson + most counties) &#8599;</a>
-      <a class="btn ghost small" target="_blank" rel="noopener" href="https://www.padctn.org/real-property/">Davidson County Assessor &#8599;</a>
+      <a class="btn small" id="pr-main-link" target="_blank" rel="noopener" href="https://assessment.cot.tn.gov/TPAD/">Tennessee TPAD lookup (Sumner, Wilson + most counties) &#8599;</a>
+      <a class="btn ghost small" id="pr-alt-link" target="_blank" rel="noopener" href="https://www.padctn.org/real-property/">Davidson County Assessor &#8599;</a>
     </p>
-    <p class="fine">Rutherford, Williamson, and Montgomery run their own systems — TPAD links to each county&rsquo;s official search.</p>
+    <p class="fine" id="pr-county-note">Rutherford, Williamson, and Montgomery run their own systems — TPAD links to each county&rsquo;s official search.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
       <label>Living area sq ft<input id="pr-living" type="number" min="0" step="1" placeholder="e.g. 2000" style="width:100%;min-height:44px;font-size:16px"></label>
       <label>Stories<input id="pr-stories" type="number" min="1" max="4" step="0.5" value="1" style="width:100%;min-height:44px;font-size:16px"></label>
@@ -270,9 +286,45 @@
     if(ctrl)init.signal=ctrl.signal;
     return fetch(url,init).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});
   }
+  /* County auto-detect: Nominatim addressdetails county, else city map.
+     Routes to the official assessor lookup for that county. No scraping —
+     county sites have no public feed; user copies living area/stories. */
+  var CITY_COUNTY={"hendersonville":"Sumner","gallatin":"Sumner","goodlettsville":"Sumner","white house":"Sumner","portland":"Sumner","westmoreland":"Sumner","bethpage":"Sumner","castalian springs":"Sumner","nashville":"Davidson","antioch":"Davidson","madison":"Davidson","old hickory":"Davidson","hermitage":"Davidson","brentwood":"Williamson","franklin":"Williamson","nolensville":"Williamson","thompson's station":"Williamson","thompsons station":"Williamson","spring hill":"Williamson","fairview":"Williamson","college grove":"Williamson","murfreesboro":"Rutherford","smyrna":"Rutherford","la vergne":"Rutherford","eagleville":"Rutherford","lebanon":"Wilson","mt. juliet":"Wilson","mt juliet":"Wilson","mount juliet":"Wilson","watertown":"Wilson","clarksville":"Montgomery","dickson":"Dickson","white bluff":"Dickson","ashland city":"Cheatham","pleasant view":"Cheatham","kingston springs":"Cheatham","springfield":"Robertson","greenbrier":"Robertson","cross plains":"Robertson","columbia":"Maury","lewisburg":"Marshall","shelbyville":"Bedford","cookeville":"Putnam","carthage":"Smith","hartsville":"Trousdale","lafayette":"Macon","waverly":"Humphreys"};
+  function countyFromText(t){
+    t=(" "+(t||"").toLowerCase()+" ").replace(/[^a-z' .]/g," ");
+    for(var c in CITY_COUNTY){if(t.indexOf(" "+c+" ")>-1||t.indexOf(" "+c+",")>-1)return CITY_COUNTY[c];}
+    var m=t.match(/\b(sumner|davidson|williamson|rutherford|wilson|montgomery|dickson|cheatham|robertson|maury|marshall|bedford|putnam|smith|trousdale|macon|humphreys)\s+county\b/);
+    return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):null;
+  }
+  function countyLookup(county){
+    if(county==="Davidson")return{url:"https://www.padctn.org/real-property/",label:"Open my Davidson County property record",note:"Davidson County runs its own assessor search — search by address or owner, then copy living area and stories."};
+    if(county==="Rutherford"||county==="Williamson"||county==="Montgomery")return{url:"https://assessment.cot.tn.gov/TPAD/",label:"Open my "+county+" County property record (via TPAD)",note:county+" County runs its own system — TPAD links to its official search. Search your address, then copy living area and stories."};
+    if(county)return{url:"https://assessment.cot.tn.gov/TPAD/",label:"Open my "+county+" County property record (TPAD)",note:"TPAD is the Tennessee Comptroller's free property-record search for "+county+" County. Search your address, then copy living area and stories."};
+    return{url:"https://assessment.cot.tn.gov/TPAD/",label:"Open my county property record (TPAD)",note:"TPAD covers most Tennessee counties (Davidson has its own search, linked below). Search your address, then copy living area and stories."};
+  }
+  function wirePropertyStep(r){
+    var county=r.county||countyFromText(r.matched)||countyFromText(r.address);
+    r.county=county;
+    var lk=countyLookup(county);
+    document.getElementById("pr-step-h").textContent="Step 2 — Cross-check with your "+(county?county+" County ":"")+"property record";
+    document.getElementById("pr-step-txt").innerHTML=lk.note+" Enter them in the cross-check below for a second squares estimate from your actual tax record, compared against the number above.";
+    document.getElementById("pr-step-addr").textContent="Search this address: "+r.address;
+    var a=document.getElementById("pr-step-link");a.href=lk.url;a.textContent=lk.label+" \u2197";
+    document.getElementById("pr-h").textContent="Cross-check with your "+(county?county+" County ":"")+"property record";
+    var main=document.getElementById("pr-main-link");main.href=lk.url;main.textContent=lk.label+" \u2197";
+    document.getElementById("pr-alt-link").style.display=county==="Davidson"?"none":"block";
+    document.getElementById("pr-county-note").textContent=county?("Detected county: "+county+" County, TN. Wrong county? Use the other lookup link or search TPAD by parcel."):"Rutherford, Williamson, and Montgomery run their own systems — TPAD links to each county\u2019s official search.";
+    document.getElementById("property-record").classList.add("pr-active");
+    window.AMRCounty=county;
+  }
   function geocode(addr){
-    return fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q="+encodeURIComponent(addr),{headers:{Accept:"application/json"}},8000)
-      .then(function(d){return d&&d.length?{lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon),matched:d[0].display_name||""}:null;})
+    return fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=us&q="+encodeURIComponent(addr),{headers:{Accept:"application/json"}},8000)
+      .then(function(d){
+        if(!d||!d.length)return null;
+        var ad=d[0].address||{};
+        var county=(ad.county||"").replace(/\s+County$/i,"")||countyFromText(ad.city||ad.town||ad.village||"")||countyFromText(d[0].display_name);
+        return{lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon),matched:d[0].display_name||"",county:county};
+      })
       .catch(function(){return null;});
   }
   function solar(lat,lng,addr){
@@ -300,10 +352,10 @@
   }
   function measure(addr){
     return geocode(addr).then(function(g){
-      if(!g)return typical(addr);
+      if(!g){var t=typical(addr);t.county=countyFromText(addr);return t;}
       return solar(g.lat,g.lng,addr).then(function(s){
-        if(s){s.matched=g.matched;return s;}
-        return footprint(g.lat,g.lng,addr).then(function(f){var r=f||typical(addr);r.matched=g.matched;return r;});
+        if(s){s.matched=g.matched;s.county=g.county;return s;}
+        return footprint(g.lat,g.lng,addr).then(function(f){var r=f||typical(addr);r.matched=g.matched;r.county=g.county;return r;});
       });
     });
   }
@@ -330,6 +382,7 @@
         r.facets.map(function(f,i){return "<tr><th scope=\"row\">#"+(i+1)+"</th><td>"+"about "+Math.round(f.pitchPer12)+"/12</td><td>"+["N","NE","E","SE","S","SW","W","NW"][Math.round(((f.azimuth%360)+360)%360/45)%8]+" ("+Math.round(f.azimuth)+"\u00b0)</td><td>"+fmt(f.area)+" sq ft ("+f.squares.toFixed(1)+" sq)</td></tr>";}).join("")+"</table>";
     }
     document.getElementById("res-facets").innerHTML=fh;
+    wirePropertyStep(r);
     document.getElementById("results").style.display="block";
     document.getElementById("results").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
     try{localStorage.setItem("amr-measure-last",JSON.stringify(r));}catch(_){}
@@ -359,7 +412,16 @@
   document.getElementById("btn-print").addEventListener("click",function(e){e.preventDefault();if(last)window.print();});
   document.getElementById("btn-clear").addEventListener("click",function(e){e.preventDefault();try{localStorage.removeItem("amr-measure-last");}catch(_){}last=null;document.getElementById("results").style.display="none";document.getElementById("address").value="";document.getElementById("address").focus();});
   try{var saved=JSON.parse(localStorage.getItem("amr-measure-last")||"null");if(saved&&saved.address&&saved.area){document.getElementById("address").value=saved.address;render(saved);}}catch(_){}
-  window.AMRMeasure={parseSolar:parseSolar,fromFootprint:fromFootprint,typical:typical,polyAreaSqFt:polyAreaSqFt};
+  document.getElementById("pr-copy-addr").addEventListener("click",function(e){
+    e.preventDefault();if(!last)return;var el=this;
+    function done(){el.textContent="Copied \u2713 — paste into the county search";setTimeout(function(){el.textContent="Copy my address";},3000);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(last.address).then(done).catch(function(){el.textContent=last.address;});}
+    else{el.textContent=last.address;}
+  });
+  document.getElementById("pr-goto-inputs").addEventListener("click",function(){
+    setTimeout(function(){document.getElementById("pr-living").focus({preventScroll:true});},400);
+  });
+  window.AMRMeasure={parseSolar:parseSolar,fromFootprint:fromFootprint,typical:typical,polyAreaSqFt:polyAreaSqFt,countyFromText:countyFromText,countyLookup:countyLookup};
 })();
 </script>
 
@@ -419,7 +481,13 @@
     var pitch=+document.getElementById("pr-pitch").value||6;
     var foot=living/stories+extra, side=Math.sqrt(foot), plan=(side+2)*(side+2);
     function sq(p){return plan*Math.sqrt(1+Math.pow(p/12,2))/100;}
-    out.innerHTML="<b>Property-record ESTIMATE: about "+sq(pitch).toFixed(1)+" squares</b> (range "+sq(Math.max(pitch-1,1)).toFixed(1)+"\u2013"+sq(pitch+1).toFixed(1)+" at pitch \u00b11, before waste). Compare with your estimate above.";
+    var cmp="";
+    try{var saved=JSON.parse(localStorage.getItem("amr-measure-last")||"null");
+      if(saved&&saved.squares&&saved.squares.mid){
+        var diff=Math.abs(sq(pitch)-saved.squares.mid)/saved.squares.mid*100;
+        cmp=" Your address estimate above was <b>"+saved.squares.low.toFixed(1)+"\u2013"+saved.squares.high.toFixed(1)+" squares</b> — the two "+(diff<=10?"<b>agree within about "+Math.round(diff)+"%</b>, a good sign for a planning number.":"differ by about <b>"+Math.round(diff)+"%</b>, so get the roof measured in person before signing anything.");
+      }}catch(_){}
+    out.innerHTML="<b>Property-record ESTIMATE: about "+sq(pitch).toFixed(1)+" squares</b> (range "+sq(Math.max(pitch-1,1)).toFixed(1)+"\u2013"+sq(pitch+1).toFixed(1)+" at pitch \u00b11, before waste)."+(cmp||" Compare with your estimate above.");
   }
   ids.forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
 })();
