@@ -165,6 +165,24 @@
     </div>
   </section>
 
+  <section class="card" id="property-record">
+    <h2>Cross-check with your property record <span class="est-tag">ESTIMATE</span></h2>
+    <p>County assessor records are public and free. Look up your home&rsquo;s living area, stories, year built, and garage/porch areas, then enter them here for a second squares estimate to compare against the result above. Records can be stale after additions — this is a cross-check, not a measurement. Nothing you type here is sent anywhere.</p>
+    <p>
+      <a class="btn ghost small" target="_blank" rel="noopener" href="https://assessment.cot.tn.gov/TPAD/">Tennessee TPAD lookup (Sumner, Wilson + most counties) &#8599;</a>
+      <a class="btn ghost small" target="_blank" rel="noopener" href="https://www.padctn.org/real-property/">Davidson County Assessor &#8599;</a>
+    </p>
+    <p class="fine">Rutherford, Williamson, and Montgomery run their own systems — TPAD links to each county&rsquo;s official search.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+      <label>Living area sq ft<input id="pr-living" type="number" min="0" step="1" placeholder="e.g. 2000" style="width:100%;min-height:44px;font-size:16px"></label>
+      <label>Stories<input id="pr-stories" type="number" min="1" max="4" step="0.5" value="1" style="width:100%;min-height:44px;font-size:16px"></label>
+      <label>Garage + covered porch sq ft<input id="pr-extra" type="number" min="0" step="1" value="0" style="width:100%;min-height:44px;font-size:16px"></label>
+      <label>Pitch (rise /12, if known)<input id="pr-pitch" type="number" min="2" max="16" step="0.5" value="6" style="width:100%;min-height:44px;font-size:16px"></label>
+    </div>
+    <p id="pr-out" aria-live="polite"><b>Enter living area for a cross-check range.</b></p>
+    <p class="fine">Math: footprint &asymp; living &divide; stories + garage/porch, plus 1 ft overhang each side, &times; pitch factor &divide; 100 = squares. Finished-basement area in the record can inflate this — use above-grade living area. If the two estimates disagree a lot, that&rsquo;s a sign to get the roof measured in person before signing anything.</p>
+  </section>
+
   <section class="card">
     <h2>How it works</h2>
     <ol class="steps">
@@ -387,6 +405,23 @@
         msg.textContent="We couldn\u2019t save that right now \u2014 please try again in a few minutes.";});
     });
   });
+})();
+</script>
+<script>
+(function(){
+  var ids=["pr-living","pr-stories","pr-extra","pr-pitch"];
+  function calc(){
+    var living=+document.getElementById("pr-living").value||0;
+    var out=document.getElementById("pr-out");
+    if(!living){out.innerHTML="<b>Enter living area for a cross-check range.</b>";return;}
+    var stories=Math.max(+document.getElementById("pr-stories").value||1,0.5);
+    var extra=+document.getElementById("pr-extra").value||0;
+    var pitch=+document.getElementById("pr-pitch").value||6;
+    var foot=living/stories+extra, side=Math.sqrt(foot), plan=(side+2)*(side+2);
+    function sq(p){return plan*Math.sqrt(1+Math.pow(p/12,2))/100;}
+    out.innerHTML="<b>Property-record ESTIMATE: about "+sq(pitch).toFixed(1)+" squares</b> (range "+sq(Math.max(pitch-1,1)).toFixed(1)+"\u2013"+sq(pitch+1).toFixed(1)+" at pitch \u00b11, before waste). Compare with your estimate above.";
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
 })();
 </script>
 </body>

@@ -51,6 +51,29 @@ td input{margin:0;min-height:40px}td.num,th.num{text-align:right;white-space:now
 </div>
 </div>
 
+<div class="card noprint"><h2>Property-record cross-check <span class="small">ESTIMATE</span></h2>
+<p class="small">County assessor records are public. Look up living area, stories, year built and garage/porch areas, then enter them here to sanity-check squares before quoting. Records can be stale or wrong after additions — this never replaces measuring.</p>
+<div class="grid2">
+<label>County record lookup<select id="countyLink">
+<option value="https://assessment.cot.tn.gov/TPAD/">Tennessee TPAD — Sumner, Wilson + most TN counties</option>
+<option value="https://www.padctn.org/real-property/">Davidson (Nashville) Assessor</option>
+<option value="https://assessment.cot.tn.gov/TPAD/">Rutherford — via TPAD county link</option>
+<option value="https://assessment.cot.tn.gov/TPAD/">Williamson — via TPAD county link</option>
+<option value="https://assessment.cot.tn.gov/TPAD/">Montgomery — via TPAD county link</option>
+</select></label>
+<label>&nbsp;<a class="btn alt" id="countyOpen" target="_blank" rel="noopener" href="https://assessment.cot.tn.gov/TPAD/">Open free county lookup ↗</a></label>
+<label>Living area sq ft (record)<input id="prLiving" type="number" min="0" step="1" placeholder="e.g. 2000"></label>
+<label>Stories<input id="prStories" type="number" min="1" max="4" step="0.5" value="1"></label>
+<label>Garage + covered porch sq ft<input id="prExtra" type="number" min="0" step="1" value="0"></label>
+<label>Year built (record)<input id="prYear" type="number" min="1800" max="2100" step="1" placeholder="optional"></label>
+<label>Pitch (rise /12)<input id="prPitch" type="number" min="2" max="16" step="0.5" value="6"></label>
+<label>Waste %<input id="prWaste" type="number" min="0" max="30" step="1" value="12"></label>
+</div>
+<div class="totals" id="prOut"><div><span>Enter living area to cross-check</span><b>—</b></div></div>
+<p class="small">Math: footprint ≈ living ÷ stories + garage/porch; +1 ft overhang each side (square-shape approx.); × pitch factor √(1+(pitch/12)²) ÷ 100 = squares. Range shown at pitch ±1. Finished basement / bonus-room living area can inflate this — use above-grade area.</p>
+<div class="row"><button class="btn yellow" id="prApply" type="button">Apply squares to tear-off / shingles / underlayment</button></div>
+<p class="small" id="prMsg"></p></div>
+
 <div class="card"><h2>Line items</h2>
 <div><table>
 <thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price $</th><th class="num">Total</th></tr></thead>
@@ -184,6 +207,36 @@ $("csvBtn").addEventListener("click",()=>{
   a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv"}));
   a.download="approvemyroof-estimate.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
+
+// Property-record cross-check (public assessor data, entered by user; nothing sent anywhere)
+function prCalc(){
+  const living=+$("prLiving").value||0, stories=Math.max(+$("prStories").value||1,0.5),
+    extra=+$("prExtra").value||0, pitch=+$("prPitch").value||6, waste=+$("prWaste").value||0;
+  if(!living) return null;
+  const foot=living/stories+extra, side=Math.sqrt(foot), plan=(side+2)*(side+2);
+  const sq=p=>plan*Math.sqrt(1+(p/12)**2)/100;
+  return {foot,plan,mid:sq(pitch),low:sq(Math.max(pitch-1,1)),high:sq(pitch+1),wasteSq:sq(pitch)*(1+waste/100),pitch,waste,year:$("prYear").value};
+}
+function prRender(){
+  const r=prCalc();
+  $("countyOpen").href=$("countyLink").value;
+  if(!r){$("prOut").innerHTML='<div><span>Enter living area to cross-check</span><b>—</b></div>';return;}
+  $("prOut").innerHTML=
+   `<div><span>Estimated footprint under roof</span><b>${Math.round(r.foot).toLocaleString()} sq ft</b></div>`+
+   `<div class="big"><span>Roof squares ESTIMATE</span><b>${r.mid.toFixed(1)} SQ</b></div>`+
+   `<div><span>Range at ${r.pitch-1}/12–${r.pitch+1}/12 pitch</span><b>${r.low.toFixed(1)}–${r.high.toFixed(1)} SQ</b></div>`+
+   `<div><span>With ${r.waste}% waste (planning)</span><b>${r.wasteSq.toFixed(1)} SQ</b></div>`+
+   (r.year?`<div><span>Year built (record)</span><b>${esc(r.year)}</b></div>`:"");
+}
+["prLiving","prStories","prExtra","prYear","prPitch","prWaste","countyLink"].forEach(id=>$(id).addEventListener("input",prRender));
+$("prApply").addEventListener("click",()=>{
+  const r=prCalc();
+  if(!r){$("prMsg").textContent="Enter living area first.";return;}
+  [0,1,2].forEach(i=>state[i].qty=r.mid.toFixed(1));
+  persist();renderLines();renderTotals();
+  $("prMsg").textContent="✓ Applied "+r.mid.toFixed(1)+" SQ (property-record ESTIMATE) to tear-off, shingles, underlayment. Verify on site.";
+});
+prRender();
 renderLines();renderTotals();fillCrm();
 </script>
 </body></html>
