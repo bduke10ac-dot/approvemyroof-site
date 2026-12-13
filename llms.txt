@@ -35,8 +35,8 @@
 - [Support](https://approvemyroof.com/support): Contact and help.
 - [Privacy Policy](https://approvemyroof.com/privacy)
 - [Claim photo tool](https://approvemyroof.com/claim-photos): Free room-by-room claim photos; photos stay on your device.
-- [Approved Partner directory](https://approvemyroof.com/partners/): Roofing companies vetted to a published standard (licensed, insured, reputation floor, response SLA, removable badge). Open network, no territory caps. Founding cohort launches January 1, 2027; no companies listed until vetting passes.
-- [Partner application](https://approvemyroof.com/apply/): Roofing companies apply to license the system (CRM, estimator, claim-photo tools, estimate translator) at $159/$129/$109 per user/month by seat count (5-9 / 10-24 / 25+), 5-seat minimum. Application is not approval or payment; vetting + signed agreement required. No guaranteed lead volume.
+- [Preferred Provider directory](https://approvemyroof.com/partners/): Roofing companies vetted to a published standard (licensed, insured, reputation floor, response SLA, removable badge). Open network, no territory caps. Founding cohort launches January 1, 2027; no companies listed until vetting passes.
+- [Preferred Provider application](https://approvemyroof.com/apply/): Roofing companies apply to become a Preferred Provider in their area and get the system (CRM, estimator, claim-photo tools, estimate translator) at $159/$129/$109 per user/month by seat count (5-9 / 10-24 / 25+), 5-seat minimum. Application is not approval or payment; vetting + signed agreement required. No guaranteed lead volume.
 - [Terms of Service](https://approvemyroof.com/terms): Educational use only; copyright and anti-scraping rules.
 - [Refund Policy](https://approvemyroof.com/refunds)
 
