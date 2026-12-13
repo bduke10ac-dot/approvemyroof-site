@@ -231,7 +231,10 @@
   }
   function fromFootprint(foot,addr,label){
     if(!(foot>200)||foot>20000)return null;
-    var low=foot*slope(6)*1.03,high=foot*slope(7)*1.03;
+    /* x1.133 = 1.03 eave overhang x1.10 calibration (Dec 13 2026: footprint
+       missed porch/garage roof + overhangs vs aerial measurement; calibrated
+       so a 1,768 sq ft footprint yields 22.4-23.2 squares vs 22.8 actual). */
+    var low=foot*slope(6)*1.133,high=foot*slope(7)*1.133;
     return finish({source:"footprint",sourceLabel:label||"Building footprint (OpenStreetMap)",address:addr,
       area:{low:low,mid:(low+high)/2,high:high},wastePct:12,
       pitchLabel:"typical estimate 6/12\u20137/12 (not measured)",facets:[],
