@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Partner Estimator — ApproveMyRoof</title>
+<meta name="description" content="Internal Xactimate-style scope estimator for sales agents. Estimate only — not Xactimate.">
+<style>
+:root{--ink:#12233d;--paper:#f7f4ec;--card:#fff;--line:#ddd6c6;--green:#1d7a4f;--yellow:#ffd400;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:6px 0}h2{font-size:19px;margin:0 0 10px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}.btn.yellow{background:var(--yellow);color:#111}
+.btn.on{background:#e8590c;color:#fff}
+input,select,textarea{width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:3px 0 8px;background:#fff}
+label{font-weight:600;font-size:13px}.small{font-size:13px;opacity:.78}
+.warn{background:var(--yellow);border-radius:12px;padding:12px;font-weight:600}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:top}
+td input{margin:0;min-height:40px}td.num,th.num{text-align:right;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.totals{font-size:17px}.totals div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.totals .big{font-size:22px;font-weight:800}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check input{width:24px;height:24px;min-height:24px;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media print{.noprint{display:none}body{background:#fff}.card{border:0}}
+</style></head><body><div class="wrap">
+<p class="kicker">ApproveMyRoof · Partner Estimator</p>
+<h1>Scope estimator</h1>
+<p class="warn">ESTIMATE only — an internal Xactimate-style worksheet for sales agents. This is <strong>not Xactimate</strong> and not a carrier estimate. Unit prices are editable starting points; verify against current local pricing, measurements, policy, and the carrier&rsquo;s scope before quoting or supplementing. Stored only on this device.</p>
+
+<div class="card noprint"><h2>Job</h2>
+<div class="grid2">
+<label>Customer / job name<input id="jobName" placeholder="Name or address"></label>
+<label>Attach total to CRM job<select id="crmJob"><option value="">— none —</option></select></label>
+</div>
+<div class="row">
+<button class="btn on" id="plainBtn" type="button">Plain English</button>
+<button class="btn alt" id="rawBtn" type="button">Raw Estimate</button>
+</div>
+</div>
+
+<div class="card"><h2>Line items</h2>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price $</th><th class="num">Total</th></tr></thead>
+<tbody id="lines"></tbody>
+</table></div>
+<p class="small noprint">Edit any quantity or unit price — totals update instantly. Your price list saves on this device.</p>
+</div>
+
+<div class="card"><h2>Totals</h2>
+<div class="grid2 noprint">
+<label>Depreciation %<input id="depPct" type="number" min="0" max="90" step="1" value="15"></label>
+<label>Deductible $<input id="deductible" type="number" min="0" step="1" value="1000"></label>
+<label>Tax %<input id="taxPct" type="number" min="0" max="20" step="0.25" value="0"></label>
+<label>Overhead &amp; profit %<input id="opPct" type="number" min="0" max="50" step="1" value="0"></label>
+</div>
+<div class="totals" id="totals"></div>
+<p class="small">RCV = replacement cost value. ACV = RCV minus depreciation. First check is typically ACV minus deductible; recoverable depreciation is usually released after completion and documentation — verify against the policy.</p>
+<div class="row noprint">
+<button class="btn yellow" id="attachBtn" type="button">Attach RCV total to CRM job</button>
+<button class="btn" onclick="window.print()" type="button">🖨 Print / Save PDF</button>
+<button class="btn alt" id="csvBtn" type="button">⬇ Export CSV</button>
+</div>
+<p class="small" id="attachMsg"></p>
+</div>
+
+<div class="card"><h2>Missing-item supplement checklist</h2>
+<p class="small">Commonly missed scope items — check each against the carrier estimate before accepting it. Only supplement items that are truly needed, documented, and code/policy supported.</p>
+<div id="checks"></div>
+</div>
+
+<p class="small">Internal partner tool. Educational only — not an appraiser, attorney, or public adjuster; no claim outcome is guaranteed. Xactimate is a trademark of its owner; this tool is not affiliated with or endorsed by it.</p>
+<footer><p class="small">© 2026 ApproveMyRoof. All rights reserved. <a href="../">Home</a> · <a href="../crm/">Partner CRM</a> · <a href="../claim-photos/">Claim Photo Tool</a> · <a href="../terms/">Terms</a></p></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>"$"+(Math.round((+n||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Default starting prices (editable, saved per device). ESTIMATE only.
+const ITEMS=[
+ {code:"RFG 300",plain:"Tear off damaged shingles",unit:"SQ",price:62.40},
+ {code:"RFG 240",plain:"Install architectural shingles",unit:"SQ",price:285.10},
+ {code:"RFG FELT",plain:"Synthetic underlayment",unit:"SQ",price:38.50},
+ {code:"RFG IWS",plain:"Ice & water shield (valleys/eaves)",unit:"SQ",price:145.00},
+ {code:"RFG RGE",plain:"Ridge cap shingles",unit:"LF",price:9.85},
+ {code:"RFG DRIP",plain:"Drip edge / gutter apron",unit:"LF",price:4.65},
+ {code:"RFG FLAS",plain:"Step / counter flashing",unit:"LF",price:11.20},
+ {code:"RFG VENT",plain:"Roof vents / pipe boots",unit:"EA",price:85.00},
+ {code:"RFG RDGVENT",plain:"Ridge vent",unit:"LF",price:12.40},
+ {code:"GUT 5K",plain:"Gutters (5K aluminum)",unit:"LF",price:9.75},
+ {code:"GUT DSP",plain:"Downspouts",unit:"LF",price:7.90},
+ {code:"RFG DECK",plain:"Decking replacement (per sheet)",unit:"EA",price:95.00},
+ {code:"RFG STRTR",plain:"Starter strip",unit:"LF",price:2.85},
+ {code:"DMO DUMP",plain:"Dumpster / debris removal",unit:"EA",price:450.00},
+];
+const SUPPLEMENT=["Drip edge","Starter strip","Ice & water shield in valleys","Ridge cap quantity","Step flashing","Counter flashing / chimney flashing","Pipe boots / vents","Ridge vent","Decking allowance","Steep / high roof charge","Two-story charge","Gutter apron","Valley metal","Permit fees","Overhead & profit (if applicable)","Tax on materials","Code-required items","Detach & reset (satellite, solar, etc.)"];
+let mode="plain";
+let saved={};try{saved=JSON.parse(localStorage.getItem("amr-estimator-v1")||"{}");}catch(e){}
+const state=ITEMS.map((it,i)=>({qty:saved.qty?.[i]??"",price:saved.price?.[i]??it.price}));
+for(const k of ["depPct","deductible","taxPct","opPct","jobName"]) if(saved[k]!=null) $(k).value=saved[k];
+function persist(){
+  localStorage.setItem("amr-estimator-v1",JSON.stringify({
+    qty:state.map(s=>s.qty),price:state.map(s=>s.price),
+    depPct:$("depPct").value,deductible:$("deductible").value,
+    taxPct:$("taxPct").value,opPct:$("opPct").value,jobName:$("jobName").value}));
+}
+function renderLines(){
+  $("lines").innerHTML=ITEMS.map((it,i)=>{
+    const total=(+state[i].qty||0)*(+state[i].price||0);
+    const name=mode==="plain"?esc(it.plain):esc(it.code);
+    const sub=mode==="plain"?esc(it.code):esc(it.plain);
+    return `<tr><td><b>${name}</b><div class="small">${sub}</div></td>
+    <td class="num"><input data-q="${i}" type="number" min="0" step="0.1" value="${esc(state[i].qty)}" style="width:84px" aria-label="Quantity ${esc(it.plain)}"></td>
+    <td>${it.unit}</td>
+    <td class="num"><input data-p="${i}" type="number" min="0" step="0.01" value="${esc(state[i].price)}" style="width:96px" aria-label="Unit price ${esc(it.plain)}"></td>
+    <td class="num"><b>${total?money(total):"—"}</b></td></tr>`;
+  }).join("");
+  document.querySelectorAll("[data-q]").forEach(el=>el.addEventListener("input",()=>{state[+el.dataset.q].qty=el.value;persist();renderTotals();updateRow(el);}));
+  document.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("input",()=>{state[+el.dataset.p].price=el.value;persist();renderTotals();updateRow(el);}));
+}
+function updateRow(el){
+  const i=+(el.dataset.q??el.dataset.p);
+  const total=(+state[i].qty||0)*(+state[i].price||0);
+  el.closest("tr").lastElementChild.innerHTML=`<b>${total?money(total):"—"}</b>`;
+}
+function calc(){
+  const sub=state.reduce((a,s)=>a+(+s.qty||0)*(+s.price||0),0);
+  const op=sub*(+$("opPct").value||0)/100;
+  const tax=(sub+op)*(+$("taxPct").value||0)/100;
+  const rcv=sub+op+tax;
+  const dep=rcv*(+$("depPct").value||0)/100;
+  const acv=rcv-dep;
+  const ded=+$("deductible").value||0;
+  return{sub,op,tax,rcv,dep,acv,ded,first:Math.max(acv-ded,0),recoverable:dep};
+}
+function renderTotals(){
+  const c=calc();
+  const rows=[["Subtotal",c.sub]];
+  if(c.op)rows.push(["Overhead & profit",c.op]);
+  if(c.tax)rows.push(["Tax",c.tax]);
+  rows.push(["RCV (replacement cost)",c.rcv,"big"],["Less depreciation",-c.dep],["ACV (actual cash value)",c.acv],["Less deductible",-c.ded],["Estimated first check (ACV − deductible)",c.first,"big"],["Recoverable depreciation (after completion, if policy allows)",c.recoverable]);
+  $("totals").innerHTML=rows.map(([k,v,cls])=>`<div class="${cls||""}"><span>${k}</span><b>${v<0?"−":""}${money(Math.abs(v))}</b></div>`).join("");
+}
+$("checks").innerHTML=SUPPLEMENT.map((s,i)=>`<label class="check"><input type="checkbox" data-c="${i}"> ${esc(s)} — on the carrier scope?</label>`).join("");
+$("plainBtn").addEventListener("click",()=>{mode="plain";$("plainBtn").className="btn on";$("rawBtn").className="btn alt";renderLines();});
+$("rawBtn").addEventListener("click",()=>{mode="raw";$("rawBtn").className="btn on";$("plainBtn").className="btn alt";renderLines();});
+["depPct","deductible","taxPct","opPct","jobName"].forEach(id=>$(id).addEventListener("input",()=>{persist();renderTotals();}));
+// CRM attach (same-device localStorage shared with /crm/)
+function loadCrm(){try{const j=JSON.parse(localStorage.getItem("amr-crm-v1")||"[]");return Array.isArray(j)?j:[];}catch(e){return[];}}
+function fillCrm(){
+  const jobs=loadCrm();
+  $("crmJob").innerHTML='<option value="">— none —</option>'+jobs.map(j=>`<option value="${esc(j.id)}">${esc(j.name)}${j.address?" — "+esc(j.address):""}</option>`).join("");
+  if(!jobs.length)$("attachMsg").textContent="No CRM jobs on this device yet — add one in Partner CRM first, then attach.";
+}
+$("attachBtn").addEventListener("click",()=>{
+  const id=$("crmJob").value;
+  if(!id){$("attachMsg").textContent="Pick a CRM job first (add one in Partner CRM if the list is empty).";return;}
+  const jobs=loadCrm();const j=jobs.find(x=>x.id===id);if(!j)return;
+  const c=calc();
+  j.estimate=Math.round(c.rcv);
+  j.notes=((j.notes||"")+"\nEstimator "+new Date().toLocaleDateString()+": RCV "+money(c.rcv)+", ACV "+money(c.acv)+", deductible "+money(c.ded)+" (ESTIMATE worksheet).").trim();
+  j.updatedAt=new Date().toISOString();
+  localStorage.setItem("amr-crm-v1",JSON.stringify(jobs));
+  $("attachMsg").textContent="✓ Attached "+money(c.rcv)+" RCV to "+j.name+" in Partner CRM (this device).";
+});
+$("csvBtn").addEventListener("click",()=>{
+  const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["code","item","qty","unit","unit_price","total"]];
+  ITEMS.forEach((it,i)=>{if(+state[i].qty)rows.push([it.code,it.plain,state[i].qty,it.unit,state[i].price,((+state[i].qty)*(+state[i].price)).toFixed(2)]);});
+  const c=calc();rows.push(["","RCV","","","",c.rcv.toFixed(2)],["","ACV","","","",c.acv.toFixed(2)],["","Deductible","","","",c.ded.toFixed(2)]);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv"}));
+  a.download="approvemyroof-estimate.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+renderLines();renderTotals();fillCrm();
+</script>
+</body></html>
