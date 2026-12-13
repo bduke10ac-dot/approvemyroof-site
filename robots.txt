@@ -9,6 +9,7 @@ Disallow: /claims
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /crm
+Disallow: /estimator
 Disallow: /account
 Disallow: /upload
 Disallow: /realtor-roof-report/thanks/
