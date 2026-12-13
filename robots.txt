@@ -8,6 +8,7 @@ Disallow: /api/
 Disallow: /claims
 Disallow: /dashboard
 Disallow: /admin
+Disallow: /crm
 Disallow: /account
 Disallow: /upload
 Disallow: /realtor-roof-report/thanks/
