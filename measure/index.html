@@ -109,7 +109,7 @@
     <form id="measure-form" novalidate>
       <label for="address">Property address <span class="hint">— street, city, state</span></label>
       <input type="text" id="address" autocomplete="street-address" enterkeyhint="go" spellcheck="false" aria-describedby="addr-hint form-err" placeholder="e.g. 123 Main St, Hendersonville, TN 37075" required>
-      <div class="hint" id="addr-hint" style="margin-top:4px">Your address is sent to OpenStreetMap geocoding and building-outline lookup to try to locate your home, and your estimate is saved on this device. Running the estimate does not submit any contact info. The optional follow-up form further down this page is separate: if you fill it in and submit it with your consent, that creates a follow-up request for our Middle Tennessee partner.</div>
+      <div class="hint" id="addr-hint" style="margin-top:4px">Your address is sent to OpenStreetMap geocoding and building-outline lookup to try to locate your home, and your estimate is saved on this device. Running the estimate does not submit any contact info. The optional follow-up form further down this page is separate: if you fill it in and submit it with your consent, that creates a follow-up request shared with Preferred Providers serving your area so they can reach out.</div>
       <div id="form-err" class="err" role="alert" style="display:none"></div>
       <button class="btn" type="submit" id="btn-measure">Estimate my roof — free</button>
       <p class="fine" style="text-align:center;margin:10px 0 0">No account or card to see your estimate. Your numbers appear below (usually a few seconds). Contact info is asked only in the optional follow-up form below, if you want a free in-person check.</p>
@@ -144,14 +144,14 @@
         <div class="price-row">
           <a class="btn small" href="../free-review/">Book a free inspection</a>
       <form class="lead-form" data-lead-source="measure" novalidate style="display:grid;gap:10px;margin-top:14px;text-align:left">
-        <p style="margin:0"><b>Tell us how to reach you</b> — submitting this optional form creates a follow-up request, and our Middle Tennessee partner will follow up. No obligation.</p>
+        <p style="margin:0"><b>Tell us how to reach you</b> — submitting this optional form creates a follow-up request, and Preferred Providers serving your area may reach out to follow up. No obligation.</p>
         <label>Your name <input required name="name" autocomplete="name" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Phone <input required name="phone" type="tel" autocomplete="tel" inputmode="tel" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Email <input required name="email" type="email" autocomplete="email" inputmode="email" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Property address <input name="property_address" autocomplete="street-address" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>Town / city <input name="city" autocomplete="address-level2" placeholder="e.g. Hendersonville" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
         <label>ZIP <input name="zip" autocomplete="postal-code" inputmode="numeric" placeholder="e.g. 37075" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px"></label>
-        <label style="font-size:13px"><input required type="checkbox" name="consent"> I agree to be contacted by phone, text, or email about this request. Reply STOP to opt out of texts. Message and data rates may apply.</label>
+        <label style="font-size:13px"><input required type="checkbox" name="consent"> I agree that my contact, property, and request details may be shared with Preferred Providers serving my area, and to be contacted by phone, text, or email about this request. I can opt out anytime. Reply STOP to opt out of texts. Message and data rates may apply.</label>
         <button class="btn" type="submit">Request my free follow-up</button>
         <p class="lead-msg" role="status" aria-live="polite" style="margin:0"></p>
       </form>
