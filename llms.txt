@@ -34,7 +34,8 @@
 - [About](https://approvemyroof.com/about): What ApproveMyRoof is and is not.
 - [Support](https://approvemyroof.com/support): Contact and help.
 - [Privacy Policy](https://approvemyroof.com/privacy)
-- [Terms of Service](https://approvemyroof.com/terms)
+- [Claim photo tool](https://approvemyroof.com/claim-photos): Free room-by-room claim photos; photos stay on your device.
+- [Terms of Service](https://approvemyroof.com/terms): Educational use only; copyright and anti-scraping rules.
 - [Refund Policy](https://approvemyroof.com/refunds)
 
 ## Guides
@@ -50,3 +51,5 @@
 - [Hail Damage Signs on a Roof in Middle Tennessee](https://approvemyroof.com/guides/hail-damage-signs-middle-tennessee/)
 - [Roof Replacement Cost Factors in Middle Tennessee](https://approvemyroof.com/guides/roof-replacement-cost-factors-middle-tennessee/)
 - [Repair or Replace Your Roof in Middle Tennessee?](https://approvemyroof.com/guides/repair-or-replace-roof-middle-tennessee/)
+
+© 2026 ApproveMyRoof. All rights reserved. Site content may not be copied, scraped, republished, or reused commercially without prior written permission. See https://approvemyroof.com/terms
