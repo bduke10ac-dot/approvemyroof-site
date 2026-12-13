@@ -25,6 +25,15 @@ td input{margin:0;min-height:40px}td.num,th.num{text-align:right;white-space:now
 .check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .check input{width:24px;height:24px;min-height:24px;margin:0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:640px){
+ table,thead,tbody,tr,td{display:block;width:100%}
+ thead{display:none}
+ tr{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:#fff}
+ td{border:0;padding:4px 0;text-align:left!important;white-space:normal!important}
+ td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin-bottom:2px}
+ td input{width:100%!important;min-height:44px}
+ .row .btn{flex:1}
+}
 @media print{.noprint{display:none}body{background:#fff}.card{border:0}}
 </style></head><body><div class="wrap">
 <p class="kicker">ApproveMyRoof · Partner Estimator</p>
@@ -37,13 +46,13 @@ td input{margin:0;min-height:40px}td.num,th.num{text-align:right;white-space:now
 <label>Attach total to CRM job<select id="crmJob"><option value="">— none —</option></select></label>
 </div>
 <div class="row">
-<button class="btn on" id="plainBtn" type="button">Plain English</button>
 <button class="btn alt" id="rawBtn" type="button">Raw Estimate</button>
+<button class="btn on" id="plainBtn" type="button">Plain English</button>
 </div>
 </div>
 
 <div class="card"><h2>Line items</h2>
-<div style="overflow-x:auto"><table>
+<div><table>
 <thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price $</th><th class="num">Total</th></tr></thead>
 <tbody id="lines"></tbody>
 </table></div>
@@ -112,11 +121,11 @@ function renderLines(){
     const total=(+state[i].qty||0)*(+state[i].price||0);
     const name=mode==="plain"?esc(it.plain):esc(it.code);
     const sub=mode==="plain"?esc(it.code):esc(it.plain);
-    return `<tr><td><b>${name}</b><div class="small">${sub}</div></td>
-    <td class="num"><input data-q="${i}" type="number" min="0" step="0.1" value="${esc(state[i].qty)}" style="width:84px" aria-label="Quantity ${esc(it.plain)}"></td>
-    <td>${it.unit}</td>
-    <td class="num"><input data-p="${i}" type="number" min="0" step="0.01" value="${esc(state[i].price)}" style="width:96px" aria-label="Unit price ${esc(it.plain)}"></td>
-    <td class="num"><b>${total?money(total):"—"}</b></td></tr>`;
+    return `<tr><td data-label="Item"><b>${name}</b><div class="small">${sub}</div></td>
+    <td class="num" data-label="Qty (${it.unit})"><input data-q="${i}" type="number" min="0" step="0.1" value="${esc(state[i].qty)}" style="width:84px" aria-label="Quantity ${esc(it.plain)}"></td>
+    <td data-label="Unit">${it.unit}</td>
+    <td class="num" data-label="Unit price $"><input data-p="${i}" type="number" min="0" step="0.01" value="${esc(state[i].price)}" style="width:96px" aria-label="Unit price ${esc(it.plain)}"></td>
+    <td class="num" data-label="Total"><b>${total?money(total):"—"}</b></td></tr>`;
   }).join("");
   document.querySelectorAll("[data-q]").forEach(el=>el.addEventListener("input",()=>{state[+el.dataset.q].qty=el.value;persist();renderTotals();updateRow(el);}));
   document.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("input",()=>{state[+el.dataset.p].price=el.value;persist();renderTotals();updateRow(el);}));

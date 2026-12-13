@@ -20,8 +20,8 @@ label{font-weight:600;font-size:13px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .stat b{font-size:22px;display:block}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.toolbar input,.toolbar select{width:auto;flex:1;min-width:150px;margin:0}
-.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start}
-.col{flex:0 0 272px;background:#efe9da;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.col{flex:0 0 min(272px,85vw);scroll-snap-align:start;background:#efe9da;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
 .col h3{margin:2px 0 4px;font-size:15px}.col .sum{font-size:12px;opacity:.75;margin-bottom:8px}
 .job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;cursor:pointer}
 .job b{font-size:16px}.job .meta{font-size:13px;opacity:.8;margin-top:3px;word-break:break-word}
@@ -29,7 +29,8 @@ label{font-weight:600;font-size:13px}
 .badge.over{background:#fde8e5;color:var(--red)}.badge.today{background:var(--yellow);color:#111}
 dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 24px);max-height:92vh;overflow:auto;padding:20px}
 dialog::backdrop{background:rgba(10,20,35,.55)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.grid2{grid-template-columns:1fr}.toolbar{flex-direction:column}.toolbar input,.toolbar select,.toolbar .btn{width:100%;min-width:0;flex:none}}
+.swipehint{font-size:14px;font-weight:700;color:var(--green);margin:8px 0 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:#fff}
 </style></head><body><div class="wrap">
@@ -41,12 +42,13 @@ dialog::backdrop{background:rgba(10,20,35,.55)}
 
 <div class="toolbar">
 <button class="btn yellow" id="addBtn" type="button">+ Add lead / job</button>
-<input id="search" type="search" placeholder="Search name, address, phone, claim #…" aria-label="Search jobs">
+<input id="search" type="search" placeholder="Search jobs…" aria-label="Search jobs">
 <select id="stageFilter" aria-label="Filter by stage"><option value="">All stages</option></select>
 <select id="dueFilter" aria-label="Filter by follow-up"><option value="">All follow-ups</option><option value="overdue">Overdue only</option><option value="today">Due today</option><option value="week">Due this week</option><option value="none">No follow-up set</option></select>
 <button class="btn alt" id="csvBtn" type="button">⬇ Export CSV</button>
 </div>
 
+<p class="swipehint">Pipeline stages → swipe sideways to see all 10 stages, or pick a stage above to jump there.</p>
 <div id="empty" class="empty" hidden>
 <h2>No jobs yet</h2>
 <p>Tap <strong>+ Add lead / job</strong> to start your pipeline. Website leads will flow in automatically once secure partner sign-in launches — until then, enter leads here and export CSV as your backup.</p>
@@ -151,7 +153,7 @@ function render(){
         ${badge?`<div style="margin-top:6px">${badge}</div>`:""}
       </article>`;
     }).join("");
-    return `<section class="col"><h3>${stage} (${inStage.length})</h3><div class="sum">${sum?money(sum):""}</div>${cards||'<p class="small">—</p>'}</section>`;
+    return `<section class="col" id="col-${stage.replace(/\s+/g,"-")}"><h3>${stage} (${inStage.length})</h3><div class="sum">${sum?money(sum):""}</div>${cards||'<p class="small">—</p>'}</section>`;
   }).join("");
   document.querySelectorAll(".job").forEach(el=>{
     el.addEventListener("click",()=>openEdit(el.dataset.id));
@@ -197,6 +199,7 @@ $("form").addEventListener("submit",e=>{
   save();render();$("dlg").close();
 });
 ["search","stageFilter","dueFilter"].forEach(id=>$(id).addEventListener("input",render));
+$("stageFilter").addEventListener("change",()=>{const v=$("stageFilter").value;if(v){const el=document.getElementById("col-"+v.replace(/\s+/g,"-"));if(el)el.scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"});}});
 $("csvBtn").addEventListener("click",()=>{
   const cols=["name","address","phone","email","stage","source","roofAge","carrier","claim","estimate","followUp","notes","createdAt","updatedAt"];
   const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
