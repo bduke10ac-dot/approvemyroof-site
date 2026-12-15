@@ -1,5 +1,5 @@
 {
- "queue_count": 109,
+ "queue_count": 111,
  "needs_decision": 26,
  "escalated": 37,
  "next_decision": "615 Answer Engine marketing agency",
@@ -11,5 +11,16 @@
  "tokens_label": "Unlimited \u2014 owner workspace",
  "owner_unlimited": true,
  "refresh_minutes": 15,
- "updated_at": "2026-12-15T17:19:52.585160+00:00"
+ "ai_memories": 15495,
+ "ai_sources": [
+  "ChatGPT \u00b7 15,495 memories",
+  "Claude \u00b7 drop export",
+  "Gemini \u00b7 drop export",
+  "Grok \u00b7 drop export",
+  "Perplexity \u00b7 drop export",
+  "Meta AI / Muse \u00b7 pull-live",
+  "Local files \u00b7 import-live",
+  "Wyze home \u00b7 bridge-ready"
+ ],
+ "updated_at": "2026-12-15T20:34:27.842968+00:00"
 }
