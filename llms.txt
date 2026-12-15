@@ -5,6 +5,7 @@
 ## Pages
 - [Home](https://approvemyroof.com/): Estimate translator, DIY tools, pricing.
 - [Pricing](https://approvemyroof.com/pricing): Free roof estimate, $9 Adjuster Meeting Cheat Sheet, $9-$97 DIY PDFs, Middle TN realtor/lender reports $149/$249/$349, confirmed in writing before payment; $0/$29/$59/$99 upload-analysis plans in final rollout — not for sale yet.
+- [Winter Freeze Claim-Proof Pack](https://approvemyroof.gumroad.com/l/kdowc): $9 instant-download pack for documenting winter freeze roof damage before a claim. Educational only; no outcome guaranteed.
 - [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
 - [Free roof estimate](https://approvemyroof.com/measure): Address-only estimated roof area/squares; pitch where aerial data is available, otherwise a labeled range (estimate only, not a field measurement).
 - [Guides](https://approvemyroof.com/guides): Plain-English roof claim guides.
