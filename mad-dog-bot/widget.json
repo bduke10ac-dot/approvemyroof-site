@@ -22,10 +22,13 @@
   "Local files \u00b7 import-live",
   "Wyze home \u00b7 bridge-ready"
  ],
- "updated_at": "2026-12-15T20:34:27.842968+00:00",
+ "updated_at": "2026-12-15T21:13:41.376006+00:00",
  "decision_status": {
   "b0af3a8d-13d9-4780-922f-b9c3da5996f2": "test received in Muse queue (201) \u2014 pipeline live",
-  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
+  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m",
+  "01b4d194-1624-4b22-bbab-4474b74bcd29": "approved \u2014 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval",
+  "b5e53877-233a-4284-a874-53b4c3fdcef5": "approved \u2014 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval (duplicate tap, same decision)",
+  "last_pickup_at": "2026-12-15T21:13:41.376006+00:00"
  },
  "app_version": "1.6"
 }
