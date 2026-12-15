@@ -109,4 +109,4 @@ if(/photo/i.test(q))a='Tap Photos, take wide shots plus close-ups of damage, and
 if(/deductible/i.test(q))a='Your deductible is what you pay first. Find it on your policy declarations page before filing.';
 chatlog.innerHTML+='<div>🐾 '+a+'</div>'}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script><script>let deferredInstall;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.createElement('button');b.textContent='📱 Install ApproveMyRoof app';b.style.cssText='position:fixed;left:16px;right:16px;bottom:84px;z-index:99;background:#e86a17;color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800';b.onclick=async()=>{b.remove();deferredInstall.prompt()};document.body.appendChild(b)});</script></body></html>

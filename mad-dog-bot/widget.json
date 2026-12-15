@@ -1,0 +1,15 @@
+{
+ "queue_count": 109,
+ "needs_decision": 26,
+ "escalated": 37,
+ "next_decision": "615 Answer Engine marketing agency",
+ "top_queue": [
+  "Nudge: Mini-PC Black Friday price check",
+  "Nudge: Home internet service deal \u2014 1 Gig or better",
+  "Nudge: Private pilot license"
+ ],
+ "tokens_label": "Unlimited \u2014 owner workspace",
+ "owner_unlimited": true,
+ "refresh_minutes": 15,
+ "updated_at": "2026-12-15T17:19:52.585160+00:00"
+}
