@@ -73,41 +73,39 @@ button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;backg
 </div>
 
 <h2 style="text-align:center">Join the waitlist</h2>
-<p class="demo">Waitlist capture wiring is pending — entries currently save on this device only, so please check back soon to claim your spot.</p>
 <form id="waitlist">
 <label for="name">Name</label><input id="name" required autocomplete="name">
 <label for="email">Email</label><input id="email" type="email" required autocomplete="email">
+<label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="tel" placeholder="For launch updates only">
 <label for="team">Team size</label>
 <select id="team"><option>Just me</option><option>2–5</option><option>6–20</option><option>21+</option></select>
 <label for="use">What would Mad Dog chase for you?</label>
 <input id="use" placeholder="Estimates, leads, invoices…">
+<label style="font-weight:400"><input id="consent" type="checkbox" required style="width:auto"> OK to contact me about Mad Dog Bot launch.</label>
 <button type="submit">Save my spot — free</button>
 <p id="msg" role="status"></p>
 </form>
 <p class="note" style="text-align:center">No spam. No card. Free tier stays free.</p>
 </main>
 <script>
-// Launch wiring (needs owner approval before publish): POST to Supabase
-// lead_captures REST endpoint with anon key + RLS insert-only policy,
-// same pattern as ApproveMyRoof /start/. Until then: local demo mode.
-const SUPABASE_URL=""; const SUPABASE_ANON_KEY="";
+const SUPABASE_URL="https://rygksnckojqeponmewax.supabase.co";
+const SUPABASE_KEY="sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca";
 document.getElementById('waitlist').addEventListener('submit',async e=>{
  e.preventDefault();
- const entry={name:name.value.trim(),email:email.value.trim(),team:team.value,
-   use_case:document.getElementById('use').value.trim(),source:'mad-dog-bot-waitlist',
-   created_at:new Date().toISOString()};
  const msg=document.getElementById('msg');
- if(SUPABASE_URL&&SUPABASE_ANON_KEY){
-   const r=await fetch(SUPABASE_URL+'/rest/v1/lead_captures',{method:'POST',
-     headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,
-     Authorization:'Bearer '+SUPABASE_ANON_KEY,Prefer:'return=minimal'},
-     body:JSON.stringify(entry)});
-   msg.textContent=r.ok?'🐾 You are on the list.':'Something broke — try again.';
- }else{
-   const list=JSON.parse(localStorage.getItem('mdb-waitlist')||'[]');
-   list.push(entry);localStorage.setItem('mdb-waitlist',JSON.stringify(list));
-   msg.textContent='🐾 Saved on this device only — waitlist wiring pending. Spot #'+list.length;
- }
- e.target.reset();
+ const entry={name:document.getElementById('name').value.trim().slice(0,120),
+  phone:document.getElementById('phone').value.trim().slice(0,32),
+  email:document.getElementById('email').value.trim().toLowerCase().slice(0,254),
+  note:('MAD DOG BOT WAITLIST. Team: '+document.getElementById('team').value+'. Use: '+document.getElementById('use').value.trim()).slice(0,1000),
+  source:'funnel',consent_follow_up:document.getElementById('consent').checked};
+ if(!entry.consent_follow_up){msg.textContent='Please check the OK-to-contact box.';return;}
+ msg.textContent='Saving…';
+ try{
+  const r=await fetch(SUPABASE_URL+'/rest/v1/lead_captures',{method:'POST',
+   headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Prefer:'return=minimal'},
+   body:JSON.stringify(entry)});
+  if(r.ok){msg.textContent='🐾 You are on the list. We will follow up at launch.';e.target.reset();}
+  else{msg.textContent='Something broke — your spot was NOT saved. Try again.';}
+ }catch(_){msg.textContent='Network error — your spot was NOT saved. Try again.';}
 });
 </script></body></html>
