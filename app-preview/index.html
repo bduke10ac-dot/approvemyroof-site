@@ -86,7 +86,13 @@ nav button.active{color:var(--accent-strong);box-shadow:inset 0 3px 0 var(--acce
 <button class="btn full" onclick="ask()">Ask Maddie</button>
 <a class="btn navy full" href="../start/">Start here form</a></div></main></section>
 
-<main><p class="note">Preview stub: push alerts are not live yet. Everything else above you can tap and test.</p></main>
+<main><div class="card" id="pushCard"><div class="tag">Stay in the loop</div><h3>🔔 Roof alerts from Maddie</h3><p>Claim checklist reminders, storm heads-ups, and helpful packs. You choose — no spam, turn off anytime.</p>
+<label class="check"><input type="checkbox" id="pushChecklist" checked><span>Claim checklist reminders</span></label>
+<label class="check"><input type="checkbox" id="pushStorm" checked><span>Storm alerts</span></label>
+<label class="check"><input type="checkbox" id="pushOffers"><span>Helpful packs &amp; offers</span></label>
+<button class="btn full" onclick="enablePush()">Enable alerts</button>
+<button class="btn navy full" onclick="testPush()">Send me a test alert</button>
+<p id="pushStatus" aria-live="polite"></p></div></main>
 <nav>
 <button class="active" data-t="home" onclick="showTab('home')">🏠<br>Home</button>
 <button data-t="measure" onclick="showTab('measure')">📐<br>Measure</button>
@@ -109,4 +115,40 @@ if(/photo/i.test(q))a='Tap Photos, take wide shots plus close-ups of damage, and
 if(/deductible/i.test(q))a='Your deductible is what you pay first. Find it on your policy declarations page before filing.';
 chatlog.innerHTML+='<div>🐾 '+a+'</div>'}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script><script>let deferredInstall;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.createElement('button');b.textContent='📱 Install ApproveMyRoof app';b.style.cssText='position:fixed;left:16px;right:16px;bottom:84px;z-index:99;background:#e86a17;color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800';b.onclick=async()=>{b.remove();deferredInstall.prompt()};document.body.appendChild(b)});</script><a href="https://bduke10ac-dot.github.io/approvemyroof-site/download/approvemyroof/" style="display:block;margin:16px;padding:14px;text-align:center;background:#0b2340;color:#fff;border-radius:14px;font-weight:800;text-decoration:none">📱 Download Android APK 1.0</a></body></html>
+</script><script>let deferredInstall;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.createElement('button');b.textContent='📱 Install ApproveMyRoof app';b.style.cssText='position:fixed;left:16px;right:16px;bottom:84px;z-index:99;background:#e86a17;color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800';b.onclick=async()=>{b.remove();deferredInstall.prompt()};document.body.appendChild(b)});</script><a href="https://bduke10ac-dot.github.io/approvemyroof-site/download/approvemyroof/" style="display:block;margin:16px;padding:14px;text-align:center;background:#0b2340;color:#fff;border-radius:14px;font-weight:800;text-decoration:none">📱 Download Android APK 1.1</a>
+<script>
+var VAPID_PUBLIC_KEY="BEigWIACa-ygoB9B1ntreBNfy3kQfgB3yw0XBOSCYkQ-PPliJNmaHdLCCEeUl1MlaSMuff-oSs5kOqNmW0UDm_Y";
+var PUSH_CAMPAIGNS={
+ checklist:{channel:"claim_checklist",title:"Maddie: next claim step",body:"Photos taken? Storm date written down? Open your checklist — one step at a time.",tab:"checklist",delayMinutes:1440},
+ storm:{channel:"storm_alerts",title:"Storm heads-up from Maddie",body:"Check the forecast, secure loose items, and keep claim photos handy.",tab:"photos",delayMinutes:10080},
+ offers:{channel:"pack_offers",title:"A helpful pack from Maddie",body:"Denied or low offer? The claim packs walk you through it in plain English.",tab:"maddie",delayMinutes:4320}};
+function pushSay(t){var e=document.getElementById("pushStatus");if(e)e.textContent=t}
+function pushPrefs(){return{checklist:pushChecklist.checked,storm:pushStorm.checked,offers:pushOffers.checked}}
+function schedulePush(){var p=pushPrefs();localStorage.setItem("amr-push-prefs",JSON.stringify(p));
+ Object.keys(PUSH_CAMPAIGNS).forEach(function(k){var c=PUSH_CAMPAIGNS[k];
+  if(window.AndroidPush){p[k]?AndroidPush.schedule(k,c.channel,c.title,c.body,c.tab,c.delayMinutes):AndroidPush.cancel(k)}})}
+function urlB64(s){var pad="=".repeat((4-s.length%4)%4);var b=(s+pad).replace(/-/g,"+").replace(/_/g,"/");
+ var raw=atob(b),out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+async function enablePush(){
+ if(window.AndroidPush){AndroidPush.requestPermission();schedulePush();
+  pushSay("Alerts on \u2713 Maddie will only nudge when it helps.");return}
+ if(!("Notification" in window)||!("serviceWorker" in navigator)){pushSay("This browser does not support alerts. Add the app to your home screen and try again.");return}
+ var perm=await Notification.requestPermission();
+ if(perm!=="granted"){pushSay("Alerts are off. You can turn them on in your browser settings anytime.");return}
+ schedulePush();
+ try{var reg=await navigator.serviceWorker.ready;
+  if("PushManager" in window){var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(VAPID_PUBLIC_KEY)});
+   localStorage.setItem("amr-push-sub",JSON.stringify(sub));
+   if(window.AMR_SUPABASE_ANON)fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures",{method:"POST",headers:{"Content-Type":"application/json",apikey:window.AMR_SUPABASE_ANON||"",Authorization:"Bearer "+(window.AMR_SUPABASE_ANON||"")},body:JSON.stringify({source:"funnel",name:"Push subscriber",phone:"push",consent:true,note:"PUSH SUBSCRIPTION "+JSON.stringify(sub)+" prefs "+JSON.stringify(pushPrefs())})}).catch(function(){});
+  }}catch(e){}
+ pushSay("Alerts on \u2713 Maddie will only nudge when it helps.")}
+async function testPush(){
+ if(window.AndroidPush){if(AndroidPush.status()!=="granted"){AndroidPush.requestPermission();pushSay("Tap Allow, then test again.");return}AndroidPush.test();pushSay("Test sent \u2014 check your notifications.");return}
+ if(!("Notification" in window)){pushSay("Alerts are not supported here.");return}
+ if(Notification.permission!=="granted"){await enablePush();if(Notification.permission!=="granted")return}
+ var reg=await navigator.serviceWorker.ready;
+ reg.showNotification("Maddie here \uD83D\uDC3E",{body:"Alerts work. One simple step at a time \u2014 no spam, ever.",icon:"../favicon.ico",data:{tab:"checklist"}});
+ pushSay("Test sent \u2014 check your notifications.")}
+(function(){try{var p=JSON.parse(localStorage.getItem("amr-push-prefs")||"null");
+ if(p){pushChecklist.checked=!!p.checklist;pushStorm.checked=!!p.storm;pushOffers.checked=!!p.offers}}catch(e){}})();
+</script></body></html>
