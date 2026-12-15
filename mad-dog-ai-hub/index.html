@@ -116,6 +116,12 @@ document.getElementById("sendAll").onclick=async()=>{const msg=document.getEleme
  try{await navigator.clipboard.writeText(pack)}catch(e){}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pack],{type:"text/markdown"}));a.download="mad-dog-pack-for-muse.md";a.click();
  msg.textContent="🐾 Done! Copied + downloaded — paste it to your Muse.";};
+// Arriving from the Mad Dog Bot app: ?q=words searches, ?pull=words makes the pack.
+(function(){const p=new URLSearchParams(location.search);const q=p.get("q")||p.get("pull");
+ if(!q)return;const box=document.getElementById("q");if(box)box.value=q;
+ const btn=document.getElementById(p.get("pull")?"pullBtn":"searchBtn");
+ if(btn)btn.click();})();
+
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
