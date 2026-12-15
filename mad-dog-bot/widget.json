@@ -22,5 +22,10 @@
   "Local files \u00b7 import-live",
   "Wyze home \u00b7 bridge-ready"
  ],
- "updated_at": "2026-12-15T20:34:27.842968+00:00"
+ "updated_at": "2026-12-15T20:34:27.842968+00:00",
+ "decision_status": {
+  "b0af3a8d-13d9-4780-922f-b9c3da5996f2": "test received in Muse queue (201) \u2014 pipeline live",
+  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
+ },
+ "app_version": "1.6"
 }
