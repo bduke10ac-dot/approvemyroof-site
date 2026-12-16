@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orivaz — Scores & AI (cluster 03, owned rebuild)</title>
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1c2430;--muted:#667085;--brand:#0f6b4f;--line:#e4e0d6}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+nav{position:sticky;top:0;background:#10231c;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+nav b{margin-right:8px}nav a{color:#cfe8dc;text-decoration:none;font-size:13px;padding:4px 8px;border-radius:99px}
+nav a.on{background:var(--brand);color:#fff}
+main{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+.sample{background:#fff4d6;border:1px solid #e8cf8a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.grid2,.grid3{display:grid;gap:12px}.grid2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.heroScore{background:linear-gradient(135deg,#0f6b4f,#123f5e);color:#fff;border-radius:16px;padding:22px;text-align:center;min-width:180px}
+.heroScore b{font-size:56px;display:block}
+.ring{width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:conic-gradient(var(--brand) calc(var(--p)*1%),#e9e5da 0);position:relative}
+.ring:before{content:"";position:absolute;inset:12px;background:#fff;border-radius:50%}
+.ring b{font-size:38px;position:relative}.ring span{position:relative;color:var(--muted);font-size:12px}
+.bar{height:8px;background:#eee9dd;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--brand)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.muted{color:var(--muted)}.big{font-size:28px;font-weight:700}
+.badge{background:#e7f2ec;color:var(--brand);border-radius:99px;padding:2px 9px;font-size:12px}
+.mini{border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}
+button{background:var(--brand);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;margin:4px 2px}
+button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.chips button{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.chips button.on{background:var(--brand);color:#fff}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin:4px 0 10px}
+label{display:block;font-size:13px;color:var(--muted)}
+.stub{font-size:12px;color:#8a6d1a;background:#fff8e1;border-radius:8px;padding:6px 9px}
+.mapPlaceholder{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:repeating-linear-gradient(45deg,#eef3ee,#eef3ee 18px,#e3ece3 18px,#e3ece3 36px)}
+.pagehead a{color:var(--muted);font-size:13px;text-decoration:none}
+</style></head><body>
+<nav id="nav"><b>Orivaz · Scores &amp; AI</b></nav>
+<main><div class="sample">Sample data only — fictional property. Owned deterministic logic; “AI” surfaces are labeled local stubs, no model or gateway is called.</div>
+<div id="app"></div></main>
+<script src="logic.js"></script><script src="views.js"></script>
+<script>
+const names=Object.keys(OrivazScoreViews.VIEWS);
+nav.innerHTML+=names.map(n=>`<a href="#/${n}" data-n="${n}">${n} <small>${OrivazScoreViews.ROUTES[n]}</small></a>`).join("");
+function route(){const n=(location.hash.replace("#/","")||"HomeConfidenceScore");
+  const name=names.includes(n)?n:"HomeConfidenceScore";
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.n===name));
+  app.innerHTML=OrivazScoreViews.renderPage(name);window.scrollTo(0,0);}
+addEventListener("hashchange",route);route();
+</script></body></html>

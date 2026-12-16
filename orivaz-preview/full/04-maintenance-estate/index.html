@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orivaz Cluster 04 — Maintenance & Estate (Sample Preview)</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#16202a}
+header.top{background:#123a5c;color:#fff;padding:14px 18px}nav.pages{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px}
+nav.pages button{padding:8px 12px;border-radius:999px;border:1px solid #b9c6d2;background:#fff;cursor:pointer;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:8px 18px 40px}.card{background:#fff;border:1px solid #dde4ea;border-radius:14px;padding:16px;margin:14px 0}
+.sample-banner{background:#fff3cd;border:1px solid #e6c65c;padding:10px 14px;border-radius:10px;font-weight:600}
+.badge{background:#e8f0f7;border-radius:999px;padding:2px 9px;font-size:13px}
+.field{display:block;margin:10px 0}.field input{display:block;width:100%;padding:10px;margin-top:4px;border:1px solid #b9c6d2;border-radius:8px;font-size:16px}
+button{padding:9px 14px;border-radius:9px;border:1px solid #123a5c;background:#123a5c;color:#fff;cursor:pointer;margin:4px 4px 4px 0;font-size:15px}
+.tabs button{background:#fff;color:#123a5c}li{margin:7px 0;line-height:1.45}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #e3e9ee;text-align:left}
+.muted,.sub{color:#5a6b78}</style></head><body>
+<header class="top"><strong>Orivaz</strong> — Maintenance, Warranty, Insurance, Estate & Life Modes · SAMPLE preview</header>
+<nav class="pages" id="nav" aria-label="Pages"></nav><main id="app"></main>
+<script src="logic.js"></script>
+<script>window.OrivazLogic04={daysUntil,reminderStatus,bucketReminders,PRESET_REMINDERS,nextDue,warrantyStatus,warrantyFlags,warrantyHealth,TRANSFER_STEPS,transferStepsFor,REGISTRATION_STEPS,insuranceReview,contractorScore,rankContractors,marketplaceRecommendations,GOV_CHECKLIST,checklistProgress,ESTATE_DOC_TYPES,ESTATE_READINESS,PROBATE_TASKS,ACCESS_LEVELS,estateReadiness,VACATION_PRE,VACATION_WHILE,VACATION_RETURN,VACATION_SERVICES,EMERGENCY_CATEGORIES,EMERGENCY_CHECKLIST,DISASTER_CATEGORIES,inventoryValue,CERT_CRITERIA,certification,shareLinkState,trustScore,notificationPrefs,stormTasks};</script>
+<script src="views.js"></script>
+<script>
+// views.js is CommonJS-first; in browser it reads window.OrivazLogic04 and
+// PAGES/renderPage are top-level consts in its script scope — re-expose via eval fallback:
+(function(){try{var nav=document.getElementById('nav'),app=document.getElementById('app');
+PAGES.forEach(function(p){var b=document.createElement('button');b.textContent=p.name;
+b.onclick=function(){app.innerHTML=p.render();window.scrollTo(0,0);};nav.appendChild(b);});
+app.innerHTML=PAGES[0].render();}catch(e){document.getElementById('app').textContent='Preview load error: '+e.message;}})();
+</script></body></html>

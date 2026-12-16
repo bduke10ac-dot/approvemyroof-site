@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orivaz — Owned App Shell (107 routes, pilot OFF)</title>
+<style>
+:root{--bg:#0f172a;--panel:#fff;--ink:#0f172a;--mut:#64748b;--acc:#0e7490;--line:#e2e8f0;--warn:#b45309}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#f1f5f9}
+header{background:var(--bg);color:#fff;padding:.7rem 1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2}
+header b{font-size:1.25rem}.badge{background:#14532d;color:#dcfce7;border-radius:999px;padding:.15rem .6rem;font-size:.8rem}
+header label{font-size:.85rem}select,input{padding:.4rem;border:1px solid var(--line);border-radius:.4rem}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:1rem;max-width:1280px;margin:0 auto;padding:1rem}
+nav{background:var(--panel);border:1px solid var(--line);border-radius:.7rem;padding:.8rem;height:fit-content;position:sticky;top:4.2rem}
+nav h3{margin:.8rem 0 .3rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+nav a{display:block;padding:.32rem .5rem;border-radius:.4rem;color:var(--ink);text-decoration:none}
+nav a:hover{background:#ecfeff}nav a.active{background:var(--acc);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:.7rem;padding:1.2rem}
+.tag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:.4rem;padding:.1rem .5rem;font-size:.8rem;font-weight:600}
+.muted{color:var(--mut)}.warn{color:var(--warn);font-weight:600}code{background:#f1f5f9;padding:.05rem .3rem;border-radius:.3rem}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}tr.shadowed{opacity:.55}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{position:static}}
+</style></head><body>
+<header>
+  <b>Orivaz</b><span class="badge">Pilot OFF · full 107 routes</span>
+  <label>Demo role
+    <select id="role">
+      <option value="signed-out">signed out</option><option>homeowner</option><option>builder</option>
+      <option>partner</option><option>contractor</option><option>realtor</option><option>admin</option>
+    </select></label>
+  <label><input type="checkbox" id="verified" checked> email verified</label>
+  <span id="who" aria-live="polite"></span>
+  <span style="margin-left:auto;font-size:.85rem">Sample data only · owned shell, cluster 10</span>
+</header>
+<div class="layout"><nav id="nav" aria-label="Primary"></nav><main id="main"></main></div>
+<script src="router.js"></script>
+</body></html>
