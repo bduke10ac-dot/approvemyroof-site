@@ -1,1 +1,95 @@
-{"name":"Orivaz \u2014 Home History","short_name":"Orivaz","id":"./","start_url":"./","scope":"./","display":"standalone","display_override":["standalone","minimal-ui"],"orientation":"portrait","background_color":"#0b2a4a","theme_color":"#0b2a4a","lang":"en","dir":"ltr","categories":["utilities","productivity","lifestyle"],"description":"Every home has a history. Sample-data preview: property records, warranties, care reminders, and shareable reports.","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}],"shortcuts":[{"name":"Builder Passport","short_name":"Builder","url":"./#/builder","icons":[{"src":"icon.svg","sizes":"any"}]},{"name":"My home","short_name":"My home","url":"./#/dashboard","icons":[{"src":"icon.svg","sizes":"any"}]},{"name":"All areas (sample)","short_name":"All areas","url":"./#/demo-index","icons":[{"src":"icon.svg","sizes":"any"}]}]}
+{
+ "name": "Orivaz \u2014 Home History",
+ "short_name": "Orivaz",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#0b2a4a",
+ "theme_color": "#0b2a4a",
+ "lang": "en",
+ "dir": "ltr",
+ "categories": [
+  "utilities",
+  "productivity",
+  "lifestyle"
+ ],
+ "description": "Private test for Brian only. Orivaz 2.3: live weather radar/alerts fix, 152 pages incl Live Resources.",
+ "icons": [
+  {
+   "src": "icons/icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "My home record (real)",
+   "short_name": "My record",
+   "url": "./#/my-record",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Phone tools",
+   "short_name": "Phone tools",
+   "url": "./#/device-tools",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Live Resources",
+   "short_name": "Live",
+   "url": "./#/live-resources",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "All pages (sample)",
+   "short_name": "All areas",
+   "url": "./#/demo-index",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

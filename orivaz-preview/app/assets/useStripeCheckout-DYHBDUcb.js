@@ -1,0 +1,1 @@
+import{r as e,j as a}from"./index-CS0BnG1Q.js";import{S as p}from"./StripeEmbeddedCheckout-C9QX_JAc.js";function m(){const[t,s]=e.useState(!1),[o,n]=e.useState(null),u=e.useCallback(r=>{n(r),s(!0)},[]),c=e.useCallback(()=>{s(!1),n(null)},[]),l=t&&o?a.jsx(p,{...o}):null;return{openCheckout:u,closeCheckout:c,isOpen:t,checkoutElement:l}}export{m as u};
