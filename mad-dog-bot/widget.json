@@ -1,6 +1,6 @@
 {
- "queue_count": 113,
- "needs_decision": 27,
+ "queue_count": 114,
+ "needs_decision": 28,
  "escalated": 41,
  "next_decision": "615 Answer Engine marketing agency",
  "top_queue": [
@@ -19,16 +19,16 @@
   "Decision: Allegiant domestic partnership affidavit filing",
   "Decision: Candle brand",
   "Decision: ExteriorQuote AI estimator",
-  "Decision: Facebook profile cleanup",
   "Decision: RoofRadar Pro storm alerts",
   "Decision: USAA membership eligibility check",
+  "Decision: Facebook profile cleanup",
+  "Decision: Rewards card offers",
   "Decision: Lovable exit and portfolio review",
   "Nudge: Mini-PC Black Friday price check",
   "Nudge: Home internet service deal \u2014 1 Gig or better",
   "Nudge: Private pilot license",
   "Nudge: Return trip: St. Pete to Nashville (Wed Oct 14)",
-  "Nudge: Tennessee\u2013Vanderbilt game tickets",
-  "Nudge: Allegiant 2722: Knoxville \u2192 St. Pete (Sun Oct 11)"
+  "Nudge: Tennessee\u2013Vanderbilt game tickets"
  ],
  "tokens_label": "Unlimited \u2014 owner workspace",
  "owner_unlimited": true,
@@ -64,9 +64,8 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-16T13:22:13.760395+00:00",
+ "updated_at": "2026-12-16T14:14:20.528467+00:00",
  "decision_status": {
-  "b0af3a8d-13d9-4780-922f-b9c3da5996f2": "test received in Muse queue (201) \u2014 pipeline live",
   "01b4d194-1624-4b22-bbab-4474b74bcd29": "approved \u2014 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval",
   "b5e53877-233a-4284-a874-53b4c3fdcef5": "approved \u2014 615 Answer Engine launch pack built Dec 15; domain buy (~$11.81) needs Brian tap; no sends without exact approval (duplicate tap, same decision)",
   "4df4d5ef-796d-4f14-bdac-c0774b5b848c": "done as far as access goes \u2014 ChatGPT already in (1,180 files); Claude not in (old export links spent); Gemini/Grok/Perplexity/Meta AI no import yet. One tap from Brian: request a fresh Claude export and tap its download link himself",
@@ -80,13 +79,14 @@
   "df098902-d8f2-4a8e-96de-122e8bc62e6b": "done \u2014 reviewed live Dec 15 night: site loads, prices/disclaimers clean, no Brian/QE names; fixes: apex still stub-redirects to github.io, homepage pack wall overwhelms, repeated disclaimers, hide not-for-sale plan pricing",
   "1aca66b6-6be1-419c-b21d-66e539e30495": "checked \u2014 Gemini not in yet, no import on file. One Brian tap: Google Takeout Gemini Apps export, drop the file in chat; Mad Dog indexes it",
   "17011b94-1426-4bb7-82f5-4fd93dbb306c": "checked \u2014 Claude not in yet, old export links spent. One Brian tap: request a fresh Claude data export in Claude settings, tap the download link himself, drop the file in chat",
-  "last_pickup_at": "2026-12-16T13:22:13.760395+00:00",
-  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m",
   "cecbdfd7-a9e5-4ecf-a5fd-e9b2d4dc4fc7": "same bring-everything tap as earlier \u2014 handled once: ChatGPT in (1,180 files); Claude + Meta AI exports are the one Brian tap left each",
   "e0a9c7f7-1df7-4f0e-bd71-0e62e2d9cf7a": "same bring-everything tap as earlier \u2014 handled once: ChatGPT in (1,180 files); Claude + Meta AI exports are the one Brian tap left each",
   "2d6b48d7-35ec-4716-8eb2-ff2e7bdbbde3": "same bring-everything tap as earlier \u2014 handled once: ChatGPT in (1,180 files); Claude + Meta AI exports are the one Brian tap left each",
   "83b4e0e7-1c24-4f9d-9cc2-9a1e2ce1f3f1": "same bring-everything tap as earlier \u2014 handled once: ChatGPT in (1,180 files); Claude + Meta AI exports are the one Brian tap left each",
   "2e24f0df-6d71-4e3b-bce1-5f4f6f0c2ba9": "done \u2014 Xfinity checked, $0.00 due Dec 27, nothing to pay and no spend made (duplicate tap, handled once)",
-  "7efcf0e1-7f9c-4c9f-9d8d-ee2cbd5d48bb": "on hold \u2014 Mini-PC price check parked per Brian's Hold tap"
+  "7efcf0e1-7f9c-4c9f-9d8d-ee2cbd5d48bb": "on hold \u2014 Mini-PC price check parked per Brian's Hold tap",
+  "17011b94-4ecf-442a-b3a8-5c31d2dccb24": "done Dec 16 - checked today's email: nothing urgent new this morning; only marketing in Gmail and 3 unread in work inbox (2 Instagram notices, 1 Dec 14 hello)",
+  "last_pickup_at": "2026-12-16T14:14:19.761316+00:00",
+  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
  }
 }
