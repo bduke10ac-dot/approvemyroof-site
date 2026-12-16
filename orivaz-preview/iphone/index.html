@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orivaz — Every Home Has a History</title>
+<meta name="description" content="Orivaz test app: the history record for a home — build, systems, warranties, care reminders, shareable report.">
+<meta name="theme-color" content="#0b2a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orivaz">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#0b2a4a;--teal:#0e9f8a;--amber:#f5a623;--bg:#eef3f8;--card:#fff;--ink:#12263f;--mut:#5a6b80;--red:#d64545}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(160deg,#0b2a4a,#0e5a6e);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 20px}
+.logo{font-size:30px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--teal)}
+.tag{opacity:.9;margin-top:2px;font-size:15px}
+.pill{display:inline-block;background:var(--amber);color:#3a2700;font-weight:800;border-radius:999px;padding:4px 11px;font-size:12px;text-transform:uppercase;margin-top:10px}
+main{max-width:620px;margin:0 auto;padding:14px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 18px rgba(11,42,74,.08)}
+.card h2{margin:0 0 6px;font-size:21px}.card h3{margin:14px 0 6px;font-size:16px}
+.mut{color:var(--mut);font-size:14px;line-height:1.45}
+.prop{border:2px solid transparent;cursor:pointer}.prop.sel{border-color:var(--teal)}
+.prop .addr{font-size:19px;font-weight:800}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin:3px 4px 0 0;background:#e6f4f1;color:#0b6e5e}
+.chip.warn{background:#fdf0d8;color:#8a5a00}.chip.bad{background:#fde3e3;color:#9c2626}
+.score{display:flex;gap:14px;align-items:center}
+.ring{width:84px;height:84px;border-radius:50%;flex:0 0 84px;display:grid;place-items:center;font-size:24px;font-weight:900;color:var(--navy);
+background:conic-gradient(var(--teal) 0 82%,#dce6ef 82% 100%)}
+.ring i{background:#fff;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+.tl{border-left:3px solid #dce6ef;margin:10px 0 0 8px;padding-left:18px}
+.tl div{position:relative;padding:8px 0}
+.tl div:before{content:"";position:absolute;left:-26px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 2px #dce6ef}
+.tl b{display:block}.tl small{color:var(--mut)}
+label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
+input,select,textarea{width:100%;padding:13px;border:1.5px solid #c9d6e3;border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+.btn{display:block;width:100%;text-align:center;background:var(--teal);color:#fff;border:0;font-weight:800;font-size:17px;padding:15px;border-radius:14px;cursor:pointer;margin-top:14px}
+.btn.alt{background:var(--navy)}.btn.ghost{background:#e6eef5;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;border-bottom:1px solid #e6eef5;text-align:left}td:last-child,th:last-child{text-align:right;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dce6ef;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;background:none;border:0;padding:9px 0 7px;font-size:11px;font-weight:700;color:var(--mut);cursor:pointer}
+nav button b{display:block;font-size:21px;line-height:1.15}
+nav button.on{color:var(--teal)}
+ol{padding-left:22px;line-height:1.6;font-size:16px}
+.shareico{display:inline-block;border:2px solid var(--ink);border-radius:6px;padding:0 7px;font-weight:800}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;font-weight:700;display:none;z-index:10;text-align:center}
+@media print{nav,header .pill,.noprint{display:none}body{padding:0;background:#fff}}
+</style></head><body>
+<header>
+<div class="logo">ORIV<span>A</span>Z</div>
+<div class="tag">Every home has a history. Keep it in one place.</div>
+<span class="pill">Test build · sample data</span>
+</header>
+<main>
+
+<!-- HOMES -->
+<section class="view on" id="v-homes">
+<div class="card"><div class="score"><div class="ring"><i>82</i></div>
+<div><h2>Home Health Score (sample)</h2><p class="mut" id="scoreNote">Sample score — demo data. 2 care lights need attention — like the oil-change light, for your house.</p></div></div></div>
+<div id="props"></div>
+<div class="card"><h2>💡 Care lights</h2><div id="lights"></div>
+<p class="mut">Reminders are computed from install dates. Tap “Done” and the clock restarts — every answer makes the record smarter.</p></div>
+<div class="card"><h2>Lifetime cost outlook</h2>
+<table><tr><th>System</th><th>Est. replace</th><th>Due</th></tr>
+<tr><td>Roof (architectural shingle)</td><td>$14,500</td><td>2043</td></tr>
+<tr><td>HVAC system</td><td>$9,800</td><td>2038</td></tr>
+<tr><td>Water heater</td><td>$1,900</td><td>2032</td></tr>
+<tr><td>Appliance set</td><td>$6,200</td><td>2033</td></tr>
+<tr><td><b>Known future total</b></td><td><b>$32,400</b></td><td></td></tr></table>
+<p class="mut">Sample estimates for testing only — not a quote.</p></div>
+</section>
+
+<!-- HISTORY -->
+<section class="view" id="v-history">
+<div class="card"><h2 id="histTitle">History timeline</h2><p class="mut">Build → systems → care → handoffs. One record, every owner.</p>
+<div class="tl" id="timeline"></div></div>
+<div class="card"><h2>Warranties</h2><div id="warranties"></div></div>
+</section>
+
+<!-- ADD -->
+<section class="view" id="v-add">
+<div class="card"><h2>Add a record</h2><p class="mut">Near-zero effort: what happened, when, done. Saves on this phone for the test.</p>
+<label>Home</label><select id="fProp"></select>
+<label>Type</label><select id="fType"><option>Maintenance</option><option>Repair</option><option>Install / replacement</option><option>Inspection</option><option>Permit</option><option>Sale / handoff</option><option>Other</option></select>
+<label>What happened?</label><input id="fTitle" placeholder="e.g. HVAC filter changed">
+<label>Date</label><input id="fDate" type="date">
+<label>Cost (optional)</label><input id="fCost" type="number" inputmode="decimal" placeholder="0">
+<label>Notes (optional)</label><textarea id="fNotes" rows="2" placeholder="Who did it, model #, warranty…"></textarea>
+<button class="btn" id="addBtn">Save to home history</button></div>
+</section>
+
+<!-- SHARE -->
+<section class="view" id="v-share">
+<div class="card"><h2>Share report</h2><p class="mut">The buyer / insurer / contractor view: source-labeled history, warranties, care status — shared by link or QR at handoff.</p>
+<div id="report"></div>
+<button class="btn" id="shareBtn">Share this report</button>
+<button class="btn ghost" onclick="window.print()">Print / save as PDF</button>
+<p class="mut noprint">Test build: sharing sends a text summary from this phone. Production = private link + QR handoff packet.</p></div>
+</section>
+
+<!-- MORE -->
+<section class="view" id="v-more">
+<div class="card"><h2>📲 Install on iPhone — 20 seconds</h2>
+<ol><li>Open this page in <b>Safari</b> (not Chrome/Facebook).</li>
+<li>Tap the <span class="shareico">Share ⬆</span> button at the bottom.</li>
+<li>Scroll down, tap <b>Add to Home Screen</b>.</li>
+<li>Tap <b>Add</b> — Orivaz now opens full-screen like a real app, and works offline.</li></ol>
+<p class="mut" id="installState"></p></div>
+
+<div class="card"><h2>Who uses Orivaz</h2>
+<h3>🏠 Homeowner</h3><p class="mut">Know your home fully: systems, warranties, what's due, true lifetime cost.</p>
+<h3>🔨 Builder</h3><p class="mut">Digital handoff passport at closing instead of a paper binder. Fewer warranty callbacks, your name in the buyer's pocket for a decade.</p>
+<h3>🔑 Realtor</h3><p class="mut">A source-labeled history report that makes listings easier to trust — and to sell.</p>
+<h3>🧰 Contractor</h3><p class="mut">See what's installed, when, and what's under warranty before you quote.</p></div>
+
+<div class="card"><h2>Pricing (pilot)</h2>
+<table><tr><th>Plan</th><th>Price</th></tr>
+<tr><td>Founding Builder pilot — first 10 closings</td><td>Free</td></tr>
+<tr><td>Builder Passport, per home after pilot</td><td>$149</td></tr>
+<tr><td>Homeowner record</td><td>Included with passport</td></tr></table>
+<p class="mut">Test pricing shown for review. No payment is taken in this test app.</p></div>
+
+<div class="card"><h2>About this test</h2>
+<p class="mut">All homes, people, and records here are <b>fictional sample data</b>. Records you add stay in this phone's browser storage — nothing is sent anywhere. Production Orivaz adds real accounts, cloud records, photos, and QR handoff.</p>
+<button class="btn ghost" id="resetBtn">Reset sample data</button></div>
+</section>
+</main>
+
+<nav>
+<button data-v="homes" class="on"><b>🏠</b>Homes</button>
+<button data-v="history"><b>🕘</b>History</button>
+<button data-v="add"><b>➕</b>Add</button>
+<button data-v="share"><b>↗️</b>Share</button>
+<button data-v="more"><b>•••</b>More</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const SAMPLE={sel:0,props:[
+{id:1,addr:"123 Example Lane",city:"Sample Town, TN",built:2023,beds:4,baths:3,sqft:2410,tag:"Builder Passport",
+ lights:[{t:"HVAC filter change",due:"Overdue 6 days",cls:"bad"},{t:"Water-heater flush",due:"Due in 21 days",cls:"warn"},{t:"Gutter cleaning",due:"Due in 64 days",cls:""}],
+ history:[["2026-11-02","Maintenance","HVAC serviced — fall tune-up","$129 · Sample Heating & Air"],
+  ["2026-06-14","Maintenance","Gutters cleaned + downspouts flushed","$180"],
+  ["2025-09-30","Inspection","1-year builder warranty walk","3 items corrected, signed off"],
+  ["2024-03-08","Sale / handoff","Closed — passport handed to homeowner","QR handoff packet"],
+  ["2023-11-19","Install / replacement","HVAC installed — 3-ton heat pump","Model SAMPLE-3000 · 10-yr parts warranty"],
+  ["2023-08-02","Install / replacement","Roof installed — architectural shingle","30-yr shingle warranty"],
+  ["2023-02-15","Permit","Building permit issued","Sample County #0000"]],
+ warranties:[["Roof shingles","30 yr · to 2053",""],["HVAC parts","10 yr · to 2033",""],["Water heater","6 yr · to 2029","warn"],["Builder workmanship","1 yr · ended 2025","bad"]]},
+{id:2,addr:"48 Demo Court",city:"Sample Town, TN",built:2016,beds:3,baths:2,sqft:1685,tag:"Homeowner record",
+ lights:[{t:"Smoke/CO detector batteries",due:"Overdue 12 days",cls:"bad"},{t:"Roof inspection",due:"Due in 40 days",cls:"warn"}],
+ history:[["2026-04-18","Repair","Water heater replaced — 50 gal","$1,850 · 6-yr warranty"],
+  ["2025-10-05","Maintenance","Dryer vent cleaned","$140"],
+  ["2019-05-22","Sale / handoff","Sold — history transferred to new owner","Record #2 owner"],
+  ["2016-07-11","Install / replacement","Roof installed","Architectural shingle"]],
+ warranties:[["Water heater","6 yr · to 2032",""],["Roof shingles","25 yr · to 2041",""]]}]};
+let S;try{S=JSON.parse(localStorage.getItem("orivaz-test"))||structuredClone(SAMPLE)}catch(e){S=structuredClone(SAMPLE)}
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){localStorage.setItem("orivaz-test",JSON.stringify(S))}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+function render(){
+ const p=S.props[S.sel];
+ $("props").innerHTML=S.props.map((x,i)=>`<div class="card prop ${i===S.sel?"sel":""}" data-i="${i}">
+  <div class="addr">${esc(x.addr)}</div><div class="mut">${esc(x.city)} · Built ${x.built} · ${x.beds} bd / ${x.baths} ba · ${x.sqft.toLocaleString()} sq ft</div>
+  <span class="chip">${esc(x.tag)}</span><span class="chip ${x.lights.some(l=>l.cls==="bad")?"bad":"warn"}">${x.lights.length} care lights</span>
+  <span class="chip">${x.history.length} records</span></div>`).join("");
+ document.querySelectorAll(".prop").forEach(el=>el.onclick=()=>{S.sel=+el.dataset.i;save();render();toast("Showing "+S.props[S.sel].addr)});
+ $("lights").innerHTML=p.lights.length?p.lights.map((l,i)=>`<p><span class="chip ${l.cls}">${esc(l.due)}</span> <b>${esc(l.t)}</b>
+  <button class="btn ghost" style="width:auto;display:inline-block;padding:7px 14px;margin:0 0 0 8px;font-size:14px" data-done="${i}">Done ✓</button></p>`).join("")
+  :'<p class="mut">All clear — no care lights on. 🎉</p>';
+ document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{const l=p.lights.splice(+b.dataset.done,1)[0];
+  p.history.unshift([new Date().toISOString().slice(0,10),"Maintenance",l.t,"Marked done in app"]);save();render();toast("Logged: "+l.t)});
+ $("histTitle").textContent="History — "+p.addr;
+ $("timeline").innerHTML=p.history.map(h=>`<div><b>${esc(h[2])}</b><small>${esc(h[0])} · ${esc(h[1])}${h[3]?" · "+esc(h[3]):""}</small></div>`).join("");
+ $("warranties").innerHTML=p.warranties.map(w=>`<p><span class="chip ${w[2]}">${esc(w[1])}</span> <b>${esc(w[0])}</b></p>`).join("");
+ $("fProp").innerHTML=S.props.map((x,i)=>`<option value="${i}" ${i===S.sel?"selected":""}>${esc(x.addr)}</option>`).join("");
+ $("report").innerHTML=`<h3>${esc(p.addr)}, ${esc(p.city)}</h3>
+  <p class="mut">Built ${p.built} · ${p.beds} bd / ${p.baths} ba · ${p.sqft.toLocaleString()} sq ft · ${p.history.length} source-labeled records · ${p.warranties.length} warranties tracked · ${p.lights.length} care items open</p>
+  ${p.history.slice(0,5).map(h=>`<p>• <b>${esc(h[2])}</b> <span class="mut">(${esc(h[0])})</span></p>`).join("")}`;
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));scrollTo(0,0)});
+$("fDate").value=new Date().toISOString().slice(0,10);
+$("addBtn").onclick=()=>{const t=$("fTitle").value.trim();if(!t)return toast("Add what happened first");
+ const p=S.props[+$("fProp").value],cost=$("fCost").value,notes=$("fNotes").value.trim();
+ p.history.unshift([$("fDate").value||new Date().toISOString().slice(0,10),$("fType").value,t,
+  [cost?"$"+Number(cost).toLocaleString():"",notes].filter(Boolean).join(" · ")]);
+ p.history.sort((a,b)=>b[0].localeCompare(a[0]));S.sel=+$("fProp").value;save();render();
+ $("fTitle").value="";$("fCost").value="";$("fNotes").value="";
+ document.querySelector('[data-v="history"]').click();toast("Saved to "+p.addr)};
+$("shareBtn").onclick=async()=>{const p=S.props[S.sel];
+ const text=`Orivaz home history — ${p.addr}, ${p.city}\nBuilt ${p.built} · ${p.history.length} records · ${p.warranties.length} warranties tracked\nLatest: ${p.history[0][2]} (${p.history[0][0]})`;
+ if(navigator.share){try{await navigator.share({title:"Orivaz report",text})}catch(e){}}
+ else{try{await navigator.clipboard.writeText(text);toast("Report copied — paste it anywhere")}catch(e){toast(text)}}};
+$("resetBtn").onclick=()=>{S=structuredClone(SAMPLE);save();render();toast("Sample data reset")};
+$("installState").textContent=matchMedia("(display-mode: standalone)").matches||navigator.standalone
+ ?"✅ You're running the installed app right now.":"Tip: after installing, open Orivaz from your home screen — it works offline.";
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Orivaz — The permanent record for your home</title>
+<meta name="description" content="Orivaz keeps one permanent, source-labeled history for a home: builder handoff, warranties, repairs, documents, and lifetime cost — transferable to the next owner.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">🏠 Orivaz</a>
+  <nav id="mainnav" aria-label="Main">
+    <a href="#/home">Homeowner</a><a href="#/builder">Builder</a><a href="#/realtor">Realtor</a>
+    <a href="#/contractor">Contractor</a><a href="#/search">Find a home</a><a href="#/pricing">Pricing</a>
+  </nav>
+  <label class="rolepick">Viewing as
+    <select id="roleSelect" aria-label="Choose your role">
+      <option value="homeowner">Homeowner</option><option value="builder">Builder</option>
+      <option value="realtor">Realtor</option><option value="contractor">Contractor</option>
+    </select>
+  </label>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer">
+  <p><strong>Orivaz</strong> — Build • Document • Analyze • Protect • Empower.
+  Private pilot build (unlisted). Sample data is fictional. Cost figures are planning estimates, not quotes.</p>
+  <p><a href="#/roles">Roles &amp; permissions</a> · <a href="#/transfer">Transfer a record</a> · <a href="#/pricing">Pricing</a></p>
+</footer>
+<script src="core.js"></script>
+<script src="seed.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
