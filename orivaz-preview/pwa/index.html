@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orivaz™ Home Passport — Home History</title><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1f3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Orivaz"><link rel="apple-touch-icon" sizes="180x180" href="icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#0b1f3a;--navy2:#12315c;--teal:#0f766e;--gold:#f5b731;--bg:#eef3f8;--card:#fff;--ink:#13233c;--mut:#46566e;--line:#dbe4ef;--red:#dc2626;--amber:#d97706;--green:#059669}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:86px}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 20px;border-radius:0 0 24px 24px}
+.logo{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:26px}
+h1{margin:0;font-size:27px;letter-spacing:.14em}.tag{opacity:.92;font-size:13.5px;margin-top:2px}
+.hero{margin-top:16px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px}
+.hero b{font-size:17px}.hero p{margin:5px 0 0;opacity:.95;font-size:15px;line-height:1.45}
+main{padding:16px;max-width:640px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .18s ease}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+h2{font-size:20px;margin:4px 0 4px}.sub{color:var(--mut);font-size:15px;margin:0 0 14px;line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(11,31,58,.05)}
+.prop{cursor:pointer}.prop.sel{border-color:var(--teal);box-shadow:0 0 0 2px rgba(20,184,166,.25)}
+.prop-top{display:flex;justify-content:space-between;gap:10px}.addr{font-weight:800;font-size:16.5px}.meta{color:var(--mut);font-size:14.5px;margin-top:3px;line-height:1.45}
+.score{text-align:center;min-width:62px}.score b{font-size:24px;color:var(--teal)}.score span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.chip{font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:#e8f6f3;color:#0f766e}
+.chip.gold{background:#fef3c7;color:#92400e}.chip.grey{background:#eef2f7;color:var(--mut)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 10px;text-align:center}.stat b{font-size:19px;display:block}.stat span{font-size:12.5px;color:var(--mut)}
+.light{display:flex;gap:11px;align-items:flex-start}.dot{width:13px;height:13px;border-radius:50%;margin-top:4px;flex:none}
+.red{background:var(--red)}.amber{background:var(--amber)}.green{background:var(--green)}
+.light b{font-size:14.5px}.light p{margin:3px 0 0;color:var(--mut);font-size:14.5px;line-height:1.4}
+button{font:inherit;cursor:pointer}.btn{background:var(--teal);color:#fff;border:0;border-radius:13px;min-height:52px;padding:13px 16px;font-weight:800;width:100%;font-size:16px}
+.btn.gold{background:var(--gold);color:#3a2a00}.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.sm{width:auto;min-height:48px;padding:10px 18px;font-size:15px;border-radius:999px;margin-left:auto;flex:none}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}.filters button{flex:none;min-height:48px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;color:var(--mut)}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tl{position:relative;margin-left:8px;padding-left:24px;border-left:3px solid var(--line)}
+.ev{position:relative;padding:0 0 18px}.ev::before{content:"";position:absolute;left:-33px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.ev .when{font-size:13px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.05em}
+.ev b{display:block;font-size:15.5px;margin:2px 0}.ev p{margin:0;color:var(--mut);font-size:15px;line-height:1.45}
+label{display:block;font-weight:750;font-size:15px;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;min-height:52px;padding:13px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink)}
+textarea{min-height:86px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.role.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,183,49,.35)}
+.role .ic{font-size:27px}.role b{font-size:16px}.role p{margin:3px 0 0;color:var(--mut);font-size:15px;line-height:1.45}
+.price{font-size:32px;font-weight:900}.price small{font-size:14px;color:var(--mut);font-weight:600}
+ul{margin:10px 0 0;padding-left:19px;color:var(--mut);font-size:15px;line-height:1.65}
+.badge{display:inline-block;background:var(--gold);color:#3a2a00;font-weight:800;font-size:12.5px;padding:6px 11px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+pre{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;background:#0b1f3a;color:#d7e6f7;border-radius:14px;padding:14px;margin:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:0;color:var(--mut);font-size:12px;font-weight:750;min-height:56px;padding:4px 0}nav button span{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--teal)}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.note{font-size:13.5px;color:var(--mut);text-align:center;line-height:1.5;padding:6px 18px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.prop,button.role{width:100%;text-align:left;font:inherit;color:inherit}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.area{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin:8px 0;min-height:56px;cursor:pointer}
+.area b{font-size:16px}.area p{margin:3px 0 0;color:var(--mut);font-size:14px;line-height:1.4}
+.st{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.st.sample{background:#dcf5ec;color:#065f46}.st.planned{background:#fef3c7;color:#92400e}
+.st.pro{background:#e0e7ff;color:#3730a3}.st.admin{background:#fee2e2;color:#991b1b}
+details.grp{background:transparent;margin:10px 0}details.grp>summary{font-size:18px;font-weight:850;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:8px;list-style:none}
+details.grp>summary::-webkit-details-marker{display:none}
+.pchip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font-weight:750;min-height:48px;margin:0 6px 8px 0;cursor:pointer}
+.pchip.on{background:var(--navy);color:#fff}
+#area-detail{display:none}#area-detail.on{display:block}
+body.large .area b{font-size:20px}body.large .area p{font-size:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{nav,header .hero,#bigtext{display:none}body{padding:0;background:#fff;font-size:14pt}.card{border:1px solid #333;break-inside:avoid}}
+</style></head><body>
+<header>
+ <div class="logo"><div class="mark">⌂</div><div><h1>ORIVAZ</h1><div class="tag">Build • Document • Analyze • Protect • Empower</div></div></div>
+ <button id="bigtext" aria-pressed="false" onclick="toggleBig()" style="float:right;min-height:48px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px">A+ Large text</button><div class="hero"><b>The history of a home, in one place.</b>
+ <p>Like a vehicle history report — but for houses. Every roof, system, warranty and repair, recorded once and kept with the home for life.</p></div>
+</header>
+<main>
+ <!-- HOME -->
+ <section class="view on" id="v-home">
+  <h2>Your properties</h2><p class="sub">Sample homes for testing. Tap one to make it active — History, Add and Share follow your pick. Works fully offline.</p>
+  <div class="stats"><div class="stat"><b id="st-records">—</b><span>Records kept</span></div>
+  <div class="stat"><b id="st-lights">—</b><span>Care lights on</span></div>
+  <div class="stat"><b id="st-cost">—</b><span>10-yr cost outlook</span></div></div>
+  <div id="props"></div>
+  <p><button class="btn ghost" onclick="show('help')">Help, big text &amp; who can see my home</button></p>
+  <p><button class="btn" onclick="show('explore')">Explore all 106 Orivaz areas</button></p>
+  <h2 style="margin-top:20px">Jobs due for your home</h2>
+  <p class="sub">Like the oil light in a car. We tell you what is due, why, and what skipping it can cost.</p>
+  <div id="lights"></div>
+ </section>
+ <!-- HISTORY -->
+ <section class="view" id="v-history">
+  <h2>Property history</h2><p class="sub" id="hist-sub"></p>
+  <div class="filters" id="filters"></div>
+  <div class="card"><div class="tl" id="timeline"></div></div>
+ </section>
+ <!-- ADD -->
+ <section class="view" id="v-add">
+  <h2>Add a record</h2><p class="sub">Thirty seconds now saves a mystery later. Saved on this phone and added to the timeline instantly.</p>
+  <div class="card">
+   <label for="f-prop">Property</label><select id="f-prop"></select>
+   <div class="row"><div><label for="f-cat">Category</label><select id="f-cat">
+     <option>Roof</option><option>HVAC</option><option>Plumbing</option><option>Electrical</option>
+     <option>Appliance</option><option>Structure</option><option>Exterior</option><option>Interior</option>
+     <option>Warranty</option><option>Inspection</option><option>Other</option></select></div>
+   <div><label for="f-date">Date</label><input type="date" id="f-date"></div></div>
+   <label for="f-title">What happened?</label><input id="f-title" placeholder="e.g. Water heater replaced — 50 gal">
+   <label for="f-detail">Details (brand, model, contractor, warranty)</label>
+   <textarea id="f-detail" placeholder="e.g. Installed by a local plumber. 6-year tank warranty, paperwork in the kitchen drawer."></textarea>
+   <div class="row"><div><label for="f-cost">Cost ($, optional)</label><input id="f-cost" type="number" inputmode="decimal" placeholder="0"></div>
+   <div><label for="f-photo">Photo (optional)</label><input id="f-photo" type="file" accept="image/*"></div></div>
+   <div id="photo-name" class="meta" style="margin-top:8px"></div>
+   <button class="btn" style="margin-top:18px" onclick="addRecord()">Save to home history</button>
+  </div>
+ </section>
+ <!-- SHARE -->
+ <section class="view" id="v-share">
+  <h2>Share report</h2><p class="sub">A clean summary a buyer, realtor, or contractor you choose can read in two minutes. Not an inspection, appraisal, seller disclosure, or lender/insurance report. You choose what leaves the phone.</p>
+  <div class="card"><pre id="report"></pre></div>
+  <button class="btn gold" onclick="shareReport()">Share report…</button>
+  <button class="btn ghost" style="margin-top:10px" onclick="copyReport()">Copy report text</button>
+  <p class="note">Test build: sharing sends plain text through the phone's share sheet. The full product adds a branded PDF + QR handoff link.</p>
+ </section>
+ <!-- ROLES -->
+ <section class="view" id="v-roles">
+  <h2>Who's using Orivaz?</h2><p class="sub">One record, four views. Tap a role to preview what that person sees and can do.</p>
+  <div id="roles"></div>
+  <div class="card" id="role-detail"></div>
+  <div class="card"><span class="badge">Who can see my home?</span><ul><li><b>Right now: only you.</b> This test app keeps everything on this phone — no account, no cloud, no tracking.</li><li>Nothing leaves the phone unless you tap Share and pick who gets it.</li><li>In the full product, every person you invite is listed here in plain English, and you can remove anyone anytime.</li></ul></div>
+ </section>
+ <!-- HELP -->
+ <section class="view" id="v-help">
+  <h2>Help, big text, and who can see my home</h2><p class="sub">Pick how Orivaz works for you. We never ask your age.</p>
+  <div id="orivazHelp"></div>
+  <div class="card"><h2>Emergency card</h2><p class="sub">Fill this in on paper and keep it on the fridge: water shut-off, gas shut-off, breaker box, and who to call. In an emergency, call 911 first.</p><button class="btn ghost" onclick="window.print()">Print in big letters</button></div>
+ </section>
+ <!-- PRICING -->
+ <section class="view" id="v-pricing">
+  <h2>Pricing</h2><p class="sub">Pilot pricing: homeowner core record $0 under pilot terms; Builder Handoff charged per closing after the free pilot (who pays at closing is set in pilot terms). Test-build display only — nothing is charged in this app.</p>
+  <div class="card"><span class="badge">Homeowner</span><div class="price">Free <small>for life — homeowner core</small></div>
+   <ul><li>One home history record</li><li>Home Care Lights reminders</li><li>Warranty &amp; document vault</li><li>Shareable history report</li></ul></div>
+  <div class="card" style="border-color:var(--gold)"><span class="badge">Builder Passport</span><div class="price">$149 <small>/ home at closing</small></div>
+   <ul><li><b>First 10 closings free</b> for founding builders</li><li>Digital handoff packet + QR for the buyer</li><li>Systems, warranties &amp; 18-stage build timeline</li><li>Done-for-you entry from the closing folder</li><li>Fewer warranty callbacks — answers live in the passport</li></ul></div>
+  <div class="card"><span class="badge">Realtor / Contractor</span><div class="price">Per report <small>coming soon</small></div>
+   <ul><li>History report that shows where each fact came froms for listings</li><li>Contractor job records that stay with the home</li><li>Referrals from homeowners who trust the record</li></ul></div>
+  <p class="note">Orivaz Home Passport test build 1.3 (Android + iPhone, same app) • Sample data only • No account, no tracking, works offline</p>
+ </section>
+
+ <!-- EXPLORE: full-vision map, honest status -->
+ <section class="view" id="v-explore">
+  <h2>Explore all of Orivaz</h2>
+  <p class="sub">The full vision has <b>106 areas</b>. This map shows every one, grouped so it fits a phone.
+  <b>“In this app”</b> works now with sample homes. <b>“Planned”</b> needs accounts/cloud first — it is listed so nothing is hidden, not faked.
+  Pro and Admin areas only appear for those roles in the full product.</p>
+  <div class="card" id="area-detail" aria-live="polite"></div>
+  <label for="area-q">Search areas</label>
+  <input id="area-q" type="search" placeholder="e.g. warranty, estate, builder" autocomplete="off">
+  <p class="sub" style="margin-top:12px">Show areas for:</p>
+  <div id="persona-chips" role="group" aria-label="Who is this for"></div>
+  <div id="area-groups"></div>
+  <p><button class="btn ghost" onclick="show('pricing')">See pilot pricing</button></p>
+ </section>
+</main>
+<nav id="nav">
+ <button data-v="home" class="on"><span>⌂</span>Home</button>
+ <button data-v="history"><span>◷</span>History</button>
+ <button data-v="add"><span>＋</span>Add</button>
+ <button data-v="share"><span>⇪</span>Share</button>
+ <button data-v="roles"><span>◉</span>Roles</button>
+ <button data-v="explore"><span>☰</span>Explore</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const SAMPLE={
+ props:[
+  {id:"maple",addr:"128 Maple Hollow Ln",city:"Sample Town, TN",built:2019,beds:4,baths:2.5,sqft:2410,score:92,cost10:"$31k",chips:["Builder Passport ✓","Roof 2019","HVAC serviced 2026"]},
+  {id:"cedar",addr:"47 Cedar Ridge Ct",city:"Sample Town, TN",built:2008,beds:3,baths:2,sqft:1760,score:78,cost10:"$44k",chips:["Roof 2021","Water heater 2016 ⚠"]},
+  {id:"willow",addr:"9 Willow Creek Dr",city:"Sample Town, TN",built:2024,beds:5,baths:3,sqft:3120,score:97,cost10:"$22k",chips:["New build","All warranties active"]}],
+ events:{
+  maple:[
+   {d:"2026-03-14",cat:"HVAC",t:"Spring HVAC service",p:"Filters, coils and refrigerant checked. Next service due fall 2026.",c:129},
+   {d:"2025-11-02",cat:"Exterior",t:"Gutters cleaned + guards checked",p:"Downspouts clear. Photos added to the record.",c:180},
+   {d:"2024-06-20",cat:"Appliance",t:"Dishwasher replaced",p:"Mid-range stainless unit, 2-year parts warranty registered.",c:749},
+   {d:"2023-09-08",cat:"Inspection",t:"Termite inspection — clear",p:"Annual bond renewed, no activity found.",c:95},
+   {d:"2019-05-30",cat:"Structure",t:"Home completed & closed",p:"Builder Passport handed over at closing: plans, systems, warranties and paint codes in one packet.",c:0},
+   {d:"2019-05-12",cat:"Roof",t:"Architectural shingle roof installed",p:"30-year shingles, ridge vent, transferable warranty on file.",c:0}],
+  cedar:[
+   {d:"2026-01-19",cat:"Plumbing",t:"Main shutoff valve replaced",p:"Quarter-turn ball valve fitted; old gate valve was seizing.",c:340},
+   {d:"2021-08-25",cat:"Roof",t:"Full roof replacement",p:"Architectural shingles after storm damage; permit and photos recorded.",c:11800},
+   {d:"2016-04-11",cat:"Appliance",t:"Water heater installed (50 gal)",p:"Approaching typical 10–12 year life — budget for replacement.",c:1150},
+   {d:"2008-10-03",cat:"Structure",t:"Home built",p:"Original construction records recovered from county permits.",c:0}],
+  willow:[
+   {d:"2026-05-01",cat:"Warranty",t:"1-year builder walkthrough",p:"Minor drywall and caulk items corrected under builder warranty.",c:0},
+   {d:"2025-04-18",cat:"Exterior",t:"Irrigation start-up + check",p:"All zones tested, two heads adjusted.",c:150},
+   {d:"2024-09-27",cat:"Structure",t:"New build closed — Passport issued",p:"18-stage construction timeline, selections and warranties handed to buyer by QR.",c:0}]},
+ lights:[
+  {id:"l1",lvl:"red",t:"Water heater age check — Cedar Ridge",p:"Installed 2016. A planned swap (~$1,400) beats a burst tank and water damage."},
+  {id:"l2",lvl:"amber",t:"HVAC filter due — Maple Hollow",p:"90 days since last change. A $15 filter protects a $9,000 system."},
+  {id:"l3",lvl:"amber",t:"Frost covers before first freeze",p:"Outdoor faucets at all three homes. Five minutes now, no burst pipes later."},
+  {id:"l4",lvl:"green",t:"Smoke/CO detectors in date",p:"All units under 10 years old. Next check in 6 months."}]};
+const ROLES=[
+ {id:"homeowner",ic:"🏠",name:"Homeowner",p:"Owns the record. Sees everything, controls sharing.",
+  can:["Full history, warranties & documents","Home Care Lights + lifetime cost outlook","Share a report with anyone, revoke anytime","Add records in 30 seconds — photo of the receipt counts"]},
+ {id:"realtor",ic:"🔑",name:"Realtor",p:"Lists with proof instead of promises.",
+  can:["History report that shows where each fact came from attached to the listing","Roof/HVAC ages buyers ask about, source-labeled","Records buyers can check before inspection (does not replace inspection or seller disclosure)","Seller-approved view only — no private documents"]},
+ {id:"contractor",ic:"🛠",name:"Contractor",p:"Work that stays credited to you, with the home.",
+  can:["Job records, photos & warranties filed to the address","Homeowners find you again at resale or next job","Equipment ages/sizes before you roll a truck","No more 'who installed this?' callbacks"]},
+ {id:"builder",ic:"🏗",name:"Builder",p:"Hand over a Passport, not a paper binder.",
+  can:["$149/home Passport, first 10 closings free","QR handoff: systems, warranties, paint codes, plans","Deflects warranty calls to the record & manufacturers","Your name in the buyer's pocket for a decade + at resale"]}];
+let state={prop:"maple",role:"homeowner",filter:"All",
+ added:safeArr("orivaz-added"),done:safeArr("orivaz-done")};
+function safeArr(k){try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+state.added=state.added.filter(a=>a&&SAMPLE.props.some(p=>p.id===a.pid)&&typeof a.t==="string");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const prop=()=>SAMPLE.props.find(p=>p.id===state.prop);
+const events=pid=>[...(SAMPLE.events[pid]||[]),...state.added.filter(a=>a.pid===pid)]
+ .sort((a,b)=>b.d.localeCompare(a.d));
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function show(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+ document.querySelectorAll("#nav button").forEach(b=>{b.classList.toggle("on",b.dataset.v===v);if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ window.scrollTo(0,0);if(v==="share")renderReport();if(v==="history")renderHistory()}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.addEventListener("click",e=>{const t=e.target.closest("[data-pick],[data-done],[data-filter],[data-role]");if(!t)return;
+ if(t.dataset.pick)pick(t.dataset.pick);else if(t.dataset.done)doneLight(t.dataset.done);
+ else if(t.dataset.filter)setFilter(t.dataset.filter);else if(t.dataset.role)pickRole(t.dataset.role)});
+function renderHome(){
+ $("props").innerHTML=SAMPLE.props.map(p=>`
+  <button class="card prop ${p.id===state.prop?"sel":""}" data-pick="${esc(p.id)}" aria-pressed="${p.id===state.prop}" aria-label="Show home: ${esc(p.addr)}">
+   <div class="prop-top"><div><div class="addr">${esc(p.addr)}</div>
+   <div class="meta">${esc(p.city)} • Built ${esc(p.built)} • ${esc(p.beds)} bedrooms, ${esc(p.baths)} bathrooms • ${Number(p.sqft).toLocaleString()} square feet</div></div>
+   <div class="score" role="img" aria-label="Home health score ${esc(p.score)} out of 100"><b>${esc(p.score)}</b><span>Health</span></div></div>
+   <div class="chips">${p.chips.map((c,i)=>`<span class="chip ${i?"grey":""}">${esc(c)}</span>`).join("")}
+   ${p.id===state.prop?'<span class="chip gold">● Active property</span>':""}</div></button>`).join("");
+ const lights=SAMPLE.lights.filter(l=>!state.done.includes(l.id));
+ $("lights").innerHTML=lights.length?lights.map(l=>`
+  <div class="card light"><div class="dot ${esc(l.lvl)}" aria-hidden="true"></div><div><b>${esc(l.t)}</b> <span class="chip ${l.lvl==="red"?"gold":"grey"}">${l.lvl==="red"?"Needs attention":l.lvl==="amber"?"Coming up":"On track"}</span><p>${esc(l.p)}</p></div>
+  <button class="btn sm" data-done="${esc(l.id)}" aria-label="Mark done: ${esc(l.t)}">✓ Mark done</button></div>`).join("")
+  :'<div class="card light"><div class="dot green" aria-hidden="true"></div><div><b>All clear — on track</b><p>Every care light is handled. Nice work.</p></div></div>';
+ $("st-records").textContent=SAMPLE.props.reduce((n,p)=>n+events(p.id).length,0);
+ $("st-lights").textContent=lights.length;
+ $("st-cost").textContent=prop().cost10;
+ $("f-prop").innerHTML=SAMPLE.props.map(p=>`<option value="${esc(p.id)}" ${p.id===state.prop?"selected":""}>${esc(p.addr)}</option>`).join("");
+}
+function pick(id){state.prop=id;renderHome();toast("Active: "+prop().addr)}
+function doneLight(id){if(!state.done.includes(id))state.done.push(id);localStorage.setItem("orivaz-done",JSON.stringify(state.done));
+ renderHome();toast("Done ✓ Recorded — the clock restarts from today.")}
+function renderHistory(){
+ const p=prop();$("hist-sub").textContent=p.addr+" • "+p.city+" • Built "+p.built+" • Health score "+p.score+"/100";
+ const cats=["All",...new Set(events(p.id).map(e=>e.cat))];
+ $("filters").innerHTML=cats.map(c=>`<button class="${c===state.filter?"on":""}" aria-pressed="${c===state.filter}" data-filter="${esc(c)}">${esc(c)}</button>`).join("");
+ const list=events(p.id).filter(e=>state.filter==="All"||e.cat===state.filter);
+ $("timeline").innerHTML=list.length?list.map(e=>`<div class="ev"><div class="when">${esc(e.d)} • ${esc(e.cat)}${e.c?" • $"+Number(e.c).toLocaleString():""}</div><b>${esc(e.t)}</b><p>${esc(e.p||"")}${e.ph?"<br>📷 "+esc(e.ph):""}</p></div>`).join("")
+  :'<p class="sub">No records in this category yet — add the first one.</p>';
+}
+function setFilter(c){state.filter=c;renderHistory()}
+function addRecord(){
+ const t=$("f-title").value.trim();if(!t){toast("Give the record a title first");return}
+ const rec={pid:$("f-prop").value,cat:$("f-cat").value,d:$("f-date").value||new Date().toISOString().slice(0,10),
+  t,p:$("f-detail").value.trim(),c:Math.max(0,Number($("f-cost").value)||0),ph:($("f-photo").files[0]||{}).name||""};
+ state.added.push(rec);localStorage.setItem("orivaz-added",JSON.stringify(state.added));
+ state.prop=rec.pid;state.filter="All";$("f-title").value="";$("f-detail").value="";$("f-cost").value="";$("f-photo").value="";$("photo-name").textContent="";
+ renderHome();show("history");toast("Saved to "+prop().addr+" ✓");
+}
+$("f-photo").addEventListener("change",e=>{const f=e.target.files[0];
+ $("photo-name").textContent=f?("📷 "+f.name+" attached (test build: name kept with the record on this phone)"):""});
+function reportText(){
+ const p=prop(),ev=events(p.id);
+ return "ORIVAZ™ HOME PASSPORT — RECORD REPORT (sample/test)\n"+p.addr+", "+p.city+"\nBuilt "+p.built+" • "+p.beds+" bedrooms, "+p.baths+" bathrooms • "
+ +p.sqft.toLocaleString()+" square feet • Health score "+p.score+"/100\n10-year cost outlook: "+p.cost10+"\n\nHISTORY ("+ev.length+" records)\n"
+ +ev.map(e=>"• "+e.d+" ["+e.cat+"] "+e.t+(e.c?" ($"+Number(e.c).toLocaleString()+")":"")).join("\n")
+ +"\n\nAbout this report: entered by builder/homeowner/authorized pros; not checked entry-by-entry. Not a seller disclosure, inspection, appraisal, title, or insurance document. No entry listed means none was entered. Estimates are planning only. © 2026 Orivaz™ Home Passport. (Sample/test report)";
+}
+function renderReport(){$("report").textContent=reportText()}
+function shareReport(){const txt=reportText();
+ if(window.AndroidShare)AndroidShare.share("Orivaz report — "+prop().addr,txt);
+ else if(navigator.share)navigator.share({title:"Orivaz report",text:txt}).catch(()=>{});
+ else copyReport();}
+function copyReport(){const txt=reportText();
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast("Report copied ✓")).catch(()=>toast("Copy blocked here — use Share"));
+ else toast("Copy not available here — use Share");}
+function renderRoles(){
+ $("roles").innerHTML=ROLES.map(r=>`<button class="card role ${r.id===state.role?"sel":""}" data-role="${esc(r.id)}" aria-pressed="${r.id===state.role}">
+  <div class="ic">${esc(r.ic)}</div><div><b>${esc(r.name)}</b><p>${esc(r.p)}</p></div></button>`).join("");
+ const r=ROLES.find(x=>x.id===state.role);
+ $("role-detail").innerHTML=`<span class="badge">${esc(r.name)} view</span><ul>${r.can.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul>`;
+}
+function pickRole(id){state.role=id;renderRoles()}
+function toggleBig(){const on=document.body.style.zoom==="1.25";document.body.style.zoom=on?"":"1.25";
+ localStorage.setItem("orivaz-big",on?"":"1");$("bigtext").textContent=on?"A+ Large text":"A- Normal text";$("bigtext").setAttribute("aria-pressed",String(!on))}
+if(localStorage.getItem("orivaz-big")){document.body.style.zoom="1.25";$("bigtext").textContent="A- Normal text"}
+$("f-date").value=new Date().toISOString().slice(0,10);
+renderHome();renderHistory();renderRoles();renderReport();
+
+const ORIVAZ_MODES=[
+ {id:"first",label:"Just getting started",lead:"We show the next 3 things only. No long lists. No homework.",steps:["See the next 3 jobs for your home, in order.","Tap a job to learn what it is and why it matters.","When it is done, tap Mark done. We keep the date for you."],safety:["Find your water shut-off valve. Take a photo of it.","Test your smoke alarms. Press the test button.","Save one photo of each warranty paper."]},
+ {id:"family",label:"Family home",lead:"One record for the whole house. Each person sees only what you allow.",steps:["Add a partner as a co-owner. They see the same record.","Helpers can mark jobs done. They cannot sell or share the record.","Keep the emergency card on the fridge. Print it in big letters."],safety:["Smoke and carbon monoxide alarms on each floor.","Know how to turn off water, gas, and power.","Clean the dryer vent once a year. Lint can catch fire."]},
+ {id:"simple",label:"Large text, simple steps",lead:"Big letters. Big buttons. One step at a time. You can hear each page read out loud.",steps:["Tap Read this page to hear it out loud.","Tap Mark done when a job is finished. That is all you must do.","A trusted helper can see what is due. They cannot change who owns the record."],safety:["Never pay a worker who knocks and asks for cash today.","Orivaz will never ask for your bank login or gift cards.","If a message scares you, stop and call your helper first."]},
+ {id:"estate",label:"Planning ahead",lead:"Name one person to help later. Naming them gives them no access today.",steps:["Name a successor. This is not a will and not a power of attorney.","Keep warranties, shut-off spots, and key contacts in one packet.","Access starts only after papers are checked."],safety:["Tell your family where the printed packet is kept.","Keep the house story apart from money papers.","Ask a lawyer in your state before you rely on this for estate plans."]},
+ {id:"helper",label:"I help with this home",lead:"You can see what is due and mark jobs done. You cannot transfer or delete the record.",steps:["Check what is due this month.","Mark a job done when you finish it.","The owner can remove your access at any time."],safety:["Do not share the owner's papers with anyone else.","Tell the owner before you hire a worker.","Every change you make is logged for the owner to see."]}];
+const ORIVAZ_GLOSSARY=[["HVAC","Your heating and cooling system."],["Warranty","A promise to fix or replace something for free for a set time."],["Shut-off valve","The handle that stops water or gas to the whole house."],["Set-aside","Money you save each month for big repairs later."],["Care Light","A reminder that a job is due, like the oil light in a car."],["Successor","The person you name to help later. Naming them gives no access today."],["Trusted helper","A person who can see what is due and mark jobs done. They cannot transfer or delete."],["Estimate","A best guess of cost. The real price can be higher or lower."]];
+function orivazMode(){try{return ORIVAZ_MODES.find(m=>m.id===localStorage.getItem("orivaz-mode"))||ORIVAZ_MODES[0]}catch(e){return ORIVAZ_MODES[0]}}
+function orivazHelpHTML(){
+ const m=orivazMode(),succ=(function(){try{return localStorage.getItem("orivaz-successor")||""}catch(e){return ""}})();
+ return `<div class="card"><h2>How should Orivaz work for you?</h2>
+ <p class="mut">Pick one. You can change it any time. We never ask your age.</p>
+ ${ORIVAZ_MODES.map(x=>`<button class="btn ${x.id===m.id?"":"ghost"}" data-orivaz-mode="${x.id}" aria-pressed="${x.id===m.id}">${x.label}</button>`).join("")}
+ <h3>${m.label}</h3><p>${m.lead}</p><ol>${m.steps.map(x=>`<li>${x}</li>`).join("")}</ol>
+ <h3>Stay safe</h3><ul>${m.safety.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <button class="btn" data-orivaz-read>🔊 Read this page out loud</button>
+ <button class="btn ghost" data-orivaz-stop>Stop reading</button></div>
+ <div class="card"><h2>Who can see my home?</h2>
+ <p><b>You, the owner:</b> everything. Only you can transfer or delete.</p>
+ <p><b>Co-owner:</b> the same as you. Both must agree to transfer.</p>
+ <p><b>Trusted helper:</b> what is due, and marking jobs done. No money papers. No transfer. No delete.</p>
+ <p><b>Successor named for later:</b> nothing today. Access only after papers are checked.</p>
+ <p><b>Builder, realtor, contractor:</b> only what you share, for as long as you allow.</p></div>
+ <div class="card"><h2>Name a person for later</h2>
+ <p>Naming them gives them <b>no access today</b>. This is not a will and not a power of attorney.</p>
+ <label for="orivazSucc">Their name</label><input id="orivazSucc" value="${succ.replace(/"/g,"&quot;")}" autocomplete="name">
+ <button class="btn" data-orivaz-succ>Save this name on this phone</button></div>
+ <div class="card"><h2>Words we use, in plain English</h2>
+ ${ORIVAZ_GLOSSARY.map(g=>`<p><b>${g[0]}:</b> ${g[1]}</p>`).join("")}
+ <button class="btn ghost" onclick="window.print()">Print in big letters</button></div>`;
+}
+function orivazBindHelp(rootEl,rerender,toastFn){
+ rootEl.querySelectorAll("[data-orivaz-mode]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("orivaz-mode",b.dataset.orivazMode)}catch(e){}
+   if(b.dataset.orivazMode==="simple"&&typeof applyLarge==="function")applyLarge(true);
+   if(b.dataset.orivazMode==="simple"&&typeof toggleBig==="function"&&document.body.style.zoom!=="1.25")toggleBig();
+   rerender();toastFn("Saved: "+orivazMode().label)});
+ rootEl.querySelectorAll("[data-orivaz-read]").forEach(b=>b.onclick=()=>{
+   if(!("speechSynthesis" in window)){toastFn("Reading out loud is not available on this phone.");return}
+   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(document.querySelector("main").innerText.replace(/\s+/g," ").slice(0,4000));u.rate=.95;speechSynthesis.speak(u)});
+ rootEl.querySelectorAll("[data-orivaz-stop]").forEach(b=>b.onclick=()=>{if("speechSynthesis" in window)speechSynthesis.cancel()});
+ rootEl.querySelectorAll("[data-orivaz-succ]").forEach(b=>b.onclick=()=>{
+   try{localStorage.setItem("orivaz-successor",document.getElementById("orivazSucc").value)}catch(e){}
+   toastFn("Name saved. They have no access today.")});
+}
+
+function renderHelp(){const h=$("orivazHelp");if(h){h.innerHTML=orivazHelpHTML();orivazBindHelp(h,renderHelp,toast)}}renderHelp();
+</script>
+<script>
+const AREAS=[{"page": "Index", "title": "Index", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Index \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "home", "routes": ["/"], "personas": ["first", "family", "senior", "estate"]}, {"page": "WhyOrivaz", "title": "Why Orivaz", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Why Orivaz \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "home", "routes": ["/why"], "personas": ["first", "family", "senior", "estate"]}, {"page": "Auth", "title": "Auth", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Auth \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/auth"], "personas": ["first", "family", "senior", "estate"]}, {"page": "ForgotPassword", "title": "Forgot Password", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Forgot Password \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/forgot-password"], "personas": ["first", "family", "senior", "estate"]}, {"page": "ResetPassword", "title": "Reset Password", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Reset Password \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/reset-password"], "personas": ["first", "family", "senior", "estate"]}, {"page": "ClaimProperty", "title": "Claim Property", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Claim Property \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/claim/:token"], "personas": ["first", "family", "senior", "estate"]}, {"page": "BeginnerGuide", "title": "Beginner Guide", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Beginner Guide \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "help", "routes": ["/home/:token"], "personas": ["first", "family", "senior", "estate"]}, {"page": "Pricing", "title": "Pricing", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Pricing \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "pricing", "routes": ["/pricing"], "personas": ["first", "family", "senior", "estate"]}, {"page": "CheckoutReturn", "title": "Checkout Return", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Checkout Return \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/checkout/return"], "personas": ["first", "family", "senior", "estate"]}, {"page": "Privacy", "title": "Privacy", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Privacy \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/privacy"], "personas": ["first", "family", "senior", "estate"]}, {"page": "Terms", "title": "Terms", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Terms \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/terms"], "personas": ["first", "family", "senior", "estate"]}, {"page": "Disclaimer", "title": "Disclaimer", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Disclaimer \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/disclaimer"], "personas": ["first", "family", "senior", "estate"]}, {"page": "Unauthorized", "title": "Unauthorized", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Unauthorized \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/unauthorized"], "personas": ["first", "family", "senior", "estate"]}, {"page": "NotFound", "title": "Not Found", "group": "Start & account", "icon": "\ud83d\udeaa", "desc": "Not Found \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["*"], "personas": ["first", "family", "senior", "estate"]}, {"page": "HomeownerDashboard", "title": "Homeowner Dashboard", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Homeowner Dashboard \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "home", "routes": [], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyView", "title": "Property View", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property View \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "home", "routes": ["/r/:token", "/property/:id"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyCommandCenter", "title": "Property Command Center", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Command Center \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/command-center"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyPassport", "title": "Property Passport", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Passport \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "share", "routes": ["/property/:id/passport"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "OwnershipPassport", "title": "Ownership Passport", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Ownership Passport \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "share", "routes": ["/property/:id/passport"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyHomeHistory", "title": "Property Home History", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Home History \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "history", "routes": ["/properties/:id/home-history"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyTimeline", "title": "Property Timeline", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Timeline \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "history", "routes": ["/property/:id/timeline"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertySystems", "title": "Property Systems", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Systems \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/systems"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "DigitalTwin", "title": "Digital Twin", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "A living model of the home's systems, ages and condition.", "status": "planned", "jump": null, "routes": ["/property/:id/twin"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyVault", "title": "Property Vault", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Documents, photos, receipts and manuals in one safe place.", "status": "planned", "jump": null, "routes": ["/property/:id/vault"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyProjects", "title": "Property Projects", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Projects \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/projects"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyBoundary", "title": "Property Boundary", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Boundary \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/boundary"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertySearch", "title": "Property Search", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Search \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/search"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "AddressReport", "title": "Address Report", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Address Report \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/report/:id"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "DemoReport", "title": "Demo Report", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Demo Report \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "share", "routes": ["/demo"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "AskPropertyAI", "title": "Ask Property AI", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Ask questions about this home; answers must show where each fact came from.", "status": "planned", "jump": null, "routes": ["/property/:id/ask"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyIntelligence", "title": "Property Intelligence", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Intelligence \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/intelligence"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyIntelMap", "title": "Property Intel Map", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Property Intel Map \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/intel-map"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "HomeEngagement", "title": "Home Engagement", "group": "My home record", "icon": "\ud83c\udfe0", "desc": "Home Engagement \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/engagement"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "MaintenanceCenter", "title": "Maintenance Center", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Maintenance Center \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "home", "routes": ["/property/:id/maintenance"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "MaintenanceReminders", "title": "Maintenance Reminders", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Maintenance Reminders \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "home", "routes": ["/property/:id/reminders"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "DeferredMaintenance", "title": "Deferred Maintenance", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Jobs put off, what waiting may cost, and what to do first.", "status": "planned", "jump": null, "routes": ["/property/:id/deferred"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "FutureCostForecast", "title": "Future Cost Forecast", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Lifetime-cost outlook: what may need replacing, and when to save for it.", "status": "planned", "jump": null, "routes": ["/property/:id/forecast"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "ImprovementROI", "title": "Improvement ROI", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Improvement ROI \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/roi"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "HomeHealth", "title": "Home Health", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Home Health \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/health"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "PropertyHealthScore", "title": "Property Health Score", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Property Health Score \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/health-score"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "HomeConfidenceScore", "title": "Home Confidence Score", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Home Confidence Score \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/confidence"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "MyHomeOpportunities", "title": "My Home Opportunities", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "My Home Opportunities \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/opportunities"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "RegionalEducation", "title": "Regional Education", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Regional Education \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/regional"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "VacationMode", "title": "Vacation Mode", "group": "Care, costs & scores", "icon": "\ud83d\udd27", "desc": "Vacation Mode \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/vacation"], "personas": ["first", "family", "senior", "landlord"]}, {"page": "WarrantyHub", "title": "Warranty Hub", "group": "Warranties", "icon": "\ud83d\udee1\ufe0f", "desc": "Warranty Hub \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/warranty-hub"], "personas": ["first", "family", "senior", "estate"]}, {"page": "PropertyWarranties", "title": "Property Warranties", "group": "Warranties", "icon": "\ud83d\udee1\ufe0f", "desc": "Property Warranties \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/warranties"], "personas": ["first", "family", "senior", "estate"]}, {"page": "WarrantyPassport", "title": "Warranty Passport", "group": "Warranties", "icon": "\ud83d\udee1\ufe0f", "desc": "Warranty Passport \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/warranty-passport"], "personas": ["first", "family", "senior", "estate"]}, {"page": "WarrantyTransferCenter", "title": "Warranty Transfer Center", "group": "Warranties", "icon": "\ud83d\udee1\ufe0f", "desc": "Move warranties to the next owner at sale, with proof.", "status": "planned", "jump": null, "routes": ["/property/:id/warranty-transfer"], "personas": ["first", "family", "senior", "estate"]}, {"page": "WeatherTimeline", "title": "Weather Timeline", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Weather Timeline \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/weather"], "personas": ["family", "senior", "landlord"]}, {"page": "CrimeTimeline", "title": "Crime Timeline", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Crime Timeline \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/crime"], "personas": ["family", "senior", "landlord"]}, {"page": "HazardMap", "title": "Hazard Map", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Hazard Map \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/hazards"], "personas": ["family", "senior", "landlord"]}, {"page": "PropertyRiskScore", "title": "Property Risk Score", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Property Risk Score \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/risk"], "personas": ["family", "senior", "landlord"]}, {"page": "InsuranceReview", "title": "Insurance Review", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Insurance Review \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/insurance"], "personas": ["family", "senior", "landlord"]}, {"page": "InsuranceReadinessScore", "title": "Insurance Readiness Score", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "How ready the record is before a claim \u2014 not an insurance promise.", "status": "planned", "jump": null, "routes": ["/property/:id/insurance-readiness"], "personas": ["family", "senior", "landlord"]}, {"page": "HomeValueProtection", "title": "Home Value Protection", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Home Value Protection \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/value-protection"], "personas": ["family", "senior", "landlord"]}, {"page": "PropertyValueProtection", "title": "Property Value Protection", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Property Value Protection \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/protection-checklist"], "personas": ["family", "senior", "landlord"]}, {"page": "DisasterVault", "title": "Disaster Vault", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Pre-loss photos and records kept ready for a storm or fire.", "status": "planned", "jump": null, "routes": ["/property/:id/vault-dr"], "personas": ["family", "senior", "landlord"]}, {"page": "EmergencyMode", "title": "Emergency Mode", "group": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "desc": "Shut-offs, key contacts and first steps, reachable in two taps.", "status": "sample", "jump": "help", "routes": ["/property/:id/emergency"], "personas": ["family", "senior", "landlord"]}, {"page": "PropertyReport", "title": "Property Report", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Property Report \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "share", "routes": ["/property/:id/report/:type"], "personas": ["family", "estate", "realtor"]}, {"page": "ReportExports", "title": "Report Exports", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Report Exports \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/reports"], "personas": ["family", "estate", "realtor"]}, {"page": "MyReports", "title": "My Reports", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "My Reports \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/my-reports"], "personas": ["family", "estate", "realtor"]}, {"page": "AnnualReport", "title": "Annual Report", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Annual Report \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/annual-report"], "personas": ["family", "estate", "realtor"]}, {"page": "BuyerDecisionReport", "title": "Buyer Decision Report", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "What a buyer should know, with sources \u2014 not an inspection.", "status": "planned", "jump": null, "routes": ["/property/:id/buyer-report"], "personas": ["family", "estate", "realtor"]}, {"page": "NegotiationAssistant", "title": "Negotiation Assistant", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Facts for price talks, tied to records, not guesses.", "status": "planned", "jump": null, "routes": ["/property/:id/negotiate", "/negotiate"], "personas": ["family", "estate", "realtor"]}, {"page": "Certification", "title": "Certification", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Proof of how complete and verified the record is.", "status": "planned", "jump": null, "routes": ["/property/:id/certification"], "personas": ["family", "estate", "realtor"]}, {"page": "CertificationCenter", "title": "Certification Center", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Certification Center \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/certification"], "personas": ["family", "estate", "realtor"]}, {"page": "NeighborhoodIntelligence", "title": "Neighborhood Intelligence", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Neighborhood Intelligence \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/neighborhood"], "personas": ["family", "estate", "realtor"]}, {"page": "Marketplace", "title": "Marketplace", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Services and offers \u2014 only with homeowner permission, never sold data.", "status": "planned", "jump": null, "routes": ["/property/:id/marketplace"], "personas": ["family", "estate", "realtor"]}, {"page": "HomeownerOffers", "title": "Homeowner Offers", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Offers a homeowner asked to see; opt-out always visible.", "status": "planned", "jump": null, "routes": ["/offers"], "personas": ["family", "estate", "realtor"]}, {"page": "GovernmentPortal", "title": "Government Portal", "group": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "desc": "Permit and public-record view \u2014 later phase, permissioned.", "status": "planned", "jump": null, "routes": ["/property/:id/gov"], "personas": ["family", "estate", "realtor"]}, {"page": "EstatePlanning", "title": "Estate Planning", "group": "Family, estate & safety", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "desc": "Estate Planning \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/property/:id/estate"], "personas": ["family", "senior", "estate"]}, {"page": "EstatePlanningHub", "title": "Estate Planning Hub", "group": "Family, estate & safety", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "desc": "Estate Planning Hub \u2014 part of the full Orivaz vision.", "status": "planned", "jump": null, "routes": ["/estate-planning"], "personas": ["family", "senior", "estate"]}, {"page": "EstateVault", "title": "Estate Vault", "group": "Family, estate & safety", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "desc": "Papers and instructions for family, released only after checks.", "status": "planned", "jump": null, "routes": ["/property/:id/estate-vault"], "personas": ["family", "senior", "estate"]}, {"page": "PrivacyControls", "title": "Privacy Controls", "group": "Family, estate & safety", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "desc": "Who can see my home, in plain English \u2014 remove anyone anytime.", "status": "sample", "jump": "roles", "routes": ["/privacy-controls"], "personas": ["family", "senior", "estate"]}, {"page": "HomeownerHandoff", "title": "Homeowner Handoff", "group": "Family, estate & safety", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "desc": "QR/link handoff at closing; the buyer claims the record.", "status": "sample", "jump": "share", "routes": ["/builder/clones/:id/handoff"], "personas": ["family", "senior", "estate"]}, {"page": "BuilderDashboard", "title": "Builder Dashboard", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Dashboard \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "roles", "routes": ["/builder"], "personas": ["builder"]}, {"page": "BuilderPortal", "title": "Builder Portal", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Portal \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/portal"], "personas": ["builder"]}, {"page": "BuilderPropertyEditor", "title": "Builder Property Editor", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Property Editor \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/portal/:id"], "personas": ["builder"]}, {"page": "BuilderProgram", "title": "Builder Program", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Program \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builders"], "personas": ["builder"]}, {"page": "BuilderProfile", "title": "Builder Profile", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Profile \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builders/:slug"], "personas": ["builder"]}, {"page": "BuilderCommunity", "title": "Builder Community", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Community \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builders/:slug/communities/:id"], "personas": ["builder"]}, {"page": "BuilderTemplates", "title": "Builder Templates", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Templates \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/templates"], "personas": ["builder"]}, {"page": "BuilderTemplateDetail", "title": "Builder Template Detail", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Template Detail \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/templates/:id"], "personas": ["builder"]}, {"page": "BuilderClones", "title": "Builder Clones", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Copy a community template home, then make it this home's own record.", "status": "pro", "jump": null, "routes": ["/builder/clones"], "personas": ["builder"]}, {"page": "BuilderCloneDetail", "title": "Builder Clone Detail", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Clone Detail \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/clones/:id"], "personas": ["builder"]}, {"page": "ConstructionTimeline", "title": "Construction Timeline", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "The 18-stage build record, from foundation to closing.", "status": "pro", "jump": null, "routes": ["/builder/clones/:id/timeline"], "personas": ["builder"]}, {"page": "BuilderMarketing", "title": "Builder Marketing", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Marketing \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/marketing"], "personas": ["builder"]}, {"page": "BuilderReferrals", "title": "Builder Referrals", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Referrals \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/referrals"], "personas": ["builder"]}, {"page": "BuilderAnalytics", "title": "Builder Analytics", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Analytics \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/analytics"], "personas": ["builder"]}, {"page": "BuilderCertification", "title": "Builder Certification", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Certification \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/certification"], "personas": ["builder"]}, {"page": "BuilderImportWizard", "title": "Builder Import Wizard", "group": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "desc": "Builder Import Wizard \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/builder/import"], "personas": ["builder"]}, {"page": "RealtorDashboard", "title": "Realtor Dashboard", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Realtor Dashboard \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "roles", "routes": [], "personas": ["realtor", "contractor"]}, {"page": "RealtorSuccessCenter", "title": "Realtor Success Center", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Realtor Success Center \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/realtor"], "personas": ["realtor", "contractor"]}, {"page": "ContractorDashboard", "title": "Contractor Dashboard", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Contractor Dashboard \u2014 part of the full Orivaz vision.", "status": "sample", "jump": "roles", "routes": ["/contractor"], "personas": ["realtor", "contractor"]}, {"page": "ContractorScores", "title": "Contractor Scores", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Contractor Scores \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/property/:id/contractors"], "personas": ["realtor", "contractor"]}, {"page": "ProfessionalNetwork", "title": "Professional Network", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Professional Network \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/network"], "personas": ["realtor", "contractor"]}, {"page": "PartnerDashboard", "title": "Partner Dashboard", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Partner Dashboard \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/partner"], "personas": ["realtor", "contractor"]}, {"page": "PartnerOfferNew", "title": "Partner Offer New", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Partner Offer New \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/partner/offers/new"], "personas": ["realtor", "contractor"]}, {"page": "PartnerBilling", "title": "Partner Billing", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Partner Billing \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/partner/billing"], "personas": ["realtor", "contractor"]}, {"page": "PartnerClaimInvite", "title": "Partner Claim Invite", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Partner Claim Invite \u2014 part of the full Orivaz vision.", "status": "pro", "jump": null, "routes": ["/partners/claim/:token"], "personas": ["realtor", "contractor"]}, {"page": "InvestorDashboard", "title": "Investor Dashboard", "group": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "desc": "Portfolio view for landlords/investors \u2014 later phase, legal-gated.", "status": "pro", "jump": null, "routes": ["/investor"], "personas": ["realtor", "contractor"]}, {"page": "AdminDashboard", "title": "Admin Dashboard", "group": "Admin & platform", "icon": "\u2699\ufe0f", "desc": "Admin Dashboard \u2014 part of the full Orivaz vision.", "status": "admin", "jump": null, "routes": ["/admin"], "personas": ["admin"]}, {"page": "AdminBuilders", "title": "Admin Builders", "group": "Admin & platform", "icon": "\u2699\ufe0f", "desc": "Admin Builders \u2014 part of the full Orivaz vision.", "status": "admin", "jump": null, "routes": ["/admin/builders"], "personas": ["admin"]}, {"page": "AdminPartners", "title": "Admin Partners", "group": "Admin & platform", "icon": "\u2699\ufe0f", "desc": "Admin Partners \u2014 part of the full Orivaz vision.", "status": "admin", "jump": null, "routes": ["/admin/partners"], "personas": ["admin"]}, {"page": "AdminFraudReview", "title": "Admin Fraud Review", "group": "Admin & platform", "icon": "\u2699\ufe0f", "desc": "Operations review of suspicious records before they are trusted.", "status": "admin", "jump": null, "routes": ["/admin/fraud"], "personas": ["admin"]}, {"page": "RevenueIntelligence", "title": "Revenue Intelligence", "group": "Admin & platform", "icon": "\u2699\ufe0f", "desc": "Revenue Intelligence \u2014 part of the full Orivaz vision.", "status": "admin", "jump": null, "routes": ["/dashboard/revenue-intelligence"], "personas": ["admin"]}], AGROUPS=[{"name": "Start & account", "icon": "\ud83d\udeaa", "blurb": "Sign in, claim your home, and learn the basics."}, {"name": "My home record", "icon": "\ud83c\udfe0", "blurb": "The permanent record that stays with the home."}, {"name": "Care, costs & scores", "icon": "\ud83d\udd27", "blurb": "What is due, what it may cost, and how the home is doing."}, {"name": "Warranties", "icon": "\ud83d\udee1\ufe0f", "blurb": "What is covered, until when, and how to claim or transfer it."}, {"name": "Weather, risk & insurance", "icon": "\u26c8\ufe0f", "blurb": "Storm, hazard and insurance readiness \u2014 estimates labeled as estimates."}, {"name": "Reports, sharing & selling", "icon": "\ud83d\udcc4", "blurb": "Reports you choose to share, and help buying or selling."}, {"name": "Family, estate & safety", "icon": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67", "blurb": "Helpers, heirs and planning ahead \u2014 access only with permission."}, {"name": "Builder workspace", "icon": "\ud83c\udfd7\ufe0f", "blurb": "Build the passport during construction, hand it over at closing."}, {"name": "Realtor, contractor & partner", "icon": "\ud83e\udd1d", "blurb": "Workspaces for the pros a homeowner invites in."}, {"name": "Admin & platform", "icon": "\u2699\ufe0f", "blurb": "Orivaz operations only \u2014 never shown to homeowners."}];
+const PERSONAS=[["all","Everyone"],["first","First home"],["family","Family"],["senior","Large text / senior"],["estate","Estate & heirs"],["landlord","Landlord"],["builder","Builder"],["realtor","Realtor"],["contractor","Contractor"],["admin","Admin"]];
+const ST={sample:["In this app","sample"],planned:["Planned — needs account/cloud","planned"],pro:["Pro workspace — planned","pro"],admin:["Admin only — planned","admin"]};
+let persona="all";
+function renderChips(){$("persona-chips").innerHTML=PERSONAS.map(p=>`<button class="pchip ${persona===p[0]?"on":""}" data-persona="${p[0]}" aria-pressed="${persona===p[0]}">${p[1]}</button>`).join("")}
+function renderAreas(){
+ const q=($("area-q").value||"").toLowerCase().trim();
+ const hit=a=>(persona==="all"||a.personas.includes(persona))&&(!q||(a.title+" "+a.desc+" "+a.group).toLowerCase().includes(q));
+ $("area-groups").innerHTML=AGROUPS.map(g=>{
+  const list=AREAS.filter(a=>a.group===g.name&&hit(a)); if(!list.length)return "";
+  const open=(q||persona!=="all")?" open":"";
+  return `<details class="grp"${open}><summary>${g.icon} ${esc(g.name)} <span class="chip grey">${list.length}</span></summary>
+   <p class="sub">${esc(g.blurb)}</p>`+list.map(a=>
+   `<button class="area" data-area="${esc(a.page)}"><b>${esc(a.title)}</b><span class="st ${ST[a.status][1]}">${ST[a.status][0]}</span><p>${esc(a.desc)}</p></button>`).join("")+"</details>"}).join("")
+  ||'<div class="card">No areas match. Try a shorter word, or tap Everyone.</div>';
+}
+function openArea(page){const a=AREAS.find(x=>x.page===page);if(!a)return;
+ const d=$("area-detail");d.classList.add("on");
+ d.innerHTML=`<span class="badge">${esc(a.group)}</span><h2 style="margin:8px 0 4px">${esc(a.title)}</h2>
+ <p>${esc(a.desc)}</p><p><span class="st ${ST[a.status][1]}">${ST[a.status][0]}</span></p>
+ ${a.status==="sample"?`<button class="btn" data-jump="${esc(a.jump)}">Open it in this app</button>`
+  :`<p class="sub">Not a working feature yet. It turns on when Orivaz accounts and cloud records are wired — sample data will never be passed off as your real home.</p>`}
+ <p class="note">Full-vision page: ${esc(a.page)}${a.routes.length?" • route "+esc(a.routes.join(", ")):" • (no route in vision yet)"}</p>`;
+ d.scrollIntoView({behavior:"smooth",block:"start"});}
+document.addEventListener("click",e=>{
+ const pc=e.target.closest("[data-persona]"); if(pc){persona=pc.dataset.persona;renderChips();renderAreas();return}
+ const ab=e.target.closest("[data-area]"); if(ab){openArea(ab.dataset.area);return}
+ const jb=e.target.closest("[data-jump]"); if(jb){show(jb.dataset.jump);return}});
+$("area-q").addEventListener("input",renderAreas);
+renderChips();renderAreas();
+const qv=new URLSearchParams(location.search).get("view");
+if(qv&&document.getElementById("v-"+qv))show(qv);
+if(location.protocol.startsWith("http")&&"serviceWorker" in navigator)
+ navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
