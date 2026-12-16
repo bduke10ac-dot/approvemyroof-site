@@ -1,2 +1,2 @@
 # Porchlight
-Verified-homeowner neighborhood network: home record, storm alerts, trusted local pros, local picks. Free waitlist. Neighborhood sponsors $99/mo founding, Trusted Pro $49/mo, Homeowner Plus $4.99/mo optional, core free.
+Standalone local social app: feed, chat, video, marketplace, events, alerts, trusted pros, local picks. Free waitlist. Sponsors $99/mo founding, Trusted Pro $49/mo, sponsored reel $25/day, Plus $4.99/mo optional.
