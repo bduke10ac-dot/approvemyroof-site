@@ -2,13 +2,13 @@
  "queue_count": 111,
  "needs_decision": 26,
  "escalated": 37,
- "next_decision": "Xfinity bill payment",
+ "next_decision": "Mini-PC Black Friday price check (on hold)",
  "top_queue": [
   "Nudge: Mini-PC Black Friday price check",
-  "Nudge: Home internet service deal \u2014 1 Gig or better",
+  "Nudge: Home internet service deal — 1 Gig or better",
   "Nudge: Private pilot license"
  ],
- "tokens_label": "Unlimited \u2014 owner workspace",
+ "tokens_label": "Unlimited — owner workspace",
  "owner_unlimited": true,
  "refresh_minutes": 15,
  "ai_memories": 15495,
@@ -23,13 +23,17 @@
   "Your home cameras"
  ],
  "app_version": "2.0",
- "updated_at": "2026-12-15T21:45:57.319083+00:00",
+ "updated_at": "2026-12-16T01:05:08.237781+00:00",
  "decision_status": {
-  "b0af3a8d-13d9-4780-922f-b9c3da5996f2": "test received in Muse queue (201) \u2014 pipeline live",
-  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m",
-  "01b4d194-1624-4b22-bbab-4474b74bcd29": "approved \u2014 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval",
-  "b5e53877-233a-4284-a874-53b4c3fdcef5": "approved \u2014 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval (duplicate tap, same decision)",
-  "last_pickup_at": "2026-12-15T21:42:29.222468+00:00",
-  "11111111-2222-4333-8444-555555555520": "approved \u2014 already done: 615 Answer Engine launch pack built Dec 15; domain buy (~$11.81) needs Brian tap; no sends without exact approval (repeat approval, same decision)"
+  "b0af3a8d-13d9-4780-922f-b9c3da5996f2": "test received in Muse queue (201) — pipeline live",
+  "01b4d194-1624-4b22-bbab-4474b74bcd29": "approved — 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval",
+  "b5e53877-233a-4284-a874-53b4c3fdcef5": "approved — 615 Answer Engine launch pack built Dec 15; domain buy (~$11.81) needs Brian tap; no sends without exact approval (duplicate tap, same decision)",
+  "11111111-2222-4333-8444-555555555520": "approved — already done: 615 Answer Engine launch pack built Dec 15; domain buy (~$11.81) needs Brian tap (repeat approval, same decision)",
+  "4df4d5ef-796d-4f14-bdac-c0774b5b848c": "done as far as access goes — ChatGPT already in (1,180 files); Claude not in (old export links spent); Gemini/Grok/Perplexity/Meta AI no import yet. One tap from Brian: request a fresh Claude export and tap its download link himself",
+  "96f205b2-4df2-45e1-95d1-426c5aca735f": "same bring-everything tap as 4df4d5ef, 25 seconds later — handled once",
+  "67f8abf3-c2d0-433b-aafc-c7aaaf38871a": "approved and checked — Xfinity autopay is $0.00 on Dec 27, nothing due, no payment made",
+  "fb849481-b3a8-4b7d-9943-f1ed68f82a21": "on hold — Mini-PC price check parked per Brian's Hold tap",
+  "last_pickup_at": "2026-12-16T01:05:08.237781+00:00",
+  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
  }
 }
