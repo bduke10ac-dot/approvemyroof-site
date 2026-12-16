@@ -1,0 +1,23 @@
+{
+  "product": "Orivaz sample preview",
+  "updated": "2026-12-16",
+  "sample_data_only": true,
+  "noindex": true,
+  "versions": {
+    "app_pages": 151,
+    "pwa": "1.8",
+    "android": "1.5"
+  },
+  "hashes_sha256": {
+    "android_1_5_apk": "60593280c0e790c77170e943903a99b7ca64a54545e1f4cd9d3f70ba1cc2936f",
+    "hero_fixed_mp4": "16d7c606423e42fa35303cc92d851328835a2f7b37294ba01ba95b74b7d2ae42",
+    "reel_fixed_mp4": "d16e636d46baf681dbebf8cd73910d7d2b46e8f95a420de973c69a12e6829015",
+    "main_bundle_index_DxPgurpp_js": "aff1084c87383a818e052033bc3860085f12c88ce097a51b144499ea3dd6e961"
+  },
+  "urls": {
+    "hub": "https://bduke10ac-dot.github.io/approvemyroof-site/orivaz-preview/",
+    "app": "https://bduke10ac-dot.github.io/approvemyroof-site/orivaz-preview/app/",
+    "pwa": "https://bduke10ac-dot.github.io/approvemyroof-site/orivaz-preview/pwa/",
+    "android": "https://bduke10ac-dot.github.io/approvemyroof-site/orivaz-preview/android/?v=1.5-605932"
+  }
+}
