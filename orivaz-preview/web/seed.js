@@ -11,12 +11,13 @@ window.ORIVAZ_SEED = {
       systems: { roof: "2016-08-01", hvac: "2019-04-01", water_heater: "2021-02-01", appliances: "2020-01-15", exterior_paint: "2022-05-01" } }
   ],
   records: [
-    { id: "r1", propertyId: "sample-creekside-1", type: "document", date: "2023-06-15", title: "Closing handoff packet received", detail: "Builder Passport handoff: manuals, paint colors, shutoff locations.", cost: 0, by: "Builder" },
-    { id: "r2", propertyId: "sample-creekside-1", type: "warranty", date: "2023-06-15", title: "1-year builder warranty starts", detail: "Workmanship warranty; equipment warranties run with manufacturers.", cost: 0, by: "Builder" },
+    { id: "r1", propertyId: "sample-creekside-1", type: "document", date: "2023-06-15", title: "Closing handoff packet received", detail: "Builder Passport handoff: manuals, paint colors, shutoff locations.", cost: 0, by: "Builder", verification: "document" },
+    { id: "r2", propertyId: "sample-creekside-1", type: "warranty", date: "2023-06-15", title: "1-year builder warranty starts", detail: "Workmanship warranty; equipment warranties run with manufacturers.", cost: 0, by: "Builder", verification: "document", expires: "2024-06-15" },
     { id: "r3", propertyId: "sample-creekside-1", type: "inspection", date: "2023-05-28", title: "Final inspection passed", detail: "Sample inspection summary on file.", cost: 0, by: "Builder" },
     { id: "r4", propertyId: "sample-creekside-1", type: "improvement", date: "2024-04-10", title: "Fence installed (sample)", detail: "Cedar privacy fence, permit on file.", cost: 6800, by: "Homeowner" },
     { id: "r5", propertyId: "sample-creekside-1", type: "repair", date: "2025-01-20", title: "Water heater element replaced (sample)", detail: "Covered under manufacturer warranty.", cost: 0, by: "Contractor" },
     { id: "r6", propertyId: "sample-creekside-1", type: "permit", date: "2023-01-15", title: "Building permit issued (sample)", detail: "Permit reference kept in document vault.", cost: 0, by: "Builder" },
+    { id: "r9", propertyId: "sample-creekside-1", type: "warranty", date: "2023-06-15", title: "HVAC manufacturer warranty (sample)", detail: "Parts warranty; registration on file in vault.", cost: 0, by: "Builder", verification: "document", expires: "2033-05-10" },
     { id: "r7", propertyId: "sample-2", type: "repair", date: "2024-08-01", title: "HVAC capacitor replaced (sample)", detail: "Same-day repair, invoice on file.", cost: 285, by: "Contractor" },
     { id: "r8", propertyId: "sample-2", type: "improvement", date: "2022-05-01", title: "Exterior repaint (sample)", detail: "Color codes saved for touch-ups.", cost: 5400, by: "Homeowner" }
   ],

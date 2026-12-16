@@ -4,29 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Orivaz — The permanent record for your home</title>
-<meta name="description" content="Orivaz keeps one permanent, source-labeled history for a home: builder handoff, warranties, repairs, documents, and lifetime cost — transferable to the next owner.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Orivaz™ Home Passport — the home's permanent record</title>
+<meta name="description" content="Orivaz™ Home Passport keeps one owner-controlled record for a home: builder handoff, warranties, repairs, and papers. Each fact shows where it came from. The record can move to the next owner.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#app">Skip to main content</a>
 <header class="topbar">
-  <a class="brand" href="#/">🏠 Orivaz</a>
+  <a class="brand" href="#/"><span aria-hidden="true">🏠</span>&nbsp;Orivaz™ Home Passport</a>
   <nav id="mainnav" aria-label="Main">
-    <a href="#/home">Homeowner</a><a href="#/builder">Builder</a><a href="#/realtor">Realtor</a>
+    <a href="#/home">My home</a><a href="#/help">Help &amp; big text</a><a href="#/builder">Builder</a><a href="#/realtor">Realtor</a>
     <a href="#/contractor">Contractor</a><a href="#/search">Find a home</a><a href="#/pricing">Pricing</a>
   </nav>
-  <label class="rolepick">Viewing as
-    <select id="roleSelect" aria-label="Choose your role">
+  <label class="rolepick" for="roleSelect">Viewing as
+    <select id="roleSelect">
       <option value="homeowner">Homeowner</option><option value="builder">Builder</option>
       <option value="realtor">Realtor</option><option value="contractor">Contractor</option>
     </select>
   </label>
 </header>
 <main id="app" tabindex="-1"></main>
+<div id="status" class="sr-only" role="status" aria-live="polite"></div>
 <footer class="footer">
-  <p><strong>Orivaz</strong> — Build • Document • Analyze • Protect • Empower.
-  Private pilot build (unlisted). Sample data is fictional. Cost figures are planning estimates, not quotes.</p>
-  <p><a href="#/roles">Roles &amp; permissions</a> · <a href="#/transfer">Transfer a record</a> · <a href="#/pricing">Pricing</a></p>
+  <p><strong>Orivaz™ Home Passport</strong> — the home's permanent record. © 2026. All rights reserved.
+  Private test build (unlisted). Sample homes are made up. Costs are estimates to help you plan, not price quotes.</p>
+  <p><a href="#/help">Help, big text &amp; who can see my home</a> <a href="#/roles">Roles</a> <a href="#/transfer">Transfer a record</a> <a href="#/pricing">Pricing</a> <a href="#/privacy">Privacy, terms &amp; about this record (pilot draft)</a></p>
 </footer>
 <script src="core.js"></script>
 <script src="seed.js"></script>
