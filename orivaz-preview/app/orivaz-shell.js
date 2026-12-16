@@ -5,14 +5,18 @@ var KEYS=["orivaz-added","orivaz-done","orivaz-successor","orivaz-mode","orivaz-
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function truthy(v){return v==="1"||v==="true"||v==="yes"}
+// Large text: honor wedge (orivaz-big) and 1.4 shell (orivaz-large-text) settings.
 var large=truthy(ls("orivaz-big"))||truthy(ls("orivaz-large-text"));
 function applyLarge(){document.documentElement.classList.toggle("orivaz-large",large);
  var b=document.getElementById("orivaz-large-btn");if(b)b.setAttribute("aria-pressed",large?"true":"false");}
 applyLarge();
+// Migration: same-origin records (1.4 Capacitor / PWA / wedge PWA) are preserved
+// and snapshotted. 1.3 Android used a file:// origin, which this app cannot read;
+// the notice below says so and offers JSON import instead of pretending.
 var found={};KEYS.forEach(function(k){var v=ls(k);if(v!==null&&v!==""&&v!=="[]")found[k]=v});
 var migrated=null;try{migrated=JSON.parse(ls("orivaz-migrated-v15")||"null")}catch(e){}
 if(Object.keys(found).length&&!migrated){
- migrated={version:"1.5",at:new Date().toISOString(),data:found};
+ migrated={version:"2.0",at:new Date().toISOString(),data:found};
  set("orivaz-migrated-v15",JSON.stringify(migrated));
 }
 function el(tag,text){var n=document.createElement(tag);if(text)n.textContent=text;return n}
@@ -20,15 +24,15 @@ function notice(){
  if(ls("orivaz-v15-notice")==="dismissed")return;
  var box=el("div");box.id="orivaz-notice";box.setAttribute("role","status");
  var n=Object.keys(found).length;
- var msg=n?("Orivaz 1.5 (sample data): kept "+n+" saved item(s) from your earlier Orivaz on this device. Export a backup, or dismiss.")
-   :"Orivaz 1.5 (sample data): if you saved records in the old 1.3 Android app, they cannot be read automatically by this version. Import a backup file if you have one; nothing was deleted by installing over it, but do not uninstall 1.3 until you have checked.";
+ var msg=n?("Orivaz 2.0 private test (sample data): kept "+n+" saved item(s) from your earlier Orivaz on this device. Export a backup, or dismiss.")
+   :"Orivaz 2.0 private test (sample data): if you saved records in the old 1.3 Android app, they cannot be read automatically by this version. Import a backup file if you have one; nothing was deleted by installing over it, but do not uninstall 1.3 until you have checked.";
  box.appendChild(el("p",msg));
  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.navigator.standalone&&!/CriOS|FxiOS/.test(navigator.userAgent);
  if(ios)box.appendChild(el("p","iPhone: tap Share, then Add to Home Screen to install Orivaz. It then works offline."));
  var exp=el("button","Export backup");exp.type="button";
  exp.addEventListener("click",function(){
    var data={};KEYS.concat(["orivaz-migrated-v15"]).forEach(function(k){var v=ls(k);if(v!==null)data[k]=v});
-   var a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({orivazBackup:"1.5",data:data},null,2)],{type:"application/json"}));
+   var a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({orivazBackup:"2.0",data:data},null,2)],{type:"application/json"}));
    a.download="orivaz-backup.json";document.body.appendChild(a);a.click();a.remove();});
  box.appendChild(exp);
  var lab=el("label","Import backup");var inp=el("input");inp.type="file";inp.accept="application/json,.json";
@@ -51,6 +55,8 @@ function bar(){
  wrap.appendChild(b);document.body.appendChild(wrap);applyLarge();notice();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bar);else bar();
+// PWA offline: web/PWA only. Native Capacitor already bundles every asset;
+// a service worker there would only risk stale shells.
 var native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(!native&&"serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
  window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){})});
