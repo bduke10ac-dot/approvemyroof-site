@@ -4,7 +4,10 @@
    pilotAllowed in the route map is audit-only. No real data, no network
    except optional sibling-cluster view modules (../01-… ../07-…/views.js).
    Hash routing (#/property/demo-1/vault) so the shell works from file://
-   or any static host; canonical paths in route-map.json are unchanged. */
+   or any static host; canonical paths in route-map.json are unchanged.
+   Wave D: 12 standalone sample-data modules are linked (not routed) from
+   the #/__wave-d directory; see WAVE_D_MODULES below. They do not add to
+   the 107-route count. Private preview, source-labeled, real-data NO-GO. */
 (function () {
 "use strict";
 /*ROUTES_JSON_START*/
@@ -66,6 +69,44 @@ function navForRole(session) {
   })).filter(s => s.items.length);
 }
 
+/* ---------- Wave D standalone modules (linked, NOT shell routes) ----------
+   Deploy/staging convention: modules are staged as siblings of this shell,
+     full/10-shell-integration/index.html   (this shell)
+     full/wave-d/<module>/index.html        (each Wave D module)
+   so every module href is exactly "../wave-d/<module>/index.html" relative
+   to the shell page. Sample data only, private preview, source-labeled
+   records, real-data gate NO-GO. Pricing inside modules is preserved as-is
+   where sources conflict; this directory decides nothing. */
+const WAVE_D_BASE = "../wave-d/";
+const WAVE_D_MODULES = [
+  ["scores", "Scores — Sample Homes", "Home scores on sample homes, with sources labeled."],
+  ["warranty", "Warranty Engine", "Warranty engine views on sample coverage records."],
+  ["builder", "Builder — Templates, Lots & Handoff", "Builder templates, lots, and homeowner handoff (sample)."],
+  ["assets", "Home Systems & Service", "Home systems and service records (sample)."],
+  ["deal-truecost", "Deal Analyzer + True Cost of Ownership", "Deal analyzer plus true cost of ownership (sample figures)."],
+  ["intelligence", "Property Intelligence", "Property intelligence views (sample)."],
+  ["ask-vault", "Ask Orivaz + Document Vault", "Ask Orivaz plus document vault (local sample)."],
+  ["revenue", "Revenue Intelligence", "Revenue intelligence (sample)."],
+  ["living360", "Living360 — Neighborhood, Civic & HomeFacts 360", "Neighborhood, civic, and HomeFacts 360 (sample)."],
+  ["estate-engagement", "Estate, Emergency & Rewards", "Estate, emergency, and rewards (sample)."],
+  ["realtor-pros", "Realtor Success Center + Pros", "Realtor success center plus pros directory, source-labeled (sample)."],
+  ["brand-command", "Brand & Property Command Center", "Brand and property command center (sample)."],
+].map(([slug, label, blurb]) => ({ slug, label, blurb, href: WAVE_D_BASE + slug + "/index.html" }));
+const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function waveDDirectoryHtml() {
+  const cards = WAVE_D_MODULES.map(m =>
+    `<article class="modcard"><h2>${escHtml(m.label)}</h2><p>${escHtml(m.blurb)}</p>` +
+    `<p><code>${escHtml(m.slug)}</code></p>` +
+    `<p><a class="modlink" href="${escHtml(m.href)}">Open module →</a></p></article>`).join("");
+  return `<section class="card"><p class="tag">Wave D · private preview</p>` +
+    `<h1>Wave D modules (${WAVE_D_MODULES.length})</h1>` +
+    `<p>Standalone sample-data modules, each opened as its own page. Source-labeled records; ` +
+    `real-data gate: <b>NO-GO</b>. Pricing shown inside modules is preserved as-is where sources conflict — not decided here.</p>` +
+    `<p class="muted">Staging convention: each link is <code>../wave-d/&lt;module&gt;/index.html</code> relative to this shell ` +
+    `(<code>full/10-shell-integration/</code> → <code>full/wave-d/&lt;module&gt;/index.html</code>).</p>` +
+    `<div class="modgrid">${cards}</div></section>`;
+}
+
 /* Resolve a page renderer from any sibling-cluster export shape:
    {views|VIEWS|RENDERERS:{Page:fn}} · {PAGES:[{name,render}]} ·
    {render<Page>} · {<Page>} · {renderPage(name)|render(name)} · default. */
@@ -80,13 +121,13 @@ function resolveView(mod, page) {
   if (typeof mod.render === "function" && mod.VIEWS) return () => mod.render(page);
   return null;
 }
-const api = { ROUTES, META, PILOT_MODE, matchRoute, canAccess, navForRole, dashboardTarget, fill, NAV_SECTIONS, resolveView };
+const api = { ROUTES, META, PILOT_MODE, matchRoute, canAccess, navForRole, dashboardTarget, fill, NAV_SECTIONS, resolveView, WAVE_D_BASE, WAVE_D_MODULES, waveDDirectoryHtml };
 if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 window.OrivazShell = api;
 
 /* ================= browser shell ================= */
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = escHtml;
 const store = { get: () => { try { return JSON.parse(localStorage.getItem("orivaz-shell-session")); } catch { return null; } },
                 set: v => { try { localStorage.setItem("orivaz-shell-session", JSON.stringify(v)); } catch {} } };
 let session = store.get() || { user: "demo@sample.invalid", roles: ["homeowner"], emailVerified: true };
@@ -134,7 +175,8 @@ function placeholder(route, params) {
 function renderNav() {
   $("#nav").innerHTML = navForRole(session).map(s =>
     `<h3>${esc(s.title)}</h3>` + s.items.map(i => `<a href="${esc(i.href)}" data-path="${esc(i.path)}">${esc(i.label)}</a>`).join("")
-  ).join("") + `<h3>Shell</h3><a href="#/__routes">All ${ROUTES.length} routes (directory)</a>`;
+  ).join("") + `<h3>Wave D modules</h3><a href="#/__wave-d" data-path="/__wave-d">Wave D directory (${WAVE_D_MODULES.length} modules)</a>`
+  + `<h3>Shell</h3><a href="#/__routes">All ${ROUTES.length} routes (directory)</a>`;
   $("#who").textContent = session.user ? `${session.roles.join(", ")}${session.emailVerified ? "" : " · unverified"}` : "signed out";
 }
 async function render() {
@@ -143,6 +185,10 @@ async function render() {
   const [pathname, qs] = raw.split("?");
   const query = Object.fromEntries(new URLSearchParams(qs || ""));
   const main = $("#main");
+  if (pathname === "/__wave-d") {
+    document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.path === "/__wave-d"));
+    main.innerHTML = waveDDirectoryHtml(); return;
+  }
   if (pathname === "/__routes") return renderDirectory(main);
   const { route, params, path } = matchRoute(pathname);
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.path === route.path));
@@ -184,6 +230,7 @@ function renderDirectory(main) {
     <select id="cf" aria-label="Cluster"><option value="">All clusters</option>
     ${Object.keys(META.byCluster).map(c => `<option ${c === cf ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></p>
     <p class="muted">${rows.length} shown · sample params (demo-1) in links</p>
+    <p>Standalone modules (not shell routes): <a href="#/__wave-d">Wave D directory (${WAVE_D_MODULES.length} modules)</a></p>
     <div class="tablewrap"><table><thead><tr><th>#</th><th>Path</th><th>Page</th><th>Cluster</th><th>Access</th><th>Pilot?</th></tr></thead>
     <tbody>${rows.map(r => `<tr class="${r.shadowed ? "shadowed" : ""}"><td>${r.index}</td>
       <td><a href="#/${esc(fill(r.path).replace(/^\//, ""))}"><code>${esc(r.path)}</code></a>${r.shadowed ? " ⚠ shadowed" : ""}</td>

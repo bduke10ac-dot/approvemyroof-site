@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Orivaz + Document Vault (local sample)</title>
+<style>
+  :root{--ink:#17202a;--mut:#5b6b7a;--line:#d8e0e7;--acc:#0f6b4f;--warn:#8a5a00;--bg:#f6f8f7}
+  *{box-sizing:border-box} body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header,main{max-width:920px;margin:auto;padding:16px}
+  h1{font-size:26px;margin:8px 0 2px} h2{font-size:20px;margin:0 0 8px}
+  .sub{color:var(--mut)} .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e7f2ec;color:var(--acc)}
+  .badge.stub{background:#fdf0d5;color:var(--warn)} .badge.unknown{background:#f3e2e2;color:#8a2b2b}
+  input,select,textarea,button{font:inherit} input[type=text],textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px}
+  button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 11px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1}.row>button{flex:0}
+  .chips button{background:#eef3f1;color:var(--ink);border:1px solid var(--line);font-weight:500;padding:6px 11px;margin:0 6px 6px 0}
+  .cite{border-left:3px solid var(--acc);padding:6px 10px;margin:8px 0;background:#f4faf7;font-size:14px}
+  .meta{color:var(--mut);font-size:13px} table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  img.thumb{max-width:180px;max-height:140px;border-radius:8px;display:block;margin-top:6px}
+  pre{white-space:pre-wrap;background:#f4f6f7;border-radius:8px;padding:10px;max-height:220px;overflow:auto;font-size:13px}
+  :focus-visible{outline:3px solid #7fc7ab;outline-offset:2px}
+  @media(max-width:640px){.row{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">LOCAL SAMPLE</span> <span class="badge stub">NO EXTERNAL AI</span>
+  <h1>Ask Orivaz™ + Document Vault</h1>
+  <p class="sub">Ask questions about this home. Answers come <b>only</b> from records and
+  documents stored on this device, with citations — or an honest “I don’t know.”
+  Nothing is uploaded, sent, or answered by an outside AI service.</p>
+  <p class="meta" id="storeStatus">Opening local vault…</p>
+</header>
+<main>
+  <section class="card" aria-labelledby="askH">
+    <h2 id="askH">Ask Orivaz</h2>
+    <div class="chips" id="chips"></div>
+    <form id="askForm" class="row">
+      <label style="flex:1">Your question
+        <input type="text" id="q" autocomplete="off" placeholder="e.g. When does the HVAC warranty expire?">
+      </label>
+      <button type="submit">Ask</button>
+    </form>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="vaultH">
+    <h2 id="vaultH">Document &amp; photo vault</h2>
+    <p class="sub">Files are stored as actual file content in this browser’s IndexedDB
+    on this device (25 MB per file). Plain-text files (.txt/.md/.csv) are read locally
+    and indexed for Ask Orivaz. <b>OCR is not connected</b> — photos/PDFs get no extracted
+    text and none is invented; add a note/tags so they can be found.</p>
+    <form id="upForm">
+      <div class="row">
+        <label>Files<input type="file" id="files" multiple></label>
+        <label>Category
+          <select id="cat"><option value="">Auto-detect</option></select>
+        </label>
+      </div>
+      <label>Note (searchable)<textarea id="note" rows="2" placeholder="What is this? e.g. Water heater warranty card, installed May 2023"></textarea></label>
+      <label>Tags (comma-separated)<input type="text" id="tags" placeholder="hvac, warranty"></label>
+      <p><button type="submit">Store in vault</button></p>
+    </form>
+    <div class="row">
+      <label>Filter vault<input type="text" id="filter" placeholder="name, note, tag, category…"></label>
+    </div>
+    <div id="vaultList"></div>
+  </section>
+
+  <section class="card" aria-labelledby="noteH">
+    <h2 id="noteH">Add a record Ask Orivaz can cite</h2>
+    <form id="recForm" class="row">
+      <label>Title<input type="text" id="recTitle" required placeholder="e.g. Septic pumped"></label>
+      <label>Detail<input type="text" id="recBody" required placeholder="What happened, dates, who did it"></label>
+      <button type="submit">Add record</button>
+    </form>
+    <p class="meta" id="recCount"></p>
+  </section>
+
+  <section class="card" aria-labelledby="impH">
+    <h2 id="impH">Import history</h2>
+    <div id="imports"><p class="meta">No imports yet this device.</p></div>
+  </section>
+
+  <p class="meta">Sample home and records are fictional. Vault contents stay in this
+  browser profile; clearing site data deletes them. This is not cloud backup,
+  encryption, or legal/estate advice.</p>
+</main>
+<script src="logic.js"></script>
+<script src="sample.js"></script>
+<script>
+"use strict";
+var L = window.OrivazAskVault;
+var $ = function (id) { return document.getElementById(id); };
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ---------- IndexedDB: actual file content, on-device only ---------- */
+var DB_NAME="orivaz-ask-vault", db=null, memFallback={docs:[],imports:[]}, usingIDB=false;
+function openDB(){return new Promise(function(res){
+  if(!window.indexedDB) return res(false);
+  var req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=function(){var d=req.result;
+    d.createObjectStore("docs",{keyPath:"id"}); d.createObjectStore("imports",{keyPath:"id"});};
+  req.onsuccess=function(){db=req.result;usingIDB=true;res(true);};
+  req.onerror=function(){res(false);};
+});}
+function tx(store,mode,fn){return new Promise(function(res,rej){
+  if(!usingIDB) return res(fn(memFallback[store]));
+  var t=db.transaction(store,mode), s=t.objectStore(store), out;
+  var r=fn(s); if(r) r.onsuccess=function(){out=r.result;};
+  t.oncomplete=function(){res(out);}; t.onerror=function(){rej(t.error);};
+});}
+function allDocs(){ if(!usingIDB) return Promise.resolve(memFallback.docs.slice());
+  return tx("docs","readonly",function(s){return s.getAll();}); }
+function allImports(){ if(!usingIDB) return Promise.resolve(memFallback.imports.slice());
+  return tx("imports","readonly",function(s){return s.getAll();}); }
+function putDoc(doc){ if(!usingIDB){memFallback.docs.push(doc);return Promise.resolve();}
+  return tx("docs","readwrite",function(s){return s.put(doc);}); }
+function delDoc(id){ if(!usingIDB){memFallback.docs=memFallback.docs.filter(function(d){return d.id!==id;});return Promise.resolve();}
+  return tx("docs","readwrite",function(s){return s.delete(id);}); }
+function putImport(e){ if(!usingIDB){memFallback.imports.push(e);return Promise.resolve();}
+  return tx("imports","readwrite",function(s){return s.put(e);}); }
+
+/* ---------- Corpus: sample + user records + vault text/notes ---------- */
+function userRecords(){ try{return JSON.parse(localStorage.getItem("orivaz-ask-records")||"[]");}catch(e){return[];} }
+var vaultDocs=[];
+function corpus(){
+  return window.ORIVAZ_ASK_SAMPLE.concat(userRecords(), vaultDocs.map(L.docToCorpusItem));
+}
+
+/* ---------- Ask ---------- */
+var SUGGEST=["When does the HVAC warranty expire?","What paint color is the kitchen?",
+  "Where is the main water shutoff valve?","What size HVAC filter do I need?",
+  "What color is the garage door opener?"];
+SUGGEST.forEach(function(s){var b=document.createElement("button");b.type="button";b.textContent=s;
+  b.onclick=function(){$("q").value=s;ask();};$("chips").appendChild(b);});
+function ask(){
+  var q=$("q").value.trim(); if(!q) return;
+  var r=L.answerQuestion(q,corpus());
+  var h='<p><span class="badge '+(r.status==="unknown"?"unknown":"")+'">'+
+    (r.status==="unknown"?"HONEST UNKNOWN":"ANSWERED · "+r.confidence.toUpperCase()+" CONFIDENCE")+
+    '</span> <span class="meta">searched '+r.searched+' local records · no external AI</span></p>'+
+    '<p>'+esc(r.answer)+'</p>';
+  r.citations.forEach(function(c){
+    h+='<div class="cite"><b>'+esc(c.label)+'</b><br>'+esc(c.excerpt)+
+       (c.expires?'<br><span class="meta">Expires: '+esc(c.expires)+'</span>':"")+'</div>';
+  });
+  $("answer").innerHTML=h;
+}
+$("askForm").addEventListener("submit",function(e){e.preventDefault();ask();});
+
+/* ---------- Vault UI ---------- */
+L.CATEGORIES.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;$("cat").appendChild(o);});
+function renderVault(){
+  var f=$("filter").value.toLowerCase();
+  var docs=vaultDocs.filter(function(d){return !f ||
+    (d.name+" "+d.category+" "+(d.note||"")+" "+(d.tags||[]).join(" ")).toLowerCase().indexOf(f)!==-1;})
+    .sort(function(a,b){return String(b.addedAt).localeCompare(String(a.addedAt));});
+  if(!docs.length){$("vaultList").innerHTML='<p class="meta">Vault is empty'+(f?" for that filter":"")+
+    '. Store a document or photo above — its actual content stays on this device.</p>';return;}
+  var h="<table><thead><tr><th>File</th><th>Category</th><th>Stored</th><th>Text / OCR</th><th></th></tr></thead><tbody>";
+  docs.forEach(function(d){
+    h+="<tr><td><b>"+esc(d.name)+"</b><br><span class=meta>"+esc(L.fmtBytes(d.size))+" · "+esc(d.type||"unknown type")+
+      (d.note?"<br>"+esc(d.note):"")+(d.tags&&d.tags.length?"<br>Tags: "+esc(d.tags.join(", ")):"")+"</span>"+
+      '<span id="prev-'+esc(d.id)+'"></span></td><td>'+esc(d.category)+"</td><td>"+esc((d.addedAt||"").slice(0,10))+
+      "</td><td>"+(d.extractedText?'<span class="badge">TEXT INDEXED</span>'
+        :'<span class="badge stub">OCR NOT CONNECTED</span>')+"</td>"+
+      '<td><button class="ghost" data-view="'+esc(d.id)+'">View</button> '+
+      '<button class="ghost" data-dl="'+esc(d.id)+'">Download</button> '+
+      '<button class="ghost" data-del="'+esc(d.id)+'">Delete</button></td></tr>';
+  });
+  $("vaultList").innerHTML=h+"</tbody></table>";
+  $("vaultList").querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(){viewDoc(b.dataset.view);};});
+  $("vaultList").querySelectorAll("[data-dl]").forEach(function(b){b.onclick=function(){downloadDoc(b.dataset.dl);};});
+  $("vaultList").querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
+    delDoc(b.dataset.del).then(refresh);};});
+}
+function docById(id){return vaultDocs.filter(function(d){return d.id===id;})[0];}
+function viewDoc(id){var d=docById(id);if(!d)return;var slot=$("prev-"+id);if(!slot)return;
+  if(d.extractedText){slot.innerHTML="<pre>"+esc(d.extractedText.slice(0,2000))+"</pre>";return;}
+  if((d.type||"").indexOf("image/")===0 && d.blob){
+    var url=URL.createObjectURL(d.blob);
+    slot.innerHTML='<img class="thumb" alt="Stored photo preview" src="'+url+'">';return;}
+  slot.innerHTML='<p class="meta">No in-page preview for this type — use Download. '+
+    esc(L.ocrStub(d).label)+"</p>";}
+function downloadDoc(id){var d=docById(id);if(!d||!d.blob)return;
+  var a=document.createElement("a");a.href=URL.createObjectURL(d.blob);a.download=d.name;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
+$("filter").addEventListener("input",renderVault);
+
+$("upForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var files=[].slice.call($("files").files||[]);
+  if(!files.length){alert("Choose at least one file.");return;}
+  var note=$("note").value.trim(), tags=$("tags").value.split(",").map(function(t){return t.trim();}).filter(Boolean);
+  var chain=Promise.resolve();
+  files.forEach(function(file){
+    chain=chain.then(function(){
+      var meta={name:file.name,size:file.size,type:file.type};
+      var v=L.validateFile(meta), now=new Date().toISOString();
+      var category=$("cat").value||L.classifyDoc(file.name,file.type);
+      if(!v.ok) return putImport(L.makeImportEntry(meta,{ok:false,reason:v.reason,category:category},now));
+      return new Promise(function(res){
+        var reader=new FileReader();
+        reader.onload=function(){
+          var blob=new Blob([reader.result],{type:file.type||"application/octet-stream"});
+          var finish=function(text){
+            var doc={id:"doc-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),
+              name:file.name,size:file.size,type:file.type,category:category,
+              note:note,tags:tags,by:"Homeowner",addedAt:now,blob:blob,
+              extractedText:text||null,ocr:L.ocrStub(meta).status};
+            putDoc(doc).then(function(){
+              return putImport(L.makeImportEntry(meta,{ok:true,category:category},now));
+            }).then(res);
+          };
+          if(L.isTextLike(file.name,file.type)){
+            var tr=new FileReader();
+            tr.onload=function(){finish(String(tr.result||"").slice(0,200000));};
+            tr.onerror=function(){finish(null);};
+            tr.readAsText(file);
+          } else finish(null);
+        };
+        reader.onerror=function(){
+          putImport(L.makeImportEntry(meta,{ok:false,reason:"Could not read file.",category:category},now)).then(res);};
+        reader.readAsArrayBuffer(file);
+      });
+    });
+  });
+  chain.then(function(){$("files").value="";$("note").value="";$("tags").value="";return refresh();});
+});
+
+/* ---------- User records + import history ---------- */
+$("recForm").addEventListener("submit",function(e){e.preventDefault();
+  var recs=userRecords();
+  recs.push({id:"user-"+Date.now(),title:$("recTitle").value.trim(),body:$("recBody").value.trim(),
+    type:"homeowner record",date:new Date().toISOString().slice(0,10),by:"Homeowner",
+    source:"added in Ask Orivaz (this device)",tags:[]});
+  localStorage.setItem("orivaz-ask-records",JSON.stringify(recs));
+  $("recTitle").value="";$("recBody").value="";renderRecCount();});
+function renderRecCount(){$("recCount").textContent=
+  window.ORIVAZ_ASK_SAMPLE.length+" sample records + "+userRecords().length+
+  " records you added + "+vaultDocs.length+" vault files are searchable.";}
+function renderImports(list){
+  if(!list.length){$("imports").innerHTML='<p class="meta">No imports yet on this device.</p>';return;}
+  var h="<table><thead><tr><th>When</th><th>File</th><th>Outcome</th><th>Category</th><th>Text</th></tr></thead><tbody>";
+  list.slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at));}).forEach(function(e){
+    h+="<tr><td>"+esc((e.at||"").slice(0,19).replace("T"," "))+"</td><td>"+esc(e.name)+
+      ' <span class="meta">('+esc(L.fmtBytes(e.size))+")</span></td><td>"+
+      (e.outcome==="stored"?"Stored on device":"Rejected — "+esc(e.reason||""))+"</td><td>"+esc(e.category)+
+      "</td><td>"+esc(e.ocr)+"</td></tr>";});
+  $("imports").innerHTML=h+"</tbody></table>";
+}
+function refresh(){return Promise.all([allDocs(),allImports()]).then(function(r){
+  vaultDocs=r[0]||[];renderVault();renderImports(r[1]||[]);renderRecCount();});}
+
+openDB().then(function(ok){
+  $("storeStatus").textContent=ok
+    ?"Vault storage: IndexedDB on this device — file content is kept locally, never uploaded."
+    :"IndexedDB unavailable in this browser — vault is in-memory only for this session (files will not persist).";
+  return refresh();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orivaz™ Deal Analyzer + True Cost of Ownership</title>
+<style>
+:root{--navy:#12263a;--blue:#1d6fb8;--lime:#8fbf2f;--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5c6b7a;--bad:#b3261e;--warn:#9a6700;--good:#1e7d32}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:18px 16px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#cfe0ef;font-size:14px}
+.badge{display:inline-block;background:var(--lime);color:#12263a;font-weight:700;border-radius:999px;padding:2px 10px;font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:14px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}nav.tabs button{padding:10px 16px;border-radius:999px;border:1px solid #cbd6e2;background:#fff;font-weight:600;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.card{background:var(--card);border:1px solid #dde5ec;border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;padding:9px;border:1px solid #cbd6e2;border-radius:8px;font-size:15px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#eef4fa;border-radius:12px;padding:12px}.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mut)}
+.kpi.hero{background:var(--navy);color:#fff}.kpi.hero span{color:#cfe0ef}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid #e4ebf2;text-align:right}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}.warn{background:#fff7e0;border:1px solid #ecd28a;border-radius:10px;padding:10px 14px}
+.bad{color:var(--bad)}.good{color:var(--good)}.mut{color:var(--mut);font-size:13px}
+button.act{background:var(--blue);color:#fff;border:0;padding:10px 16px;border-radius:9px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue);padding:9px 15px;border-radius:9px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+.bar{height:14px;background:#e4ebf2;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime)}
+input[type=range]{padding:0}h2{margin:4px 0 10px}h3{margin:14px 0 6px}
+footer{max-width:1180px;margin:0 auto;padding:16px;color:var(--mut);font-size:13px}
+@media print{nav.tabs,button,.noprint{display:none}body{background:#fff}.card{border:0}}
+</style></head><body>
+<header><span class="badge">SAMPLE DATA — ESTIMATES, NOT ADVICE</span>
+<h1>Orivaz™ Deal Analyzer + True Cost of Ownership</h1>
+<p>Know the numbers before you buy, flip, rent, or refinance. Every value is source-labeled; estimates are never shown as verified.</p></header>
+<main>
+<nav class="tabs" role="tablist">
+<button data-tab="deal" aria-selected="true">Deal Analyzer</button>
+<button data-tab="truecost" aria-selected="false">True Cost</button>
+<button data-tab="roof" aria-selected="false">Roofing Module</button>
+<button data-tab="compare" aria-selected="false">Compare Homes</button>
+<button data-tab="report" aria-selected="false">Report</button>
+</nav>
+
+<section id="tab-deal">
+<div class="card"><h2>Property &amp; strategy</h2>
+<p class="mut">Prefilled from a <b>fictional sample record</b> (source: Orivaz record — sample). Edit anything; results recalculate instantly. Missing values stay missing — nothing is invented.</p>
+<div class="grid">
+<div><label>Strategy</label><select id="strategy"></select>
+<label>Purchase price $</label><input id="purchasePrice" type="number">
+<label>Current value $ (source: user entered)</label><input id="currentValue" type="number">
+<label>ARV $ (after-repair value, unverified estimate)</label><input id="arv" type="number">
+<label>Closing costs $</label><input id="closingCosts" type="number">
+<label>Inspection + appraisal $</label><input id="inspection" type="number"></div>
+<div><label>Down payment %</label><input id="downPct" type="number" step="0.5">
+<label>Interest rate %</label><input id="ratePct" type="number" step="0.125">
+<label>Term (years)</label><input id="termYears" type="number">
+<label>Points %</label><input id="pointsPct" type="number" step="0.25">
+<label>Refi LTV % (BRRRR)</label><input id="refiLtvPct" type="number">
+<label>Refi rate %</label><input id="refiRatePct" type="number" step="0.125"></div>
+<div><label>Rent $/mo</label><input id="rent" type="number">
+<label>Vacancy %</label><input id="vacancyPct" type="number" step="0.5">
+<label>Management %</label><input id="managementPct" type="number" step="0.5">
+<label>Taxes $/mo</label><input id="taxesMonthly" type="number">
+<label>Insurance $/mo</label><input id="insuranceMonthly" type="number">
+<label>Maintenance + CapEx reserve $/mo</label><input id="maintCapex" type="number"></div>
+<div><label>Resale price $ (flip)</label><input id="resalePrice" type="number">
+<label>Agent commission %</label><input id="agentCommissionPct" type="number" step="0.25">
+<label>Holding period (months)</label><input id="holdingMonths" type="number">
+<label>Renovation contingency %</label><input id="renovationContingencyPct" type="number">
+<label>Your target: min cash flow $/mo</label><input id="tCashFlow" type="number" value="200">
+<label>Your target: min DSCR</label><input id="tDscr" type="number" step="0.05" value="1.25"></div>
+</div>
+<h3>Renovation budget by component</h3>
+<div class="scroll"><table id="renoTable"><thead><tr><th>Include</th><th>Category</th><th>Amount $</th><th>Source</th><th>Est./Actual</th></tr></thead><tbody></tbody></table></div>
+<button class="ghost" id="importRepairs">Import Repairs From Property Record (sample)</button>
+<button class="ghost" id="addReno">+ Add renovation line</button>
+<p class="mut" id="importNote"></p></div>
+
+<div class="card"><h2>Results</h2><div class="kpis" id="dealKpis"></div>
+<div id="dealRating"></div><div id="dealWarnings"></div>
+<div class="scroll"><table id="dealTable"></table></div></div>
+
+<div class="card"><h2>What-if</h2>
+<div class="grid">
+<div><label>Purchase price <b id="wiPriceV"></b></label><input type="range" id="wiPrice" min="80000" max="220000" step="2500"></div>
+<div><label>Rent <b id="wiRentV"></b></label><input type="range" id="wiRent" min="1400" max="3800" step="50"></div>
+<div><label>Rate % <b id="wiRateV"></b></label><input type="range" id="wiRate" min="4" max="11" step="0.25"></div>
+<div><label>ARV <b id="wiArvV"></b></label><input type="range" id="wiArv" min="180000" max="400000" step="5000"></div>
+</div><p id="wiOut" aria-live="polite"></p></div>
+
+<div class="card"><h2>Scenarios side-by-side</h2>
+<p class="mut">Conservative / Expected / Optimistic are independent copies of your inputs with labeled adjustments. Edit Expected above; the others re-derive.</p>
+<div class="scroll"><table id="scenarioTable"></table></div></div>
+</section>
+
+<section id="tab-truecost" hidden>
+<div class="card"><h2>What will this house truly cost?</h2>
+<p class="mut">Fictional sample home. Component costs/lives are <b>sample planning ranges</b> until you replace them with inspection ages and contractor estimates. Reserve = replacement cost ÷ remaining life (assumes $0 saved so far — a catch-up number).</p>
+<div class="grid">
+<div><label>Mortgage P&amp;I $/mo</label><input id="tcMortgage" type="number">
+<label>Taxes $/mo</label><input id="tcTaxes" type="number">
+<label>Insurance $/mo</label><input id="tcInsurance" type="number"></div>
+<div><label>HOA $/mo</label><input id="tcHoa" type="number">
+<label>Utilities $/mo</label><input id="tcUtilities" type="number">
+<label>Square feet</label><input id="tcSqft" type="number"></div>
+<div><label>Scenario</label><select id="tcScenario"><option>Conservative</option><option selected>Expected</option><option>High Exposure</option></select>
+<label>Construction-cost inflation %/yr</label><input id="tcInflation" type="number" step="0.5" value="3">
+<label>Maintenance inflation %/yr</label><input id="tcMaintInflation" type="number" step="0.5" value="2.5"></div>
+</div>
+<div class="kpis" id="tcKpis" style="margin-top:14px"></div>
+<div id="tcWarnings"></div></div>
+<div class="card"><h2>Component inventory (~45)</h2>
+<p class="mut">Toggle, age, condition and cost are editable. Unknown age = mid-life assumption, Low confidence, labeled.</p>
+<div class="scroll"><table id="compTable"><thead><tr><th>Include</th><th>Component</th><th>Age yrs</th><th>Condition</th><th>Replace $ (sample)</th><th>Life range</th><th>Remaining (mid)</th><th>Window</th><th>5-yr probability</th><th>5-yr exposure</th><th>Reserve/mo</th><th>Confidence</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card"><h2>Replacement timeline &amp; horizons</h2><div id="tcTimeline"></div>
+<div class="scroll"><table id="tcHorizons"></table></div></div>
+</section>
+
+<section id="tab-roof" hidden>
+<div class="card"><h2>Roofing estimate (inside renovation)</h2>
+<p class="mut">Sample project. Save as Proposed repair / Contractor estimate / Completed repair in the full Orivaz record. Supplement lines are <b>potential opportunities only</b> — never a promise an insurer approves or pays.</p>
+<div class="grid">
+<div><label>Squares</label><input id="rSquares" type="number" value="32">
+<label>Waste %</label><input id="rWaste" type="number" value="10">
+<label>Layers</label><input id="rLayers" type="number" value="1">
+<label>Material $/square</label><input id="rMaterial" type="number" value="310"></div>
+<div><label>Labor $/square</label><input id="rLabor" type="number" value="115">
+<label>Tear-off $/square</label><input id="rTear" type="number" value="55">
+<label>Disposal + permit + accessories $</label><input id="rOther" type="number" value="2500">
+<label>Contract price $</label><input id="rContract" type="number" value="38500"></div>
+<div><label>Overhead %</label><input id="rOverhead" type="number" value="10">
+<label>Commission % of contract</label><input id="rCommission" type="number" value="10">
+<label>Insurance RCV $</label><input id="rRcv" type="number" value="31500">
+<label>ACV $ / Deductible $ / Recoverable depr. $</label>
+<div style="display:flex;gap:6px"><input id="rAcv" type="number" value="21000"><input id="rDed" type="number" value="2500"><input id="rRec" type="number" value="8000"></div></div>
+</div>
+<div class="kpis" id="roofKpis" style="margin-top:14px"></div><div id="roofOut"></div>
+<button class="act" id="roofToReno">Send roof total to renovation budget</button></div>
+</section>
+
+<section id="tab-compare" hidden>
+<div class="card"><h2>Compare two sample homes</h2>
+<p class="mut">Sample A = the True Cost home above. Sample B = cheaper to buy, older systems. The point: purchase price alone hides reserve burden.</p>
+<div id="compareOut"></div></div>
+</section>
+
+<section id="tab-report" hidden>
+<div class="card"><h2>Orivaz Property Deal + True Cost Report</h2>
+<div id="reportOut"></div>
+<button class="act" onclick="window.print()">Print / PDF</button>
+<button class="ghost" id="dlJson">Download JSON</button>
+<button class="ghost" id="dlCsv">Download CSV</button>
+<p class="mut">Shared reports in the full product hide private financing/profit/notes unless the owner enables them.</p></div>
+</section>
+</main>
+<footer id="disclaimer"></footer>
+<script src="logic.js"></script>
+<script>
+const L=window.OrivazDeal,$=id=>document.getElementById(id);
+const money=n=>n==null||!isFinite(n)?'—':(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
+const pct=n=>n==null?'—':n.toFixed(2)+'%';
+$('disclaimer').textContent=L.DISCLAIMER+' Sample homes/deals are fictional.';
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['deal','truecost','roof','compare','report'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.tab);
+ if(b.dataset.tab==='compare')renderCompare(); if(b.dataset.tab==='report')renderReport();});
+
+/* ---- Deal state ---- */
+let deal=JSON.parse(JSON.stringify(L.SAMPLE_DEAL));
+L.STRATEGIES.forEach(s=>{const o=document.createElement('option');o.textContent=s;$('strategy').appendChild(o)});
+$('strategy').value=deal.strategy;
+const dealFields=['purchasePrice','currentValue','arv','closingCosts','downPct','ratePct','termYears','pointsPct','refiLtvPct','refiRatePct','rent','vacancyPct','managementPct','taxesMonthly','insuranceMonthly','resalePrice','agentCommissionPct','holdingMonths','renovationContingencyPct'];
+dealFields.forEach(f=>$(f).value=deal[f]??0);
+$('inspection').value=deal.inspection+deal.appraisal;
+$('maintCapex').value=deal.maintenanceMonthly+deal.capexMonthly;
+$('wiPrice').value=deal.purchasePrice;$('wiRent').value=deal.rent;$('wiRate').value=deal.ratePct;$('wiArv').value=deal.arv;
+
+function renderReno(){
+ const tb=$('renoTable').querySelector('tbody');tb.innerHTML='';
+ deal.renovationItems.forEach((it,i)=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input type="checkbox" ${it.included?'checked':''} data-i="${i}" class="renoInc"></td>
+  <td style="text-align:left"><select data-i="${i}" class="renoCat">${L.RENOVATION_CATEGORIES.map(c=>`<option ${c===it.category?'selected':''}>${c}</option>`).join('')}</select></td>
+  <td><input type="number" value="${it.amount}" data-i="${i}" class="renoAmt"></td>
+  <td style="text-align:left"><select data-i="${i}" class="renoSrc">${L.SOURCES.map(c=>`<option ${c===it.source?'selected':''}>${c}</option>`).join('')}</select></td>
+  <td><select data-i="${i}" class="renoEa"><option ${it.estimatedVsActual==='estimated'?'selected':''}>estimated</option><option ${it.estimatedVsActual==='actual'?'selected':''}>actual</option></select></td>`;
+  tb.appendChild(tr);});
+ tb.querySelectorAll('.renoInc').forEach(e=>e.onchange=()=>{deal.renovationItems[e.dataset.i].included=e.checked;renderDeal()});
+ tb.querySelectorAll('.renoAmt').forEach(e=>e.oninput=()=>{deal.renovationItems[e.dataset.i].amount=+e.value||0;renderDeal()});
+ tb.querySelectorAll('.renoCat').forEach(e=>e.onchange=()=>{deal.renovationItems[e.dataset.i].category=e.value});
+ tb.querySelectorAll('.renoSrc').forEach(e=>e.onchange=()=>{deal.renovationItems[e.dataset.i].source=e.value});
+ tb.querySelectorAll('.renoEa').forEach(e=>e.onchange=()=>{deal.renovationItems[e.dataset.i].estimatedVsActual=e.value});
+}
+$('addReno').onclick=()=>{deal.renovationItems.push({category:'Other',amount:0,included:true,source:'User entered',estimatedVsActual:'estimated'});renderReno();renderDeal()};
+$('importRepairs').onclick=()=>{
+ const found=[{category:'Gutters',amount:2400,included:true,source:'Inspection',estimatedVsActual:'estimated'},
+  {category:'HVAC',amount:11000,included:false,source:'Contractor estimate',estimatedVsActual:'estimated'}];
+ found.forEach(f=>{if(!deal.renovationItems.some(i=>i.category===f.category))deal.renovationItems.push(f)});
+ $('importNote').textContent='Imported 2 sample record items (inspection finding + contractor estimate). HVAC left unchecked — include it only if scope is confirmed.';
+ renderReno();renderDeal();};
+
+function readDeal(){
+ dealFields.forEach(f=>deal[f]=+$(f).value||0);
+ deal.strategy=$('strategy').value;deal.inspection=+$('inspection').value||0;deal.appraisal=0;
+ deal.maintenanceMonthly=deal.capexMonthly=(+$('maintCapex').value||0)/2;
+ deal.lawnMonthly=60;deal.pestMonthly=40;deal.sellerClosing=3500;deal.staging=1200;
+ return deal;}
+let lastDeal,lastRating;
+function renderDeal(){
+ readDeal();const r=lastDeal=L.analyzeDeal(deal);
+ const rating=lastRating=L.rateDeal(r,{minCashFlow:+$('tCashFlow').value||0,minDscr:+$('tDscr').value||0},deal.strategy);
+ $('dealKpis').innerHTML=[
+  ['Monthly cash flow',money(r.cashFlowMonthly),1],['Cap rate (all-in)',pct(r.capRatePct)],
+  ['Cash-on-cash',pct(r.cashOnCashPct)],['DSCR',r.dscr??'—'],
+  ['Cash required',money(r.cashRequired)],['Cash left after refi',money(r.cashLeftInDeal)+(r.cashLeftInDeal<0?' (cash out)':'')],
+  ['Flip profit',money(r.flipProfit)],['Break-even rent',money(r.breakEvenRent)]
+ ].map(k=>`<div class="kpi ${k[2]?'hero':''}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+ $('dealRating').innerHTML=`<h3>Rating: ${rating.rating}</h3><p class="mut">${rating.note}</p><ul>${
+  rating.reasons.map(x=>`<li class="${x.ok===true?'good':x.ok===false?'bad':''}">${x.ok===true?'✓':x.ok===false?'✗':'?'} ${x.text}</li>`).join('')}</ul>`;
+ $('dealWarnings').innerHTML=r.warnings.length?`<div class="warn"><b>Check:</b><ul>${r.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></div>`:'';
+ const rows=[['Total acquisition',r.totalAcquisition],['Renovation (incl. contingency)',r.renovation],
+  ['Total investment',r.totalInvestment],['Loan / down payment',r.loanAmount+' / '+money(r.downPayment)],
+  ['Mortgage payment',r.monthlyPayment],['Operating expenses /mo',r.operatingExpensesMonthly],
+  ['NOI /mo · /yr',money(r.noiMonthly)+' · '+money(r.noiAnnual)],['LTV (current / ARV)',pct(r.ltvPct)+' / '+pct(r.ltvOnArvPct)],
+  ['Current equity',r.currentEquity],['After-repair equity',r.afterRepairEquity],
+  ['Refinance amount / payment',money(r.refinanceAmount)+' / '+money(r.refinancePayment)],
+  ['Post-refi cash flow / DSCR',money(r.postRefiCashFlowMonthly)+' / '+(r.postRefiDscr??'—')],
+  ['Holding + selling costs',money(r.holdingCosts)+' + '+money(r.sellingCosts)],
+  ['Flip ROI / margin',pct(r.flipRoiPct)+' / '+pct(r.flipMarginPct)],
+  ['Break-even resale',r.breakEvenResale],['70% rule max offer (heuristic)',r.maxAllowableOffer70],
+  ['Renovation % of ARV',pct(r.renovationPctOfArv)],['Rent % of all-in (1% heuristic)',pct(r.onePercentRulePct)]];
+ $('dealTable').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${typeof x[1]==='number'?money(x[1]):x[1]}</td></tr>`).join('');
+ const sc=L.compareScenarios(L.makeScenarios(deal),{minCashFlow:+$('tCashFlow').value||0,minDscr:+$('tDscr').value||0});
+ $('scenarioTable').innerHTML='<tr><th>Scenario</th><th>Cash flow/mo</th><th>Cap</th><th>CoC</th><th>DSCR</th><th>Cash left</th><th>Flip profit</th><th>Rating</th></tr>'+
+  sc.map(s=>`<tr><td>${s.name}</td><td>${money(s.result.cashFlowMonthly)}</td><td>${pct(s.result.capRatePct)}</td><td>${pct(s.result.cashOnCashPct)}</td><td>${s.result.dscr??'—'}</td><td>${money(s.result.cashLeftInDeal)}</td><td>${money(s.result.flipProfit)}</td><td style="text-align:left">${s.rating}</td></tr>`).join('');
+ renderWhatIf();}
+function renderWhatIf(){
+ const inp={...deal,purchasePrice:+$('wiPrice').value,rent:+$('wiRent').value,ratePct:+$('wiRate').value,arv:+$('wiArv').value,resalePrice:+$('wiArv').value};
+ $('wiPriceV').textContent=money(inp.purchasePrice);$('wiRentV').textContent=money(inp.rent);
+ $('wiRateV').textContent=inp.ratePct+'%';$('wiArvV').textContent=money(inp.arv);
+ const r=L.analyzeDeal(inp);
+ $('wiOut').innerHTML=`At these settings: cash flow <b>${money(r.cashFlowMonthly)}/mo</b> · cap <b>${pct(r.capRatePct)}</b> · DSCR <b>${r.dscr??'—'}</b> · cash left after refi <b>${money(r.cashLeftInDeal)}</b> · flip profit <b>${money(r.flipProfit)}</b>. Sliders explore only — your saved inputs above are unchanged.`;}
+[...dealFields,'inspection','maintCapex','tCashFlow','tDscr'].forEach(f=>$(f).addEventListener('input',renderDeal));
+$('strategy').addEventListener('change',renderDeal);
+['wiPrice','wiRent','wiRate','wiArv'].forEach(f=>$(f).addEventListener('input',renderWhatIf));
+
+/* ---- True Cost ---- */
+let tcIn=JSON.parse(JSON.stringify(L.SAMPLE_TRUECOST));
+$('tcMortgage').value=tcIn.mortgageMonthly;$('tcTaxes').value=tcIn.taxesMonthly;$('tcInsurance').value=tcIn.insuranceMonthly;
+$('tcHoa').value=tcIn.hoaMonthly;$('tcUtilities').value=tcIn.utilitiesMonthly;$('tcSqft').value=tcIn.sqft;
+let lastTc;
+function renderTc(){
+ tcIn.mortgageMonthly=+$('tcMortgage').value||0;tcIn.taxesMonthly=+$('tcTaxes').value||0;
+ tcIn.insuranceMonthly=+$('tcInsurance').value||0;tcIn.hoaMonthly=+$('tcHoa').value||0;
+ tcIn.utilitiesMonthly=+$('tcUtilities').value||0;tcIn.sqft=+$('tcSqft').value||0;
+ tcIn.scenario=$('tcScenario').value;tcIn.constructionInflationPct=+$('tcInflation').value||0;
+ tcIn.maintenanceInflationPct=+$('tcMaintInflation').value||0;
+ const t=lastTc=L.trueCost(tcIn);
+ $('tcKpis').innerHTML=[
+  ['TRUE monthly cost',money(t.trueMonthly),1],['Billed monthly',money(t.billsMonthly)],
+  ['Reserves /mo (routine+capital)',money(t.reservesMonthly)],['Immediate repairs (est.)',money(t.immediateRepairs)],
+  ['5-yr probability exposure',money(t.exposure5yr)],['Health Score',t.healthScore??'—'],
+  ['True $/sqft/mo',t.trueMonthlyPerSqft==null?'—':'$'+t.trueMonthlyPerSqft],['Scenario',t.scenario]
+ ].map(k=>`<div class="kpi ${k[2]?'hero':''}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('')+
+ `<div class="kpi"><b>${money(t.billsMonthly)} → ${money(t.trueMonthly)}</b><span>Advertised/billed vs true (bills separated from reserves)</span>
+ <div class="bar"><i style="width:${t.trueMonthly?Math.min(100,t.billsMonthly/t.trueMonthly*100):0}%"></i></div></div>`;
+ $('tcWarnings').innerHTML=(t.warnings.length?`<div class="warn"><b>Buyer warnings (estimates):</b><ul>${t.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></div>`:'')+
+  `<p class="mut">${t.healthNote} Top factors: ${t.healthFactors.join(' · ')}</p>`;
+ const byName={};t.components.forEach(c=>byName[c.name]=c);
+ const tb=$('compTable').querySelector('tbody');tb.innerHTML='';
+ tcIn.components.forEach((c,i)=>{const a=byName[c.name];
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input type="checkbox" ${c.included?'checked':''} data-i="${i}" class="cInc"></td>
+  <td style="text-align:left">${c.name}</td>
+  <td><input type="number" style="width:70px" value="${c.ageYears??''}" placeholder="?" data-i="${i}" class="cAge"></td>
+  <td><select data-i="${i}" class="cCond">${['New','Excellent','Good','Fair','Poor','Failed','Unknown'].map(x=>`<option ${x===c.condition?'selected':''}>${x}</option>`).join('')}</select></td>
+  <td><input type="number" style="width:100px" value="${c.replacementCost??(L.COMPONENT_CATALOG.find(x=>x.name===c.name)||{}).sampleReplacementCost??''}" data-i="${i}" class="cCost"></td>
+  <td>${a?a.lifeRange.join('–')+' yr':'—'}</td><td>${a?a.remainingLifeYears.low+'–'+a.remainingLifeYears.high+' (mid '+a.remainingLifeYears.mid+')':'—'}</td>
+  <td style="text-align:left">${a?a.bucket:'excluded'}</td><td>${a?Math.round(a.probability5yr*100)+'%':'—'}</td>
+  <td>${a?money(a.exposure5yr):'—'}</td><td>${a?money(a.reserveMonthly):'—'}</td><td>${a?a.confidence+' ('+a.source+')':'—'}</td>`;
+  tb.appendChild(tr);});
+ tb.querySelectorAll('.cInc').forEach(e=>e.onchange=()=>{tcIn.components[e.dataset.i].included=e.checked;renderTc()});
+ tb.querySelectorAll('.cAge').forEach(e=>e.onchange=()=>{tcIn.components[e.dataset.i].ageYears=e.value===''?null:+e.value;
+   tcIn.components[e.dataset.i].source=e.value===''? 'Unknown':'User entered';renderTc()});
+ tb.querySelectorAll('.cCond').forEach(e=>e.onchange=()=>{tcIn.components[e.dataset.i].condition=e.value;renderTc()});
+ tb.querySelectorAll('.cCost').forEach(e=>e.onchange=()=>{tcIn.components[e.dataset.i].replacementCost=+e.value||0;renderTc()});
+ $('tcTimeline').innerHTML=Object.entries(t.buckets).map(([b,names])=>`<p><b>${b}:</b> ${names.join(', ')}</p>`).join('');
+ const sc=L.trueCostScenarios(tcIn);
+ $('tcHorizons').innerHTML='<tr><th>Scenario</th><th>True/mo</th><th>1 yr</th><th>5 yr</th><th>10 yr</th><th>20 yr</th></tr>'+
+  sc.map(s=>`<tr><td>${s.name}</td><td>${money(s.result.trueMonthly)}</td><td>${money(s.result.cost1yr)}</td><td>${money(s.result.cost5yr)}</td><td>${money(s.result.cost10yr)}</td><td>${money(s.result.cost20yr)}</td></tr>`).join('')+
+  '<tr><td colspan="6" class="mut" style="text-align:left">Horizon totals include down payment + closing + billed costs + maintenance + expected replacements at remaining-life year (inflated). Second-cycle replacements excluded; reserves are the planning tool.</td></tr>';}
+['tcMortgage','tcTaxes','tcInsurance','tcHoa','tcUtilities','tcSqft','tcInflation','tcMaintInflation'].forEach(f=>$(f).addEventListener('input',renderTc));
+$('tcScenario').addEventListener('change',renderTc);
+
+/* ---- Roofing ---- */
+let lastRoof;
+function renderRoof(){
+ const r=lastRoof=L.roofingEstimate({squares:+$('rSquares').value,wastePct:+$('rWaste').value,layers:+$('rLayers').value,
+  materialPerSquare:+$('rMaterial').value,laborPerSquare:+$('rLabor').value,tearOffPerSquare:+$('rTear').value,
+  disposal:+$('rOther').value*0.36,permit:+$('rOther').value*0.14,accessories:+$('rOther').value*0.5,
+  overheadPct:+$('rOverhead').value,contingencyPct:5,contractPrice:+$('rContract').value,
+  commissionPct:+$('rCommission').value,rcv:+$('rRcv').value,acv:+$('rAcv').value,
+  deductible:+$('rDed').value,recoverableDepreciation:+$('rRec').value});
+ $('roofKpis').innerHTML=[['Total roof cost (est.)',money(r.totalCost),1],['Cost / square',money(r.costPerSquare)],
+  ['Adjusted squares',r.adjustedSquares],['Gross profit',money(r.grossProfit)],['Margin',pct(r.marginPct)],
+  ['Break-even price',money(r.breakEvenPrice)],['Rating',r.rating]
+ ].map(k=>`<div class="kpi ${k[2]?'hero':''}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+ $('roofOut').innerHTML=`<p>Material ${money(r.parts.material)} · Labor ${money(r.parts.labor)} · Tear-off ${money(r.parts.tearOff)} · Other direct ${money(r.directCost-r.parts.material-r.parts.labor-r.parts.tearOff)} · Contingency ${money(r.contingency)} · Overhead ${money(r.overhead)} · Commission ${money(r.commission)}</p>
+ ${r.insurance?`<p>Insurance math (from entered figures only): initial payment est. <b>${money(r.insurance.initialPayment)}</b> · final depreciation est. <b>${money(r.insurance.finalPayment)}</b> · homeowner responsibility est. <b>${money(r.insurance.homeownerResponsibility)}</b>.</p>`:''}
+ <p class="mut">${r.supplementNote} 30-item supplement checklist (${L.SUPPLEMENT_ITEMS.slice(0,6).join(', ')}…) lives in logic.js for the full record.</p>
+ ${r.warnings.length?`<div class="warn">${r.warnings.join('<br>')}</div>`:''}`;}
+['rSquares','rWaste','rLayers','rMaterial','rLabor','rTear','rOther','rContract','rOverhead','rCommission','rRcv','rAcv','rDed','rRec']
+ .forEach(f=>$(f).addEventListener('input',renderRoof));
+$('roofToReno').onclick=()=>{const line=deal.renovationItems.find(i=>i.category==='Roofing');
+ if(line){line.amount=Math.round(lastRoof.totalCost);line.source='Contractor estimate';line.included=true}
+ else deal.renovationItems.push({category:'Roofing',amount:Math.round(lastRoof.totalCost),included:true,source:'Contractor estimate',estimatedVsActual:'estimated'});
+ renderReno();renderDeal();alert('Roof total sent to Deal Analyzer renovation budget as a contractor-estimate line.');};
+
+/* ---- Compare + Report ---- */
+function renderCompare(){
+ const bIn={...JSON.parse(JSON.stringify(tcIn)),mortgageMonthly:1500,taxesMonthly:280,insuranceMonthly:150,
+  components:tcIn.components.map(c=>({...c,ageYears:c.ageYears==null?null:c.ageYears+8,condition:c.included?'Fair':c.condition}))};
+ const cmp=L.compareHomes({name:'Sample A ($350k, newer systems)',purchasePrice:350000,trueCost:tcIn},
+                          {name:'Sample B ($320k, older systems)',purchasePrice:320000,trueCost:bIn});
+ $('compareOut').innerHTML='<div class="scroll"><table><tr><th></th><th>Sample A</th><th>Sample B</th><th>B − A</th></tr>'+
+  cmp.rows.map(r=>`<tr><td>${r.label}</td><td>${typeof r.a==='number'&&r.a>200?money(r.a):(r.a??'—')}</td><td>${typeof r.b==='number'&&r.b>200?money(r.b):(r.b??'—')}</td><td>${r.diff==null?'—':money(r.diff)}</td></tr>`).join('')+
+  '</table></div><ul>'+cmp.drivers.map(d=>`<li>${d}</li>`).join('')+'</ul>';}
+function reportData(){return{generated:new Date().toISOString(),sample:true,dealInput:deal,dealResult:lastDeal,
+ rating:lastRating,trueCostInput:{...tcIn,components:tcIn.components},trueCostResult:lastTc,roofing:lastRoof,disclaimer:L.DISCLAIMER}}
+function renderReport(){
+ $('reportOut').innerHTML=`<p><b>Strategy:</b> ${deal.strategy} · <b>Rating:</b> ${lastRating.rating} (vs your targets)</p>
+ <p>Cash flow ${money(lastDeal.cashFlowMonthly)}/mo · Cap ${pct(lastDeal.capRatePct)} · DSCR ${lastDeal.dscr??'—'} · Cash required ${money(lastDeal.cashRequired)} · Cash left after refi ${money(lastDeal.cashLeftInDeal)} · Flip profit ${money(lastDeal.flipProfit)}</p>
+ <p><b>True monthly:</b> ${money(lastTc.trueMonthly)} vs billed ${money(lastTc.billsMonthly)} · Immediate repairs ${money(lastTc.immediateRepairs)} · 5/10/20-yr ${money(lastTc.cost5yr)} / ${money(lastTc.cost10yr)} / ${money(lastTc.cost20yr)} · Health Score ${lastTc.healthScore??'—'}</p>
+ <p><b>Assumptions &amp; sources:</b> renovation lines source-labeled in Deal tab; component ages/costs labeled in True Cost tab; sample defaults are estimates, not verified. Missing/unverified: ARV, rent and ages must be confirmed.</p>
+ <p class="mut">${L.DISCLAIMER}</p>`;}
+function download(name,text,type){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('dlJson').onclick=()=>download('orivaz-deal-truecost-sample.json',JSON.stringify(reportData(),null,2),'application/json');
+$('dlCsv').onclick=()=>{const r=lastDeal,t=lastTc;
+ download('orivaz-deal-truecost-sample.csv',
+ 'metric,value\ncashFlowMonthly,'+r.cashFlowMonthly+'\ncapRatePct,'+r.capRatePct+'\ndscr,'+r.dscr+
+ '\ncashRequired,'+r.cashRequired+'\ncashLeftInDeal,'+r.cashLeftInDeal+'\nflipProfit,'+r.flipProfit+
+ '\ntrueMonthly,'+t.trueMonthly+'\nbillsMonthly,'+t.billsMonthly+'\ncost5yr,'+t.cost5yr+'\ncost20yr,'+t.cost20yr+'\n','text/csv')};
+
+renderReno();renderDeal();renderTc();renderRoof();
+</script></body></html>

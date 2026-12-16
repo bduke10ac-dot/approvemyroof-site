@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orivaz Scores — Sample Homes</title>
+<style>
+:root{--blue:#123D72;--lake:#3D74B8;--sky:#A9D5F5;--sage:#5D7F56;--leaf:#88A96A;
+--bg:#F5F0E6;--cream:#FBF8F2;--stone:#D8D1C4;--walnut:#6A665F;--ink:#404040;--bronze:#B88746;
+--good:#5D7F56;--warn:#B88746;--bad:#A64B3C;--fs:17px}
+body.big{--fs:21px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:400 var(--fs)/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{color:var(--blue);font-size:1.9em;margin:.2em 0}h2{color:var(--blue);font-size:1.3em;margin:1.4em 0 .4em}
+.sub{color:var(--walnut);max-width:65ch}
+.sample-tag{display:inline-block;background:var(--bronze);color:#fff;font-weight:700;
+border-radius:999px;padding:.15em .8em;font-size:.8em;letter-spacing:.04em}
+button{font:inherit;cursor:pointer;border:2px solid var(--lake);background:var(--cream);
+color:var(--blue);border-radius:14px;padding:.55em 1em;margin:.25em .25em .25em 0;font-weight:600}
+button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--cream);border:1px solid var(--stone);border-radius:16px;padding:16px}
+.card h3{margin:0 0 .2em;font-size:1em;color:var(--blue)}
+.big-num{font-size:2.4em;font-weight:800;color:var(--blue);line-height:1.1}
+.big-num small{font-size:.38em;color:var(--walnut);font-weight:600}
+.band{font-weight:700}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.plain{color:var(--walnut);font-size:.92em}
+.bar{height:14px;background:#E9E2D2;border-radius:999px;overflow:hidden;margin:.3em 0}
+.bar>i{display:block;height:100%;background:var(--leaf);border-radius:999px}
+.bar>i.warn{background:var(--bronze)}.bar>i.bad{background:var(--bad)}.bar>i.unknown{background:var(--stone)}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline;padding:.45em 0;border-bottom:1px solid var(--stone)}
+.row .bar{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;background:var(--cream);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:.6em .7em;border-bottom:1px solid var(--stone);vertical-align:top}
+th{background:var(--blue);color:#fff}tr.earned td{background:#EAF0E2;font-weight:700}
+.lesson{background:#EAF0E2;border-left:6px solid var(--sage);border-radius:12px;padding:14px 16px;margin:16px 0}
+.note{background:var(--cream);border:1px solid var(--stone);border-radius:14px;padding:14px 16px}
+label.whatif{display:flex;gap:.6em;align-items:flex-start;padding:.4em 0;cursor:pointer}
+input[type=checkbox]{width:1.3em;height:1.3em;flex:none;margin-top:.15em}
+ul{margin:.3em 0;padding-left:1.2em}footer{color:var(--walnut);font-size:.9em;margin-top:28px}
+@media(max-width:560px){.big-num{font-size:2em}}
+</style></head><body><main>
+<span class="sample-tag">SAMPLE HOMES — MADE-UP EXAMPLES</span>
+<h1>Your home’s scores, in plain words</h1>
+<p class="sub">Four different scores answer four different questions. They are not the same
+thing, and a good number in one does not fix a weak number in another.
+Pick a sample home below. Nothing here is a real home or a real person.</p>
+<p><button id="bigText" aria-pressed="false">Bigger text</button></p>
+<div id="picker" role="group" aria-label="Pick a sample home"></div>
+<h2 id="homeName"></h2><p class="sub" id="homeBlurb"></p>
+<div class="cards" id="cards"></div>
+<div class="lesson" id="lesson" hidden></div>
+
+<h2>Health, part by part</h2>
+<p class="sub">Each part of the home gets its own score. Parts we do not know about say so —
+they are never guessed.</p>
+<div id="subscores"></div>
+
+<h2>Trust Score, area by area — try “what if?”</h2>
+<p class="sub">Ten record areas, 100 points each. Tick a box to see what finishing that
+area would do. This only changes this page, nothing is saved or sent.</p>
+<div id="trustRows"></div>
+<p class="note" id="whatifOut" aria-live="polite"></p>
+
+<h2>Certification ladder</h2>
+<p class="sub">Certification is earned, not bought. Points alone are not enough — the home’s
+condition, how sure we are, open safety items, and a yearly review all count.</p>
+<div id="cert"></div>
+
+<h2>Completeness is not health</h2>
+<table><tr><th>Score</th><th>Question it answers</th><th>Example</th></tr>
+<tr><td><b>Completeness %</b></td><td>Are the papers in the folder?</td>
+<td>Every receipt saved for a 25-year-old roof = complete, but the roof is still old.</td></tr>
+<tr><td><b>Health 0–100</b></td><td>What shape is the home in?</td>
+<td>A new roof with no receipt saved = healthy, but hard to prove.</td></tr>
+<tr><td><b>Trust 0–1000</b></td><td>How much checked history backs this home up?</td>
+<td>Builder, permits, warranties, photos and owners, all on file.</td></tr>
+<tr><td><b>Confidence 0–100</b></td><td>How sure are we about the other scores?</td>
+<td>Old, unchecked notes = low confidence, even if the numbers look fine.</td></tr></table>
+
+<h2>Best next steps for this sample</h2><ul id="actions"></ul>
+
+<footer>Sample only. These scores are a planning guide, not an inspection, appraisal,
+insurance decision, or a promise about a home. A score never says a home is fine or not
+fine on its own — a qualified person looking at the home does that.</footer>
+</main>
+<script src="logic.js"></script>
+<script>
+(function(){
+'use strict';var S=window.OrivazScores,current=S.SAMPLE_HOMES[0],whatif={};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function tone(v){return v==null?'unknown':v>=80?'good':v>=60?'warn':'bad'}
+function bar(v){return '<div class="bar" role="img" aria-label="'+(v==null?'unknown':v+' out of 100')+'"><i class="'+tone(v)+'" style="width:'+(v==null?100:v)+'%"></i></div>'}
+
+S.SAMPLE_HOMES.forEach(function(h){
+  var b=document.createElement('button');b.textContent=h.name.replace('SAMPLE — ','')+' · '+h.tag;
+  b.setAttribute('aria-pressed',h===current?'true':'false');
+  b.onclick=function(){current=h;whatif={};render()};
+  b.dataset.id=h.id;$('picker').appendChild(b);
+});
+$('bigText').onclick=function(){var on=document.body.classList.toggle('big');
+  this.setAttribute('aria-pressed',on?'true':'false')};
+
+function render(){
+  Array.prototype.forEach.call($('picker').children,function(b){
+    b.setAttribute('aria-pressed',b.dataset.id===current.id?'true':'false')});
+  var r=S.summarize(current);
+  $('homeName').textContent=current.name+' — '+current.tag;
+  $('homeBlurb').textContent=current.blurb;
+  var cert=r.certification;
+  $('cards').innerHTML=
+   card('Property Health Score',r.health.score==null?'—':r.health.score,'/ 100',r.health.band,tone(r.health.score),
+     'What shape the home is in. Based on '+r.health.coverage+'% of the home we know about.')
+  +card('Property Trust Score',r.trust.score,'/ 1000',r.trust.grade+' level','',
+     'Checked history on file: 10 areas, 100 points each.')
+  +card('Confidence',r.confidence.score,'/ 100',r.confidence.band+' confidence',tone(r.confidence.score),
+     r.confidence.plain)
+  +card('Record completeness',r.completeness.percent,'%',r.completeness.present+' of '+r.completeness.total+' kinds of records','',
+     'Papers in the folder. This says nothing about condition.')
+  +card('Certification',cert.level||'—','',cert.label,cert.level?'good':'warn',
+     cert.nextLevel?('Next: '+cert.nextLevel+(cert.trustToNext?' — '+cert.trustToNext+' Trust points away, plus the checks below.':' — see checks below.')):'Top level reached for this sample.');
+  var lesson=$('lesson');lesson.hidden=!r.lesson;lesson.textContent=r.lesson||'';
+  $('subscores').innerHTML=r.health.subscores.map(function(s){
+    return '<div class="row"><span><b>'+esc(s.label)+'</b> <span class="plain">('+esc(s.plain)+', counts '+s.weight+'%)</span></span>'+
+      '<b>'+(s.known?s.value+' / 100':'Not known yet')+'</b>'+bar(s.value)+
+      '<span class="plain">'+esc(s.action)+'</span></div>'}).join('');
+  renderTrust(r);renderCert(r);
+  var acts=r.health.weakest.map(function(s){return s.label+': '+s.action})
+    .concat(r.trust.recommendations)
+    .concat(r.completeness.missing.slice(0,2).map(function(m){return 'Start a '+m.label.toLowerCase()+' record.'}));
+  $('actions').innerHTML=acts.slice(0,5).map(function(a){return '<li>'+esc(a)+'</li>'}).join('')
+    ||'<li>Keep records fresh and book the yearly review.</li>';
+}
+function card(title,num,unit,band,cls,plain){
+  return '<section class="card"><h3>'+esc(title)+'</h3><div class="big-num">'+esc(num)+
+   ' <small>'+esc(unit)+'</small></div><div class="band '+cls+'">'+esc(band)+'</div>'+
+   '<p class="plain">'+esc(plain)+'</p></section>';
+}
+function renderTrust(r){
+  $('trustRows').innerHTML=r.trust.rows.map(function(row){
+    var done=row.points===100;
+    return '<label class="whatif"><input type="checkbox" data-key="'+row.key+'" '+
+      (whatif[row.key]?'checked':'')+(done?' disabled':'')+'>'+
+      '<span><b>'+esc(row.label)+'</b> — '+row.points+' / 100 points'+
+      (done?' (complete)':' · tick to preview finishing it (+'+row.missing+')')+
+      '<br><span class="plain">'+esc(row.plain)+'</span></span></label>'}).join('');
+  Array.prototype.forEach.call($('trustRows').querySelectorAll('input'),function(cb){
+    cb.onchange=function(){whatif[cb.dataset.key]=cb.checked;renderWhatif(r)}});
+  renderWhatif(r);
+}
+function renderWhatif(r){
+  var parts={};r.trust.rows.forEach(function(row){parts[row.key]=whatif[row.key]?100:row.points});
+  var t=S.trustScore(parts);
+  var cert=S.certification({trust:t.score,health:r.health.score,confidence:r.confidence.score,
+    noUnresolvedSafety:current.noUnresolvedSafety,annualReviewCurrent:current.annualReviewCurrent});
+  $('whatifOut').textContent='What-if Trust Score: '+t.score+' / 1000 ('+t.grade+' level). '+
+    'Certification would be: '+cert.label+'.'+
+    (cert.blockers.length?' Still needed for '+cert.nextLevel+': '+cert.blockers.join(' '):'');
+}
+function renderCert(r){
+  var rows=S.CERT_LEVELS.map(function(l){
+    return '<tr'+(r.certification.level===l.level?' class="earned"':'')+'><td><b>'+l.level+'</b>'+
+     (r.certification.level===l.level?' — this sample':'')+'</td><td>'+l.trust+'+</td><td>'+
+     (l.health?l.health+'+':'—')+'</td><td>'+l.confidence+'+</td><td>'+
+     (l.annualReview?'Yes':'No')+'</td></tr>'}).join('');
+  $('cert').innerHTML='<table><tr><th>Level</th><th>Trust</th><th>Health</th><th>Confidence</th>'+
+   '<th>Yearly review current</th></tr>'+rows+'</table>'+
+   '<p class="plain">Every level also needs no open safety items. '+
+   (r.certification.blockers.length?('For '+r.certification.nextLevel+': '+esc(r.certification.blockers.join(' '))):'')+'</p>';
+}
+render();
+})();
+</script></body></html>

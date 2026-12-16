@@ -1,5 +1,5 @@
 {
-  "name": "Orivaz \u2014 Home History",
+  "name": "Orivaz — Home History",
   "short_name": "Orivaz",
   "id": "./",
   "start_url": "./",
@@ -62,6 +62,17 @@
       "name": "History timeline",
       "short_name": "History",
       "url": "./?view=history",
+      "icons": [
+        {
+          "src": "icon.svg",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Modules",
+      "short_name": "Modules",
+      "url": "./?view=modules",
       "icons": [
         {
           "src": "icon.svg",

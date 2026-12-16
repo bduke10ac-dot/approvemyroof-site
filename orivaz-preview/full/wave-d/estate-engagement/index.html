@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Orivaz™ Home Passport — Estate, Emergency &amp; Rewards (sample)</title>
+<style>
+:root{--body:18px;--title:26px;--btn:56px;--ink:#163255;--bg:#f5f0e6;--card:#fbf8f2;--accent:#123d72;--sage:#5d7f56;--line:#d8d1c4}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#222;font-size:var(--body);line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:16px}h1{font-size:calc(var(--title) + 6px);color:var(--ink);margin:.3em 0}
+h2{font-size:var(--title);color:var(--ink);margin:.2em 0 .4em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+button{min-height:var(--btn);font-size:var(--body);padding:10px 18px;border-radius:14px;border:2px solid var(--accent);
+ background:#fff;color:var(--accent);cursor:pointer;margin:4px 4px 4px 0}
+button.on{background:var(--accent);color:#fff}button:focus-visible{outline:4px solid #b88746;outline-offset:2px}
+label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+input[type=checkbox]{width:30px;height:30px;flex:none}.score{font-size:calc(var(--title)*1.6);font-weight:800;color:var(--sage)}
+.small{font-size:.85em;color:#555}.warn{background:#fff4e0;border:1px solid #b88746;border-radius:12px;padding:12px}
+@media print{button,.noprint{display:none}body{background:#fff}}
+</style></head><body><main>
+<p class="small">SAMPLE ONLY — fictional home, no real people or records. Nothing is sent, sold, or shared. Orivaz™</p>
+<h1>Estate, Emergency &amp; Rewards</h1>
+<div class="card noprint"><h2>How would you like to see this?</h2>
+<p class="small">Pick what fits you. This is your choice — never based on age.</p>
+<div id="lenses"></div>
+<button id="readAloud">🔊 Read this page aloud</button>
+<button id="reset">Start sample over</button></div>
+
+<section class="card"><h2>🏠 Estate readiness</h2>
+<div class="score" id="score">–</div><p id="band"></p><div id="estate"></div>
+<h3>Next three things</h3><ol id="next3"></ol>
+<p class="warn" id="disclaimer">Orivaz is a home record, not a will, trust, or power of attorney, and not legal advice. Naming a successor here gives them no access today and transfers nothing. Release requires verified legal documents and attorney review; rules vary by state.</p></section>
+
+<section class="card"><h2>🔐 Successor — staged, attorney-gated release</h2>
+<p>Your named successor has <strong>no access today</strong>. Try the sample flow: release stays
+frozen until documents <em>and</em> attorney review are verified, then unlocks in stages —
+executor packet → read-only records → one manager (heirs stay read-only).</p>
+<p id="succStatus" aria-live="polite"></p>
+<div class="noprint">
+<button data-act="claim">1. Submit sample claim</button>
+<button data-act="docs">2. Verify sample documents</button>
+<button data-act="attorney">3. Attorney review (sample)</button>
+<button data-act="advance">4. Advance one stage</button>
+<button data-act="dispute">Freeze: dispute</button></div>
+<p class="small">Successor can see now: <strong id="scope">nothing</strong></p>
+<details><summary>Executor packet (Stage 1 preview, sample)</summary><div id="packet"></div></details>
+<details><summary>Audit log</summary><ul id="audit"></ul></details></section>
+
+<section class="card"><h2>🚨 Emergency · Disaster · Vacation</h2>
+<div class="noprint" id="modes"></div><div id="modeBody"></div>
+<h3>Emergency card (print for the fridge)</h3><div id="card"></div>
+<button class="noprint" onclick="window.print()">🖨 Print emergency card</button></section>
+
+<section class="card"><h2>⭐ Points, badges &amp; rewards</h2>
+<p>Points for keeping your record strong. No streaks, no penalties, points don't expire.
+Rewards are local recognition only — no cash value.</p>
+<p class="score" id="points">0 pts</p><p id="badges"></p><p class="small" id="nextBadge"></p>
+<div class="noprint" id="earn"></div><div class="noprint" id="rewards"></div>
+<p id="rewardMsg" aria-live="polite"></p></section>
+</main>
+<script src="logic.js"></script>
+<script>
+"use strict";const L=window.OrivazEstate,$=id=>document.getElementById(id);
+const KEY="orivaz-estate-sample-v1";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.estate)S={lens:"family",estate:Object.assign({},L.SAMPLE.estateDone),eng:L.newEngagement(),mode:"emergency",seq:0};
+let plan=L.newSuccessorPlan({successor:"Sample Successor",heirs:["Heir A (sample)","Heir B (sample)"]});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderLenses(){$("lenses").innerHTML=Object.keys(L.LENSES).map(k=>
+ `<button data-lens="${k}" class="${S.lens===k?"on":""}">${esc(L.LENSES[k].label)}</button>`).join("");
+ const l=L.lens(S.lens),r=document.documentElement.style;
+ r.setProperty("--body",l.bodyPx+"px");r.setProperty("--title",l.titlePx+"px");r.setProperty("--btn",l.buttonPx+"px");}
+function renderEstate(){const r=L.estateReadiness(S.estate);
+ $("score").textContent=r.score+"%";$("band").textContent=r.band+" — sample checklist";
+ $("estate").innerHTML=L.ESTATE_ITEMS.map(i=>`<label><input type="checkbox" data-estate="${i.key}" ${S.estate[i.key]?"checked":""}><span>${esc(i.label)}</span></label>`).join("");
+ $("next3").innerHTML=r.nextThree.length?r.nextThree.map(g=>`<li><strong>${esc(g.label)}:</strong> ${esc(g.next)}</li>`).join(""):"<li>All sample items done. Review yearly.</li>";
+ $("disclaimer").textContent=r.disclaimer;}
+function renderSucc(msg){$("succStatus").textContent=msg||("Status: "+plan.status+" · stage "+plan.stage+(plan.frozen?" · FROZEN":""));
+ const sc=L.successorScope(plan);$("scope").textContent=sc.length?sc.join(", "):"nothing";
+ $("audit").innerHTML=plan.audit.map(a=>`<li>${esc(a.event)} (${esc(a.by)})</li>`).join("");
+ const p=L.executorPacket(L.SAMPLE.home);
+ $("packet").innerHTML="<ul>"+p.shutoffs.map(s=>`<li>${esc(s.what)}: ${esc(s.where)}</li>`).join("")+"</ul><ol>"+
+  p.firstSteps.map(s=>`<li>${esc(s)}</li>`).join("")+"</ol>";}
+function renderMode(){$("modes").innerHTML=Object.keys(L.MODES).map(k=>
+ `<button data-mode="${k}" class="${S.mode===k?"on":""}">${esc(L.MODES[k].label)}</button>`).join("");
+ const p=L.modePlan(S.mode,{returnDate:"2027-01-05"});
+ $("modeBody").innerHTML=`<p>${esc(p.blurb)}</p><ul>${p.checklist.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
+ <p class="small">Helper can see: ${p.helperView.join(", ")}${p.helperExpires?" · expires "+p.helperExpires:""}.
+ Helper never sees: ${p.helperNeverSees.join(", ")}.</p>`;
+ const c=L.emergencyCard(L.SAMPLE.home);
+ $("card").innerHTML=`<strong>${esc(c.title)}</strong><ul>`+c.shutoffs.map(s=>`<li>${esc(s.what)}: ${esc(s.where)}</li>`).join("")+
+  c.contacts.map(x=>`<li>${esc(x.who)}: ${esc(x.how)}</li>`).join("")+`</ul><p class="small">${esc(c.note)}</p>`;}
+function renderEng(){const e=S.eng;$("points").textContent=e.points+" pts";
+ const b=L.badgesFor(e.points);
+ $("badges").textContent=b.length?"Badges: "+b.map(k=>L.BADGES.find(x=>x.key===k).label).join(" · "):"No badges yet — first at 50 pts.";
+ const nb=L.nextBadge(e.points);$("nextBadge").textContent=nb?nb.pointsToGo+" pts to "+nb.label:"Top badge reached.";
+ $("earn").innerHTML=Object.keys(L.POINT_ACTIONS).map(a=>
+  `<button data-earn="${a}">+${L.POINT_ACTIONS[a]} ${esc(a.replace(/_/g," "))}</button>`).join("");
+ $("rewards").innerHTML=L.REWARDS.map(r=>
+  `<button data-redeem="${r.key}" ${e.redeemed.includes(r.key)?"disabled":""}>${esc(r.label)} — ${r.cost} pts${e.redeemed.includes(r.key)?" ✓":""}</button>`).join("");}
+function render(){renderLenses();renderEstate();renderSucc();renderMode();renderEng();save();}
+
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.lens){S.lens=b.dataset.lens;render();}
+ if(b.dataset.mode){S.mode=b.dataset.mode;render();}
+ if(b.dataset.earn){const r=L.award(S.eng,b.dataset.earn,b.dataset.earn+"-"+(++S.seq));
+   $("rewardMsg").textContent="+"+r.awarded+" pts (sample).";renderEng();save();}
+ if(b.dataset.redeem){try{const r=L.redeem(S.eng,b.dataset.redeem);$("rewardMsg").textContent=r.note;}
+   catch(e){$("rewardMsg").textContent=e.message;}renderEng();save();}
+ if(b.dataset.act){try{
+   if(b.dataset.act==="claim")L.submitClaim(plan,"death","sample");
+   if(b.dataset.act==="docs"){if(!plan.claimType)throw new Error("Submit the sample claim first.");
+     L.verifyDocument(plan,"deathCertificate","sample");L.verifyDocument(plan,"lettersTestamentary","sample");}
+   if(b.dataset.act==="attorney"){if(!plan.claimType)throw new Error("Submit the sample claim first.");
+     L.verifyDocument(plan,"attorney","sample attorney");}
+   if(b.dataset.act==="advance")L.advanceStage(plan,"sample");
+   if(b.dataset.act==="dispute")L.freezeForDispute(plan,"sample heir dispute","sample");
+   renderSucc();
+ }catch(e){renderSucc(e.message);}}});
+document.addEventListener("change",ev=>{const c=ev.target.closest("[data-estate]");if(!c)return;
+ S.estate[c.dataset.estate]=c.checked;renderEstate();save();});
+$("readAloud").onclick=()=>{if(!("speechSynthesis"in window))return alert("Read-aloud is not available in this browser.");
+ speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(
+  "Estate readiness "+L.estateReadiness(S.estate).score+" percent. "+L.DISCLAIMER));};
+$("reset").onclick=()=>{localStorage.removeItem(KEY);location.reload();};
+render();
+</script></body></html>

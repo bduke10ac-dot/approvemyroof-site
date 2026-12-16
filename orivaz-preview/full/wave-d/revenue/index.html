@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Orivaz — Revenue Intelligence (Sample)</title>
+<style>
+:root{--ink:#14213d;--mut:#5b6b82;--line:#dbe3ee;--bg:#f4f7fb;--card:#fff;--acc:#1d5fd1;--warn:#9a5b00;--warnbg:#fff6e0;--crit:#b3261e;--high:#c65d00;--med:#8a6d00;--low:#3c7a3c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:22px 18px}header h1{margin:0 0 4px;font-size:26px}header p{margin:0;opacity:.88}
+main{max-width:1080px;margin:auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{margin:0 0 6px;font-size:20px}h3{margin:14px 0 6px}.sub{color:var(--mut);margin:0 0 12px}
+.badge{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid #ecd9a8;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.bar{height:8px;background:#e8eef6;border-radius:99px;min-width:90px}.bar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+.u{font-weight:700}.u-Critical{color:var(--crit)}.u-High{color:var(--high)}.u-Medium{color:var(--med)}.u-Low{color:var(--low)}
+.toggle{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.toggle input{width:22px;height:22px;margin-top:2px;flex:none}.toggle small{display:block;color:var(--mut)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.tier{border:1px solid var(--line);border-radius:12px;padding:14px}.tier b{font-size:24px}
+button{font:inherit;border:1px solid var(--line);background:#eef2f8;color:var(--mut);border-radius:10px;padding:8px 12px;cursor:not-allowed}
+select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
+.flag{background:var(--warnbg);border:1px solid #ecd9a8;border-radius:12px;padding:12px;margin:8px 0}
+footer{color:var(--mut);font-size:13px;padding:0 18px 28px;max-width:1080px;margin:auto}
+@media(max-width:640px){table{font-size:13px}th:nth-child(4),td:nth-child(4){display:none}}
+</style></head><body>
+<header><h1>Revenue Intelligence</h1>
+<p>Orivaz Wave D · BUILD 8 · <span class="badge">SAMPLE DATA — fictional homes, no real people</span></p>
+<p id="trust"></p></header>
+<main>
+<section class="card" aria-labelledby="dash"><h2 id="dash">Dashboard — sample territory</h2>
+<p class="sub">Totals, verified homes, average system ages, expiring warranties, storm / hard-water homes, missing maintenance, upcoming replacements. Sample only — this page reads nothing and sends nothing.</p>
+<div class="grid" id="stats"></div>
+<h3>Homes at High+ opportunity (score ≥ 55), by category</h3><div id="bycat"></div></section>
+
+<section class="card" aria-labelledby="score"><h2 id="score">Property Opportunity Scoring (0–100 × 11)</h2>
+<p class="sub">Every score shows its reason and a homeowner-first action. Pick a sample home:</p>
+<label>Sample home <select id="homeSel" aria-label="Sample home"></select></label>
+<div style="overflow-x:auto"><table><thead><tr><th>Category</th><th>Score</th><th>Urgency</th><th>Reason</th><th>Action</th></tr></thead>
+<tbody id="scores"></tbody></table></div></section>
+
+<section class="card" aria-labelledby="consent"><h2 id="consent">Your consent — 6 choices, all OFF by default</h2>
+<p class="sub">Changeable anytime. Turning a choice on never sells your personal information; it only allows the specific thing described. “Share nothing” overrides everything. Choices on this sample page stay in this tab only.</p>
+<div id="toggles"></div>
+<p id="perm" role="status"></p>
+<h3>What partners could see (anonymized marketplace preview)</h3>
+<p class="sub">Counts only — ZIP area, type, urgency, window, confidence. Groups under 5 homes are hidden so a count can never point at one home. No names, addresses, or contact details, ever.</p>
+<div id="market"></div></section>
+
+<section class="card" aria-labelledby="tiers"><h2 id="tiers">Partner tiers — display only</h2>
+<p class="sub">No checkout, no signup, no payment on this page. Prices are historical proposals and conflict with other rails (see flags below).</p>
+<div class="tiers" id="tierGrid"></div></section>
+
+<section class="card" aria-labelledby="founding"><h2 id="founding">Founding programs</h2>
+<p class="sub">Display only — no enrollment form, nothing is submitted. Conflicting variants are flagged inside each program.</p>
+<div id="foundingList"></div></section>
+
+<section class="card" aria-labelledby="conflicts"><h2 id="conflicts">⚠ Pricing conflicts — flagged, NOT decided</h2>
+<p class="sub">These come from different source files and disagree. This build does not pick a winner; each needs a Brian decision before any public price or checkout exists.</p>
+<div id="conflictList"></div></section>
+</main>
+<footer>Orivaz — personal project, do not promote publicly. Sample data only · no checkout · no data sale · no network calls · consent defaults OFF.</footer>
+<script src="logic.js"></script>
+<script>
+const R=window.OrivazRevenue, $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('trust').textContent='“'+R.TRUST_COPY+'.” Homeowners control sharing; anonymized unless you choose to connect.';
+
+/* Dashboard */
+const d=R.dashboard();
+$('stats').innerHTML=[['Sample homes',d.totalHomes],['Verified homes',d.verifiedHomes],
+ ['Avg roof age',d.avgRoofAge+' yrs'],['Avg HVAC age',d.avgHvacAge+' yrs'],['Avg water-heater age',d.avgWaterHeaterAge+' yrs'],
+ ['Warranties expiring ≤90d',d.warrantiesExpiring90],['Warranties expired',d.warrantiesExpired],
+ ['Storm-area homes',d.stormHomes],['Hard-water homes',d.hardWaterHomes],
+ ['Missing maintenance',d.missingMaintenance],['Upcoming replacements',d.upcomingReplacements],
+ ['Critical opportunities',d.criticalOpportunities]]
+ .map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+$('bycat').innerHTML='<table><tbody>'+Object.entries(d.byCategory).sort((a,b)=>b[1]-a[1])
+ .map(([c,n])=>`<tr><td>${esc(c)}</td><td><div class="bar"><i style="width:${n/R.SAMPLE_HOMES.length*100}%"></i></div></td><td>${n} / ${R.SAMPLE_HOMES.length} homes</td></tr>`).join('')+'</tbody></table>';
+
+/* Scoring */
+$('homeSel').innerHTML=R.SAMPLE_HOMES.map(h=>`<option value="${h.id}">${h.id} · ZIP ${h.zip} · roof ${h.roofAge}y · HVAC ${h.hvacAge}y</option>`).join('');
+function renderScores(){
+  const h=R.SAMPLE_HOMES.find(x=>x.id===$('homeSel').value);
+  $('scores').innerHTML=R.scoreHome(h).map(o=>`<tr><td>${esc(o.label)}</td>
+    <td><b>${o.score}</b><div class="bar"><i style="width:${o.score}%"></i></div></td>
+    <td class="u u-${o.urgency}">${o.urgency}</td><td>${esc(o.reason)}</td><td>${esc(o.action)}</td></tr>`).join('');
+}
+$('homeSel').addEventListener('change',renderScores); renderScores();
+
+/* Consent — state lives only in this tab; defaults all OFF */
+let consent=R.defaultConsent();
+$('toggles').innerHTML=R.CONSENT_TOGGLES.map(t=>`<label class="toggle">
+  <input type="checkbox" id="c-${t.id}" ${consent[t.id]?'checked':''}>
+  <span><b>${esc(t.label)}</b><small>${esc(t.desc)}</small></span></label>`).join('');
+function renderConsent(){
+  const e=R.effectiveConsent(consent), p=R.permissions(consent);
+  R.CONSENT_TOGGLES.forEach(t=>{ $('c-'+t.id).checked=!!e[t.id]; });
+  const on=Object.entries(p).filter(([k,v])=>v&&k!=='dataSale').map(([k])=>k);
+  $('perm').innerHTML='<b>Currently allowed:</b> '+(on.length?esc(on.join(', ')):'nothing — all sharing is off')
+    +' · <b>Data sale:</b> never · <b>Personal info shared:</b> never';
+  const m=R.marketplaceGroups(R.SAMPLE_HOMES,consent);
+  $('market').innerHTML='<p>'+esc(m.reason)+'</p>'+(m.visible
+    ? '<table><tbody>'+m.groups.map(g=>`<tr><td>${esc(g.label)}</td><td>${g.suppressed?esc(g.note):'<b>'+g.count+' homes</b> (sample)'}</td></tr>`).join('')+'</tbody></table>' : '');
+}
+R.CONSENT_TOGGLES.forEach(t=>$('c-'+t.id).addEventListener('change',ev=>{
+  consent={...consent,[t.id]:ev.target.checked}; renderConsent();
+}));
+renderConsent();
+
+/* Partner tiers — display only, buttons disabled */
+$('tierGrid').innerHTML=R.PARTNER_TIERS.map(t=>`<div class="tier"><h3>${esc(t.name)}</h3>
+  <b>${esc(t.price)}</b><p>${esc(t.note)}</p>
+  <button disabled aria-disabled="true">Not available — display only</button></div>`).join('');
+
+/* Founding */
+$('foundingList').innerHTML=R.FOUNDING_PROGRAMS.map(f=>`<article>
+  <h3>${esc(f.name)}</h3><p class="sub">${esc(f.tagline)}</p>
+  <p><b>Benefits:</b> ${f.benefits.map(esc).join(' · ')}</p>
+  <p><b>Qualification:</b> ${f.qualification.map(esc).join(' · ')}</p>
+  <div class="flag">⚠ ${esc(f.variants)}</div></article>`).join('');
+
+/* Conflicts */
+$('conflictList').innerHTML=R.PRICING_CONFLICTS.map(c=>`<div class="flag">
+  <b>${esc(c.topic)}</b> — ${esc(c.status)}<ul>${c.options.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>`).join('');
+</script></body></html>

@@ -55,6 +55,11 @@ ol{padding-left:22px;line-height:1.6;font-size:16px}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 button.prop{width:100%;text-align:left;font:inherit;color:inherit}
 body.large{font-size:20px}body.large .mut{font-size:18px;line-height:1.55}body.large .card h2{font-size:26px}body.large .btn{min-height:64px;font-size:20px}body.large nav button{font-size:14px}body.large .chip{font-size:16px;padding:7px 13px}body.large label{font-size:18px}body.large input,body.large select,body.large textarea{font-size:19px;min-height:60px}body.large .addr{font-size:23px}body.large ol,body.large p,body.large li{font-size:19px;line-height:1.55}body.large .donebtn{min-height:64px;font-size:19px}body.large table{font-size:18px}
+.modlink{display:block;background:#f4f8fb;border:1.5px solid #dce6ef;border-radius:14px;padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--ink);min-height:56px}
+.modlink b{display:block;font-size:17px;color:var(--navy)}
+.modlink span{display:block;color:var(--mut);font-size:15px;line-height:1.45;margin-top:2px}
+.modlink:active{background:#e6f4f1}
+body.large .modlink{min-height:72px;padding:18px}body.large .modlink b{font-size:21px}body.large .modlink span{font-size:18px;line-height:1.55}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{nav,header .pill,.noprint{display:none}body{padding:0;background:#fff;font-size:14pt}.mut{font-size:13pt;color:#222}.card{border:1px solid #333;break-inside:avoid}}
 </style></head><body>
@@ -110,6 +115,25 @@ body.large{font-size:20px}body.large .mut{font-size:18px;line-height:1.55}body.l
 <p class="mut noprint">Test build: sharing sends a text summary from this phone. Production = private link + QR handoff packet.</p></div>
 </section>
 
+<!-- MODULES -->
+<section class="view" id="v-modules">
+<div class="card"><h2>Modules (sample)</h2>
+<p class="mut">All 12 Orivaz modules in one list. Every module uses <b>fictional sample data</b> for testing — no real homes, no real people, nothing is sent or sold. Modules open as their own pages and need an internet connection; this home screen app itself still works offline.</p>
+<a class="modlink" href="../full/wave-d/scores/"><b>📊 Scores</b><span>Simple home scores — health, care, and records — so you can see at a glance what needs attention.</span></a>
+<a class="modlink" href="../full/wave-d/warranty/"><b>🛡️ Warranties</b><span>What is covered, what is not, and when each warranty ends.</span></a>
+<a class="modlink" href="../full/wave-d/builder/"><b>🔨 Builder</b><span>For home builders: templates, lots, and the digital handoff passport at closing.</span></a>
+<a class="modlink" href="../full/wave-d/assets/"><b>🧰 Home systems &amp; service</b><span>Roof, heating and cooling, water heater, and appliances — age, service dates, and what is due.</span></a>
+<a class="modlink" href="../full/wave-d/deal-truecost/"><b>💵 Deal &amp; true cost</b><span>What a home really costs to own over time, not just the purchase price.</span></a>
+<a class="modlink" href="../full/wave-d/intelligence/"><b>🔎 Property intelligence</b><span>The home's history and facts in one place, with where each fact came from.</span></a>
+<a class="modlink" href="../full/wave-d/ask-vault/"><b>💬 Ask Orivaz &amp; document vault</b><span>Ask plain-English questions about the home and keep its papers in one vault.</span></a>
+<a class="modlink" href="../full/wave-d/revenue/"><b>📈 Revenue</b><span>Sample plans and pricing numbers for the Orivaz business — test figures only.</span></a>
+<a class="modlink" href="../full/wave-d/living360/"><b>🌳 Living360</b><span>The neighborhood around the home: schools, civic info, and everyday living facts.</span></a>
+<a class="modlink" href="../full/wave-d/estate-engagement/"><b>🏡 Estate, emergency &amp; rewards</b><span>Planning ahead, the emergency card, and rewards for keeping records up to date.</span></a>
+<a class="modlink" href="../full/wave-d/realtor-pros/"><b>🔑 Realtors &amp; verified pros</b><span>Tools for realtors and a directory of verified local pros.</span></a>
+<a class="modlink" href="../full/wave-d/brand-command/"><b>🎛️ Brand &amp; command center</b><span>The Orivaz brand and property command center — an overview screen for the whole system.</span></a>
+<p class="mut">Tap a module to open it. Use your phone's Back button to return here.</p></div>
+</section>
+
 <!-- MORE -->
 <section class="view" id="v-more">
 <div class="card"><h2>Install on iPhone — 20 seconds</h2>
@@ -147,6 +171,7 @@ body.large{font-size:20px}body.large .mut{font-size:18px;line-height:1.55}body.l
 <button data-v="history"><b>🕘</b>History</button>
 <button data-v="add"><b>➕</b>Add</button>
 <button data-v="share"><b>↗️</b>Share</button>
+<button data-v="modules"><b>🧩</b>Modules</button>
 <button data-v="more"><b>•••</b>More</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -276,7 +301,7 @@ const applyLarge=on=>{document.body.classList.toggle("large",on);$("largeBtn").t
 try{applyLarge(localStorage.getItem("orivaz-large")==="1")}catch(e){}
 $("largeBtn").onclick=()=>applyLarge(!document.body.classList.contains("large"));
 const wantView=new URLSearchParams(location.search).get("view");
-if(["homes","history","add","share","more"].includes(wantView))document.querySelector(`[data-v="${wantView}"]`).click();
+if(["homes","history","add","share","modules","more"].includes(wantView))document.querySelector(`[data-v="${wantView}"]`).click();
 addEventListener("offline",()=>toast("Offline — Orivaz test still works on this phone"));
 addEventListener("online",()=>toast("Back online"));
 render();

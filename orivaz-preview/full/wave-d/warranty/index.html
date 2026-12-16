@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orivaz — Warranty Engine (Wave D Build 2)</title>
+<style>
+:root{--bg:#0f1720;--card:#182635;--ink:#eef4f8;--mut:#9db4c4;--acc:#ffb454;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;--line:#2a3f54}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.banner{background:#3a2a10;border:1px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:14px}
+h1{font-size:26px;margin:14px 0 2px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:12px 0 6px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.score{font-size:52px;font-weight:800;line-height:1}.band{color:var(--acc);font-weight:700}
+.bar{height:8px;background:#0b1219;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.active{background:#12351f;color:var(--good)}.expiring{background:#3a2f10;color:var(--warn)}
+.expired{background:#3a1616;color:var(--bad)}.unknown{background:#26313d;color:var(--mut)}
+.high{color:var(--bad);font-weight:700}.medium{color:var(--warn);font-weight:700}.low{color:var(--mut);font-weight:700}
+button{background:var(--acc);color:#1a1206;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;margin:2px 4px 2px 0}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input,select,textarea{width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:#0b1219;color:var(--ink);margin:3px 0 9px}
+label{font-size:13px;color:var(--mut)}ul{margin:6px 0;padding-left:20px}li{margin:4px 0;font-size:14px}
+.small{font-size:13px;color:var(--mut)}.route{font-size:22px;font-weight:800;color:var(--acc);text-transform:capitalize}
+@media(max-width:640px){table{font-size:13px}.score{font-size:42px}}
+</style></head><body><div class="wrap">
+<div class="banner"><strong>SAMPLE DATA</strong> — made-up home, warranties, and recall. Nothing here is real, nothing is sent anywhere, and everything you type stays in this browser (localStorage).</div>
+<h1>🛡️ Orivaz Warranty Engine</h1>
+<p class="sub">Wallet · registration assistant · transfer wizard · Warranty Health Score · expiration/recall alerts · annual checkup · claim triage. Owned code, no accounts, no network.</p>
+<p><button class="ghost" onclick="resetSample()">Reset to SAMPLE</button>
+<button class="ghost" onclick="clearAll()">Clear all (start empty)</button>
+<span class="small" id="todayNote"></span></p>
+
+<div class="grid">
+<section class="card"><h2>Warranty Health Score</h2><div id="score"></div></section>
+<section class="card"><h2>Alerts (local only)</h2><div id="alerts"></div></section>
+</div>
+
+<section class="card"><h2>Warranty wallet — 19 categories</h2><div id="wallet"></div>
+<h3>Add / edit a warranty</h3><div id="form"></div>
+<button onclick="saveWarranty()">Save warranty</button><span class="small" id="formMsg"></span></section>
+
+<div class="grid">
+<section class="card"><h2>Registration assistant</h2>
+<label>Pick a warranty</label><select id="regPick" onchange="renderReg()"></select><div id="reg"></div></section>
+<section class="card"><h2>Transfer wizard (selling?)</h2>
+<label>Sale / closing date</label><input type="date" id="saleDate" value="2027-02-01" onchange="renderTransfer()">
+<div id="transfer"></div></section>
+</div>
+
+<div class="grid">
+<section class="card"><h2>Annual warranty checkup</h2><div id="checkup"></div></section>
+<section class="card"><h2>Claim triage</h2>
+<p class="small">Warranty vs insurance vs maintenance vs owner-pay — guidance from your records, not insurance or legal advice.</p>
+<label>What happened?</label><select id="tCause">
+<option value="defect">It broke / defect / stopped working</option>
+<option value="storm">Storm / wind / hail damage</option>
+<option value="water-sudden">Sudden water (burst pipe, overflow)</option>
+<option value="water-slow">Slow leak / gradual water</option>
+<option value="fire">Fire</option><option value="theft">Theft / vandalism</option>
+<option value="wear">Worn out / end of life</option>
+<option value="accident">Accidental damage</option>
+<option value="unknown">Not sure yet</option></select>
+<label>Category</label><select id="tCat"></select>
+<label>Estimated cost ($)</label><input type="number" id="tCost" value="9000">
+<label>Homeowners deductible ($)</label><input type="number" id="tDed" value="2500">
+<label><input type="checkbox" id="tSafety" style="width:auto"> Safety risk right now (water/power/gas)</label><br>
+<button onclick="renderTriage()">Triage it</button><div id="triage"></div></section>
+</div>
+<p class="small">Wave D Build 2 · logic in <code>logic.js</code>, sample in <code>sample.js</code>, tests: <code>node tests.js</code>. Registration/transfer are assistants — Orivaz submits nothing and contacts nobody.</p>
+</div>
+<script src="logic.js"></script><script src="sample.js"></script>
+<script>
+'use strict';
+var W = window.OrivazWarranty, S = window.OrivazWarrantySample;
+var KEY = 'orivaz-warranty-v1';
+var state = load();
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.warranties) return s; }catch(e){}
+  return { warranties: JSON.parse(JSON.stringify(S.SAMPLE_WARRANTIES)), sample:true, lastCheckup:'2025-12-01', checkDone:{} }; }
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function today(){ return state.sample ? S.SAMPLE_TODAY : new Date().toISOString().slice(0,10); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function catLabel(k){ var c=W.CATEGORIES.filter(function(x){return x.key===k;})[0]; return c?c.label:k; }
+
+function render(){
+  document.getElementById('todayNote').textContent = state.sample
+    ? 'Showing SAMPLE as of '+S.SAMPLE_TODAY+' (fixed demo date).' : 'Your records, as of '+today()+'.';
+  var t=today(), h=W.warrantyHealthScore(state.warranties,t);
+  document.getElementById('score').innerHTML =
+    '<div class="score">'+(h.score==null?'—':h.score)+'</div><div class="band">'+esc(h.band)+'</div>'+
+    h.parts.map(function(p){return '<div class="small">'+esc(p.label)+' · '+esc(p.detail)+'</div>'+
+      '<div class="bar"><i style="width:'+(p.value==null?0:p.value)+'%"></i></div>';}).join('')+
+    (h.actions.length?'<h3>Do next</h3><ul>'+h.actions.map(function(a){return '<li>'+esc(a.action)+'</li>';}).join('')+'</ul>':'')+
+    '<p class="small">'+esc(h.note)+'</p>';
+  var a=W.alerts(state.warranties, state.sample?S.SAMPLE_RECALLS:[], t);
+  document.getElementById('alerts').innerHTML = a.alerts.length
+    ? '<ul>'+a.alerts.map(function(x){return '<li><span class="'+x.severity+'">'+x.severity.toUpperCase()+'</span> '+esc(x.message)+'</li>';}).join('')+'</ul>'
+    : '<p>No alerts. 🎉</p>';
+  document.getElementById('alerts').innerHTML += '<p class="small">'+esc(a.note)+'</p>';
+  document.getElementById('wallet').innerHTML = state.warranties.length ?
+    '<table><tr><th>Item</th><th>Category</th><th>Status</th><th>Ends</th><th>Registered</th><th>Transfers</th><th></th></tr>'+
+    state.warranties.map(function(w,i){ var st=W.warrantyStatus(w,t);
+      return '<tr><td><strong>'+esc(w.itemName)+'</strong><br><span class="small">'+esc(w.provider)+
+        (w.serial?' · serial '+esc(w.serial):'')+'</span></td><td>'+esc(catLabel(w.category))+'</td>'+
+        '<td><span class="chip '+st.status+'">'+st.label+'</span></td><td>'+esc(st.endDate||'unknown')+
+        (st.daysLeft!=null?'<br><span class="small">'+st.daysLeft+' days</span>':'')+'</td>'+
+        '<td>'+(w.registered?'Yes':'<span class="medium">No</span>')+'</td><td>'+esc(w.transferable||'unknown')+'</td>'+
+        '<td><button class="ghost" onclick="editWarranty('+i+')">Edit</button>'+
+        '<button class="ghost" onclick="deleteWarranty('+i+')">Delete</button></td></tr>'; }).join('')+'</table>'
+    : '<p>No warranties yet — add the roof, HVAC, and water heater first.</p>';
+  var pick=document.getElementById('regPick'), cur=pick.value;
+  pick.innerHTML=state.warranties.map(function(w,i){return '<option value="'+i+'">'+esc(w.itemName)+'</option>';}).join('');
+  if(cur && state.warranties[cur]) pick.value=cur;
+  renderReg(); renderTransfer(); renderCheckup(); buildForm(window._editing);
+}
+function renderReg(){
+  var i=+document.getElementById('regPick').value, w=state.warranties[i], el=document.getElementById('reg');
+  if(!w){ el.innerHTML='<p class="small">Add a warranty first.</p>'; return; }
+  var r=W.registrationAssistant(w,today());
+  el.innerHTML='<p>Urgency: <strong>'+esc(r.urgency)+'</strong>'+(r.deadline?' · window closes '+esc(r.deadline)+(r.windowAssumed?' (90-day assumption — check paperwork)':''):'')+'</p>'+
+    '<ul>'+r.steps.map(function(s){return '<li>'+(s.done?'✅':'⬜')+' <strong>'+esc(s.step)+'</strong> — '+esc(s.detail)+'</li>';}).join('')+'</ul>'+
+    '<h3>Packet to copy to the maker</h3><p class="small">'+Object.keys(r.packet).map(function(k){return k+': '+esc(r.packet[k]||'—');}).join('<br>')+'</p>'+
+    '<p class="small">'+esc(r.note)+'</p>';
+}
+function renderTransfer(){
+  var d=document.getElementById('saleDate').value||today();
+  var tw=W.transferWizard(state.warranties,d,today()), s=tw.summary;
+  document.getElementById('transfer').innerHTML=
+    '<p><strong>'+s.transferable+' transferable</strong> · '+s.unknown+' unknown (ask) · '+s.notTransferable+' do not transfer · '+
+    s.ended+' already ended · <strong>fees $'+s.totalFees+'</strong></p><ul>'+
+    tw.items.map(function(i){return '<li><strong>'+esc(i.item)+'</strong> — '+esc(i.state)+
+      (i.deadline?' · deadline '+esc(i.deadline):'')+(i.fee?' · fee $'+i.fee:'')+
+      '<br><span class="small">'+i.steps.map(esc).join(' ')+'</span></li>';}).join('')+'</ul>'+
+    '<p class="small">'+esc(tw.note)+'</p>';
+}
+function renderCheckup(){
+  var c=W.annualCheckup(state.warranties,today(),state.lastCheckup);
+  document.getElementById('checkup').innerHTML=
+    '<p>Due <strong>'+esc(c.dueDate)+'</strong> ('+(c.overdue?'<span class="high">'+Math.abs(c.daysToDue)+' days overdue</span>':'in '+c.daysToDue+' days')+')</p>'+
+    (c.endingWithinYear.length?'<p class="small">Ending within a year: '+c.endingWithinYear.map(esc).join(', ')+'</p>':'')+
+    c.tasks.map(function(task){return '<label style="display:block;margin:7px 0;color:var(--ink)">'+
+      '<input type="checkbox" style="width:auto" '+(state.checkDone[task.key]?'checked':'')+
+      ' onchange="toggleCheck(\''+task.key+'\',this.checked)"> <strong>'+esc(task.label)+'</strong>'+
+      '<br><span class="small">'+esc(task.detail)+'</span></label>';}).join('')+
+    '<button onclick="completeCheckup()">Mark checkup done today</button><p class="small">'+esc(c.note)+'</p>';
+}
+function toggleCheck(k,v){ state.checkDone[k]=v; persist(); }
+function completeCheckup(){ state.lastCheckup=today(); state.checkDone={}; persist(); render(); }
+function renderTriage(){
+  var r=W.claimTriage({ cause:document.getElementById('tCause').value, category:document.getElementById('tCat').value,
+    warranties:state.warranties, today:today(), costEstimate:+document.getElementById('tCost').value,
+    deductible:+document.getElementById('tDed').value, safetyRisk:document.getElementById('tSafety').checked });
+  document.getElementById('triage').innerHTML='<div class="route">'+esc(r.route)+'</div>'+
+    '<p class="small">Confidence: '+esc(r.confidence)+' · '+esc(r.routes[r.route])+'</p><ul>'+
+    r.reasons.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><h3>Next steps</h3><ul>'+
+    r.steps.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><p class="small">'+esc(r.disclaimer)+'</p>';
+}
+function buildForm(idx){
+  window._editing = (typeof idx==='number') ? idx : null;
+  var w = window._editing!=null ? state.warranties[window._editing] : {};
+  document.getElementById('form').innerHTML = '<div class="grid">'+W.FIELDS.map(function(f){
+    var v=w[f.key]==null?'':w[f.key], input;
+    if(f.type==='select') input='<select id="f_'+f.key+'"><option value="">—</option>'+f.options.map(function(o){
+      return '<option value="'+esc(o)+'"'+(v===o?' selected':'')+'>'+esc(f.key==='category'?catLabel(o):o)+'</option>';}).join('')+'</select>';
+    else if(f.type==='bool') input='<select id="f_'+f.key+'"><option value="">—</option><option value="yes"'+(v===true?' selected':'')+'>Yes</option><option value="no"'+(v===false?' selected':'')+'>No</option></select>';
+    else input='<input id="f_'+f.key+'" type="'+(f.type==='date'?'date':f.type==='number'?'number':'text')+'" value="'+esc(v)+'">';
+    return '<div><label>'+esc(f.label)+(f.required?' *':'')+(f.help?' — '+esc(f.help):'')+'</label>'+input+'</div>';
+  }).join('')+'</div>';
+}
+function saveWarranty(){
+  var w={ id: window._editing!=null ? state.warranties[window._editing].id : 'w-'+Date.now() };
+  W.FIELDS.forEach(function(f){ var el=document.getElementById('f_'+f.key), v=el?el.value:'';
+    if(v==='') return;
+    w[f.key]= f.type==='bool' ? v==='yes' : f.type==='number' ? +v : v; });
+  var v=W.validateWarranty(w), msg=document.getElementById('formMsg');
+  if(!v.ok){ msg.textContent='Fix: '+v.errors.join(' '); return; }
+  if(window._editing!=null) state.warranties[window._editing]=w; else state.warranties.push(w);
+  state.sample=false; persist(); window._editing=null;
+  msg.textContent='Saved. Record completeness '+v.completeness+'%.'+(v.warnings.length?' Heads-up: '+v.warnings.join(' '):'');
+  render();
+}
+function editWarranty(i){ buildForm(i); window.scrollTo(0,document.body.scrollHeight); }
+function deleteWarranty(i){ state.warranties.splice(i,1); state.sample=false; persist(); render(); }
+function resetSample(){ state={ warranties:JSON.parse(JSON.stringify(S.SAMPLE_WARRANTIES)), sample:true, lastCheckup:'2025-12-01', checkDone:{} }; persist(); render(); }
+function clearAll(){ state={ warranties:[], sample:false, lastCheckup:null, checkDone:{} }; persist(); render(); }
+document.getElementById('tCat').innerHTML=W.CATEGORIES.map(function(c){
+  return '<option value="'+c.key+'">'+esc(c.label)+'</option>';}).join('');
+render(); renderTriage();
+</script></body></html>

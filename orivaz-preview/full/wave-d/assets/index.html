@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orivaz™ — Home Systems &amp; Service (Sample)</title>
+<style>
+:root{--ink:#17202a;--mut:#5b6b7a;--line:#dbe3ea;--bg:#f6f8fa;--card:#fff;--acc:#0b6e4f;--warn:#b45309;--bad:#b42318;--chip:#eef4f1}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#10231c;color:#fff;padding:18px 16px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#cfe3d9;font-size:14px}
+.sample{background:#fff7e6;border-bottom:1px solid #f0d9a0;padding:8px 16px;font-size:14px}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card b{font-size:24px;display:block}.card span{color:var(--mut);font-size:13px}
+h2{margin:0 0 10px;font-size:18px}h3{margin:14px 0 6px;font-size:15px}
+.group{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+.assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.asset{text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font:inherit}
+.asset[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--chip)}
+.asset.absent{opacity:.55}.asset b{display:block}.asset small{color:var(--mut)}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 2px 0 0}
+.chip.warn{background:#fdf0e2;color:var(--warn)}.chip.bad{background:#fdeceb;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+button.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;margin:8px 8px 0 0;min-height:48px}
+button.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.wo{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.steps{margin:6px 0;padding-left:20px}.steps .done{color:var(--acc)}
+.tile{display:grid;grid-template-columns:repeat(21,7px);gap:0;background:#fff;padding:8px;border:1px solid var(--line);width:max-content}
+.tile i{width:7px;height:7px}.tile i.on{background:#17202a}
+.msg{padding:10px 12px;border-radius:10px;background:var(--chip);margin:10px 0}.msg.err{background:#fdeceb;color:var(--bad)}
+small.note{color:var(--mut)}code{background:var(--bg);padding:1px 5px;border-radius:5px}
+</style></head><body>
+<header><h1>Orivaz™ — Home Systems &amp; Service</h1>
+<p id="homeLine"></p><p>Home → systems → problem → work order → contractor → repair → invoice → history. Simple on purpose.</p></header>
+<div class="sample"><strong>Sample home, fictional data.</strong> Everything stays on this device (local storage). Nothing is sent, sold, or published. <button id="reset" type="button">Reset sample</button></div>
+<main>
+  <section class="cards" id="summary" aria-label="Summary"></section>
+  <div id="msg" aria-live="polite"></div>
+
+  <section class="panel"><h2>Your home systems (14)</h2><div id="hierarchy"></div></section>
+
+  <div class="grid2">
+    <section class="panel" id="detail"></section>
+    <section class="panel"><h2>Request service</h2>
+      <p><small class="note">Pick a system above, describe the problem — Orivaz pre-fills equipment, age, installer, warranty and past repairs so the contractor gets a real brief, not “my AC isn’t working.”</small></p>
+      <label for="problem">What’s wrong?</label>
+      <textarea id="problem" rows="3" placeholder="e.g. Upstairs not cooling"></textarea>
+      <button class="btn ghost" id="preview" type="button">Preview prefilled request</button>
+      <div id="requestPreview"></div>
+      <button class="btn" id="request" type="button">Request service</button>
+    </section>
+  </div>
+
+  <section class="panel"><h2>Work orders</h2><div id="workOrders"></div></section>
+
+  <section class="panel"><h2>Contractor job — QR / job code</h2>
+    <p><small class="note">Flow: scan QR (or enter the 6-character job code / paste the link) → job → photos → work performed → warranty → invoice → done, saved to home history.
+    The tile below is a local demo pattern, not yet a camera-scannable QR — a real signed QR is a backend step. Code and link open the same job today.</small></p>
+    <label for="jobCode">Job code, link, or QR payload</label>
+    <input id="jobCode" placeholder="e.g. ABC234 or #/job/ABC234" autocomplete="off">
+    <button class="btn" id="openJob" type="button">Open job</button>
+    <div id="jobPanel"></div>
+  </section>
+
+  <section class="panel"><h2>Home history</h2><div id="history"></div></section>
+</main>
+<script src="logic.js"></script>
+<script>
+"use strict";
+var L = window.OrivazAssets, KEY = "orivaz-assets-wave-d-v1";
+var state, selected = "hvac", openWoId = null;
+try { state = JSON.parse(localStorage.getItem(KEY)) || L.sampleHome(); }
+catch (e) { state = L.sampleHome(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function asset(key){ return state.assets.filter(function(a){return a.system===key;})[0]; }
+function msg(text, err){ document.getElementById("msg").innerHTML = text ? '<div class="msg'+(err?" err":"")+'">'+esc(text)+"</div>" : ""; }
+function wChip(label,w){ var cls = w.status==="expired"?"bad":w.status==="expiring_soon"?"warn":"";
+  return '<span class="chip '+cls+'">'+esc(label)+": "+esc(w.status.replace(/_/g," "))+(w.until?" · "+esc(w.until):"")+"</span>"; }
+function money(n){ return "$"+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function render(){
+  save();
+  document.getElementById("homeLine").textContent = state.name+" · "+state.address;
+  var s = L.summarize(state.assets, state.workOrders);
+  document.getElementById("summary").innerHTML =
+    [["Systems on record", s.systemsPresent+" / "+s.systemsTotal],
+     ["Open work orders", s.openWorkOrders],
+     ["Record completeness", s.avgCompletenessPct+"%"],
+     ["Lifetime repair spend", money(s.lifetimeRepairSpend)],
+     ["Warranty expiring soon", s.warrantyExpiringSoon.join(", ")||"None"],
+     ["Past expected life", s.pastExpectedLife.join(", ")||"None"]]
+    .map(function(c){return '<div class="card"><b>'+esc(c[1])+"</b><span>"+esc(c[0])+"</span></div>";}).join("");
+
+  document.getElementById("hierarchy").innerHTML = L.groupedSystems().map(function(g){
+    return '<div class="group">Home → '+esc(g.group)+'</div><div class="assets">'+g.systems.map(function(sys){
+      var a = asset(sys.key), w = L.assetWarranties(a), life = L.remainingLife(a);
+      return '<button type="button" class="asset'+(a.present?"":" absent")+'" data-system="'+sys.key+'" aria-pressed="'+(selected===sys.key)+'">'
+        +"<b>"+esc(sys.label)+"</b><small>"+(a.present
+          ? esc([a.manufacturer,a.model].filter(Boolean).join(" ")||"Details not filled in yet")
+            +"<br>Installed "+esc(a.installDate||"—")+" · life left "+(life.yearsLeft==null?"—":life.yearsLeft+" yrs")
+          : "Not in this home")+"</small>"
+        +(a.present? "<br>"+wChip("Mfr warranty",w.manufacturer)+wChip("Workmanship",w.workmanship) : "")
+        +"</button>";
+    }).join("")+"</div>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-system]"),function(b){
+    b.onclick=function(){ selected=b.getAttribute("data-system"); render(); };
+  });
+  renderDetail(); renderWorkOrders(); renderHistory(); renderJob();
+}
+
+function renderDetail(){
+  var a = asset(selected), w = L.assetWarranties(a), life = L.remainingLife(a), c = L.completeness(a);
+  var rows = [["Path", L.hierarchyPath(a.system).join(" → ")],
+    ["Manufacturer",a.manufacturer],["Model",a.model],["Serial",a.serial],["Installer",a.installer],
+    ["Installed",a.installDate+(L.assetAge(a)!=null?" (age "+L.assetAge(a)+" yrs)":"")],
+    ["Expected lifespan",a.expectedLifeYears+" yrs · "+(life.yearsLeft==null?"unknown":life.yearsLeft+" yrs left ("+life.status.replace(/_/g," ")+")")],
+    ["Manufacturer warranty",w.manufacturer.status+(w.manufacturer.until?" until "+w.manufacturer.until:"")],
+    ["Workmanship warranty",w.workmanship.status+(w.workmanship.until?" until "+w.workmanship.until:"")],
+    ["Manuals",a.manuals.join(", ")||"None"],["Documents",a.documents.join(", ")||"None"],
+    ["Photos",a.photos.join(", ")||"None"],["Last service",a.lastServiceDate||"—"],
+    ["Total repair cost",money(a.totalRepairCost)],
+    ["Record completeness",c.pct+"%"+(c.missing.length?" · missing: "+c.missing.join(", "):"")]];
+  document.getElementById("detail").innerHTML = "<h2>"+esc(a.label)+"</h2>"
+    +(a.present?"":"<p>This system is marked not present in the sample home.</p>")
+    +"<table>"+rows.map(function(r){return "<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1]||"—")+"</td></tr>";}).join("")+"</table>"
+    +(a.history.length? "<h3>Service history</h3>"+a.history.map(function(h){
+        return "<p><strong>"+esc(h.date)+" — "+esc(h.title)+"</strong><br><small>"+esc(h.contractor||"")+" · "+money(h.cost||0)+" · paid by "+esc(h.paidBy||"owner")+"</small></p>";}).join("")
+      : "<p><small class='note'>No service history yet.</small></p>");
+}
+
+function currentRequest(){
+  return L.prefillServiceRequest(asset(selected), document.getElementById("problem").value.trim());
+}
+document.getElementById("preview").onclick=function(){
+  try{ var r=currentRequest();
+    document.getElementById("requestPreview").innerHTML =
+      "<h3>What the contractor sees</h3><pre>"+esc(r.brief)+"</pre>"
+      +'<div class="msg"><strong>Suggested route:</strong> '+esc(r.triage.label)+"<br><small>"+esc(r.triage.reason)
+      +" (rule-based check, not AI; coverage is never guaranteed)</small></div>";
+    msg("");
+  }catch(e){ msg(e.message,true); }
+};
+document.getElementById("request").onclick=function(){
+  try{ var wo=L.createWorkOrder(currentRequest()); state.workOrders.unshift(wo); openWoId=wo.id;
+    document.getElementById("jobCode").value=wo.jobCode;
+    msg("Service requested. Job code "+wo.jobCode+" — share it with the contractor; nothing was sent anywhere."); render();
+  }catch(e){ msg(e.message,true); }
+};
+
+function woById(id){ return state.workOrders.filter(function(w){return w.id===id;})[0]; }
+function nextStep(wo){ var i=L.WO_FLOW.indexOf(wo.status); return i>=0&&i<L.WO_FLOW.length-1?L.WO_FLOW[i+1]:null; }
+
+function renderWorkOrders(){
+  var el=document.getElementById("workOrders");
+  if(!state.workOrders.length){ el.innerHTML="<p><small class='note'>No work orders yet. Request service above — try HVAC, “Upstairs not cooling”.</small></p>"; return; }
+  el.innerHTML=state.workOrders.map(function(wo){
+    var a=state.assets.filter(function(x){return x.id===wo.assetId;})[0];
+    return '<div class="wo"><strong>'+esc(a?a.label:wo.system)+" — "+esc(wo.problem)+"</strong> "
+      +'<span class="chip">'+esc(L.WO_LABELS[wo.status])+"</span>"
+      +'<span class="chip">Route: '+esc(wo.triageRoute.replace(/_/g," "))+"</span>"
+      +"<br><small>Job code <code>"+esc(wo.jobCode)+"</code> · link <code>"+esc(L.jobLink(wo))+"</code>"
+      +(wo.contractor?" · "+esc(wo.contractor):"")+(wo.scheduledFor?" · "+esc(wo.scheduledFor):"")
+      +(wo.invoice?" · invoice "+money(wo.invoice.total)+" ("+esc(wo.invoice.paidBy)+")":"")+"</small>"
+      +'<ol class="steps">'+L.contractorChecklist(wo).map(function(s){
+          return '<li class="'+(s.done?"done":"")+'">'+(s.done?"✓ ":"○ ")+esc(s.step)+"</li>";}).join("")+"</ol>"
+      +'<button class="btn ghost" type="button" data-open="'+esc(wo.id)+'">Open contractor job</button></div>';
+  }).join("");
+  Array.prototype.forEach.call(el.querySelectorAll("[data-open]"),function(b){
+    b.onclick=function(){ openWoId=b.getAttribute("data-open"); renderJob();
+      document.getElementById("jobPanel").scrollIntoView({behavior:"smooth"}); };
+  });
+}
+
+function renderJob(){
+  var el=document.getElementById("jobPanel"), wo=woById(openWoId);
+  if(!wo){ el.innerHTML=""; return; }
+  var payload=L.qrPayload(state.id,wo), tile=L.demoTileModules(payload);
+  var nxt=nextStep(wo);
+  el.innerHTML="<h3>Job "+esc(wo.jobCode)+" — "+esc(L.WO_LABELS[wo.status])+"</h3>"
+    +'<div class="tile" aria-label="Local demo job tile">'+tile.map(function(row){
+        return row.map(function(on){return '<i class="'+(on?"on":"")+'"></i>';}).join("");}).join("")+"</div>"
+    +"<p><small>QR payload: <code>"+esc(payload)+"</code><br>Local link: <code>"+esc(L.jobLink(wo))+"</code> (demo tile — enter code/link to open)</small></p>"
+    +"<pre>"+esc(wo.brief)+"</pre>"
+    +(wo.status==="requested"?'<label>Contractor name<input id="fContractor" placeholder="Sample HVAC (fictional)"></label>':"")
+    +(wo.status==="accepted"?'<label>Scheduled for<input id="fWhen" placeholder="2026-12-18 09:00"></label>':"")
+    +(wo.status==="in_progress"?'<label>Photo file names (comma separated)<input id="fPhotos" placeholder="before.jpg, after.jpg"></label>'
+      +'<label>Work performed<textarea id="fWork" rows="2" placeholder="Replaced capacitor, tested cooling"></textarea></label>'
+      +'<label>Parts (comma separated)<input id="fParts"></label>'
+      +'<label>Minutes on site<input id="fMinutes" type="number" min="0" value="55"></label>'
+      +'<label>Warranty on this work<input id="fWarranty" placeholder="1-year parts"></label>':"")
+    +(wo.status==="completed"?'<label>Invoice line<input id="fInvDesc" value="Repair (sample)"></label>'
+      +'<label>Amount $<input id="fInvAmt" type="number" min="0" step="0.01" value="240"></label>'
+      +'<label>Paid by<select id="fPaidBy"><option>owner</option><option>warranty</option><option>insurance</option></select></label>':"")
+    +(nxt?'<button class="btn" type="button" id="advance">Next: '+esc(L.WO_LABELS[nxt])+"</button>":"")
+    +(wo.status!=="closed"&&wo.status!=="cancelled"?'<button class="btn ghost" type="button" id="cancelWo">Cancel job</button>':"");
+  var adv=document.getElementById("advance");
+  if(adv) adv.onclick=function(){
+    try{
+      var opts={}, v=function(id){var e=document.getElementById(id);return e?e.value.trim():"";};
+      if(nxt==="accepted") opts.contractor=v("fContractor");
+      if(nxt==="scheduled") opts.scheduledFor=v("fWhen");
+      if(nxt==="completed"){ opts.workPerformed=v("fWork");
+        opts.photos=v("fPhotos")?v("fPhotos").split(",").map(function(x){return x.trim();}).filter(Boolean):[];
+        opts.parts=v("fParts")?v("fParts").split(",").map(function(x){return x.trim();}).filter(Boolean):[];
+        opts.minutes=Number(v("fMinutes")||0); opts.warrantyOffered=v("fWarranty"); }
+      if(nxt==="invoiced"){ var a=state.assets.filter(function(x){return x.id===wo.assetId;})[0];
+        L.makeInvoice(wo,[{description:v("fInvDesc"),amount:Number(v("fInvAmt"))}],{paidBy:v("fPaidBy")});
+        L.invoiceToHistory(a,wo); }
+      L.transition(wo,nxt,opts);
+      if(nxt==="invoiced"){ /* invoice already filed to history; close is the last tap */ }
+      msg("Job "+wo.jobCode+": "+L.WO_LABELS[wo.status]+(wo.status==="closed"?" — repair, invoice and warranty are now in home history.":""));
+      render();
+    }catch(e){ msg(e.message,true); }
+  };
+  var cx=document.getElementById("cancelWo");
+  if(cx) cx.onclick=function(){ try{ L.transition(wo,"cancelled",{}); render(); }catch(e){ msg(e.message,true); } };
+}
+document.getElementById("openJob").onclick=function(){
+  try{ var wo=L.openJobByCode(state.workOrders, document.getElementById("jobCode").value);
+    openWoId=wo.id; msg("Opened job "+wo.jobCode+"."); render();
+  }catch(e){ msg(e.message,true); }
+};
+
+function renderHistory(){
+  var all=[];
+  state.assets.forEach(function(a){ a.history.forEach(function(h){ all.push({a:a,h:h}); }); });
+  all.sort(function(x,y){ return x.h.date<y.h.date?1:-1; });
+  document.getElementById("history").innerHTML = all.length
+    ? "<table><tr><th>Date</th><th>Where</th><th>What</th><th>Who</th><th>Cost</th></tr>"+all.map(function(x){
+        return "<tr><td>"+esc(x.h.date)+"</td><td>"+esc(x.h.path||L.hierarchyPath(x.a.system).join(" → "))
+          +"</td><td>"+esc(x.h.title)+"</td><td>"+esc(x.h.contractor||"—")+"</td><td>"+money(x.h.cost||0)
+          +" ("+esc(x.h.paidBy||"owner")+")</td></tr>";}).join("")+"</table>"
+    : "<p><small class='note'>Nothing yet — finished jobs land here automatically.</small></p>";
+}
+document.getElementById("reset").onclick=function(){
+  state=L.sampleHome(); selected="hvac"; openWoId=null;
+  document.getElementById("problem").value=""; document.getElementById("requestPreview").innerHTML="";
+  msg("Sample reset."); render();
+};
+/* Deep link: #/job/CODE opens that local job (the QR/link route). */
+if(location.hash.indexOf("#/job/")===0){
+  try{ openWoId=L.openJobByCode(state.workOrders, location.hash).id; }catch(e){ msg(e.message,true); }
+}
+render();
+</script></body></html>

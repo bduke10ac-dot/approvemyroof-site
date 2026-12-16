@@ -1,16 +1,12 @@
 // Orivaz test PWA service worker — offline app shell.
 // Navigations: network-first (fresh HTML when online), cache fallback offline.
 // Static shell assets: stale-while-revalidate. Bump CACHE on shell changes.
-const CACHE = "orivaz-test-v3";
+const CACHE = "orivaz-test-v4";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon.svg",
-  "./icon.svg",
-  "./icon.svg",
-  "./icon.svg",
-  "./icon.svg"
 ];
 
 self.addEventListener("install", (e) => {
@@ -36,6 +32,12 @@ self.addEventListener("message", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+
+  // Only handle navigations inside this PWA's own scope. Module pages
+  // (../full/wave-d/<module>/) are outside scope: let the browser load
+  // them normally so they never overwrite the cached offline shell.
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (!url.pathname.startsWith(scopePath)) return;
 
   if (e.request.mode === "navigate") {
     e.respondWith(

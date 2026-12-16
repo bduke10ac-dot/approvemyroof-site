@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orivaz™ — Brand &amp; Property Command Center (Sample)</title>
+<meta name="description" content="Internal sample: Orivaz Brand Design System v1, manifesto, Property Command Center and Home DNA card. Fictional data only.">
+<style>
+:root{
+ --heritage:#123D72; --lake:#3D74B8; --sky:#A9D5F5;
+ --sage:#5D7F56; --leaf:#88A96A; --eucalyptus:#C7D9BF;
+ --almond:#F5F0E6; --linen:#FBF8F2; --stone:#D8D1C4;
+ --walnut:#6A665F; --midnight:#163255; --charcoal:#404040;
+ --copper:#B88746; --radius:16px; --radius-sm:12px;
+ --grad-lake:linear-gradient(135deg,#163255,#123D72 45%,#3D74B8);
+ --grad-sunset:linear-gradient(120deg,#123D72,#5D7F56 60%,#B88746);
+ --grad-meadow:linear-gradient(135deg,#5D7F56,#88A96A,#C7D9BF);
+}
+*{box-sizing:border-box} body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--almond);color:var(--charcoal);line-height:1.55}
+.sans,button,input,select,table,.badge,.tab,.chip{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+a{color:var(--heritage)} :focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+.sample-bar{background:var(--midnight);color:var(--linen);text-align:center;padding:8px 14px;font:600 13px system-ui;letter-spacing:.04em}
+.hero{background:var(--grad-lake);color:var(--linen);border-radius:0 0 28px 28px;padding:44px 0 36px;margin-bottom:26px}
+.hero h1{font-size:clamp(38px,7vw,68px);margin:0;letter-spacing:.06em}
+.hero .tag{font-size:clamp(19px,3.4vw,27px);font-style:italic;margin:8px 0 4px}
+.hero .promise{color:var(--sky);font:700 15px system-ui;letter-spacing:.14em;text-transform:uppercase}
+.hero p.lede{max-width:720px;color:#E8EEF5}
+.btn{display:inline-block;background:var(--copper);color:#fff;border:0;border-radius:var(--radius-sm);padding:12px 20px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.secondary{background:transparent;border:2px solid var(--sky);color:var(--linen)}
+.card{background:var(--linen);border:1px solid var(--stone);border-radius:var(--radius);padding:22px;margin:18px 0;box-shadow:0 2px 10px rgba(22,50,85,.07)}
+h2{color:var(--heritage);margin:.1em 0 .5em;font-size:28px} h3{color:var(--midnight);margin:.2em 0 .4em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.swatch{border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--stone);background:#fff}
+.swatch i{display:block;height:64px}.swatch div{padding:9px 11px;font:13px system-ui}.swatch b{display:block}
+.badge{display:inline-block;background:var(--eucalyptus);color:var(--midnight);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 2px 2px 0}
+.badge.verified{background:var(--copper);color:#fff} /* copper sparingly: verified/premium only */
+.badge.blue{background:var(--sky)} .badge.muted{background:var(--stone);color:var(--walnut)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tab{border:2px solid var(--heritage);background:transparent;color:var(--heritage);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--heritage);color:var(--linen)}
+.panel[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--stone);vertical-align:top}
+th{color:var(--heritage)} .scroll{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chip{border:1.5px solid var(--sage);color:var(--sage);background:transparent;border-radius:999px;padding:5px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--sage);color:#fff}
+.meter{height:18px;background:var(--stone);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--grad-meadow);border-radius:999px}
+.bar-row{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;font:13px system-ui;margin:7px 0}
+.bar-row .meter{height:10px}
+.dna{background:var(--grad-sunset);color:var(--linen);border-radius:18px;padding:24px}
+.dna h2,.dna h3{color:#fff}.dna .grid>div{background:rgba(251,248,242,.14);border:1px solid rgba(251,248,242,.35);border-radius:var(--radius-sm);padding:13px}
+.dna .big{font-size:44px;font-weight:700;line-height:1}.dna small{color:#F0E7D8}
+.life{height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}.life i{display:block;height:100%;background:var(--sky)}
+.timeline{list-style:none;padding:0}.timeline li{border-left:3px solid var(--sage);padding:6px 0 6px 16px;margin:0 0 12px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-8px;top:13px;width:13px;height:13px;border-radius:50%;background:var(--copper)}
+.note{color:var(--walnut);font-size:14px}.yes{color:var(--sage);font-weight:700}.no{color:#9A4A3A;font-weight:700}.scoped{color:var(--copper);font-weight:700}
+input[type=search],select{padding:10px 12px;border:1.5px solid var(--stone);border-radius:var(--radius-sm);background:#fff;width:min(360px,100%)}
+footer{color:var(--walnut);font-size:13px;text-align:center;padding:24px}
+@media(max-width:640px){.bar-row{grid-template-columns:96px 1fr 44px}.card{padding:16px}}
+</style></head>
+<body>
+<div class="sample-bar">SAMPLE ONLY — fictional property &amp; people · internal build · nothing sent, sold, or published</div>
+<header class="hero"><div class="wrap" style="padding-bottom:0">
+ <div class="promise">Know your home. Protect your future.</div>
+ <h1>ORIVAZ™</h1>
+ <p class="tag">Every property has a history. We preserve it.</p>
+ <p class="lede">The trusted operating system and permanent digital identity for every home — every repair, every permit, every inspection, every warranty, every insurance claim, every improvement. One trusted record that stays with your property for life.</p>
+ <a class="btn" href="#command">Claim Your Property</a>
+ <a class="btn secondary" href="#dna">View a Sample Home DNA</a>
+</div></header>
+<main class="wrap">
+
+<!-- ============ MANIFESTO / WHY ORIVAZ ============ -->
+<section class="card" id="manifesto" aria-labelledby="manifesto-h">
+ <h2 id="manifesto-h">The Orivaz Manifesto</h2>
+ <p>A home's history is scattered — across filing cabinets, contractors, insurers, county offices, and forgotten email. The world's most valuable asset shouldn't have the world's worst record system.</p>
+ <p>Orivaz is the <strong>trusted digital identity for every property</strong>: its history, insurance, maintenance, warranties, and verified people, kept in one record the homeowner controls — bought, sold, insured, maintained, and passed generation to generation. The future infrastructure of property ownership, until the natural question at every closing is: <em>“What's the Orivaz record?”</em> — and owners ask, <em>“How did we ever own homes without this?”</em></p>
+ <div class="grid">
+  <div><h3>Why “Orivaz”?</h3>
+   <p><strong>Ori</strong> — origin, original. Where a home's story begins, from the first foundation pour.<br>
+   <strong>Vaz</strong> — strength, premium. A record built to hold up for generations.</p>
+   <p><strong>Ori + Vaz = “Origin of Trust.”</strong> <span class="note">(Pronounced OR-ih-vaz. Internal naming story — Brian to confirm before any public use.)</span></p></div>
+  <div><h3>What we believe</h3>
+   <ul><li>Knowledge protects property.</li><li>Trust begins with truth.</li>
+   <li>Information creates confidence. Confidence creates better decisions. Better decisions protect families and communities.</li></ul></div>
+  <div><h3>Brand foundation</h3>
+   <p><b>Mission:</b> Every property has a history. We preserve it.<br>
+   <b>Promise:</b> Know your home. Protect your future.<br>
+   <b>Principle:</b> Truth builds trust.<br>
+   <b>Vision:</b> The trusted digital identity for every property, for generations.</p></div>
+ </div>
+ <h3>Constitution — five core principles</h3>
+ <ol><li>Truth over opinion</li><li>Homeowners first</li><li>Transparency builds trust</li>
+ <li>Technology should simplify life</li><li>Build for generations</li></ol>
+ <p class="note">Positioning guardrail: Orivaz manages a property's entire lifecycle — “dirt to demolition” — it does not merely organize a home. Builder uploading records never means indefinite control of a homeowner's private information; access is permission-based and resets on transfer.</p>
+</section>
+
+<!-- ============ BRAND DESIGN SYSTEM v1 ============ -->
+<section class="card" id="brand" aria-labelledby="brand-h">
+ <h2 id="brand-h">Brand Design System v1</h2>
+ <p>Direction: <em>a luxury mountain home overlooking a lake at sunset.</em> Warm almond ground, never stark white; explicitly <strong>not</strong> blue-white SaaS. Corners 12–18px. Copper Bronze is used sparingly — verified badges and premium moments only.</p>
+ <div class="swatches" id="swatches"></div>
+ <h3 style="margin-top:18px">Gradients &amp; components</h3>
+ <div class="grid">
+  <div style="background:var(--grad-lake);color:#fff;border-radius:14px;padding:16px" class="sans"><b>Lake gradient</b><br><small>Midnight → Heritage → Lake · hero / headers</small></div>
+  <div style="background:var(--grad-sunset);color:#fff;border-radius:14px;padding:16px" class="sans"><b>Sunset gradient</b><br><small>Heritage → Sage → Copper · Home DNA / premium</small></div>
+  <div style="background:var(--grad-meadow);color:#163255;border-radius:14px;padding:16px" class="sans"><b>Meadow gradient</b><br><small>Sage → Leaf → Eucalyptus · progress / health</small></div>
+ </div>
+ <p style="margin-top:14px"><span class="badge verified">✓ Builder Verified</span><span class="badge">Homeowner Added</span><span class="badge blue">AI Estimated</span><span class="badge muted">Community Submitted</span>
+ <span class="note">— provenance is always labeled; an estimate is never dressed as verified.</span></p>
+</section>
+
+<!-- ============ PROPERTY COMMAND CENTER ============ -->
+<section class="card" id="command" aria-labelledby="command-h">
+ <h2 id="command-h">Property Command Center</h2>
+ <p><strong>Sample:</strong> 1427 Willow Creek Lane, Franklin, Tennessee <span class="badge muted">fictional</span> · Summit Ridge Homes <span class="badge muted">fictional builder</span> · Willow Creek Estates · Built 2024 · 4 bd / 3 ba / 2,640 sq ft</p>
+
+ <h3>Property Record Strength</h3>
+ <div class="meter" role="progressbar" aria-label="Property Record Strength" aria-valuemin="0" aria-valuemax="100" id="strength-meter"><i id="strength-fill"></i></div>
+ <p class="sans"><strong id="strength-score"></strong> — documents, warranties, photos, contacts, inventory, permits, insurance &amp; maintenance. <span class="note">A completeness meter, not a safety, insurability, or value guarantee.</span></p>
+ <div id="strength-bars"></div>
+
+ <div class="tabs" role="tablist" aria-label="Command Center tabs" id="tabs"></div>
+
+ <div class="panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+  <div class="grid">
+   <div><h3>At a glance</h3><p>Roof: architectural shingle, 2024<br>HVAC: 3.5-ton heat pump, 2024<br>Water heater: 50-gal gas, 2024<br>Home Pass status: <span class="badge">Transferred to homeowner</span></p></div>
+   <div><h3>Needs attention</h3><p>⚠ HVAC filter due in 12 days<br>⚠ Appliance warranty expires in 74 days<br>✓ Builder structural warranty active to 2034</p></div>
+   <div><h3>Ask Orivaz <span class="badge muted">sample prompts</span></h3>
+    <ul><li>“What warranties expire soon?”</li><li>“What paint is in the kitchen?”</li><li>“When was the roof last inspected?”</li></ul>
+    <p class="note">Answers must cite the record and label user-provided / AI-generated / unverified. No live AI in this sample.</p></div>
+  </div>
+ </div>
+
+ <div class="panel" role="tabpanel" id="panel-inventory" aria-labelledby="tab-inventory" hidden>
+  <label class="sans">Search inventory <input type="search" id="inv-search" placeholder="brand, room, serial…"></label>
+  <div class="scroll"><table><thead><tr><th>Item</th><th>Brand / Model</th><th>Serial</th><th>Room</th><th>Value</th><th>Manual</th><th>Warranty</th></tr></thead>
+  <tbody id="inv-body"></tbody></table></div>
+  <p class="note">Appliance / finish / valuable catalog with photos &amp; manuals. Feeds the <strong>Insurance Ready Export</strong> for claims and resale; transferable warranties are flagged on ownership change.</p>
+  <button class="btn" type="button" id="export-btn">Preview Insurance Ready Export</button>
+  <p class="sans" id="export-out" aria-live="polite"></p>
+ </div>
+
+ <div class="panel" role="tabpanel" id="panel-documents" aria-labelledby="tab-documents" hidden>
+  <div class="scroll"><table><thead><tr><th>Document</th><th>Category</th><th>Visibility</th><th>Provenance</th></tr></thead><tbody>
+  <tr><td>Closing disclosure (sample)</td><td>Closing</td><td>Homeowner only</td><td><span class="badge verified">Builder Verified</span></td></tr>
+  <tr><td>Building permit #SAMPLE-001</td><td>Permits</td><td>Builder + homeowner</td><td><span class="badge blue">Public record</span></td></tr>
+  <tr><td>Roof product spec sheet</td><td>Product specifications</td><td>Builder + homeowner</td><td><span class="badge verified">Builder Verified</span></td></tr>
+  <tr><td>HOA covenants (sample)</td><td>HOA</td><td>Homeowner only</td><td><span class="badge">Homeowner Added</span></td></tr>
+  </tbody></table></div>
+  <p class="note">Private documents are never visible to the builder after transfer. No files are uploaded or stored in this sample.</p>
+ </div>
+
+ <div class="panel" role="tabpanel" id="panel-warranties" aria-labelledby="tab-warranties" hidden>
+  <div class="scroll"><table><thead><tr><th>Warranty</th><th>Provider</th><th>Expires</th><th>Transferable</th><th>Status</th></tr></thead><tbody>
+  <tr><td>Structural</td><td>Summit Ridge Homes (fictional)</td><td>2034</td><td>Yes</td><td><span class="badge">Active</span></td></tr>
+  <tr><td>Roof system</td><td>Sample Roofing Co.</td><td>2049</td><td>Yes — flagged at transfer</td><td><span class="badge">Active</span></td></tr>
+  <tr><td>Appliance package</td><td>Sample Appliance Co.</td><td>In 74 days</td><td>No</td><td><span class="badge verified">Expiring soon</span></td></tr>
+  <tr><td>HVAC parts</td><td>Sample HVAC Co.</td><td>2034</td><td>Yes</td><td><span class="badge">Active</span></td></tr>
+  </tbody></table></div>
+ </div>
+
+ <div class="panel" role="tabpanel" id="panel-contacts" aria-labelledby="tab-contacts" hidden>
+  <div class="scroll"><table><thead><tr><th>Contact</th><th>Trade</th><th>Badges</th><th>Emergency</th></tr></thead><tbody id="contacts-body"></tbody></table></div>
+  <p class="note">Property contact book. Sample names only — no real people, phone numbers, or license numbers.</p>
+ </div>
+
+ <div class="panel" role="tabpanel" id="panel-timeline" aria-labelledby="tab-timeline" hidden>
+  <p class="sans"><strong>Filter by category (12):</strong></p>
+  <div class="chips" id="timeline-filters" role="group" aria-label="Timeline category filters"></div>
+  <p class="sans" id="timeline-count" aria-live="polite"></p>
+  <ul class="timeline" id="timeline-list"></ul>
+ </div>
+
+ <div class="panel" role="tabpanel" id="panel-transfer" aria-labelledby="tab-transfer" hidden>
+  <h3>Invite &amp; access matrix</h3>
+  <p class="note">Preview only — <strong>no invite is sent</strong> from this sample. Owner approves every scoped grant; access resets on ownership transfer.</p>
+  <div class="scroll"><table><thead><tr><th>Role</th><th>View</th><th>Edit</th><th>Upload</th><th>Scope</th></tr></thead><tbody id="invite-body"></tbody></table></div>
+  <label class="sans">Preview a role:
+   <select id="role-preview"></select></label>
+  <p class="sans" id="role-out" aria-live="polite"></p>
+ </div>
+
+ <div class="panel" role="tabpanel" id="panel-reports" aria-labelledby="tab-reports" hidden>
+  <div class="grid">
+   <div><h3>Home Pass summary</h3><p>Property details, systems, finishes, active warranties, maintenance schedule, service contacts, document index, verification statement.</p></div>
+   <div><h3>Insurance Ready Export</h3><p>Inventory with values, serials, photos and manuals — ready before a claim, not scrambled after one.</p></div>
+   <div><h3>Activity log</h3><ul id="activity-list" class="sans" style="font-size:14px"></ul></div>
+  </div>
+  <p class="note">Activity records view / upload / edit / transfer events. Shared reports hide private financials and notes unless the owner enables them.</p>
+ </div>
+</section>
+
+<!-- ============ HOME DNA ============ -->
+<section class="dna" id="dna" aria-labelledby="dna-h">
+ <h2 id="dna-h">Home DNA™ <small style="font-size:14px">sample identity card</small></h2>
+ <p>“Tell me everything I need to know about this house” — in one place.</p>
+ <div class="grid">
+  <div><small>ORIVAZ SCORE</small><div class="big" id="dna-score">—</div><small>Transparent factors shown; never a safe / unsafe / insurable verdict.</small></div>
+  <div><small>EST. REPLACEMENT VALUE</small><div class="big">$486k</div><small>Sample estimate · source-labeled, not an appraisal</small></div>
+  <div><small>ANNUAL MAINTENANCE BUDGET</small><div class="big">$3,900</div><small>Sample reserve guidance</small></div>
+  <div><small>INSURANCE RISK · ENERGY · LEAK RISK</small><p style="margin:6px 0">Moderate · B+ efficiency · Low leak risk<br><small>Sample ratings with confidence labels in full record</small></p></div>
+ </div>
+ <h3 style="margin-top:18px">Major-system lifespan</h3>
+ <div id="dna-systems"></div>
+ <div class="grid" style="margin-top:14px">
+  <div><small>STORM HISTORY</small><p>1 hail event in sample record (2025), no claim filed.</p></div>
+  <div><small>RENOVATION HISTORY</small><p>Kitchen finishes selected at build (2024); no remodels yet.</p></div>
+  <div><small>APPRECIATION POTENTIAL</small><p>Sample only — Orivaz shows verified history; it does not promise value.</p></div>
+ </div>
+</section>
+
+<p class="note" style="text-align:center">Orivaz™ — internal sample build. ™ only; no filing, no public claim. All property, people, companies, serials and figures on this page are fictional.</p>
+</main>
+<footer>Brand Design System v1 · Property Command Center · Home DNA — Wave D Build 12</footer>
+
+<script id="core">
+"use strict";
+/* Pure logic — extracted and unit-tested by tests/run-tests.js */
+var TIMELINE_CATEGORIES=["Construction","Permits","Inspections","Roof","HVAC","Plumbing","Electrical","Insurance & Claims","Warranties","Maintenance","Renovations","Ownership & Transfer"];
+var TABS=[["overview","Overview"],["inventory","Inventory"],["documents","Documents"],["warranties","Warranties"],["contacts","Contacts"],["timeline","Timeline"],["transfer","Transfer"],["reports","Reports"]];
+var STRENGTH_PARTS=[["Documents",15,13],["Warranties",15,12],["Photos",10,7],["Contacts",10,9],["Inventory",15,11],["Permits",10,10],["Insurance",15,9],["Maintenance",10,7]];
+function recordStrength(parts){var w=0,s=0;parts.forEach(function(p){w+=p[1];s+=Math.max(0,Math.min(p[2],p[1]));});return w?Math.round(100*s/w):0;}
+function filterTimeline(events,cat){return cat==="All"?events.slice():events.filter(function(e){return e.category===cat;});}
+var INVITE_MATRIX={
+ "Family member":{view:"yes",edit:"yes",upload:"yes",scope:"Household record; owner can revoke"},
+ "Contractor":{view:"scoped",edit:"no",upload:"yes",scope:"Upload-only for their job; no private docs"},
+ "Realtor / buyer":{view:"scoped",edit:"no",upload:"no",scope:"Seller-approved, read-only, expiring"},
+ "Insurance":{view:"scoped",edit:"no",upload:"scoped",scope:"Claim files only"},
+ "Inspector / government":{view:"scoped",edit:"no",upload:"scoped",scope:"Permit & inspection records only"},
+ "Builder (after transfer)":{view:"scoped",edit:"no",upload:"scoped",scope:"Own verified records + warranty updates; no private notes"}
+};
+function invitePermission(role,action){var r=INVITE_MATRIX[role];return r?r[action]||"no":"no";}
+function searchInventory(items,q){q=(q||"").trim().toLowerCase();if(!q)return items.slice();
+ return items.filter(function(i){return (i.item+" "+i.brand+" "+i.model+" "+i.serial+" "+i.room).toLowerCase().indexOf(q)>-1;});}
+if(typeof module!=="undefined"&&module.exports){module.exports={TIMELINE_CATEGORIES:TIMELINE_CATEGORIES,TABS:TABS,STRENGTH_PARTS:STRENGTH_PARTS,recordStrength:recordStrength,filterTimeline:filterTimeline,INVITE_MATRIX:INVITE_MATRIX,invitePermission:invitePermission,searchInventory:searchInventory};}
+</script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var PALETTE=[["Deep Heritage Blue","#123D72"],["Lake","#3D74B8"],["Sky","#A9D5F5"],["Forest Sage","#5D7F56"],["Leaf","#88A96A"],["Eucalyptus","#C7D9BF"],["Warm Almond (bg)","#F5F0E6"],["Cream Linen","#FBF8F2"],["Warm Stone","#D8D1C4"],["Walnut","#6A665F"],["Midnight Navy","#163255"],["Charcoal","#404040"],["Copper Bronze","#B88746"]];
+$("#swatches").innerHTML=PALETTE.map(function(c){return '<div class="swatch"><i style="background:'+c[1]+'"></i><div><b>'+c[0]+'</b>'+c[1]+'</div></div>';}).join("");
+
+var INVENTORY=[
+ {item:"Refrigerator",brand:"SampleCold",model:"SC-2800",serial:"SAMPLE-0001",room:"Kitchen",value:"$2,400",manual:"On file",warranty:"74 days left"},
+ {item:"Range",brand:"SampleHeat",model:"SH-540",serial:"SAMPLE-0002",room:"Kitchen",value:"$1,650",manual:"On file",warranty:"74 days left"},
+ {item:"Dishwasher",brand:"SampleWash",model:"SW-310",serial:"SAMPLE-0003",room:"Kitchen",value:"$890",manual:"On file",warranty:"74 days left"},
+ {item:"Heat pump",brand:"SampleAir",model:"SA-35HP",serial:"SAMPLE-0004",room:"Exterior",value:"$9,800",manual:"On file",warranty:"To 2034"},
+ {item:"Water heater 50-gal",brand:"SampleFlow",model:"SF-50G",serial:"SAMPLE-0005",room:"Garage",value:"$1,450",manual:"On file",warranty:"To 2030"},
+ {item:"Garage door opener",brand:"SampleLift",model:"SL-750",serial:"SAMPLE-0006",room:"Garage",value:"$420",manual:"Missing",warranty:"To 2029"},
+ {item:"Kitchen paint — Warm Almond",brand:"SamplePaint",model:"Finish record",serial:"—",room:"Kitchen",value:"—",manual:"Finish sheet",warranty:"—"},
+ {item:"Roof shingles",brand:"SampleRoof",model:"Architectural",serial:"Lot SAMPLE",room:"Roof",value:"$18,500",manual:"Spec sheet",warranty:"To 2049"}];
+function renderInventory(items){$("#inv-body").innerHTML=items.map(function(i){
+ return "<tr><td>"+i.item+"</td><td>"+i.brand+" "+i.model+"</td><td>"+i.serial+"</td><td>"+i.room+"</td><td>"+i.value+"</td><td>"+i.manual+"</td><td>"+i.warranty+"</td></tr>";}).join("")
+ ||'<tr><td colspan="7">No inventory matches that search.</td></tr>';}
+renderInventory(INVENTORY);
+$("#inv-search").addEventListener("input",function(e){renderInventory(searchInventory(INVENTORY,e.target.value));});
+$("#export-btn").addEventListener("click",function(){
+ var total=INVENTORY.reduce(function(s,i){return s+(parseInt(i.value.replace(/[^0-9]/g,""),10)||0);},0);
+ $("#export-out").textContent="Insurance Ready Export preview: "+INVENTORY.length+" items · $"+total.toLocaleString()+" documented sample value · serials, manuals & warranty flags included. Nothing was sent or downloaded.";});
+
+var CONTACTS=[
+ ["Summit Ridge Homes (fictional)","Builder / GC",["Verified License","Verified Insurance","Builder-Approved"],"Warranty line"],
+ ["Sample Roofing Co.","Roofing",["Verified License","Verified Insurance","Preferred"],"Yes"],
+ ["Sample HVAC Co.","HVAC",["Verified Insurance","Builder-Approved"],"Yes"],
+ ["Sample Plumbing Co.","Plumbing",["Preferred"],"Yes"],
+ ["Sample Electric Co.","Electrical",["Verified License"],"No"]];
+$("#contacts-body").innerHTML=CONTACTS.map(function(c){return "<tr><td>"+c[0]+"</td><td>"+c[1]+"</td><td>"+
+ c[2].map(function(b){return '<span class="badge'+(b.indexOf("Verified")===0?" verified":"")+'">'+b+"</span>";}).join("")+"</td><td>"+c[3]+"</td></tr>";}).join("");
+
+var EVENTS=[
+ ["Construction","2024-03","Foundation poured — Builder Verified"],
+ ["Permits","2024-02","Building permit issued (sample)"],
+ ["Inspections","2024-08","Final inspection passed"],
+ ["Roof","2024-06","Architectural shingle roof installed; spec sheet filed"],
+ ["HVAC","2024-07","3.5-ton heat pump installed; warranty registered"],
+ ["Plumbing","2024-05","Rough-in inspection passed"],
+ ["Electrical","2024-05","200-amp panel installed"],
+ ["Insurance & Claims","2025-04","Hail event logged; no claim filed (sample)"],
+ ["Warranties","2024-09","Structural + roof warranties activated at closing"],
+ ["Maintenance","2026-09","HVAC seasonal service completed"],
+ ["Renovations","2024-09","Kitchen finishes & paint selections recorded"],
+ ["Ownership & Transfer","2024-09","Home Pass transferred builder → homeowner; access reset"]]
+ .map(function(e){return{category:e[0],date:e[1],title:e[2]};});
+var filters=["All"].concat(TIMELINE_CATEGORIES);
+$("#timeline-filters").innerHTML=filters.map(function(f,i){
+ return '<button type="button" class="chip" data-filter="'+f+'" aria-pressed="'+(i===0)+'">'+f+"</button>";}).join("");
+function renderTimeline(cat){var list=filterTimeline(EVENTS,cat);
+ $("#timeline-count").textContent=list.length+" event"+(list.length===1?"":"s")+(cat==="All"?" across all 12 categories":" in "+cat);
+ $("#timeline-list").innerHTML=list.map(function(e){return "<li><strong>"+e.title+'</strong><br><span class="badge">'+e.category+'</span> <span class="note">'+e.date+"</span></li>";}).join("");}
+renderTimeline("All");
+$("#timeline-filters").addEventListener("click",function(e){var b=e.target.closest("[data-filter]");if(!b)return;
+ document.querySelectorAll("[data-filter]").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+ renderTimeline(b.getAttribute("data-filter"));});
+
+function cell(v){return v==="yes"?'<span class="yes">Yes</span>':v==="scoped"?'<span class="scoped">Scoped</span>':'<span class="no">No</span>';}
+$("#invite-body").innerHTML=Object.keys(INVITE_MATRIX).map(function(r){var m=INVITE_MATRIX[r];
+ return "<tr><td>"+r+"</td><td>"+cell(m.view)+"</td><td>"+cell(m.edit)+"</td><td>"+cell(m.upload)+"</td><td>"+m.scope+"</td></tr>";}).join("");
+$("#role-preview").innerHTML=Object.keys(INVITE_MATRIX).map(function(r){return "<option>"+r+"</option>";}).join("");
+function roleOut(){var r=$("#role-preview").value,m=INVITE_MATRIX[r];
+ $("#role-out").textContent=r+": view "+m.view+", edit "+m.edit+", upload "+m.upload+" — "+m.scope+". Preview only; no invite sent.";}
+$("#role-preview").addEventListener("change",roleOut);roleOut();
+
+var ACTIVITY=[["2026-12-10","View","Homeowner viewed warranties"],["2026-12-08","Upload","HVAC service invoice added"],
+ ["2026-11-30","Edit","Inventory value updated"],["2026-11-12","View","Contractor scoped view (expired)"],
+ ["2024-09-15","Transfer","Home Pass accepted by homeowner"],["2024-09-14","Upload","Builder uploaded closing packet"]];
+$("#activity-list").innerHTML=ACTIVITY.map(function(a){return "<li><b>"+a[1]+"</b> · "+a[0]+" — "+a[2]+"</li>";}).join("");
+
+var score=recordStrength(STRENGTH_PARTS);
+$("#strength-score").textContent=score+"% Record Strength";
+$("#strength-fill").style.width=score+"%";
+$("#strength-meter").setAttribute("aria-valuenow",score);
+$("#strength-bars").innerHTML=STRENGTH_PARTS.map(function(p){var pct=Math.round(100*p[2]/p[1]);
+ return '<div class="bar-row"><span>'+p[0]+'</span><span class="meter"><i style="width:'+pct+'%"></i></span><span>'+p[2]+"/"+p[1]+"</span></div>";}).join("");
+$("#dna-score").textContent=score;
+
+var SYSTEMS=[["Roof",23,25],["HVAC",13,15],["Water heater",7,9],["Appliances",8,10],["Exterior paint",6,8]];
+$("#dna-systems").innerHTML=SYSTEMS.map(function(s){var pct=Math.round(100*s[1]/s[2]);
+ return '<div class="bar-row" style="color:#fff"><span>'+s[0]+'</span><span class="life"><i style="width:'+pct+'%"></i></span><span>~'+s[1]+" yrs</span></div>";}).join("");
+
+/* Tabs: click + arrow-key navigation */
+$("#tabs").innerHTML=TABS.map(function(t,i){
+ return '<button type="button" class="tab" role="tab" id="tab-'+t[0]+'" aria-controls="panel-'+t[0]+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'">'+t[1]+"</button>";}).join("");
+function selectTab(id,focus){TABS.forEach(function(t){var on=t[0]===id;
+  var tab=document.getElementById("tab-"+t[0]);tab.setAttribute("aria-selected",on);tab.tabIndex=on?0:-1;
+  document.getElementById("panel-"+t[0]).hidden=!on;if(on&&focus)tab.focus();});}
+$("#tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)selectTab(b.id.replace("tab-",""),false);});
+$("#tabs").addEventListener("keydown",function(e){if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+ var cur=TABS.findIndex(function(t){return document.getElementById("tab-"+t[0]).getAttribute("aria-selected")==="true";});
+ var next=(cur+(e.key==="ArrowRight"?1:-1)+TABS.length)%TABS.length;selectTab(TABS[next][0],true);});
+</script>
+</body></html>

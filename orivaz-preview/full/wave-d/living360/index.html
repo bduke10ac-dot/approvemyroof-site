@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Orivaz Living360 — Neighborhood, Civic &amp; HomeFacts 360 (Sample)</title>
+<style>
+:root{--blue:#0b2a5b;--blue2:#123a7a;--green:#1d9e6c;--bg:#f4f7fb;--card:#fff;--ink:#16233a;--mut:#5a6b84;--line:#dbe4f0;--amber:#b7791f;--amberbg:#fdf3e0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:22px 18px 16px}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.9;max-width:760px;line-height:1.45}
+.samplebar{background:var(--amberbg);color:#6b4e12;border-bottom:1px solid #ecd9ae;padding:9px 18px;font-weight:600;font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px 0}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;cursor:pointer;color:var(--blue)}
+nav button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{padding:16px 18px 40px;max-width:1080px;margin:0 auto}
+section.panel{display:none}section.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+h2{margin:4px 0 10px;color:var(--blue)}h3{margin:0 0 8px;color:var(--blue);font-size:16px}
+.mut{color:var(--mut);font-size:14px;line-height:1.5}.tag{display:inline-block;background:#e8f6ef;color:#0d6e49;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.tag.sample{background:var(--amberbg);color:#6b4e12}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.big{font-size:52px;font-weight:800;color:var(--blue);line-height:1}
+.bar{height:10px;background:#e6edf7;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+input[type=range]{width:100%}input[type=number],input[type=search],select{padding:9px;border:1px solid var(--line);border-radius:9px;font-size:15px;width:100%}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 10px}label.f input{margin-top:4px;color:var(--ink)}
+.btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+ul{margin:6px 0;padding-left:18px;line-height:1.6;font-size:14px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.check input{width:20px;height:20px;margin-top:1px}
+footer{padding:0 18px 30px;color:var(--mut);font-size:13px;max-width:1080px;margin:0 auto;line-height:1.6}
+@media print{nav,.samplebar .noprint{display:none}section.panel{display:block!important;page-break-inside:avoid}}
+</style></head><body>
+<header>
+<h1>Orivaz Living360™</h1>
+<p>What it is actually like to own, live in, and invest in a home — neighborhood, civic life, utilities, tax, and cost of living, plus the 22-section HomeFacts 360™ report. Address in, answer out: correct offices, districts, polling place, and providers auto-determined from official sources at integration.</p>
+</header>
+<div class="samplebar">⚠ SAMPLE BUILD — every name, distance, rate, and score below is illustrative structure only. Nothing here is live data for any real address. <span class="noprint">Verify anything real through the official source named on each card.</span></div>
+<nav id="tabs" aria-label="Living360 sections"></nav>
+<main id="app"></main>
+<footer>Orivaz Living360 · Wave D Build 9 · Owned code, offline, no tracking, no data leaves this device. Checklist progress is stored only in this browser (localStorage). Official-directory links (e.g. vote.gov) open government sites. Scores and estimates show their weights/assumptions — they are planning aids, not appraisals, tax bills, or quotes.</footer>
+<script src="living360.js"></script>
+<script>
+(function(){
+'use strict';
+var L=window.Living360, $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return '$'+Number(n).toLocaleString(undefined,{maximumFractionDigits:2})}
+var TABS=[['score','Living Experience Score'],['civic','Officials & Civic'],['voter','Voter & DMV'],
+['utilities','Utilities & Home Setup'],['amenities','Amenities & Lifestyle'],['tax','Tax Intelligence'],
+['cost','Cost of Living'],['report','HomeFacts 360 Report']];
+var app=$('#app'), nav=$('#tabs');
+nav.innerHTML=TABS.map(function(t,i){return '<button data-tab="'+t[0]+'" class="'+(i?'':'on')+'">'+t[1]+'</button>'}).join('');
+app.innerHTML=TABS.map(function(t,i){return '<section class="panel'+(i?'':' on')+'" id="panel-'+t[0]+'"></section>'}).join('');
+nav.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  nav.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='panel-'+b.dataset.tab)});});
+
+/* ---- Score ---- */
+var scores=Object.assign({},L.SAMPLE_SCORES);
+function renderScore(){
+  var r=L.livingExperienceScore(scores);
+  $('#panel-score').innerHTML='<div class="card"><span class="tag sample">Sample inputs</span>'+
+  '<div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:10px"><div><div class="big">'+r.total+'<span style="font-size:20px;color:var(--mut)">/100</span></div>'+
+  '<div style="font-weight:700;color:var(--green)">'+esc(r.grade)+'</div><div class="mut">Living Experience Score</div></div>'+
+  '<p class="mut" style="max-width:520px">F9 weighted model — Condition 20 · Safety 10 · Schools 10 · Market 15 · Growth 10 · Lifestyle 10 · Environment 10 · Commute 5 · Healthcare 5 · Shopping/Dining 5. Drag any slider: the total is recomputed live so the math is never a black box. “Emerging living expectancy”: how this home lives today, and where it is heading.</p></div></div>'+
+  '<div class="grid">'+r.parts.map(function(p){
+    return '<div class="card"><h3>'+esc(p.label)+' <span class="tag">'+p.weight+'%</span></h3>'+
+    '<div class="bar"><i style="width:'+p.score+'%"></i></div>'+
+    '<p class="mut"><b>'+p.score+'</b>/100 · contributes <b>'+p.points+'</b> pts</p>'+
+    '<input type="range" min="0" max="100" value="'+p.score+'" data-score="'+p.key+'" aria-label="'+esc(p.label)+'"></div>'}).join('')+'</div>';
+  document.querySelectorAll('[data-score]').forEach(function(el){el.addEventListener('input',function(){scores[el.dataset.score]=+el.value;renderScore();});});
+}
+renderScore();
+
+/* ---- Civic / officials ---- */
+(function(){
+  var offs=L.sampleOfficials();
+  $('#panel-civic').innerHTML=
+  '<div class="card"><h2>Who represents this address</h2><p class="mut">Representation by address, dynamically refreshed from official sources — never a static list. Card fields: '+L.OFFICIAL_CARD_FIELDS.join(' · ')+'.</p>'+
+  '<label class="f">Filter officials<input type="search" id="offq" placeholder="e.g. mayor, sheriff, school, senator"></label><div id="offlist"></div></div>'+
+  '<div class="card"><h2>Civic Dashboard — nearest offices</h2><p class="mut">Each entry resolves to distance · drive · walk · phone · website · hours at integration.</p><div class="grid">'+
+    L.CIVIC_DASHBOARD.map(function(c){return '<div class="card" style="margin:0"><h3>'+esc(c.name)+'</h3><span class="tag sample">Sample</span><p class="mut">'+c.fields.join(' · ')+'</p></div>'}).join('')+'</div></div>'+
+  '<div class="grid">'+L.GOV_SERVICES.map(function(g){return '<div class="card"><h3>Government Services — '+esc(g.group)+'</h3><ul>'+g.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></div>'}).join('')+
+  '<div class="card"><h3>Government Information Hub</h3><ul>'+L.GOV_HUB_LINKS.map(function(i){return '<li>'+esc(i)+' — official link</li>'}).join('')+'</ul></div>'+
+  '<div class="card"><h3>Government activity tracking</h3><ul>'+L.GOV_ACTIVITY.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul>'+
+  '<p class="mut">Dashboard summary: who represents you · permits · codes · taxes · roads · schools · utilities · vote · meetings.</p></div></div>';
+  function draw(q){var rows=offs.filter(function(o){return !q||(o.level+' '+o.role).toLowerCase().indexOf(q)>=0});
+    $('#offlist').innerHTML='<table><tr><th>Level</th><th>Role</th><th>Name</th><th>District</th><th>Contact</th></tr>'+
+    rows.map(function(o){return '<tr><td>'+esc(o.level)+'</td><td><b>'+esc(o.role)+'</b></td><td>'+esc(o.name)+'</td><td>'+esc(o.district)+'</td><td class="mut">'+esc(o.contact)+'</td></tr>'}).join('')+'</table>'+
+    '<p class="mut">'+rows.length+' roles · source to connect: official government directory, refreshed.</p>';}
+  draw('');$('#offq').addEventListener('input',function(e){draw(e.target.value.toLowerCase())});
+})();
+
+/* ---- Voter & DMV ---- */
+$('#panel-voter').innerHTML=
+ '<div class="grid"><div class="card"><h2>Voter registration <span class="tag">Nonpartisan</span></h2>'+
+ '<p class="mut">Address-specific, official links only.</p><ul>'+L.VOTER.actions.map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ul>'+
+ '<p><a href="'+L.VOTER.officialDirectory+'" target="_blank" rel="noopener">Official directory: vote.gov →</a></p>'+
+ '<h3>Your election districts</h3><ul>'+L.VOTER.districts.map(function(d){return '<li>'+esc(d)+' district — <span class="mut">sample, resolves by address</span></li>'}).join('')+'</ul></div>'+
+ '<div class="card"><h2>DMV / driver services</h2><p class="mut">Nearest office resolves with: '+L.DMV.fields.join(' · ')+'.</p>'+
+ '<h3>Services</h3><ul>'+L.DMV.services.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul>'+
+ '<span class="tag sample">Sample — no office, distance, or hours shown until verified</span></div>'+
+ '<div class="card"><h2>Emergency &amp; closest services</h2><ul>'+L.EMERGENCY_CONTACTS.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+'</ul>'+
+ '<p class="mut">Closest police / sheriff / fire / EMS / emergency management with distance, response area, non-emergency number, and website resolve at integration. In an emergency always call 911.</p></div></div>';
+
+/* ---- Utilities & setup ---- */
+(function(){
+  var done=[];try{done=JSON.parse(localStorage.getItem('living360-setup')||'[]')}catch(e){}
+  function draw(){
+    var est=L.utilityEstimate({sqft:+($('#sqft')||{}).value||1800,occupants:+($('#occ')||{}).value||3});
+    var prog=L.checklistProgress(done);
+    $('#panel-utilities').innerHTML=
+    '<div class="card"><h2>Home Setup Center</h2><p class="mut">One place to start electric / water / gas, compare internet &amp; phone, enroll trash, and track the moving timeline. Progress saves on this device only.</p>'+
+    '<div class="bar"><i style="width:'+prog.pct+'%"></i></div><p class="mut"><b>'+prog.done+' of '+prog.total+'</b> done ('+prog.pct+'%)</p>'+
+    L.SETUP_CHECKLIST.map(function(i){return '<label class="check"><input type="checkbox" data-setup="'+i.key+'"'+(done.indexOf(i.key)>=0?' checked':'')+'><span><b>'+esc(i.label)+'</b><br><span class="mut">'+esc(i.when)+'</span></span></label>'}).join('')+'</div>'+
+    '<div class="card"><h2>Monthly utility estimate <span class="tag sample">Sample model</span></h2>'+
+    '<div class="grid"><label class="f">Home size (sqft)<input type="number" id="sqft" value="'+esc(($('#sqft')||{}).value||1800)+'"></label>'+
+    '<label class="f">Occupants<input type="number" id="occ" value="'+esc(($('#occ')||{}).value||3)+'"></label></div>'+
+    '<table><tr><th>Utility</th><th>Est. / month</th></tr>'+est.rows.map(function(r){return '<tr><td style="text-transform:capitalize">'+esc(r.type)+'</td><td>'+money(r.monthly)+'</td></tr>'}).join('')+
+    '<tr><td><b>Total</b></td><td><b>'+money(est.monthlyTotal)+'</b></td></tr></table><p class="mut">'+esc(est.assumptions)+'</p></div>'+
+    '<div class="grid">'+L.UTILITY_TYPES.map(function(u){return '<div class="card"><h3>'+esc(u.label)+'</h3><span class="tag sample">Provider: sample — verify territory</span><ul>'+u.detail.map(function(d){return '<li>'+esc(d)+'</li>'}).join('')+'</ul><p class="mut">Per provider: name · status · phone · emergency · website · portal · start/stop/transfer · outage link · territory map · ratings.</p></div>'}).join('')+
+    '<div class="card"><h3>Sustainability &amp; reliability</h3><ul><li>Renewables &amp; community solar</li><li>Efficiency / utility / EV rebates</li><li>Weatherization &amp; energy audits</li><li>Water conservation</li><li>Outage frequency &amp; duration</li><li>Planned upgrades &amp; broadband expansion</li></ul></div></div>';
+    document.querySelectorAll('[data-setup]').forEach(function(el){el.addEventListener('change',function(){
+      done=el.checked?done.concat(el.dataset.setup):done.filter(function(k){return k!==el.dataset.setup});
+      try{localStorage.setItem('living360-setup',JSON.stringify(done))}catch(e){} draw();});});
+    ['sqft','occ'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('change',draw);});
+  }
+  draw();
+})();
+
+/* ---- Amenities ---- */
+(function(){
+  function draw(q,max){
+    var rows=L.filterAmenities(L.SAMPLE_AMENITIES,q,max);
+    $('#amenlist').innerHTML='<table><tr><th>Category</th><th>Place</th><th>Distance</th><th>Drive</th><th>Walk</th><th>Rating</th><th>Hours</th></tr>'+
+    rows.map(function(a){return '<tr><td>'+esc(a.category)+'</td><td><b>'+esc(a.name)+'</b> <span class="tag sample">Sample</span></td><td>'+a.distanceMi+' mi</td><td>'+a.driveMin+' min</td><td>'+(a.walkMin==null?'—':a.walkMin+' min')+'</td><td>'+a.rating+'★</td><td class="mut">'+esc(a.hours)+'</td></tr>'}).join('')+
+    '</table><p class="mut">'+rows.length+' sample places · Daily Living categories: '+L.AMENITY_CATEGORIES.join(', ')+'.</p>';
+  }
+  $('#panel-amenities').innerHTML='<div class="card"><h2>Lifestyle &amp; Community Intelligence</h2>'+
+  '<p class="mut">Daily Living Score inputs — distance / drive / walk / ratings / hours / planned locations for everything a household uses weekly.</p>'+
+  '<div class="grid"><label class="f">Search<input type="search" id="amq" placeholder="grocery, vet, park…"></label>'+
+  '<label class="f">Max distance<select id="ammax"><option value="">Any</option><option value="1">≤ 1 mi</option><option value="2">≤ 2 mi</option><option value="5">≤ 5 mi</option></select></label></div><div id="amenlist"></div></div>'+
+  '<div class="grid">'+L.LIFESTYLE_PANELS.map(function(p){return '<div class="card"><h3>'+esc(p.title)+'</h3><span class="tag sample">Sample structure</span><ul>'+p.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+  draw('',null);
+  $('#amq').addEventListener('input',function(){draw(this.value,$('#ammax').value?+$('#ammax').value:null)});
+  $('#ammax').addEventListener('change',function(){draw($('#amq').value,this.value?+this.value:null)});
+})();
+
+/* ---- Tax ---- */
+(function(){
+  function draw(){
+    var v=function(id,d){var el=document.getElementById(id);return el?+el.value||0:d};
+    var input={assessedValue:v('tassessed',75000),marketValue:v('tmarket',300000),millageRate:v('tmillage',45),
+      exemptions:[{label:'Homestead',amount:v('texempt',0)}],assessmentGrowthPct:v('tgrowth',3),millageDriftPct:v('tdrift',0)};
+    var t=L.propertyTax(input), f=L.taxForecast(input,10);
+    var cmp=L.taxComparison(t.annualTax,[{label:'city',annualTax:3600},{label:'county',annualTax:3700},{label:'state',annualTax:3400},{label:'national',annualTax:3900}]);
+    $('#taxout').innerHTML='<div class="grid"><div class="card" style="margin:0"><div class="big" style="font-size:36px">'+money(t.annualTax)+'</div><p class="mut">Estimated annual property tax<br><b>'+money(t.monthlyTax)+'/mo</b> · taxable '+money(t.taxableValue)+'<br>Assessment ratio '+(t.assessmentRatio==null?'—':t.assessmentRatio+'% of market')+' · effective rate '+(t.effectiveRatePct==null?'—':t.effectiveRatePct+'%')+'</p></div>'+
+    '<div class="card" style="margin:0"><h3>Tax comparison <span class="tag sample">Sample benchmarks</span></h3><ul>'+cmp.map(function(c){return '<li>'+esc(c.insight)+' ('+money(c.benchmarkTax)+')</li>'}).join('')+'</ul></div></div>'+
+    '<h3 style="margin-top:14px">Forecast — assessments, millage, bonds &amp; district changes</h3>'+
+    '<table><tr><th>Year</th><th>Assessed</th><th>Millage</th><th>Tax</th><th>Cumulative</th></tr>'+
+    f.rows.filter(function(r){return r.year===1||r.year===5||r.year===10}).map(function(r){return '<tr><td>Year '+r.year+'</td><td>'+money(r.assessedValue)+'</td><td>'+r.millageRate+'</td><td>'+money(r.annualTax)+'</td><td>'+money(r.cumulative)+'</td></tr>'}).join('')+
+    '</table><p class="mut">10-year total at these assumptions: <b>'+money(f.totalOverPeriod)+'</b>. Post-purchase estimates, reassessment schedule, payment history, delinquency/liens, and appeal deadlines attach from assessor/trustee records at integration.</p>';
+  }
+  $('#panel-tax').innerHTML='<div class="card"><h2>Tax Intelligence Center</h2><p class="mut">Your numbers in, answer out. Exemption types tracked: '+L.EXEMPTION_TYPES.join(' · ')+'.</p>'+
+  '<div class="grid"><label class="f">Assessed value ($)<input type="number" id="tassessed" value="75000"></label>'+
+  '<label class="f">Market value ($)<input type="number" id="tmarket" value="300000"></label>'+
+  '<label class="f">Millage rate (per $1,000)<input type="number" id="tmillage" value="45" step="0.1"></label>'+
+  '<label class="f">Exemptions — assessed reduction ($)<input type="number" id="texempt" value="0"></label>'+
+  '<label class="f">Assessment growth %/yr<input type="number" id="tgrowth" value="3" step="0.1"></label>'+
+  '<label class="f">Millage drift %/yr<input type="number" id="tdrift" value="0" step="0.1"></label></div><div id="taxout"></div></div>'+
+  '<div class="grid">'+L.TAX_ENVIRONMENT.map(function(g){return '<div class="card"><h3>'+esc(g.group)+'</h3><span class="tag sample">Rates: sample — verify</span><ul>'+g.fields.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>';
+  draw();
+  ['tassessed','tmarket','tmillage','texempt','tgrowth','tdrift'].forEach(function(id){document.getElementById(id).addEventListener('input',draw)});
+})();
+
+/* ---- Cost of living ---- */
+(function(){
+  var costs=Object.assign({},L.SAMPLE_COSTS);
+  function draw(){
+    var r=L.costOfLiving(costs);
+    $('#panel-cost').innerHTML='<div class="card"><h2>Cost of Living Dashboard <span class="tag sample">Sample inputs</span></h2>'+
+    '<div class="big" style="font-size:40px">'+money(r.monthlyTotal)+'<span style="font-size:16px;color:var(--mut)">/mo · '+money(r.annualTotal)+'/yr</span></div>'+
+    '<p class="mut">True monthly cost of owning and living here — edit any line.</p><table><tr><th>Category</th><th>$/month</th><th>Share</th></tr>'+
+    r.rows.map(function(row){return '<tr><td>'+esc(row.label)+'</td><td><input type="number" min="0" value="'+row.monthly+'" data-cost="'+row.key+'" style="max-width:130px" aria-label="'+esc(row.label)+'"></td><td>'+row.sharePct+'%</td></tr>'}).join('')+'</table></div>';
+    document.querySelectorAll('[data-cost]').forEach(function(el){el.addEventListener('change',function(){costs[el.dataset.cost]=+el.value||0;draw();});});
+  }
+  draw();
+})();
+
+/* ---- 360 report ---- */
+(function(){
+  var comp=L.reportCompleteness(L.REPORT_360,[]);
+  $('#panel-report').innerHTML='<div class="card"><h2>HomeFacts 360™ Report — 22 sections</h2>'+
+  '<p class="mut">Report flow: History → Permits → Insurance/Claims → Contractor → Tax/Assessor → Lot/Lines → Schools → Crime/Safety → Market Comps → Neighborhood → Final Score. '+
+  'Verified-source completeness today: <b>'+comp.populated+' of '+comp.total+' ('+comp.pct+'%)</b> — structure is built; each section populates only from its named verified source, never invented data.</p>'+
+  '<button class="btn" onclick="window.print()">Print / save PDF</button></div>'+
+  '<div class="card"><table><tr><th>#</th><th>Section</th><th>What it covers</th><th>Source to connect</th><th>Status</th></tr>'+
+  L.REPORT_360.map(function(s){return '<tr><td>'+s.n+'</td><td><b>'+esc(s.title)+'</b></td><td>'+esc(s.fields)+'</td><td class="mut">'+esc(s.sourceToConnect)+'</td><td><span class="tag sample">Sample</span></td></tr>'}).join('')+
+  '</table></div>';
+})();
+})();
+</script></body></html>

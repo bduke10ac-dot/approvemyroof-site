@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'">
+<title>Orivaz — Property Intelligence (sample)</title>
+<style>
+  :root{--ink:#1c2430;--mut:#5a6572;--line:#d8dee6;--card:#fff;--bg:#f4f6f8;--acc:#14532d;--warn:#8a5a00;--warnbg:#fff6e0;--bad:#8a1f1f}
+  *{box-sizing:border-box} body{margin:0;font:17px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header,main{max-width:880px;margin:0 auto;padding:16px}
+  h1{font-size:1.6rem;margin:.2em 0} h2{font-size:1.25rem;margin:0 0 .4em} h3{font-size:1.05rem;margin:1em 0 .3em}
+  .banner{background:var(--warnbg);border:2px solid var(--warn);border-radius:10px;padding:10px 14px;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  .mut{color:var(--mut)} .small{font-size:.88rem} .disc{background:#eef3ee;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px}
+  .bar{height:14px;background:#e6ebf0;border-radius:7px;overflow:hidden} .bar>i{display:block;height:100%;background:var(--acc)}
+  .bar.hot>i{background:var(--bad)} .row{display:flex;gap:10px;align-items:center;margin:6px 0}
+  .row label{flex:0 0 150px} .row .bar{flex:1} .row output{flex:0 0 90px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%} select,input[type=number]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .big{font-size:2.2rem;font-weight:800} .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:.85rem}
+  ul{padding-left:1.2em} li{margin:.25em 0} .check li{list-style:none;margin-left:-1.2em}
+  button{font:inherit;padding:8px 14px;border-radius:9px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+  :focus-visible{outline:3px solid #2b7fff;outline-offset:2px}
+  body.large{font-size:20px}
+  @media (prefers-color-scheme:dark){:root{--ink:#e8edf2;--mut:#a7b2bf;--line:#39434f;--card:#1a212a;--bg:#11161c;--warnbg:#3a2f10}.disc{background:#16241a}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Orivaz Property Intelligence</h1>
+  <p class="banner" id="banner"></p>
+  <p class="mut">Weather risk &amp; Roof Stress Index · regional maintenance · boundary &amp; land checklist ·
+  mine/subsidence honesty screen · solar ownership. Everything below runs on the fictional sample home —
+  no live data, no network calls. <button id="textSize" type="button">Bigger text</button></p>
+  <p class="small mut" id="sampleLabel"></p>
+</header>
+<main>
+  <section class="card" aria-labelledby="h-weather">
+    <h2 id="h-weather">1 · Weather risk — what this home has lived through</h2>
+    <div id="perils"></div>
+    <h3>Sample event timeline</h3>
+    <ul id="timeline"></ul>
+    <p class="small mut" id="weatherMeta"></p>
+    <p class="disc small" id="weatherDisc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-roof">
+    <h2 id="h-roof">2 · Roof Stress Index</h2>
+    <p><span class="big" id="roofIndex">–</span> / 100 <span class="pill" id="roofBand"></span>
+       <span class="pill" id="roofStars"></span> <span class="pill" id="roofConf"></span></p>
+    <div class="bar" id="roofBarWrap"><i id="roofBar"></i></div>
+    <div class="grid">
+      <div>
+        <label for="roofAge">Roof age (years): <output id="roofAgeOut"></output></label>
+        <input type="range" id="roofAge" min="0" max="40" step="1">
+        <label for="treeCover">Tree canopy over roof (%): <output id="treeOut"></output></label>
+        <input type="range" id="treeCover" min="0" max="100" step="5">
+        <label for="roofType">Roof type</label>
+        <select id="roofType"></select>
+      </div>
+      <div><h3>Where the points come from</h3><ul id="roofFactors" class="small"></ul></div>
+    </div>
+    <p id="roofLife"></p>
+    <ul id="roofRecs"></ul>
+    <p class="disc small" id="roofDisc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-region">
+    <h2 id="h-region">3 · Regional + seasonal maintenance</h2>
+    <label for="region">Region</label> <select id="region"></select>
+    <label for="season">Season</label>
+    <select id="season"><option value="">All year</option><option>spring</option><option>summer</option><option>fall</option><option>winter</option></select>
+    <ul id="regionPlan"></ul>
+    <p class="small mut" id="regionDisc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-boundary">
+    <h2 id="h-boundary">4 · Boundary &amp; land checklist</h2>
+    <p><strong id="boundaryPct"></strong> <span class="mut small">document completeness — not proof the lines are correct</span></p>
+    <ul class="check" id="boundaryList"></ul>
+    <p class="disc small" id="boundaryDisc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-mine">
+    <h2 id="h-mine">5 · Mines &amp; subsidence — honesty screen</h2>
+    <p id="mineVerdict"></p>
+    <ul id="mineRecords"></ul>
+    <h3>What Orivaz will never say from this screen</h3>
+    <ul id="mineNever"></ul>
+    <h3>Next steps</h3><ul id="mineNext"></ul>
+    <p class="disc small" id="mineDisc"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-solar">
+    <h2 id="h-solar">6 · Solar — owned / financed / leased / PPA</h2>
+    <label for="solarType">Ownership</label>
+    <select id="solarType">
+      <option value="owned">Owned outright</option><option value="financed">Financed (loan)</option>
+      <option value="leased">Leased</option><option value="ppa">PPA (pay per kWh)</option>
+      <option value="unknown">Unknown</option>
+    </select>
+    <div id="solarMoney" class="row">
+      <label for="solarPay">Monthly payment $</label><input type="number" id="solarPay" min="0">
+      <label for="solarSave">Monthly savings $ (from bills)</label><input type="number" id="solarSave" min="0">
+    </div>
+    <p id="solarNet"></p>
+    <ul id="solarFlags"></ul>
+    <h3>Checklist for this ownership type</h3>
+    <ul id="solarChecklist"></ul>
+    <p class="disc small" id="solarDisc"></p>
+  </section>
+
+  <p class="small mut">Sources to wire later (not called here): NOAA Storm Events / NWS, FEMA Flood Map Service Center,
+  county GIS + assessor + Register of Deeds, OSMRE National Mine Map Repository + state mine-map offices.
+  Each future record must carry its source, date checked, and provenance label.</p>
+</main>
+<script src="logic.js"></script>
+<script>
+(function(){
+  "use strict";
+  var I = window.OrivazIntel, S = I.SAMPLE_HOME, esc = I.escapeHtml;
+  function $(id){return document.getElementById(id);}
+  $("banner").textContent = I.SAMPLE_BANNER;
+  $("sampleLabel").textContent = S.label + " · " + I.provenanceLabel(S.provenance);
+  $("textSize").addEventListener("click", function(){ document.body.classList.toggle("large"); });
+
+  /* weather */
+  var wx = I.weatherRisk(S.events, { provenance: "sample" });
+  $("perils").innerHTML = I.PERILS.map(function(p){
+    var d = wx.perPeril[p];
+    return '<div class="row"><label>'+esc(p)+'</label><div class="bar'+(d.score>=50?" hot":"")+'"><i style="width:'+d.score+'%"></i></div>'+
+      '<output>'+d.score+'/100 · '+d.count+' ev</output></div>';
+  }).join("");
+  $("timeline").innerHTML = wx.timeline.map(function(e){
+    return "<li><strong>"+e.year+"</strong> · "+esc(e.type)+" · severity "+e.severity+"/5 · "+esc(e.bucket)+
+      (e.note?" — "+esc(e.note):"")+' <span class="pill">'+esc(I.provenanceLabel(e.provenance))+"</span></li>";
+  }).join("");
+  $("weatherMeta").textContent = wx.eventCount+" sample events over "+wx.yearsCovered+" years · "+wx.uncitedEvents+
+    " uncited (sample). Formula: "+wx.formula;
+  $("weatherDisc").textContent = wx.disclaimer;
+
+  /* roof */
+  var roof = Object.assign({}, S.roof);
+  $("roofType").innerHTML = Object.keys(I.ROOF_LIFE).map(function(t){
+    return '<option value="'+esc(t)+'"'+(t===roof.roofType?" selected":"")+">"+esc(t)+" (~"+I.ROOF_LIFE[t]+" yr typical)</option>";
+  }).join("");
+  $("roofAge").value = roof.roofAgeYears; $("treeCover").value = roof.treeCoverPct;
+  function renderRoof(){
+    roof.roofAgeYears = +$("roofAge").value; roof.treeCoverPct = +$("treeCover").value; roof.roofType = $("roofType").value;
+    $("roofAgeOut").textContent = roof.roofAgeYears; $("treeOut").textContent = roof.treeCoverPct;
+    var r = I.roofStressIndex(Object.assign({}, roof,
+      { hailScore: wx.perPeril.hail.score, windScore: wx.perPeril.wind.score }));
+    $("roofIndex").textContent = r.index; $("roofBand").textContent = r.band + " stress";
+    $("roofStars").textContent = "★".repeat(r.stars) + "☆".repeat(5-r.stars) + " (5 = least stressed)";
+    $("roofConf").textContent = "confidence: " + r.confidence;
+    $("roofBar").style.width = r.index + "%";
+    $("roofBarWrap").className = "bar" + (r.index>=50 ? " hot" : "");
+    $("roofFactors").innerHTML = r.factors.map(function(f){
+      return "<li>"+esc(f.label)+": <strong>"+f.points+"</strong>/"+f.maxPoints+" — "+esc(f.detail)+"</li>";
+    }).join("") + (r.missingInputs.length ? "<li>Missing (excluded, not guessed): "+esc(r.missingInputs.join(", "))+"</li>" : "");
+    $("roofLife").textContent = r.remainingLife
+      ? "Remaining-life planning range: "+r.remainingLife.lowYears+"–"+r.remainingLife.highYears+" years. "+r.remainingLife.note : "";
+    $("roofRecs").innerHTML = r.recommendations.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
+    $("roofDisc").textContent = r.disclaimer + " " + I.provenanceLabel(r.provenance) + ".";
+  }
+  ["roofAge","treeCover","roofType"].forEach(function(id){ $(id).addEventListener("input", renderRoof); });
+  renderRoof();
+
+  /* regional */
+  $("region").innerHTML = Object.keys(I.REGIONS).map(function(id){
+    return '<option value="'+esc(id)+'"'+(id===S.region?" selected":"")+">"+esc(I.REGIONS[id].label)+"</option>";
+  }).join("");
+  function renderRegion(){
+    var r = I.regionalMaintenance($("region").value, $("season").value || null);
+    $("regionPlan").innerHTML = r.plan.map(function(t){
+      return "<li>"+esc(t.task)+' <span class="pill">'+esc(t.when)+"</span></li>";
+    }).join("");
+    $("regionDisc").textContent = (r.honesty ? r.honesty + " " : "") + r.disclaimer;
+  }
+  $("region").addEventListener("change", renderRegion);
+  $("season").addEventListener("change", renderRegion);
+  renderRegion();
+
+  /* boundary */
+  var have = {};
+  S.boundaryOnFile.forEach(function(id){ have[id]=true; });
+  function renderBoundary(){
+    var b = I.boundaryChecklist(Object.keys(have).filter(function(k){return have[k];}));
+    $("boundaryPct").textContent = b.onFile + " of " + b.total + " on file (" + b.completenessPct + "%)";
+    $("boundaryList").innerHTML = b.items.map(function(it){
+      return '<li><label><input type="checkbox" data-id="'+esc(it.id)+'"'+(have[it.id]?" checked":"")+"> <strong>"+
+        esc(it.title)+"</strong></label> <span class='mut small'>— from "+esc(it.source)+". "+esc(it.get)+
+        " <em>"+esc(it.caution)+"</em></span></li>";
+    }).join("");
+    Array.prototype.forEach.call($("boundaryList").querySelectorAll("input[type=checkbox]"), function(cb){
+      cb.addEventListener("change", function(){ have[cb.getAttribute("data-id")] = cb.checked; renderBoundary(); });
+    });
+    $("boundaryDisc").textContent = b.verdict + " " + b.disclaimer;
+  }
+  renderBoundary();
+
+  /* mine */
+  var mine = I.mineScreen(S.mineRecords, { datasetsSearched: S.mineDatasetsSearched });
+  $("mineVerdict").textContent = mine.verdict;
+  $("mineRecords").innerHTML = mine.records.map(function(r){
+    return "<li><strong>"+esc(r.name)+"</strong> · "+esc(r.classificationLabel)+" · "+esc(r.bucket)+
+      (r.mapYear?" · map year "+r.mapYear:"")+(r.cited?"":" · uncited sample")+
+      "<br><span class='small'>Coverage under home: "+esc(r.coverageUnderHome)+"</span></li>";
+  }).join("");
+  $("mineNever").innerHTML = mine.neverSay.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
+  $("mineNext").innerHTML = mine.nextSteps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
+  $("mineDisc").textContent = mine.disclaimer;
+
+  /* solar */
+  $("solarType").value = S.solar.ownership;
+  $("solarPay").value = S.solar.monthlyPayment; $("solarSave").value = S.solar.monthlySavings;
+  function renderSolar(){
+    var p = I.solarProfile({ ownership: $("solarType").value,
+      monthlyPayment: $("solarPay").value === "" ? null : +$("solarPay").value,
+      monthlySavings: $("solarSave").value === "" ? null : +$("solarSave").value });
+    $("solarMoney").style.display = (p.ownership==="leased"||p.ownership==="ppa") ? "" : "none";
+    $("solarNet").textContent = p.monthlyComparison
+      ? "Sample math: $" + p.monthlyComparison.savings + " savings − $" + p.monthlyComparison.payment +
+        " payment = $" + p.monthlyComparison.net + "/mo net. " + p.monthlyComparison.note
+      : (p.missingInputs.length ? "No net comparison shown — missing: " + p.missingInputs.join("; ") + "." : "");
+    $("solarFlags").innerHTML = p.flags.map(function(x){return "<li><strong>"+esc(x)+"</strong></li>";}).join("");
+    $("solarChecklist").innerHTML = p.checklist.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
+    $("solarDisc").textContent = p.disclaimer;
+  }
+  ["solarType","solarPay","solarSave"].forEach(function(id){ $(id).addEventListener("input", renderSolar); });
+  renderSolar();
+})();
+</script>
+</body>
+</html>
