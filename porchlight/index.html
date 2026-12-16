@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porchlight™ — Your home. Your street. No drama.</title>
+<meta name="description" content="Porchlight is the verified-homeowner neighborhood network: home record, storm alerts, trusted local pros and local picks — without the drama feed. Join the free waitlist.">
+<meta property="og:title" content="Porchlight™ — Your home. Your street. No drama."><meta property="og:description" content="Verified homeowners. Useful alerts. Trusted pros. Local picks. Join free.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff8ec;color:#17233b}
+header{background:linear-gradient(135deg,#0d1b33,#17365f);color:#fff;padding:28px 18px 22px}
+.wrap{max-width:980px;margin:auto}.logo{font-size:34px;font-weight:900;letter-spacing:.06em}.logo span{color:#f2b33d}
+.tag{font-size:22px;font-weight:800;margin:8px 0}.sub{color:#dbe7f5;line-height:1.5;max-width:680px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pill{background:#ffffff22;border:1px solid #ffffff44;padding:7px 11px;border-radius:999px;font-size:13px}
+nav{position:sticky;top:0;background:#fff8ec;border-bottom:1px solid #eadfc8;display:flex;gap:8px;padding:10px;overflow:auto;z-index:5}
+nav button{border:1px solid #d9c9a3;background:#fff;border-radius:999px;padding:9px 14px;font-weight:800;white-space:nowrap}nav button.on{background:#f2b33d}
+main{max-width:980px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #eadfc8;border-radius:18px;padding:16px;box-shadow:0 4px 18px #0001}.card h3{margin:4px 0 8px}
+.badge{display:inline-block;background:#e8f3ff;color:#174a7c;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+.sponsor{border:2px dashed #f2b33d;background:#fff3d6}.price{font-size:30px;font-weight:900}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbbd9d;border-radius:12px;margin:6px 0 12px;font:inherit}
+.btn{background:#f2b33d;border:0;border-radius:12px;padding:13px 18px;font-weight:900;width:100%;cursor:pointer}.btn2{background:#17365f;color:#fff}
+.small{font-size:13px;color:#5b6577;line-height:1.5}.post{margin-bottom:12px}.help{border:1px solid #d9c9a3;background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
+.hidden{display:none}footer{padding:28px 16px;text-align:center;color:#5b6577;font-size:13px}
+@media(max-width:560px){.logo{font-size:28px}.tag{font-size:19px}}
+</style></head><body>
+<header><div class="wrap"><div class="logo">PORCH<span>LIGHT</span>™</div>
+<div class="tag">Your home. Your street. No drama.</div>
+<p class="sub">The neighborhood network built around the home — feed + street chat + local video + marketplace + permanent home record, storm alerts, trusted pros and local picks — Facebook, WhatsApp, YouTube and Marketplace, rebuilt local. One useful daily digest, not an endless argument feed.</p>
+<div class="pills"><span class="pill">🏠 Verified home</span><span class="pill">⛈️ Storm alerts</span><span class="pill">🔧 Trusted pros</span><span class="pill">📍 Local picks</span><span class="pill">🚫 No politics feed</span></div>
+</div></header>
+<nav id="tabs">
+<button data-t="feed" class="on">🏡 Feed</button><button data-t="chat">💬 Chat</button><button data-t="video">🎬 Video</button><button data-t="market">🛒 Market</button><button data-t="home">🏠 My Home</button><button data-t="alerts">⛈️ Alerts</button><button data-t="pros">🔧 Pros</button><button data-t="picks">📍 Picks</button><button data-t="money">💰 For business</button><button data-t="join">✋ Join free</button>
+</nav>
+<main>
+<section id="feed">
+<div class="card"><h3>Post to your street</h3>
+<select id="cat"><option>Help</option><option>Lost &amp; found</option><option>Free / borrow</option><option>Recommendation</option><option>Event</option></select>
+<textarea id="txt" rows="3" placeholder="Example: Ladder to borrow this weekend? Or: great plumber on our street…"></textarea>
+<button class="btn" id="postBtn">Post (saved on this device in test)</button>
+<p class="small">Test mode: posts save on your device. Verified accounts + shared streets open with the private panel.</p></div>
+<div style="height:14px"></div><div id="posts"></div>
+<div class="card sponsor"><span class="badge">SPONSOR SLOT — DEMO</span><h3>Your business, on this street</h3><p class="small">One sponsor per neighborhood category. No creepy tracking, no spam blast — a useful local offer neighbors actually see.</p><button class="btn btn2" onclick="show('money')">See sponsor pricing</button></div>
+</section>
+
+<section id="chat" class="hidden"><div class="card"><h3>💬 Street chat</h3><p class="small">WhatsApp-style, neighbors only. Test mode saves on this device; verified group chat opens with private panel.</p><div id="chatLog"></div><input id="chatTxt" placeholder="Message your street…"><button class="btn" id="chatBtn">Send</button></div></section>
+<section id="video" class="hidden"><div class="grid">
+<div class="card"><span class="badge">🎬 LOCAL REELS</span><h3>60-second local</h3><p class="small">Pro tips, restaurant specials, storm prep, lost pets, school wins. Vertical video, neighbors + local businesses only.</p><button class="help" onclick="show('join')">Post in panel</button></div>
+<div class="card sponsor"><span class="badge">SPONSORED REEL — DEMO</span><h3>$25/day local video slot</h3><p class="small">Mad Dog Ads creative + Porchlight neighborhood targeting. Always labeled.</p></div>
+<div class="card"><span class="badge">RULE</span><h3>No doomscroll</h3><p class="small">10 local videos a day max in digest. Useful beats addictive.</p></div></div></section>
+<section id="market" class="hidden"><div class="card"><h3>🛒 Neighborhood Market</h3><select id="mCat"><option>For sale</option><option>Free</option><option>Borrow</option><option>Service</option></select><input id="mTxt" placeholder="Item + price, e.g. Patio set $120"><button class="btn" id="mBtn">List it (test, this device)</button></div><div style="height:12px"></div><div id="marketList"></div></section>
+<section id="home" class="hidden"><div class="grid">
+<div class="card"><span class="badge">🏠 HOME RECORD</span><h3>My home</h3><label>Address / ZIP</label><input id="homeAddr" placeholder="Street + ZIP"><label>Roof year</label><input id="roofYear" inputmode="numeric" placeholder="2019"><label>HVAC / water heater notes</label><input id="homeNotes" placeholder="Filter size, warranty dates…"><button class="btn" id="homeBtn">Save home record (this device)</button><p id="homeMsg" class="small"></p></div>
+<div class="card"><span class="badge">CARE LIGHTS</span><h3>Reminders</h3><p class="small">🔴 Gutters due · 🟡 HVAC filter · 🟢 Roof record saved<br>Panel adds phone notifications per home.</p></div>
+<div class="card"><span class="badge">TRANSFER</span><h3>History stays with home</h3><p class="small">Sell the house, pass the record. That is the Orivaz engine inside Porchlight.</p></div></div></section>
+<section id="alerts" class="hidden">
+<div class="grid">
+<div class="card"><span class="badge">LIVE WEATHER</span><h3 id="wxTitle">Middle Tennessee</h3><p id="wx">Loading live weather…</p><button class="help" id="geoBtn">📍 Use my location</button></div>
+<div class="card"><span class="badge">HOME RECORD</span><h3>Storm hit your street?</h3><p class="small">Porchlight ties alerts to your home record — roof age, warranties, photos, documents — so you are ready before a claim, not scrambling after.</p></div>
+<div class="card"><span class="badge">RULE</span><h3>Alerts, not outrage</h3><p class="small">Weather, safety, road, school and utility alerts from official sources, labeled by source. No rumor mill.</p></div>
+</div></section>
+
+<section id="pros" class="hidden"><div class="grid" id="proGrid"></div>
+<p class="small">Sample categories shown for test. Real pros join by invite + license/insurance check where required; neighbor recommendations are from verified homes.</p></section>
+
+<section id="picks" class="hidden"><div class="grid">
+<div class="card"><span class="badge">TONIGHT</span><h3>Local picks, not ads in disguise</h3><p class="small">Brunch, dinner, live music and family picks near home — curated daily, sponsored picks always labeled.</p></div>
+<div class="card"><span class="badge">WEEKEND</span><h3>One digest</h3><p class="small">Friday 4pm: 5 things worth leaving the house for. That is it.</p></div>
+<div class="card sponsor"><span class="badge">SPONSORED PICK — DEMO</span><h3>Restaurant / venue slot</h3><p class="small">$49/week founding slot per neighborhood cluster.</p></div>
+</div></section>
+
+<section id="money" class="hidden">
+<h2>How Porchlight makes money</h2><div class="grid">
+<div class="card"><span class="badge">NEIGHBORHOOD SPONSOR</span><div class="price">$99<span class="small">/mo founding</span></div><p class="small">One business per category per neighborhood. Regular $199/mo.</p></div>
+<div class="card"><span class="badge">TRUSTED PRO</span><div class="price">$49<span class="small">/mo</span></div><p class="small">Verified profile + neighbor recommendations + job requests. No pay-per-lead auction.</p></div>
+<div class="card"><span class="badge">HOMEOWNER PLUS</span><div class="price">$4.99<span class="small">/mo optional</span></div><p class="small">Core is free. Plus adds document vault extras, warranty reminders and priority alerts.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Sponsor math</h3>
+<label>Neighborhoods</label><input id="hoods" type="number" value="10" min="1">
+<label>Sponsors per neighborhood</label><input id="spons" type="number" value="5" min="1">
+<p class="price" id="math"></p><p class="small">At $99/mo founding sponsor price. Illustrative, not a guarantee.</p></div>
+</section>
+
+<section id="join" class="hidden"><div class="card"><h2>Join the free waitlist</h2>
+<form id="waitlist">
+<label>Name</label><input id="name" required autocomplete="name">
+<label>Phone</label><input id="phone" required autocomplete="tel" inputmode="tel">
+<label>Email</label><input id="email" type="email" required autocomplete="email">
+<label>I am a…</label><select id="role"><option>Homeowner</option><option>Renter</option><option>Local business / pro</option><option>Restaurant / venue</option><option>Builder / realtor</option></select>
+<label>ZIP</label><input id="zip" inputmode="numeric" maxlength="5" placeholder="37075">
+<label class="small"><input id="consent" type="checkbox" required style="width:auto"> OK to contact me about Porchlight launch.</label>
+<button class="btn" type="submit">Save my spot — free</button><p id="msg" role="status"></p></form>
+<p class="small">No spam. No card. Private test panel first, neighborhood by neighborhood.</p></div></section>
+</main>
+<footer>Porchlight™ — a Mad Dog local network. Test build Dec 16, 2026. Sample posts/pros labeled; weather is live.</footer>
+<script>
+const $=id=>document.getElementById(id);
+function show(t){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==t));
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo({top:0,behavior:'smooth'})}
+$('tabs').addEventListener('click',e=>{if(e.target.dataset.t)show(e.target.dataset.t)});
+const seed=[{cat:'Recommendation',txt:'Who do you trust for HVAC tune-ups before winter?',help:14},{cat:'Free / borrow',txt:'Pressure washer to borrow Saturday — porch pickup.',help:9},{cat:'Lost & found',txt:'Orange cat near the creek path, friendly, no collar.',help:22}];
+let posts=JSON.parse(localStorage.getItem('porchlight_posts')||'null')||seed;
+function render(){$('posts').innerHTML=posts.map((p,i)=>`<div class="card post"><span class="badge">${p.cat}</span><p>${p.txt.replace(/</g,'&lt;')}</p><button class="help" onclick="helped(${i})">👍 Helpful · ${p.help}</button></div>`).join('');
+localStorage.setItem('porchlight_posts',JSON.stringify(posts))}
+window.helped=i=>{posts[i].help++;render()};render();
+$('postBtn').onclick=()=>{const t=$('txt').value.trim();if(!t)return;posts.unshift({cat:$('cat').value,txt:t,help:0});$('txt').value='';render()};
+const pros=['Roofing','HVAC','Plumbing','Electric','Garage doors','Lawn & tree'];
+$('proGrid').innerHTML=pros.map(p=>`<div class="card"><span class="badge">TRUSTED PRO</span><h3>${p}</h3><p class="small">Verified local pros + recommendations from verified homes on your street.</p><button class="help" onclick="show('join')">Request / join as pro</button></div>`).join('');
+function math(){$('math').textContent='$'+(($('hoods').value||0)*($('spons').value||0)*99).toLocaleString()+'/mo'}
+$('hoods').oninput=math;$('spons').oninput=math;math();
+async function weather(lat,lon,label){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`);
+const d=await r.json();$('wxTitle').textContent=label;$('wx').innerHTML=`<b>${Math.round(d.current.temperature_2m)}°F</b> · wind ${Math.round(d.current.wind_speed_10m)} mph<br><span class="small">Live via Open-Meteo. Official warnings will be source-labeled in panel.</span>`}
+catch(e){$('wx').textContent='Weather unavailable right now.'}}
+weather(36.16,-86.78,'Nashville / Middle TN');
+$('geoBtn').onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude,'Your location'),()=>{$('wx').textContent='Location permission denied — showing Middle TN.'});
+let chats=JSON.parse(localStorage.getItem('porchlight_chat')||'null')||[{who:'Neighbor',txt:'Road work on the main drag till Friday 🚧'},{who:'Neighbor',txt:'Lost dog found, back home! 🐾'}];
+function renderChat(){$('chatLog').innerHTML=chats.map(c=>`<p><b>${c.who}:</b> ${c.txt.replace(/</g,'&lt;')}</p>`).join('');localStorage.setItem('porchlight_chat',JSON.stringify(chats))}
+renderChat();$('chatBtn').onclick=()=>{const t=$('chatTxt').value.trim();if(!t)return;chats.push({who:'You',txt:t});$('chatTxt').value='';renderChat()};
+let items=JSON.parse(localStorage.getItem('porchlight_market')||'null')||[{cat:'Free',txt:'Moving boxes, porch pickup'},{cat:'For sale',txt:'Patio set $120'}];
+function renderMarket(){$('marketList').innerHTML=items.map(i=>`<div class="card post"><span class="badge">${i.cat}</span><p>${i.txt.replace(/</g,'&lt;')}</p></div>`).join('');localStorage.setItem('porchlight_market',JSON.stringify(items))}
+renderMarket();$('mBtn').onclick=()=>{const t=$('mTxt').value.trim();if(!t)return;items.unshift({cat:$('mCat').value,txt:t});$('mTxt').value='';renderMarket()};
+const homeRec=JSON.parse(localStorage.getItem('porchlight_home')||'{}');
+$('homeAddr').value=homeRec.addr||'';$('roofYear').value=homeRec.roof||'';$('homeNotes').value=homeRec.notes||'';
+$('homeBtn').onclick=()=>{localStorage.setItem('porchlight_home',JSON.stringify({addr:$('homeAddr').value,roof:$('roofYear').value,notes:$('homeNotes').value}));$('homeMsg').textContent='✅ Saved on this device.'};
+const SUPABASE_URL="https://rygksnckojqeponmewax.supabase.co";
+const SUPABASE_KEY="sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca";
+$('waitlist').addEventListener('submit',async e=>{e.preventDefault();const msg=$('msg');
+const entry={name:$('name').value.trim().slice(0,120),phone:$('phone').value.trim().slice(0,32),
+email:$('email').value.trim().toLowerCase().slice(0,254),
+note:('PORCHLIGHT WAITLIST. Role: '+$('role').value+'. ZIP: '+$('zip').value.trim()).slice(0,1000),
+source:'funnel',consent_follow_up:$('consent').checked};
+msg.textContent='Saving…';
+try{const r=await fetch(SUPABASE_URL+'/rest/v1/lead_captures',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Prefer:'return=minimal'},body:JSON.stringify(entry)});
+if(r.ok){msg.textContent='🏡 You are on the list. Watch your porch light.';e.target.reset()}
+else msg.textContent='Something broke — your spot was NOT saved. Try again.'}
+catch(_){msg.textContent='Network error — your spot was NOT saved. Try again.'}});
+</script></body></html>
