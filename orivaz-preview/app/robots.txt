@@ -1,2 +1,3 @@
+# Private/unlisted Orivaz test deployment — not for indexing or promotion.
 User-agent: *
 Disallow: /
