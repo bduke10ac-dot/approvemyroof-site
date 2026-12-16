@@ -202,7 +202,7 @@
         if (r && r.ok) {
           track("maddie_chat_capture", "static");
           box.remove();
-          addMsg("You're in. A Preferred Provider in your area will contact you. Meanwhile, your free roof measure takes about a minute.", "m", "Start my free roof measure", "/measure/");
+          addMsg("You're in. We will connect you with a Preferred Provider as providers join — directory opens January 1, 2027. Meanwhile, your free roof measure takes about a minute.", "m", "Start my free roof measure", "/measure/");
         } else {
           submit.disabled = false; submit.textContent = "Send to my Preferred Provider";
           err.textContent = "That didn't go through — please try again in a few minutes.";
