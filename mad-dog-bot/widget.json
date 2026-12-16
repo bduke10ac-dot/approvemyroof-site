@@ -1,6 +1,6 @@
 {
- "queue_count": 112,
- "needs_decision": 26,
+ "queue_count": 113,
+ "needs_decision": 27,
  "escalated": 41,
  "next_decision": "615 Answer Engine marketing agency",
  "top_queue": [
@@ -12,6 +12,7 @@
   "Decision: Roof Lead Radar keyword alerts",
   "Decision: TN insurance-agent lead system",
   "Decision: Money maker business \u2014 Claim Kit + dropship store",
+  "Decision: Wyze cameras in Muse \u2014 settings, monitoring, billing",
   "Decision: Personal finance overview",
   "Decision: Cozy Nook Google review",
   "Decision: Kalshi longshot bets \u2014 Oct 23",
@@ -27,8 +28,7 @@
   "Nudge: Private pilot license",
   "Nudge: Return trip: St. Pete to Nashville (Wed Oct 14)",
   "Nudge: Tennessee\u2013Vanderbilt game tickets",
-  "Nudge: Allegiant 2722: Knoxville \u2192 St. Pete (Sun Oct 11)",
-  "Nudge: American Airlines 2868 pickup \u2014 BNA"
+  "Nudge: Allegiant 2722: Knoxville \u2192 St. Pete (Sun Oct 11)"
  ],
  "tokens_label": "Unlimited \u2014 owner workspace",
  "owner_unlimited": true,
@@ -64,7 +64,7 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-16T01:52:49.122933+00:00",
+ "updated_at": "2026-12-16T02:48:38.247333+00:00",
  "decision_status": {
   "b0af3a8d-13d9-4780-922f-b9c3da5996f2": "test received in Muse queue (201) \u2014 pipeline live",
   "01b4d194-1624-4b22-bbab-4474b74bcd29": "approved \u2014 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval",
@@ -75,7 +75,12 @@
   "7ab423c0-1306-4546-b129-1e41203896a3": "done as far as access goes \u2014 email, calendars, chats and files already connected in one place; ChatGPT in; only Meta AI + Claude exports need one Brian tap each",
   "925990e5-c46c-4e98-888f-67170efde371": "done \u2014 ChatGPT already in: 1,180 files, 1,158 conversations indexed in one place; no tap needed",
   "7052986d-3aae-46ee-b380-a02863594e0a": "checked \u2014 Meta AI not in yet, no import on file. One Brian tap: download Meta AI data in Meta Accounts Center and drop the file in chat; Mad Dog indexes it",
-  "last_pickup_at": "2026-12-16T01:20:52.921050+00:00",
+  "dcd45cf8-c3ee-4eba-99ca-6624b87c2915": "done \u2014 Messenger already in and refreshed Dec 15 night; Mad Dog can search it in one place; no tap needed",
+  "46d1d9df-be82-49a6-8a9e-10d4001e8508": "done \u2014 ChatGPT already in: 1,180 files indexed in one place; the app 'not in yet' label is stale; no tap needed",
+  "df098902-d8f2-4a8e-96de-122e8bc62e6b": "done \u2014 reviewed live Dec 15 night: site loads, prices/disclaimers clean, no Brian/QE names; fixes: apex still stub-redirects to github.io, homepage pack wall overwhelms, repeated disclaimers, hide not-for-sale plan pricing",
+  "1aca66b6-6be1-419c-b21d-66e539e30495": "checked \u2014 Gemini not in yet, no import on file. One Brian tap: Google Takeout Gemini Apps export, drop the file in chat; Mad Dog indexes it",
+  "17011b94-1426-4bb7-82f5-4fd93dbb306c": "checked \u2014 Claude not in yet, old export links spent. One Brian tap: request a fresh Claude data export in Claude settings, tap the download link himself, drop the file in chat",
+  "last_pickup_at": "2026-12-16T02:48:26.240168+00:00",
   "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
  }
 }
