@@ -1,0 +1,11 @@
+
+html.orivaz-large{font-size:125%}
+html.orivaz-large button,html.orivaz-large a{min-height:48px}
+#orivaz-a11y{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:8px}
+#orivaz-a11y button{min-width:56px;min-height:56px;border-radius:999px;border:2px solid #0b2a4a;background:#fff;color:#0b2a4a;font:700 18px system-ui;padding:8px 14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#orivaz-a11y button[aria-pressed="true"]{background:#0b2a4a;color:#fff}
+#orivaz-notice{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:9998;background:#0b2a4a;color:#fff;border-radius:16px;padding:16px;font:16px/1.45 system-ui;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+#orivaz-notice p{margin:0 0 10px}
+#orivaz-notice button,#orivaz-notice label{display:inline-block;min-height:48px;margin:4px 6px 0 0;padding:10px 14px;border-radius:10px;border:1px solid #fff;background:transparent;color:#fff;font:600 15px system-ui;cursor:pointer}
+#orivaz-notice input[type=file]{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

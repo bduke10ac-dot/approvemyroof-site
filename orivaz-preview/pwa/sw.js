@@ -1,71 +1,10 @@
-// Orivaz test PWA service worker — offline app shell.
-// Navigations: network-first (fresh HTML when online), cache fallback offline.
-// Static shell assets: stale-while-revalidate. Bump CACHE on shell changes.
-const CACHE = "orivaz-wave2-v6";
-const SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icon.svg"
-];
-
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => Promise.allSettled(SHELL.map((u) => c.add(u))))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("message", (e) => {
-  if (e.data === "SKIP_WAITING") self.skipWaiting();
-});
-
-self.addEventListener("fetch", (e) => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
-
-  if (e.request.mode === "navigate") {
-    e.respondWith(
-      fetch(e.request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put("./index.html", copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match("./index.html", { ignoreSearch: true }))
-    );
-    return;
-  }
-
-  // Shell allowlist only: never cache API/share/auth responses on a
-  // shared device (audit 2026-12-16). Anything not listed goes to network.
-  const path = url.pathname;
-  const isShell = SHELL.some((u) => path.endsWith(u.replace("./", "/")));
-  if (!isShell) return;
-
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => {
-      const net = fetch(e.request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, copy));
-          }
-          return res;
-        })
-        .catch(() => hit || Response.error());
-      return hit || net;
-    })
-  );
+const CACHE="orivaz-1.5-v2";
+const PRECACHE=["./","./index.html","./manifest.webmanifest","./icon.svg","./robots.txt","../app/orivaz-shell.css","../app/orivaz-shell.js","../app/index.html","../app/assets/AddressReport-C7ZPpcdl.js","../app/assets/AdminBuilders-DdbM6F6_.js","../app/assets/AdminDashboard-Tw_paXgl.js","../app/assets/AdminFraudReview-DqsZm_M-.js","../app/assets/AdminPartners-Cdd1ox4q.js","../app/assets/AffiliateProgram-BUw30EH6.js","../app/assets/AiSmartUpload-CI0G0AQh.js","../app/assets/AiWorkflow-DqI2waCh.js","../app/assets/AnnualReport-DWs1jIqm.js","../app/assets/ApproveMyRoofBridge-B8snECKM.js","../app/assets/AskPropertyAI-DYXVM0y3.js","../app/assets/AssetWorkOrders-pOwNapnt.js","../app/assets/BeginnerGuide-8tj8UJ-b.js","../app/assets/BuilderAnalytics-BWRyo0OZ.js","../app/assets/BuilderBadgeRow-ij7wx6h5.js","../app/assets/BuilderCertification-P-HG-qrm.js","../app/assets/BuilderCloneDetail-BCDq6z8g.js","../app/assets/BuilderClones-0sQAQvqc.js","../app/assets/BuilderCommunity-V5yTGzJK.js","../app/assets/BuilderCrmIntegration-CL-oHISy.js","../app/assets/BuilderDashboard-CPnbIvyG.js","../app/assets/BuilderImportWizard-DPq7TnmN.js","../app/assets/BuilderLogoUpload-BhZPmXhC.js","../app/assets/BuilderMarketing-Bv7xnyvs.js","../app/assets/BuilderPortal-DJc9UhsG.js","../app/assets/BuilderProfile-Be-OdPND.js","../app/assets/BuilderProgram-BqGOVP9s.js","../app/assets/BuilderPropertyEditor-CJuhC1wk.js","../app/assets/BuilderReferrals-fiTiYQxl.js","../app/assets/BuilderTemplateDetail-CNBBNAeX.js","../app/assets/BuilderTemplates-Cl6LSzjS.js","../app/assets/BuiltBy-DQjHndkr.js","../app/assets/BuyerDecisionReport-CyO9gjxq.js","../app/assets/Certification-BcTy5hvN.js","../app/assets/CertificationCenter-xg-T0uLD.js","../app/assets/CheckoutReturn-CKgj7DvU.js","../app/assets/ClaimPredictor-BBfmuWfB.js","../app/assets/ClaimProperty-BhMqt2g4.js","../app/assets/ConstructionTimeline-Cg6uDrLj.js","../app/assets/ContractorCrm-Dx8is8SX.js","../app/assets/ContractorDashboard-DHhYOOnv.js","../app/assets/ContractorNotes-BaJgXt8G.js","../app/assets/ContractorRewards-Cq7gTP8S.js","../app/assets/ContractorScores-BUEnMe2b.js","../app/assets/CrimeTimeline-DHPsT8pz.js","../app/assets/DeferredMaintenance-CB5rL6HW.js","../app/assets/DemoIndex-BcLLOAHJ.js","../app/assets/DemoReport-D-6XKowe.js","../app/assets/DigitalTwin-BzqNPo1d.js","../app/assets/DisasterVault-Bkcnb6qi.js","../app/assets/Disclaimer-DyJZWia4.js","../app/assets/EmergencyMode-vUm29NFv.js","../app/assets/EnterpriseLicensing-DAe1l8Zv.js","../app/assets/EstatePlanning-Dvbw0eHp.js","../app/assets/EstatePlanningHub-FQlXII_-.js","../app/assets/EstateVault-C6EVm2S5.js","../app/assets/EstimateDisclaimer-BwBWuc5O.js","../app/assets/ExportGuarantee-4sk5U3Jh.js","../app/assets/FlowchartGtm-DOGCi8_J.js","../app/assets/Footer-srE2XXjB.js","../app/assets/ForgotPassword-DBe8DsKQ.js","../app/assets/FounderOs-Cf2ikb7-.js","../app/assets/FutureCostForecast-Dpq3h18b.js","../app/assets/GovernmentPortal-DMzoocO5.js","../app/assets/HandoffQRDialog-C0KQGHrL.js","../app/assets/HazardMap-Dn4QA7jc.js","../app/assets/HealthScoreCard-Dk7jsQOU.js","../app/assets/HomeCareLights-B6qO18E2.js","../app/assets/HomeComparison-CQ_xTV17.js","../app/assets/HomeConfidenceScore-NQxpCSqP.js","../app/assets/HomeEngagement-C1CTFiXc.js","../app/assets/HomeHealth-D5_EMNhA.js","../app/assets/HomeTimeline-BZIm_7w9.js","../app/assets/HomeValueProtection-CcGsJJa0.js","../app/assets/HomeownerHandoff-DrcmqpzG.js","../app/assets/HomeownerOffers-CqeptPhL.js","../app/assets/ImprovementROI-DMOQCQvV.js","../app/assets/InspectionMarketplace-CGISlBCu.js","../app/assets/InsuranceReadinessScore-B3lq8dMN.js","../app/assets/InsuranceReview-BjkVUs-V.js","../app/assets/InvestorDashboard-BhqwVLQo.js","../app/assets/LandlordTenant-840kqTA6.js","../app/assets/LegalReview-iS5kI8X9.js","../app/assets/LegislationStrategy-DGGlkw-x.js","../app/assets/LicensedDataAdapters-Bohb9SG1.js","../app/assets/MaintenanceCenter-Blv_lLj5.js","../app/assets/MaintenanceReminders-BC9lBk2H.js","../app/assets/ManufacturerChannel-CvW3Aqj2.js","../app/assets/Marketplace-Cn0ALDJO.js","../app/assets/MlsIntegration-DJC6NO9-.js","../app/assets/MobileApps-Da9Q-03q.js","../app/assets/MyHomeOpportunities-Dz9NYbJH.js","../app/assets/MyReports-CgrPfE0z.js","../app/assets/NegotiationAssistant-CfqwER4r.js","../app/assets/NeighborhoodIntelligence-CZ7w1KLq.js","../app/assets/NotificationsCenter-VHXbDSt3.js","../app/assets/OcrReviewQueue-DjZuzDt9.js","../app/assets/OwnershipPassport-BMbruYvI.js","../app/assets/PartnerApi-BM1J4yu0.js","../app/assets/PartnerBilling-Cw3NbT-P.js","../app/assets/PartnerClaimInvite-DJsILm0z.js","../app/assets/PartnerDashboard-C5giJbTD.js","../app/assets/PartnerOfferNew-C-FsCrDk.js","../app/assets/PaywallGate-TvL07Prk.js","../app/assets/PersonaLenses-DsBF15WQ.js","../app/assets/PointOfNeedFinancing-DlT9GFiz.js","../app/assets/PortalDepth-haP-to58.js","../app/assets/Pricing-W_hqvHMx.js","../app/assets/Privacy-CjEo_jla.js","../app/assets/PrivacyControls-C9y4nrpo.js","../app/assets/ProfessionalNetwork-CSxF242y.js","../app/assets/PropertyBoundary-wYyENt0a.js","../app/assets/PropertyCommandCenter-CYdcMvPz.js","../app/assets/PropertyHealthScore-CsKXtJCQ.js","../app/assets/PropertyHomeHistory-4Q4L0EXV.js","../app/assets/PropertyIntelMap-BB0AZUo3.js","../app/assets/PropertyIntelligence-C3FwauVF.js","../app/assets/PropertyManagement-D9kTBrBB.js","../app/assets/PropertyMap-C7fSqTW3.js","../app/assets/PropertyPassport-Co-CVAiy.js","../app/assets/PropertyProjects-QnxmCgx9.js","../app/assets/PropertyReport-DuuvSNW-.js","../app/assets/PropertyRiskScore-BRyvlP1j.js","../app/assets/PropertySearch-BC8asWB5.js","../app/assets/PropertySystems-LO4NuhO9.js","../app/assets/PropertyTimeline-VX2WgUbP.js","../app/assets/PropertyValueProtection-C-MF5L3c.js","../app/assets/PropertyVault-DrSx2RY2.js","../app/assets/PropertyView-D-WgHAgW.js","../app/assets/PropertyWarranties-CsLmTbz1.js","../app/assets/QrHandoffCenter-DtM2LP7W.js","../app/assets/RealtorSuccessCenter-B3vA8f7a.js","../app/assets/ReceiptPhotoCapture-BBD3Utb6.js","../app/assets/RecordDispute-BWoUu4IK.js","../app/assets/RegionalEducation-Abpr3WGO.js","../app/assets/ReportExports-C0dSri9k.js","../app/assets/ResetPassword-C-peFvNL.js","../app/assets/RevenueIntelligence-BMjDWVO9.js","../app/assets/SamplePageHeader-DMil3cii.js","../app/assets/ScoreRing-7a652xcp.js","../app/assets/SellerChecklist-CPJsfGsc.js","../app/assets/SmartHomeAlerts-LItkpJM2.js","../app/assets/SmartHomeIoT-DFbZdp3_.js","../app/assets/StripeEmbeddedCheckout-Ch09JwlW.js","../app/assets/TaxIntelligence-kfnsHwZK.js","../app/assets/Terms-CEHQxbWR.js","../app/assets/TransactionAssistant-YiJE46HO.js","../app/assets/Unauthorized-Bu3jqEP6.js","../app/assets/VacationMode-Czi1KaGb.js","../app/assets/VirtualMortgage-BuCy8dgD.js","../app/assets/VirtualTitleClosing-w96WWNBz.js","../app/assets/VoiceOfflineCapture-Ds71I3oY.js","../app/assets/WarrantyCenter-CKYPs-Jr.js","../app/assets/WarrantyDetection-BXZAePP0.js","../app/assets/WarrantyHub-eWCR0Ffc.js","../app/assets/WarrantyPassport-Dn86puqU.js","../app/assets/WarrantyTransferCenter-C0st0tbW.js","../app/assets/WaveEPage-Bno3GZGG.js","../app/assets/WeatherTimeline-CcrG31nX.js","../app/assets/WhiteLabelPortal-CFq0AvKr.js","../app/assets/WhyOrivaz-BeEGSFfD.js","../app/assets/alert-Ckv6vDXC.js","../app/assets/arrow-left-BQVKo76p.js","../app/assets/arrow-right-left-ClHC6T8W.js","../app/assets/bell-FFj90pzY.js","../app/assets/bell-ring-CL1JwtQc.js","../app/assets/book-open-C9xjwMcc.js","../app/assets/bot-DmMZ9lvv.js","../app/assets/calculator-CJa_dqfh.js","../app/assets/calendar-CxAn6eTV.js","../app/assets/calendar-check-CsNI6wEA.js","../app/assets/calendar-clock-B62qVCz9.js","../app/assets/calendar-days-MGI2xEsR.js","../app/assets/camera-81jPekvT.js","../app/assets/card-CzJohDz1.js","../app/assets/checkbox-C1jyHi_H.js","../app/assets/circle-alert-BDzCZCec.js","../app/assets/clipboard-check-C1QFOs8q.js","../app/assets/clock-DugKrsHX.js","../app/assets/cloud-BROM9Ffs.js","../app/assets/cloud-lightning-ze7I_RG3.js","../app/assets/copy-D53_CHyg.js","../app/assets/dialog-B2Fsksqg.js","../app/assets/dollar-sign-BcTJLsbL.js","../app/assets/download-Dsxyq1Tp.js","../app/assets/external-link-DEzrMECy.js","../app/assets/eye-IOpKR2cH.js","../app/assets/file-check-2-BghjEqUx.js","../app/assets/file-check-B_A1Zo4e.js","../app/assets/file-down-CxHPY-FY.js","../app/assets/file-warning-COa-uj5K.js","../app/assets/format-CBpsKyOP.js","../app/assets/graduation-cap-Co35ISOa.js","../app/assets/hammer-1_a9oOCL.js","../app/assets/handshake-BBkrC4KU.js","../app/assets/hero-home.svg","../app/assets/history-uyWe8hv0.js","../app/assets/html2canvas.esm-CBrSDip1.js","../app/assets/image-BsyIvXpU.js","../app/assets/index-BRbD5J-a.js","../app/assets/index-D7Zu2B0B.js","../app/assets/index-DJRzO-UF.js","../app/assets/index-XYKT_3tJ.css","../app/assets/index.es-BC8GBWm0.js","../app/assets/info-BNurcbHc.js","../app/assets/jspdf.es.min-DVTqTbLs.js","../app/assets/key-round-vHisi405.js","../app/assets/landmark-Djo6A5pS.js","../app/assets/layout-template-CRDUwncv.js","../app/assets/linkedin-CTmbuEEK.js","../app/assets/mail-CbZC5b9R.js","../app/assets/marker-shadow-CcsjDt0V.js","../app/assets/marker-shadow-Dgihpmma.css","../app/assets/math-DdhR05cQ.js","../app/assets/megaphone-nfmEp1s5.js","../app/assets/minus-CwrRwYpr.js","../app/assets/mountain-BwMWQgPr.js","../app/assets/octagon-alert-BlcL6BUo.js","../app/assets/outlook-D6mSXXkq.js","../app/assets/phone-BBERnB4Q.js","../app/assets/plane-vXGkZlsy.js","../app/assets/printer-Bh1x8MfA.js","../app/assets/professionalsNetwork-fnJOV5vX.js","../app/assets/progress-D9iU6jq8.js","../app/assets/purify.es-C5sFdLyp.js","../app/assets/receipt-StWqPGw8.js","../app/assets/refresh-cw-B0Amz_uC.js","../app/assets/save-BBBw0ILb.js","../app/assets/scale-VN1FO0qu.js","../app/assets/scroll-area-dbMQF53W.js","../app/assets/select-DWXMtC6_.js","../app/assets/send-Br0x76Rl.js","../app/assets/separator-BgGv99FY.js","../app/assets/share-2-CnLkOaO4.js","../app/assets/shield-alert-XhTBkJa-.js","../app/assets/shopping-bag-NfgiMyrW.js","../app/assets/skeleton-C3r7f1nJ.js","../app/assets/sun-Ci-nEbMV.js","../app/assets/switch-BLqOBCLW.js","../app/assets/textarea-CyuXU0D8.js","../app/assets/trees-CFcdDylh.js","../app/assets/trending-down-BMoURI9l.js","../app/assets/upload-D5OoUJ_b.js","../app/assets/useStripeCheckout-Bhx753jX.js","../app/assets/useSubscription-DeWZF7QP.js","../app/assets/user-plus-EqMsXS9K.js","../app/assets/warrantyHealth-BaZw9R54.js"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=="GET"||u.origin!==location.origin)return;
+ if(e.request.mode==="navigate"){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put("./index.html",c))}return r}).catch(()=>caches.match("./index.html",{ignoreSearch:true})));return}
+ e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return r})));
 });
