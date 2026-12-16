@@ -19,7 +19,7 @@
   "productivity",
   "lifestyle"
  ],
- "description": "Private test for Brian only. Orivaz 2.3: live weather radar/alerts fix, 152 pages incl Live Resources.",
+ "description": "Private test for Brian only. Orivaz 2.4: location-agnostic: works anywhere, GPS or typed address/city/ZIP, no default city.",
  "icons": [
   {
    "src": "icons/icon-180.png",
