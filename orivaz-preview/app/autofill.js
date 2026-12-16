@@ -52,7 +52,7 @@
   function classify(rawText, type) {
     var t = " " + norm(rawText) + " ";
     type = (type || "text").toLowerCase();
-    if (type === "search" || /\b(search|filter|find a|look up)\b/.test(t) && !/address/.test(t) || /^\s*search\b/.test(t))
+    if (type === "search" || /\bsearch\b/.test(t))
       return { token: null, kind: "search" };
     if (/\b(otp|one time|verification code|verify code|auth code|security code|2fa|two factor|confirmation code)\b/.test(t))
       return { token: "one-time-code", inputmode: "numeric", pattern: "[0-9]*", autocapitalize: "none" };
