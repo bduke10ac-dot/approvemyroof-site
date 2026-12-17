@@ -159,11 +159,13 @@ function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);
  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
 function fmtT(iso){return new Date(iso).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}
 
-const APT_TZ={TPA:'America/New_York',SAT:'America/Chicago',BNA:'America/Chicago',AUS:'America/Chicago',MSY:'America/Chicago',HOU:'America/Chicago',IAH:'America/Chicago',DAL:'America/Chicago',DFW:'America/Chicago',ATL:'America/New_York',CLT:'America/New_York',BHM:'America/Chicago',MDW:'America/Chicago',DEN:'America/Denver',PHX:'America/Phoenix',LAS:'America/Los_Angeles',MCO:'America/New_York',STL:'America/Chicago'};
+const APT_TZ={TPA:'America/New_York',SAT:'America/Chicago',BNA:'America/Chicago',AUS:'America/Chicago',MSY:'America/Chicago',HOU:'America/Chicago',IAH:'America/Chicago',DAL:'America/Chicago',DFW:'America/Chicago',ATL:'America/New_York',CLT:'America/New_York',BHM:'America/Chicago',MDW:'America/Chicago',ORD:'America/Chicago',DEN:'America/Denver',PHX:'America/Phoenix',LAS:'America/Los_Angeles',LAX:'America/Los_Angeles',SFO:'America/Los_Angeles',PDX:'America/Los_Angeles',SLC:'America/Denver',MCO:'America/New_York',FLL:'America/New_York',MIA:'America/New_York',BOS:'America/New_York',BWI:'America/New_York',DCA:'America/New_York',EWR:'America/New_York',LGA:'America/New_York',PHL:'America/New_York',PVD:'America/New_York',RDU:'America/New_York',BUF:'America/New_York',SYR:'America/New_York',IND:'America/Indiana/Indianapolis',MCI:'America/Chicago',MSP:'America/Chicago',STL:'America/Chicago',BOG:'America/Bogota',CUN:'America/Cancun',GCM:'America/Cayman',PTY:'America/Panama'};
+function tzFmt(iso,tz,label){try{return new Date(iso).toLocaleString('en-US',{timeZone:tz,weekday:'short',hour:'numeric',minute:'2-digit'})+' '+label}catch(e){return new Date(iso).toLocaleString()+' '+label}}
 function dual(iso,apt){
  const local=tzFmt(iso,APT_TZ[apt]||'America/Chicago',apt+' local');
  const ct=tzFmt(iso,'America/Chicago','CT home'),et=tzFmt(iso,'America/New_York','ET');
- const sec=[...new Set([ct,et].filter(x=>x.split(' ').slice(0,-2).join(' ')!==local.split(' ').slice(0,-2).join(' ')))];
+ const ltz=APT_TZ[apt]||'America/Chicago',sec=[];
+ if(ltz!=='America/Chicago')sec.push(ct); if(ltz!=='America/New_York')sec.push(et);
  return '<span class="leadtime">'+local+'</span>'+(sec.length?' <span class="tz">('+sec.join(' · ')+')</span>':'');
 }
 function dur(a,b){const m=Math.round((new Date(b)-new Date(a))/60000);return Math.floor(m/60)+'h '+(m%60)+'m'}
@@ -172,12 +174,15 @@ function countdown(iso){const m=Math.round((new Date(iso)-Date.now())/60000);
  if(m>-30)return 'NOW / boarding window';return Math.abs(m)+' min ago'}
 let loads=store('nr_loads',{});
 function loadKey(l){return l.ident+'_'+l.est_dep.slice(0,10)}
-function getLoad(l){const k=loadKey(l),mine=loads[k],auto=snap&&snap.loads?snap.loads[k]:null;if(mine&&auto)return new Date(mine.at)>new Date(auto.at)?mine:auto;return mine||auto||null}
+function getLoad(l){const k=loadKey(l);let mine=loads[k],auto=snap&&snap.loads?snap.loads[k]:null;
+ if(!auto&&snap&&snap.loads){const kk=Object.keys(snap.loads).find(x=>x.indexOf(l.ident+'_')===0);if(kk)auto=snap.loads[kk]}
+ if(mine&&auto)return new Date(mine.at)>new Date(auto.at)?mine:auto;return mine||auto||null}
+function loadAgeMin(ld){return ld&&ld.at?Math.round((Date.now()-new Date(ld.at))/60000):null}
 function bumpLoad(key,field,delta){
  const cur=loads[key]||{open:null,standby:null,src:'manual entry',at:null,hist:[]};
  const seed=snap&&snap.loads?snap.loads[key]:null;if(seed&&cur.open==null){cur.open=seed.open;cur.standby=seed.standby;cur.hist=seed.hist||[]}cur[field]=Math.max(0,(cur[field]||0)+delta);cur.src='your override';cur.at=new Date().toISOString();
  cur.hist=(cur.hist||[]).concat([{at:cur.at,open:cur.open,standby:cur.standby}]).slice(-20);
- loads[key]=cur;localStorage.nr_loads=JSON.stringify(loads);loadSnap();
+ loads[key]=cur;localStorage.nr_loads=JSON.stringify(loads);if(snap)renderAll();
 }
 function spark(hist){
  if(!hist||hist.length<2)return '<span class="small">history builds as auto-refresh lands</span>';
@@ -201,7 +206,7 @@ function loadBox(l){
  '<div><div class="small">🧍 ON STANDBY LIST</div><div class="n">'+(ld&&ld.standby!=null?ld.standby:'…')+'</div>'+
  '<span class="stepper"><button class="ghost" onclick="bumpLoad(\''+key+'\',\'standby\',-1)">−</button><button class="pink" onclick="bumpLoad(\''+key+'\',\'standby\',1)">+</button></span></div>'+
  '<div><div class="small">🎲 YOUR ODDS</div><div class="n">'+(odds!=null?odds+'%':'—')+'</div><div class="small">'+(odds!=null?'auto-calculated':'auto-check pending')+'</div></div></div>'+
-  '<div class="small">'+(ld&&ld.at?('🤖 Auto load · '+new Date(ld.at).toLocaleString()+' · '+ld.src+(stale?' · <span class="stale">⚠️ STALE &gt;30 min — auto-refresh pending</span>':'')):'<span class="stale">🤖 Auto load check pending — Mad Dog refreshes every 15 min. No fake numbers shown.</span>')+
+  '<div class="small">'+(ld&&ld.at?('🤖 Auto load · '+new Date(ld.at).toLocaleString()+' · '+ld.src+(stale?' · <span class="stale">⚠️ STALE '+loadAgeMin(ld)+' min old — treat odds as rough, auto-refresh pending</span>':' · '+loadAgeMin(ld)+' min old')):'<span class="stale">🤖 Auto load check pending — Mad Dog refreshes every 15 min. No fake numbers shown.</span>')+
  '<br>'+spark(ld?ld.hist:[])+'</div></div>';
 //
 }
@@ -218,7 +223,7 @@ function renderOptions(){
   '<b>#'+(i+1)+' '+legs.map(l=>l.ident+' '+l.from+'→'+l.to).join(' + ')+'</b> <span class="pill">'+o.rank_note+'</span>'+
   (combined!=null?' <span class="pill">🎲 trip odds '+combined+'%</span>':'')+
   legs.map(l=>'<br>✈️ <b>'+l.ident+'</b> gate '+(l.gate_from||'?')+'→'+(l.gate_to||'?')+' · '+l.status+(l.capacity?' · '+l.capacity+' seats':'')+
-   '<br>Dep '+dual(l.est_dep,l.from)+' · '+countdown(l.est_dep)+
+   '<br>Dep '+dual(l.est_dep,l.from)+' · '+(new Date(l.est_dep)<Date.now()?'⚠️ already departed — not bookable':' '+countdown(l.est_dep))+
    '<br>Arr '+dual(l.est_arr,l.to)+' · flight '+dur(l.est_dep,l.est_arr)+loadBox(l)).join('')+
   (conn!=null?'<br><span class="pill">🔁 connection '+conn+' min'+(conn<40?' ⚠️ TIGHT':conn<75?' ok':' comfortable')+'</span>':'')+
   '<br><b>Verdict:</b> '+o.verdict+'</div>'}).join('');
@@ -230,7 +235,7 @@ async function loadSnap(){
  renderAll();}
 function renderAll(){
  const ageMin=Math.round((Date.now()-new Date(snap.generated_at))/60000);
- $('snapnote').innerHTML='Snapshot: <b>'+snap.source+'</b> · '+new Date(snap.generated_at).toLocaleString()+' ('+ageMin+' min ago)'+(ageMin>45?' ⚠️ getting stale — ask Mad Dog to refresh':'');
+ $('snapnote').innerHTML='Snapshot: <b>'+snap.source+'</b> · '+new Date(snap.generated_at).toLocaleString()+' ('+ageMin+' min ago)'+(ageMin>45?' <span class="stale">⚠️ STALE snapshot — times may have moved, auto-refresh pending</span>':'');
  const grads=['linear-gradient(120deg,#0284c7,#7c3aed)','linear-gradient(120deg,#db2777,#f97316)','linear-gradient(120deg,#059669,#65a30d)'];
  $('flights').innerHTML=snap.flights.map((f,i)=>{
   const dep=new Date(f.est_dep),mins=Math.round((dep-Date.now())/60000);
@@ -239,7 +244,7 @@ function renderAll(){
   '<span class="pill">'+f.status+'</span>'+(f.delay_min>=30?'<span class="pill">⏰ +'+f.delay_min+' min late</span>':'<span class="pill">✅ on time</span>')+
   '<br>Gate <b>'+(f.gate_from||'?')+'</b> → '+(f.gate_to||'?')+' · '+f.aircraft+(f.tail?' · '+f.tail:'')+
   '<br>Departs '+dual(f.est_dep,f.from)+' · '+cd+'<br><span class="small">was '+dual(f.sched_dep,f.from)+'</span>'+
-  '<br>Arrives '+dual(f.est_arr,f.to)+' '+f.to_city+' · flight '+dur(f.est_dep,f.est_arr)+'<br>⏰ Check-in opens '+dual(new Date(new Date(f.est_dep)-24*3600e3).toISOString(),f.from)+' ('+countdown(new Date(new Date(f.est_dep)-24*3600e3).toISOString())+')'+
+  '<br>Arrives '+dual(f.est_arr,f.to)+' '+f.to_city+' · flight '+dur(f.est_dep,f.est_arr)+'<br>⏰ Check-in opens '+dual(new Date(new Date(f.sched_dep||f.est_dep)-24*3600e3).toISOString(),f.from)+' ('+countdown(new Date(new Date(f.sched_dep||f.est_dep)-24*3600e3).toISOString())+')'+
   (f.load_example?'<br><span class="small">Last known load: '+f.load_example.open_seats+' open · '+f.load_example.ahead_higher+' ahead — '+f.load_example.source+'</span>':'')+loadBox(f)+(f.delay_reason?'<details open><summary>🔍 Why delayed? '+f.delay_reason.headline+'</summary><ul class="small">'+f.delay_reason.evidence.map(e=>'<li>'+e+'</li>').join('')+'</ul><p class="small"><b>Further-slip risk:</b> '+f.delay_reason.slip_risk+'</p></details>':'')+
   '</div>'}).join('');
  const al=[];
@@ -247,7 +252,7 @@ function renderAll(){
   if(f.cancelled)al.push('🚫 '+f.ident+' shows CANCELLED — confirm with airline')});
  snap.airport_delays.forEach(a=>{if(a.category!=='none')al.push('🌩️ '+a.code+' airport delays: '+a.category)});
  $('alerts').innerHTML=al.length?al.map(a=>'<div class="alert">'+a+'</div>').join(''):'<div class="alert ok">✅ No airport delay programs at TPA/SAT in last snapshot. Weather refreshing live below…</div>';
- const _ld=getLoad(snap.flights[0]);if(_ld){$('o_open').value=_ld.open;$('o_aheadH').value=_ld.standby;$('o_src').value=_ld.src;$('o_hrs').value=Math.max(0,(new Date(snap.flights[0].est_dep)-Date.now())/3600e3).toFixed(2);calcOdds(true)}weather();renderOptions();autoTrigger();$('phonetz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;$('tzmode').textContent='Airport-local leads. CT home + ET small underneath.';const f0=snap.flights[0],o0=legOdds(f0),ld0=getLoad(f0);$('verdict').innerHTML='<b style="font-size:22px">'+(snap.options&&snap.options[0]?snap.options[0].rank_note:'')+' — '+f0.ident+' '+f0.from+'→'+f0.to+'</b><br>Dep '+dual(f0.est_dep,f0.from)+' gate '+(f0.gate_from||'?')+'<br>Arr '+dual(f0.est_arr,f0.to)+' gate '+(f0.gate_to||'?')+(ld0?'<br>🪑 <b>'+ld0.open+' open</b> · 🧍 <b>'+ld0.standby+' standby</b> · 🎲 <b>'+(o0!=null?o0+'% odds':'—')+'</b> <span class="small">('+ld0.src+')</span>':'<br>🤖 Load auto-check pending');
+ const _ld=getLoad(snap.flights[0]);if(_ld){$('o_open').value=_ld.open;$('o_aheadH').value=_ld.standby;$('o_src').value=_ld.src;$('o_hrs').value=Math.max(0,(new Date(snap.flights[0].est_dep)-Date.now())/3600e3).toFixed(2);calcOdds(true)}weather();renderOptions();autoTrigger();$('tzmode').textContent='Airport-local leads. CT home + ET small underneath.';const f0=snap.flights[0],o0=legOdds(f0),ld0=getLoad(f0);$('verdict').innerHTML='<b style="font-size:22px">'+(snap.options&&snap.options[0]?snap.options[0].rank_note:'')+' — '+f0.ident+' '+f0.from+'→'+f0.to+'</b><br>Dep '+dual(f0.est_dep,f0.from)+' gate '+(f0.gate_from||'?')+'<br>Arr '+dual(f0.est_arr,f0.to)+' gate '+(f0.gate_to||'?')+(ld0?'<br>🪑 <b>'+ld0.open+' open</b> · 🧍 <b>'+ld0.standby+' standby</b> · 🎲 <b>'+(o0!=null?o0+'% odds':'—')+'</b> <span class="small">('+ld0.src+(loadAgeMin(ld0)>30?' · ⚠️ STALE '+loadAgeMin(ld0)+' min old':'')+')</span>':'<br>🤖 Load auto-check pending');
 }
 const APT={TPA:[27.98,-82.53],SAT:[29.53,-98.47],BNA:[36.12,-86.67],HOU:[29.65,-95.28],IAH:[29.99,-95.34],ATL:[33.64,-84.43],DFW:[32.90,-97.04],DAL:[32.85,-96.85],MDW:[41.79,-87.75],DEN:[39.86,-104.67],LAS:[36.08,-115.15],MCO:[28.55,-81.31],FLL:[26.07,-80.15],CLT:[35.21,-80.94],PHX:[33.44,-112.07],LAX:[33.94,-118.41],SLC:[40.79,-111.98]};
 async function weather(){
@@ -332,12 +337,13 @@ function poolLegs(){
  for(const l of pool){const k=l.from+l.to+l.est_dep+l.est_arr;if(seen.has(k))continue;seen.add(k);out.push(l)}
  return out;
 }
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function airlineOf(id){return (id.match(/^[A-Z0-9]{2}/)||['??'])[0]}
 function runEngine(){
  const from=$('e_from').value.toUpperCase(),to=$('e_to').value.toUpperCase();
- const after=$('e_after').value?new Date($('e_after').value).getTime():Date.now()-30*60000;
+ const after=$('e_after').value?new Date($('e_after').value).getTime():Date.now()-10*60000;
  const minConn=(+$('e_minconn').value||35)*60000,maxLay=(+$('e_maxlay').value||7)*3600e3,top=+$('e_top').value||8;
- const pool=poolLegs().filter(l=>new Date(l.est_dep).getTime()>=after);
+ const pool=poolLegs().filter(l=>new Date(l.est_dep).getTime()>=after&&!l.cancelled&&!/cancel/i.test(l.status||''));
  const combos=[];
  pool.filter(l=>l.from===from&&l.to===to).forEach(l=>combos.push([l]));
  pool.filter(l=>l.from===from&&l.to!==to).forEach(l1=>{
@@ -371,7 +377,7 @@ function runEngine(){
   (c.combined!=null?' <span class="pill">🎲 trip odds '+Math.round(c.combined)+'%</span>':' <span class="pill">🎲 enter loads for odds</span>')+
   (c.lastRisk?' <span class="pill">⚠️ LAST flight from hub — miss it, stranded</span>':'')+
   c.legs.map(l=>'<br>✈️ <b>'+l.ident+'</b> gate '+(l.gate_from||'?')+' · '+l.status+
-   '<br>Dep '+dual(l.est_dep,l.from)+' · '+countdown(l.est_dep)+
+   '<br>Dep '+dual(l.est_dep,l.from)+' · '+(new Date(l.est_dep)<Date.now()?'⚠️ already departed — not bookable':' '+countdown(l.est_dep))+
    '<br>Arr '+dual(l.est_arr,l.to)+' · flight '+dur(l.est_dep,l.est_arr)+loadBox(l)).join('')+
   (c.conn!=null?'<br><span class="pill">🔁 connection '+c.conn+' min'+(c.conn<45?' ⚠️ TIGHT':c.conn<90?' ok':' comfortable')+'</span>':'')+
   '<br><b>Arrives '+dual(c.legs[c.legs.length-1].est_arr,to)+'</b></div>').join('')
