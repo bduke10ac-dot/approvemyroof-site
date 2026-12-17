@@ -1,60 +1,61 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free Hail & Roof Report for Middle Tennessee Homes | ApproveMyRoof</title>
-<meta name="description" content="Enter your address or ZIP. See a plain-English hail and roof report, what to check next, and get a free inspection checklist. Built for Middle Tennessee homeowners.">
+<title>Real Hail Reports Near Your Home | ApproveMyRoof</title>
+<meta name="description" content="Enter an address or ZIP. See real NOAA Storm Prediction Center hail reports and live National Weather Service alerts near that location, with source, time, and distance.">
 <link rel="canonical" href="https://approvemyroof.com/hail-report/">
-<meta property="og:title" content="Did hail hit your roof? Free hail & roof report">
-<meta property="og:description" content="Address in, plain-English answer out. Free checklist, no pressure.">
+<meta property="og:title" content="Were hail reports filed near your home?">
+<meta property="og:description" content="Real NOAA/NWS data with source, timestamp, and distance. No report found is shown honestly.">
 <meta property="og:type" content="website">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f2233;color:#10202e}
 .wrap{max-width:980px;margin:auto;padding:16px}
 .hero{background:linear-gradient(160deg,#123a56,#0f2233);color:#fff;border-radius:20px;padding:26px 20px}
 .hero h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0}
-.hero p{font-size:18px;line-height:1.45;color:#dbeaf5;max-width:640px}
+.hero p{font-size:18px;line-height:1.45;color:#dbeaf5;max-width:680px}
 .badge{display:inline-block;background:#ffb703;color:#111;font-weight:800;padding:6px 10px;border-radius:999px;font-size:13px}
 .card{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 8px 30px rgba(0,0,0,.18)}
 label{font-weight:700;display:block;margin:12px 0 6px}
 input,select{width:100%;padding:14px;border:2px solid #cbd6df;border-radius:12px;font-size:17px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
 .btn{display:block;text-align:center;width:100%;padding:16px;border:0;border-radius:14px;background:#ffb703;color:#111;font-size:18px;font-weight:900;cursor:pointer;text-decoration:none;margin-top:14px}
-.btn2{background:#123a56;color:#fff}
-.small{font-size:13px;color:#5b6b78;line-height:1.45}
-.demo{background:#fff3cd;border:1px solid #e6c65c;padding:10px 12px;border-radius:12px;font-weight:700}
-canvas{width:100%;height:280px;background:#eaf3f9;border-radius:14px}
+.btn2{background:#123a56;color:#fff}.btn:disabled{opacity:.55}
+.small{font-size:13px;color:#5b6b78;line-height:1.5}
+.notice{background:#eef6fb;border:1px solid #b9d2e4;padding:12px;border-radius:12px;line-height:1.5}
+.warn{background:#fff3cd;border:1px solid #e6c65c;padding:12px;border-radius:12px;line-height:1.5}
+canvas{width:100%;height:300px;background:#eaf3f9;border-radius:14px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:640px){.stats{grid-template-columns:1fr}}
-.stat{background:#eef6fb;border-radius:14px;padding:14px}.stat b{font-size:26px;display:block}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:11px 16px;border-radius:999px;border:2px solid #123a56;background:#fff;font-weight:800;cursor:pointer}.tab.on{background:#123a56;color:#fff}
-.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.col{min-width:230px;flex:1;background:#eef3f7;border-radius:14px;padding:10px}
-.job{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.job button{padding:8px 10px;border-radius:9px;border:0;background:#ffb703;font-weight:800;cursor:pointer}
-ul{line-height:1.6} @media print{.no-print{display:none}body{background:#fff}}
+.stat{background:#eef6fb;border-radius:14px;padding:14px}.stat b{font-size:25px;display:block}
+.report{border:1px solid #d7e2ea;border-radius:14px;padding:14px;margin:10px 0}
+.report b{font-size:19px}ul{line-height:1.6}a{color:#0b5f8a}
+@media print{.no-print{display:none}body{background:#fff}}
 </style></head><body><main class="wrap">
 <section class="hero">
-<span class="badge">🐾 Maddie says: start here, stay calm</span>
-<h1>Did hail hit your roof?</h1>
-<p>Put in your address or ZIP. Get a plain-English hail &amp; roof report and a simple list of what to check next. Free. No pressure.</p>
-<p class="small" style="color:#bcd3e4">Middle Tennessee homeowners • Takes about 30 seconds</p>
+<span class="badge">🐾 Maddie says: real reports, plain English</span>
+<h1>Were hail reports filed near your home?</h1>
+<p>Enter an address or ZIP. We check real NOAA Storm Prediction Center hail reports and live National Weather Service alerts for that location — and show the source, time, and distance for every result.</p>
+<p class="small" style="color:#bcd3e4">A nearby report does <b>not</b> prove hail hit your exact house or damaged your roof. Only an on-roof check can do that.</p>
 </section>
 
 <section class="card" id="report-tool">
-<h2>1. Your free hail &amp; roof report</h2>
-<p class="demo">DEMO DATA on this preview: storm pins below are sample data, clearly labeled. Live version plugs into free NOAA / National Weather Service hail reports — see README. We never claim a storm hit your exact house from demo data.</p>
+<h2>1. Check real reports near you</h2>
+<p class="notice"><b>Sources checked live when you tap the button:</b> OpenStreetMap Nominatim (address lookup), NOAA/NWS api.weather.gov (forecast office + active alerts), and NOAA Storm Prediction Center daily hail-report files. If no reports are found, we say so — we do not fill the gap with made-up pins.</p>
 <label for="addr">Home address or ZIP code</label>
 <input id="addr" placeholder="Example: 37075 or 123 Main St, Hendersonville, TN" autocomplete="street-address">
 <div class="grid">
-<div><label for="sqft">Home size (sq ft, if you know it)</label><input id="sqft" type="number" inputmode="numeric" placeholder="1800"></div>
+<div><label for="days">Look back</label><select id="days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div>
+<div><label for="radius">Search radius</label><select id="radius"><option value="10">Within 10 miles</option><option value="25" selected>Within 25 miles</option><option value="50">Within 50 miles</option></select></div>
+<div><label for="sqft">Home size (sq ft, only if you know it)</label><input id="sqft" type="number" inputmode="numeric" placeholder="Leave blank if unsure"></div>
 <div><label for="pitch">Roof steepness</label><select id="pitch"><option value="">Not sure — show a range</option><option value="4">Low / gentle (4/12)</option><option value="6">Normal (6/12)</option><option value="8">Steep (8/12)</option><option value="10">Very steep (10/12)</option></select></div>
 </div>
-<button class="btn" id="go">Show my report →</button>
+<button class="btn" id="go">Check real NOAA/NWS reports →</button>
 <div id="out" aria-live="polite"></div>
 </section>
 
 <section class="card">
-<h2>2. Hail map (3D-style view)</h2>
-<p>Taller bars = bigger reported hail nearby. This is the idea homeowners understand in 3 seconds — and the clip that works on social.</p>
-<canvas id="map" width="900" height="420" aria-label="3D style hail map demo"></canvas>
-<p class="small">DEMO pins around Middle Tennessee. Live data plan: NOAA/NWS Local Storm Reports (free, public) + NOAA MRMS radar hail swaths already used in our Tennessee Storm Map. Radar estimates are not proof of damage — a roof check is.</p>
+<h2>2. Map of the reports actually found</h2>
+<p>Your location is the center dot. Other dots appear only when a real report in the searched period falls inside your radius. Taller bar = larger reported hail size.</p>
+<canvas id="map" width="900" height="420" aria-label="Map of real hail reports found for your search"></canvas>
+<p class="small" id="mapnote">Run a search above. Until then this map is intentionally empty.</p>
 </section>
 
 <section class="card">
@@ -62,76 +63,168 @@ ul{line-height:1.6} @media print{.no-print{display:none}body{background:#fff}}
 <ul>
 <li><b>Look, don't climb.</b> From the ground: dented gutters, bruised shingles you can see, granules in downspouts.</li>
 <li><b>Take dated photos</b> of gutters, vents, and any ceiling spots inside.</li>
-<li><b>Don't rush to file.</b> First find out if there's real damage worth a claim.</li>
-<li><b>Get the free checklist + inspection</b> so a Preferred Provider in your area can document it right.</li>
+<li><b>Don't rush to file.</b> A report nearby is a reason to inspect, not proof of damage at your house.</li>
+<li><b>No report found ≠ no hail fell.</b> Reports depend on someone observing and filing hail; unreported hail will not appear.</li>
 </ul>
 <a class="btn" href="/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist">Get my free inspection &amp; checklist →</a>
 <button class="btn btn2 no-print" onclick="window.print()">Print / save my report</button>
-<p class="small">Share this page with a neighbor who got hail: <button id="share" style="font-weight:800">Share</button> <span id="sharemsg"></span></p>
+<p class="small">Share this page with a neighbor: <button id="share" style="font-weight:800">Share</button> <span id="sharemsg"></span></p>
 </section>
-
-<section class="card no-print">
-<h2>For pros: Cars / Roofs pipeline (demo)</h2>
-<p class="small">Secondary demo tab — the contractor view benchmarked from dent-shop software, rebuilt our way. Homeowners don't need this. Jobs save only on this device.</p>
-<div class="tabs"><button class="tab on" data-kind="Roofs">Roofs</button><button class="tab" data-kind="Cars">Cars</button></div>
-<label for="q">Search name, phone, claim # or VIN</label><input id="q" placeholder="Try: claim, 615, or a name">
-<div class="grid"><div><label>Name</label><input id="jn" placeholder="Customer name"></div><div><label>Phone / claim #</label><input id="jp" placeholder="615-555-0100 / CLM-1001"></div></div>
-<button class="btn btn2" id="add">+ Add job</button>
-<p id="count" class="small"></p><div class="board" id="board"></div>
-</section>
-<p class="small" style="color:#cfe0ec;text-align:center">ApproveMyRoof.com • Free homeowner hail &amp; roof help for Middle Tennessee • Demo data labeled, live NOAA feed is the deploy step</p>
+<p class="small" style="color:#cfe0ec;text-align:center">ApproveMyRoof.com • Data: NOAA Storm Prediction Center, National Weather Service (api.weather.gov), © OpenStreetMap contributors (Nominatim geocoding)</p>
 </main>
 <script>
-// Roof math reused from build-own-tools-2026-12-15/roof_tracer.py (calibrated 31/38 homes)
+"use strict";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function roofEstimate(footprint,pitch){
-  if(!footprint||footprint<200) return null;
+  if(!footprint||footprint<200)return null;
   if(pitch){var f=Math.sqrt(1+Math.pow(pitch/12,2)),mid=footprint*f/100;
-    return {low:+(mid*.92).toFixed(1),mid:+mid.toFixed(1),high:+(mid*1.10).toFixed(1),basis:'steepness '+pitch+'/12'};}
-  return {low:+(footprint*1.02/100).toFixed(1),mid:+(footprint*1.23/100).toFixed(1),high:+(footprint*1.44/100).toFixed(1),basis:'steepness unknown — honest range'};
+    return{low:+(mid*.92).toFixed(1),mid:+mid.toFixed(1),high:+(mid*1.10).toFixed(1),basis:"steepness "+pitch+"/12, from the home size you entered"};}
+  return{low:+(footprint*1.02/100).toFixed(1),mid:+(footprint*1.23/100).toFixed(1),high:+(footprint*1.44/100).toFixed(1),basis:"steepness unknown — honest range, from the home size you entered"};
 }
-// DEMO storm pins (sample only, labeled in UI)
-var PINS=[{town:'Hendersonville',hail:1.25,x:.62,y:.34},{town:'Gallatin',hail:1.0,x:.72,y:.28},{town:'Nashville',hail:.75,x:.48,y:.48},{town:'Murfreesboro',hail:1.5,x:.58,y:.72},{town:'Franklin',hail:.5,x:.40,y:.66},{town:'Lebanon',hail:1.75,x:.80,y:.46}];
-function drawMap(){var c=document.getElementById('map'),x=c.getContext('2d');x.clearRect(0,0,900,420);
- x.fillStyle='#dcecf6';x.fillRect(0,0,900,420);x.strokeStyle='#b9d2e4';
- for(var i=0;i<10;i++){x.beginPath();x.moveTo(i*100,420);x.lineTo(i*100+180,0);x.stroke();x.beginPath();x.moveTo(0,i*50);x.lineTo(900,i*50-80);x.stroke();}
- PINS.slice().sort(function(a,b){return a.y-b.y}).forEach(function(p){var px=p.x*900,py=p.y*420,h=p.hail*95,w=34;
-  x.fillStyle='rgba(18,58,86,.25)';x.beginPath();x.ellipse(px,py,w,10,0,0,7);x.fill();
-  x.fillStyle=p.hail>=1.5?'#d73027':p.hail>=1?'#f07d18':'#ffb703';
-  x.fillRect(px-w/2,py-h,w,h);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(px,py-h,w/2,h);
-  x.fillStyle='#10202e';x.font='bold 20px system-ui';x.textAlign='center';
-  x.fillText(p.hail.toFixed(2)+'"',px,py-h-10);x.font='17px system-ui';x.fillText(p.town,px,py+26);});
- x.fillStyle='#123a56';x.font='bold 22px system-ui';x.textAlign='left';x.fillText('DEMO hail near Middle TN',18,32);}
-drawMap();
-document.getElementById('go').onclick=function(){
- var addr=document.getElementById('addr').value.trim(),sq=+document.getElementById('sqft').value,pitch=+document.getElementById('pitch').value||null;
- var out=document.getElementById('out');
- if(!addr){out.innerHTML='<p class="demo">Add your address or ZIP first — that is all we need to start.</p>';return;}
- var est=roofEstimate(sq,pitch);
- var near=PINS.slice().sort(function(a,b){return b.hail-a.hail})[0];
- out.innerHTML='<h3>Your report for '+addr.replace(/[<>&"]/g,'')+'</h3><div class="stats">'
- +'<div class="stat"><span>Biggest DEMO hail nearby</span><b>'+near.hail.toFixed(2)+' in</b><span>'+near.town+' area (sample)</span></div>'
- +'<div class="stat"><span>Roof size estimate</span><b>'+(est?est.mid+' squares':'Add home size')+'</b><span>'+(est?est.low+'–'+est.high+' squares • '+est.basis:'1 square = 100 sq ft of roof')+'</span></div>'
- +'<div class="stat"><span>Next step</span><b>Free check</b><span>Photos + checklist before any claim decision</span></div></div>'
- +'<p><b>What this means:</b> hail this size <i>can</i> bruise shingles and dent soft metal, but only an on-roof check proves damage at your house. Do not file on a map alone.</p>'
- +'<a class="btn" href="/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist">Get my free inspection &amp; checklist →</a>';};
-document.getElementById('share').onclick=function(){var d={title:document.title,text:'Did hail hit your roof? Free plain-English report:',url:location.href};
- if(navigator.share)navigator.share(d);else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(function(){document.getElementById('sharemsg').textContent='Link copied ✓';});};
-// Contractor pipeline demo (secondary)
-var STAGES=['New','Estimate Submitted','Approved','In Progress','Done'];
-var seed=[{kind:'Roofs',name:'Demo Homeowner A',info:'615-555-0101 • CLM-1001',stage:0},{kind:'Roofs',name:'Demo Homeowner B',info:'615-555-0102 • CLM-1002',stage:1},{kind:'Cars',name:'Demo Driver A',info:'615-555-0201 • VIN …1234 • CLM-2001',stage:0},{kind:'Cars',name:'Demo Driver B',info:'615-555-0202 • CLM-2002',stage:2}];
-var jobs;try{jobs=JSON.parse(localStorage.getItem('amr-pipeline')||'null')||seed}catch(e){jobs=seed}
-var kind='Roofs';
-function save(){try{localStorage.setItem('amr-pipeline',JSON.stringify(jobs))}catch(e){}}
-function render(){var q=document.getElementById('q').value.toLowerCase();
- var list=jobs.filter(function(j){return j.kind===kind&&(!q||(j.name+' '+j.info).toLowerCase().indexOf(q)>-1)});
- document.getElementById('count').textContent=kind+': '+list.length+' job(s) shown • DEMO / device-only';
- document.getElementById('board').innerHTML=STAGES.map(function(s,si){
-  return '<div class="col"><h3>'+s+'</h3>'+list.filter(function(j){return j.stage===si}).map(function(j){
-   var i=jobs.indexOf(j);return '<div class="job"><b>'+j.name+'</b><br><span class="small">'+j.info+'</span><br>'+(si<4?'<button onclick="move('+i+')">Move →</button>':'✓')+'</div>'}).join('')+'</div>'}).join('');}
-window.move=function(i){jobs[i].stage=Math.min(4,jobs[i].stage+1);save();render()};
-document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){kind=t.dataset.kind;document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===t)});render()}});
-document.getElementById('q').oninput=render;
-document.getElementById('add').onclick=function(){var n=document.getElementById('jn').value.trim();if(!n)return;
- jobs.unshift({kind:kind,name:n,info:document.getElementById('jp').value.trim()||'—',stage:0});save();render();};
-render();
+function haversineMi(lat1,lon1,lat2,lon2){
+  var R=3958.8,dLa=(lat2-lat1)*Math.PI/180,dLo=(lon2-lon1)*Math.PI/180;
+  var a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+// Minimal CSV parser handling quoted fields (SPC comments can contain commas)
+function parseCSV(text){
+  var rows=[],row=[],cur="",q=false;
+  for(var i=0;i<text.length;i++){var c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(cur);cur=""}
+    else if(c==="\n"){row.push(cur);rows.push(row);row=[];cur=""}
+    else if(c!=="\r")cur+=c;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+function spcDateStr(d){ // YYMMDD in UTC; SPC files are keyed by convective day
+  return String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0");
+}
+async function fetchJSON(url){var r=await fetch(url,{headers:{"Accept":"application/json, application/geo+json"}});if(!r.ok)throw new Error("HTTP "+r.status+" for "+url);return r.json()}
+async function fetchSPCDay(date){
+  var key=spcDateStr(date);
+  var url="https://www.spc.noaa.gov/climo/reports/"+key+"_rpts_hail.csv";
+  var r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);
+  var rows=parseCSV(await r.text());var out=[];
+  for(var i=1;i<rows.length;i++){var f=rows[i];if(f.length<7)continue;
+    var lat=parseFloat(f[5]),lon=parseFloat(f[6]),size=parseFloat(f[1]);
+    if(!isFinite(lat)||!isFinite(lon))continue;
+    var hh=(f[0]||"").padStart(4,"0");
+    // SPC convective day runs ~12:00 UTC to 11:59 UTC next day; times before 12:00 UTC belong to the next calendar day.
+    var when=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate(),+hh.slice(0,2),+hh.slice(2,4)));
+    if(+hh.slice(0,2)<12)when=new Date(when.getTime()+864e5);
+    out.push({when:when,sizeIn:isFinite(size)?size/100:null,location:f[2],county:f[3],state:f[4],lat:lat,lon:lon,comments:f[7]||"",sourceUrl:url,sourceLabel:"NOAA Storm Prediction Center hail reports, "+key+"_rpts_hail.csv"});
+  }
+  return out;
+}
+function drawMap(center,reports,radiusMi){
+  var c=document.getElementById("map"),x=c.getContext("2d");
+  x.clearRect(0,0,900,420);x.fillStyle="#dcecf6";x.fillRect(0,0,900,420);
+  x.strokeStyle="#b9d2e4";
+  [0.33,0.66,1].forEach(function(f){x.beginPath();x.arc(450,210,190*f,0,7);x.stroke()});
+  x.fillStyle="#123a56";x.beginPath();x.arc(450,210,8,0,7);x.fill();
+  x.font="bold 18px system-ui";x.textAlign="center";x.fillText("You",450,240);
+  x.font="15px system-ui";x.fillText(radiusMi+" mi radius",450,24);
+  if(!center){document.getElementById("mapnote").textContent="Run a search above. Until then this map is intentionally empty.";return}
+  if(!reports.length){
+    x.fillStyle="#10202e";x.font="bold 22px system-ui";
+    x.fillText("No hail reports found in this search",450,120);
+    document.getElementById("mapnote").textContent="No real reports to plot for this search — nothing has been added to fill the map.";
+    return;
+  }
+  var latMi=69,lonMi=69*Math.cos(center.lat*Math.PI/180);
+  reports.forEach(function(p){
+    var dx=(p.lon-center.lon)*lonMi,dy=(p.lat-center.lat)*latMi;
+    var px=450+dx/radiusMi*190,py=210-dy/radiusMi*190;
+    var h=Math.max(14,(p.sizeIn||0)*55),w=26;
+    x.fillStyle=(p.sizeIn>=1.5)?"#d73027":(p.sizeIn>=1)?"#f07d18":"#ffb703";
+    x.fillRect(px-w/2,py-h,w,h);
+    x.fillStyle="#10202e";x.font="bold 16px system-ui";
+    x.fillText(p.sizeIn!=null?p.sizeIn.toFixed(2)+'"':"size n/a",px,py-h-8);
+    x.font="14px system-ui";x.fillText(p.location,px,py+22);
+  });
+  document.getElementById("mapnote").textContent=reports.length+" real report(s) plotted from NOAA Storm Prediction Center data. Positions are the report locations, not your roof.";
+}
+drawMap(null,[],25);
+
+document.getElementById("go").onclick=async function(){
+  var btn=this,out=document.getElementById("out");
+  var addr=document.getElementById("addr").value.trim();
+  var days=+document.getElementById("days").value,radius=+document.getElementById("radius").value;
+  var sq=+document.getElementById("sqft").value,pitch=+document.getElementById("pitch").value||null;
+  if(!addr){out.innerHTML='<p class="warn">Add your address or ZIP first — that is all we need to start.</p>';return}
+  btn.disabled=true;out.innerHTML='<p class="notice">Checking live NOAA/NWS sources…</p>';
+  var checkedAt=new Date();
+  try{
+    var geo=await fetchJSON("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q="+encodeURIComponent(addr));
+    if(!geo.length){out.innerHTML='<p class="warn"><b>Address not found.</b> OpenStreetMap Nominatim returned no match for “'+esc(addr)+'” at '+esc(checkedAt.toLocaleString())+'. Check the spelling or try a ZIP code. No report was generated.</p>';drawMap(null,[],radius);return}
+    var center={lat:+geo[0].lat,lon:+geo[0].lon,label:geo[0].display_name};
+
+    // Live NWS office + alerts (failures shown honestly, search continues)
+    var nwsHtml="",alertsHtml="";
+    try{
+      var pt=await fetchJSON("https://api.weather.gov/points/"+center.lat.toFixed(4)+","+center.lon.toFixed(4));
+      var p=pt.properties||{},rel=(p.relativeLocation&&p.relativeLocation.properties)||{};
+      nwsHtml="<p class='small'>National Weather Service forecast office: <b>"+esc(p.cwa||"not returned")+"</b>"+
+        (rel.city?" • nearest place on file: "+esc(rel.city)+", "+esc(rel.state):"")+
+        " • Source: <a href='https://api.weather.gov/points/"+center.lat.toFixed(4)+","+center.lon.toFixed(4)+"' target='_blank' rel='noopener'>api.weather.gov/points</a></p>";
+    }catch(e){nwsHtml="<p class='warn'>National Weather Service point lookup was unavailable ("+esc(e.message)+"). Hail-report search below still ran.</p>"}
+    try{
+      var al=await fetchJSON("https://api.weather.gov/alerts/active?point="+center.lat.toFixed(4)+","+center.lon.toFixed(4));
+      var feats=al.features||[];
+      if(!feats.length){
+        alertsHtml="<p class='notice'><b>Active NWS alerts:</b> none for this point when checked "+esc(checkedAt.toLocaleString())+
+          " (feed updated "+esc(al.updated?new Date(al.updated).toLocaleString():"time not returned")+"). Source: <a href='https://api.weather.gov/alerts/active?point="+center.lat.toFixed(4)+","+center.lon.toFixed(4)+"' target='_blank' rel='noopener'>api.weather.gov/alerts/active</a></p>";
+      }else{
+        alertsHtml="<h3>Active NWS alerts for this point ("+feats.length+")</h3>"+feats.map(function(f){var a=f.properties||{};
+          return "<div class='report'><b>"+esc(a.event||"Alert")+"</b><br>"+esc(a.headline||"")+
+          "<br><span class='small'>Effective "+esc(a.effective?new Date(a.effective).toLocaleString():"n/a")+" • Expires "+esc(a.expires?new Date(a.expires).toLocaleString():"n/a")+
+          " • Sender: "+esc(a.senderName||"NWS")+" • Source: api.weather.gov/alerts/active</span></div>"}).join("");
+      }
+    }catch(e){alertsHtml="<p class='warn'>Active-alert lookup was unavailable ("+esc(e.message)+"). That is a data outage, not an all-clear.</p>"}
+
+    // SPC daily hail files for the lookback window
+    var dates=[],now=new Date();
+    for(var i=0;i<days;i++)dates.push(new Date(now.getTime()-i*864e5));
+    var settled=await Promise.allSettled(dates.map(fetchSPCDay));
+    var all=[],failed=0;
+    settled.forEach(function(s){if(s.status==="fulfilled")all=all.concat(s.value);else failed++});
+    var near=all.map(function(r){r.distanceMi=haversineMi(center.lat,center.lon,r.lat,r.lon);return r})
+      .filter(function(r){return r.distanceMi<=radius})
+      .sort(function(a,b){return a.distanceMi-b.distanceMi});
+    var largest=near.reduce(function(m,r){return(r.sizeIn!=null&&(!m||r.sizeIn>m.sizeIn))?r:m},null);
+    var est=roofEstimate(sq,pitch);
+    drawMap(center,near,radius);
+
+    var html="<h3>Report for "+esc(center.label)+"</h3>"+
+      "<p class='small'>Location from OpenStreetMap Nominatim ("+center.lat.toFixed(4)+", "+center.lon.toFixed(4)+") • Checked "+esc(checkedAt.toLocaleString())+
+      " • Searched NOAA Storm Prediction Center hail files for the last "+days+" day(s), within "+radius+" miles"+
+      (failed?" • <b>"+failed+" daily file(s) could not be loaded</b> and are excluded":"")+"</p>"+nwsHtml+alertsHtml;
+    html+="<div class='stats'>"+
+      "<div class='stat'><span>Hail reports found</span><b>"+near.length+"</b><span>within "+radius+" mi, last "+days+" days (SPC)</span></div>"+
+      "<div class='stat'><span>Largest reported nearby</span><b>"+(largest&&largest.sizeIn!=null?largest.sizeIn.toFixed(2)+" in":"None found")+"</b><span>"+(largest?esc(largest.location)+", "+esc(largest.state)+" • "+largest.distanceMi.toFixed(1)+" mi away":"in the period and radius searched")+"</span></div>"+
+      "<div class='stat'><span>Roof size estimate</span><b>"+(est?est.mid+" squares":"Not entered")+"</b><span>"+(est?est.low+"–"+est.high+" squares • "+esc(est.basis):"Add your home size above if you know it — we will not guess it")+"</span></div></div>";
+    if(!near.length){
+      html+="<p class='notice'><b>No hail reports found</b> within "+radius+" miles in the last "+days+" day(s) in the NOAA Storm Prediction Center data checked at "+esc(checkedAt.toLocaleString())+
+        ". That does <b>not</b> prove no hail fell at your house — hail is only listed when someone observes and reports it. Try a wider radius or longer lookback, and inspect from the ground if you saw a storm.</p>";
+    }else{
+      html+="<h3>Real reports, closest first</h3><p class='small'>These are reports filed near the locations shown. They do not prove hail hit your exact house.</p>"+
+        near.slice(0,50).map(function(r){
+          return "<div class='report'><b>"+(r.sizeIn!=null?r.sizeIn.toFixed(2)+" in hail":"Hail, size not stated")+"</b> — "+esc(r.location)+", "+esc(r.county)+" County, "+esc(r.state)+
+          "<br><span class='small'>"+r.distanceMi.toFixed(1)+" miles from your location • Reported "+esc(r.when.toLocaleString())+" (your local time; SPC file time is UTC)"+
+          (r.comments?"<br>Report note: "+esc(r.comments):"")+
+          "<br>Source: <a href='"+esc(r.sourceUrl)+"' target='_blank' rel='noopener'>"+esc(r.sourceLabel)+"</a></span></div>";
+        }).join("")+(near.length>50?"<p class='small'>Showing closest 50 of "+near.length+" reports.</p>":"");
+    }
+    html+="<p><b>What this means:</b> reported hail nearby can be a reason to look for bruised shingles and dented soft metal, but only an on-roof check proves damage at your house. Do not file a claim on a map or report list alone.</p>"+
+      "<a class='btn' href='/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist'>Get my free inspection &amp; checklist →</a>";
+    out.innerHTML=html;
+  }catch(e){
+    out.innerHTML="<p class='warn'><b>Live data check failed:</b> "+esc(e.message)+". No report was generated and nothing was substituted. Please try again in a few minutes.</p>";
+  }finally{btn.disabled=false}
+};
+document.getElementById("share").onclick=function(){var d={title:document.title,text:"Check real NOAA hail reports near your home:",url:location.href};
+  if(navigator.share)navigator.share(d);else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(function(){document.getElementById("sharemsg").textContent="Link copied ✓"})};
 </script></body></html>
