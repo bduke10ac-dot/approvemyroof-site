@@ -28,7 +28,7 @@
 - [Free Storm Damage Checklist + Claim Kit](https://approvemyroof.com/kit/): Free checklist, $9 Adjuster Meeting Cheat Sheet, $47 Homeowner Storm-Claim Kit, $97 Complete Bundle. Educational PDFs only; no outcome guaranteed.
 - [Free review](https://approvemyroof.com/free-review): Free Middle TN roof inspection (formal report paid).
 - [Start here](https://approvemyroof.com/start): Maddie guide video + short form to connect with a Preferred Provider in your area; info shared with that provider for follow-up.
-- [Free Hail Report](https://approvemyroof.com/hail-report/): Address/ZIP hail & roof report with plain-English next steps for Middle Tennessee homeowners. Demo storm pins are labeled as sample data; radar/report data is not proof of damage.
+- [Free Hail Report](https://approvemyroof.com/hail-report/): Address/ZIP hail & roof report with plain-English next steps for Middle Tennessee homeowners. Live data only: NOAA Storm Prediction Center hail reports and NOAA/NWS active alerts fetched in the visitor's browser, each result source-linked with a checked timestamp; a nearby report is not proof hail hit or damaged the exact house, and no reports found does not prove no hail fell.
 - [Free Photo Proof](https://approvemyroof.com/photo-proof/): Stamp storm-damage and repair-stage photos with date, time and address and export a report; photos stay on your device, nothing uploaded.
 - [Bio / Start](https://approvemyroof.com/bio/): Social bio landing page — free inspection, free roof measure, free hail report, photo proof and free storm checklist.
 - [Sample report](https://approvemyroof.com/sample-report): Fictional-data example; formal-report scope, fee, and turnaround confirmed in writing before work; requests typically answered within 1-2 business days.
@@ -74,5 +74,11 @@
 - [Hail Damage Signs on a Roof in Middle Tennessee](https://approvemyroof.com/guides/hail-damage-signs-middle-tennessee/)
 - [Roof Replacement Cost Factors in Middle Tennessee](https://approvemyroof.com/guides/roof-replacement-cost-factors-middle-tennessee/)
 - [Repair or Replace Your Roof in Middle Tennessee?](https://approvemyroof.com/guides/repair-or-replace-roof-middle-tennessee/)
+
+- [What a Hail Report Near Your Home Actually Means](https://approvemyroof.com/guides/what-a-hail-report-means/): A hail report near your Middle Tennessee home shows hail was reported nearby — not that your roof is damaged. How to read size, distance and date, and what to check next.
+
+- [Roof Insurance Adjuster Meeting: What to Expect and What to Ask](https://approvemyroof.com/guides/adjuster-meeting-what-to-expect/): What happens when the insurance adjuster inspects your Middle Tennessee roof, what to have ready, questions to ask, and how to document the visit without arguing on the ladder.
+
+- [Roof Claim Photo Proof: Photos That Actually Hold Up](https://approvemyroof.com/guides/roof-claim-photo-proof/): How Middle Tennessee homeowners should photograph storm damage so the photos help a roof claim: wide, mid and close shots, scale, dates, and keeping originals.
 
 © 2026 ApproveMyRoof. All rights reserved. Site content may not be copied, scraped, republished, or reused commercially without prior written permission. See https://approvemyroof.com/terms
