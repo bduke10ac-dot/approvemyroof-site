@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mad Dog Blox — modular sensor/time dashboard (own BlackBlox-style, $0)</title>
+<style>body{font-family:system-ui;margin:16px;background:#0f1115;color:#eee}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:#1a1e27;border-radius:16px;padding:16px}.v{font-size:32px}.nodata{opacity:.65;font-size:15px}
+button,input{padding:10px;border-radius:10px;border:0;margin:4px}</style></head><body>
+<h1>🧱 Mad Dog Blox</h1>
+<p>Modular tiles like BlackBlox — but software-first on phone/browser. <b>No sensor = “No data yet”, never a fake number.</b></p>
+<div class="grid" id="grid"></div>
+<h3>Add a real reading (manual entry, timestamped)</h3>
+<input id="name" placeholder="Tile e.g. Attic temp °F"><input id="val" placeholder="Value">
+<button onclick="add()">Add tile</button>
+<h3>⏱️ Time metric</h3><div class="v" id="timer">00:00</div>
+<button onclick="startT()">Start</button><button onclick="stopT()">Stop</button>
+<p id="stamp"></p>
+<script>
+const defaults=['Attic temp °F','Humidity %','Leak sensor','Motion','Roof surface °F','Battery %'];
+let tiles=JSON.parse(localStorage.getItem('blox')||'null')||defaults.map(n=>({n,v:null,t:null}));
+function render(){document.getElementById('grid').innerHTML=tiles.map(x=>
+ `<div class="tile"><div>${x.n}</div><div class="v">${x.v??'<span class=nodata>No data yet — connect or enter a real reading</span>'}</div>
+  <small>${x.t?'Source: manual entry · '+x.t:'No source connected'}</small></div>`).join('');
+ localStorage.setItem('blox',JSON.stringify(tiles));}
+function add(){const n=nameEl.value.trim(),v=valEl.value.trim();if(!n||!v)return alert('Enter both — no fake tiles.');
+ tiles.push({n,v,t:new Date().toISOString()});render();}
+const nameEl=document.getElementById('name'),valEl=document.getElementById('val');
+let t0=null,iv=null;
+function startT(){t0=Date.now();iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);
+ timer.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500)}
+function stopT(){clearInterval(iv);stamp.textContent='Stopped '+new Date().toISOString()+' · elapsed '+timer.textContent}
+render();
+</script></body></html>

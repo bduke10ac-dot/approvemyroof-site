@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contractor Subscription Audit Calculator</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f6f7f9;color:#16202a}main{max-width:980px;margin:auto;padding:20px}
+.card{background:#fff;border:1px solid #dde3e8;border-radius:14px;padding:18px;margin:14px 0}h1{font-size:28px;margin:0 0 8px}
+.warn{background:#fff7e0;border-color:#e8c766}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.big{font-size:26px;font-weight:800}.muted{color:#5b6b78}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e6ebef;text-align:left}
+input,select{width:100%;padding:9px;border:1px solid #cbd5dd;border-radius:8px;box-sizing:border-box}button{padding:10px 14px;border:0;border-radius:9px;background:#14532d;color:#fff;font-weight:700;cursor:pointer;margin:4px}
+button.secondary{background:#334155}@media(max-width:700px){table{font-size:13px}th:nth-child(3),td:nth-child(3){display:none}}
+</style></head><body><main>
+<h1>Contractor Subscription Audit</h1>
+<p>Find the software, ads, phone, hosting and insurance bills quietly eating the month. Runs only in your browser — nothing is sent anywhere.</p>
+<div class="card warn"><strong>Example only:</strong> the preloaded rows are the screenshot example supplied Dec 17, 2026. They are <strong>not your bills</strong> and not a savings promise. Replace them with your real invoices.</div>
+
+<div class="card grid">
+ <div>Current / month<div class="big" id="curM">$0</div></div>
+ <div>Current / year<div class="big" id="curY">$0</div></div>
+ <div>Marked cut / renegotiate<div class="big" id="saveM">$0/mo</div><span class="muted" id="saveY"></span></div>
+ <div>New total<div class="big" id="newM">$0/mo</div><span class="muted" id="newY"></span></div>
+</div>
+
+<div class="card">
+<button id="add">+ Add bill</button>
+<button class="secondary" id="example">Reload screenshot example</button>
+<button class="secondary" id="clear">Clear all</button>
+<button class="secondary" id="csv">Download CSV</button>
+<button class="secondary" id="copy">Copy summary</button>
+<p class="muted">Action: Keep = no change. Cut = remove 100%. Renegotiate = enter the % you actually get quoted — do not guess a discount into existence.</p>
+<table><thead><tr><th>Bill</th><th>$/month</th><th>Category</th><th>Action</th><th>Renegotiate % off</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<div class="card"><h2>30-minute audit checklist</h2><ol>
+<li>Pull last 60 days of card/bank statements; list every recurring charge.</li>
+<li>Flag duplicates (two CRMs, two photo tools, two phone systems) and unused seats.</li>
+<li>For each “cut”: export your data first, check contract/renewal date, then cancel.</li>
+<li>For each “renegotiate”: get the new price in writing before counting it.</li>
+<li>Re-run this sheet after the next statement — counted savings = bills that actually stopped.</li></ol></div>
+</main>
+<script>
+// AUDIT-MATH-START
+function computeAudit(rows){
+  const clean = rows.map(r=>({
+    name:String(r.name||'').trim(),
+    monthly: Math.max(0, Number(r.monthly)||0),
+    action: ['keep','cut','renegotiate'].includes(r.action)?r.action:'keep',
+    pct: Math.min(100, Math.max(0, Number(r.pct)||0))
+  }));
+  const round2 = n => Math.round((n+Number.EPSILON)*100)/100;
+  const currentMonthly = round2(clean.reduce((s,r)=>s+r.monthly,0));
+  const savingsMonthly = round2(clean.reduce((s,r)=>{
+    if(r.action==='cut') return s+r.monthly;
+    if(r.action==='renegotiate') return s+r.monthly*r.pct/100;
+    return s;
+  },0));
+  const newMonthly = round2(currentMonthly - savingsMonthly);
+  return {currentMonthly, currentYearly:round2(currentMonthly*12),
+          savingsMonthly, savingsYearly:round2(savingsMonthly*12),
+          newMonthly, newYearly:round2(newMonthly*12), rows:clean};
+}
+const EXAMPLE_ROWS=[
+ {name:'CompanyCam (example)',monthly:298.52,category:'Photos',action:'keep',pct:0},
+ {name:'Canvass (example)',monthly:200.00,category:'Canvassing',action:'keep',pct:0},
+ {name:'Quo (example)',monthly:150.69,category:'Phone',action:'keep',pct:0},
+ {name:'Grok (example)',monthly:30.00,category:'AI',action:'keep',pct:0},
+ {name:'IONOS (example)',monthly:210.08,category:'Hosting',action:'keep',pct:0},
+ {name:'Roofr (example)',monthly:169.00,category:'Estimating',action:'keep',pct:0},
+ {name:'Insurance (example)',monthly:398.45,category:'Insurance',action:'keep',pct:0}
+];
+// AUDIT-MATH-END
+let rows = JSON.parse(JSON.stringify(EXAMPLE_ROWS));
+const $=id=>document.getElementById(id), money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function render(){
+  $('rows').innerHTML = rows.map((r,i)=>`<tr>
+   <td><input value="${r.name.replace(/"/g,'&quot;')}" data-i="${i}" data-k="name"></td>
+   <td><input type="number" min="0" step="0.01" value="${r.monthly}" data-i="${i}" data-k="monthly"></td>
+   <td><input value="${(r.category||'').replace(/"/g,'&quot;')}" data-i="${i}" data-k="category"></td>
+   <td><select data-i="${i}" data-k="action">${['keep','cut','renegotiate'].map(a=>`<option ${a===r.action?'selected':''}>${a}</option>`).join('')}</select></td>
+   <td><input type="number" min="0" max="100" step="1" value="${r.pct}" data-i="${i}" data-k="pct"></td>
+   <td><button class="secondary" data-del="${i}" aria-label="Delete row">×</button></td></tr>`).join('');
+  document.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{rows[el.dataset.i][el.dataset.k]=el.value;totals();});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{rows.splice(b.dataset.del,1);render();});
+  totals();
+}
+function totals(){const t=computeAudit(rows);
+  $('curM').textContent=money(t.currentMonthly); $('curY').textContent=money(t.currentYearly);
+  $('saveM').textContent=money(t.savingsMonthly)+'/mo'; $('saveY').textContent=money(t.savingsYearly)+'/yr if actually cut';
+  $('newM').textContent=money(t.newMonthly)+'/mo'; $('newY').textContent=money(t.newYearly)+'/yr';}
+$('add').onclick=()=>{rows.push({name:'',monthly:0,category:'',action:'keep',pct:0});render();};
+$('example').onclick=()=>{rows=JSON.parse(JSON.stringify(EXAMPLE_ROWS));render();};
+$('clear').onclick=()=>{rows=[{name:'',monthly:0,category:'',action:'keep',pct:0}];render();};
+$('csv').onclick=()=>{const csv='bill,monthly,category,action,renegotiate_pct\n'+rows.map(r=>[r.name,r.monthly,r.category||'',r.action,r.pct].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='subscription-audit.csv';a.click();};
+$('copy').onclick=async()=>{const t=computeAudit(rows);await navigator.clipboard.writeText(`Subscription audit: ${money(t.currentMonthly)}/mo (${money(t.currentYearly)}/yr). Marked savings ${money(t.savingsMonthly)}/mo. New total ${money(t.newMonthly)}/mo.`);$('copy').textContent='Copied ✓';};
+render();
+</script></body></html>

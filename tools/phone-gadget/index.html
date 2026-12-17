@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mad Dog Pocket — phone-as-gadget (own AIPI-style, $0)</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<style>body{font-family:system-ui;margin:0;background:#111;color:#fff;text-align:center;padding:24px}
+.face{font-size:96px;line-height:1.2}button{font-size:20px;padding:16px 28px;border-radius:999px;border:0}
+#out{min-height:80px;font-size:18px;margin:20px}.small{opacity:.7;font-size:13px}</style></head>
+<body><div class="face" aria-label="Maddie placeholder — swap in approved cartoon, never redraw">🐾</div>
+<h1>Mad Dog Pocket</h1><p>Your phone IS the gadget. No $35.99 hardware, no new account.</p>
+<button id="talk">🎙️ Push to talk</button><div id="out">Tap, speak, transcript appears here. Nothing leaves this device in this stub.</div>
+<p class="small">Uses browser speech recognition if available; honest fallback if not. Wire to Mad Dog Bot backend later — do not fake replies.</p>
+<script>
+const out=document.getElementById('out');
+document.getElementById('talk').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){out.textContent='Speech recognition not available in this browser — type instead (no fake listening).';return;}
+ const r=new SR();r.lang='en-US';out.textContent='Listening…';
+ r.onresult=e=>{out.textContent='You said: '+e.results[0][0].transcript;};
+ r.onerror=e=>{out.textContent='Mic error: '+e.error+' — check permission.';};
+ r.start();};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
