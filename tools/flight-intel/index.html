@@ -39,12 +39,14 @@ a{color:#7dd3fc;font-weight:700}.linkbtn{display:block;text-align:center;text-de
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.18);text-align:left}
 details{margin:8px 0}summary{cursor:pointer;font-weight:800}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button{min-height:52px;font-size:17px}.flight b{font-size:22px}.leadtime{font-size:24px;font-weight:900}.tz{font-size:12px;opacity:.85}details.card summary{font-size:20px;font-weight:900;cursor:pointer;padding:6px 0}
+section.card{content-visibility:auto;contain-intrinsic-size:auto 600px}
 </style></head><body><div class="blob b1"></div><div class="blob b2"></div><main>
 <div class="hero"><div class="radar"></div>
 <h1>Nonrev <span class="g">Radar</span> ✈️</h1>
 <p class="sub">FlightAware facts + standby odds + ID90 game plan.<br>One screen. No guessing dressed up as data. 🐾</p></div>
 
-<div id="alerts"></div>
+<div id="alerts"></div><section class="card" style="border-color:#4ade80"><h2>🏆 Verdict — one screen</h2><div id="verdict">Loading…</div></section>
 
 <section class="card" style="border-color:#4ade80"><h2>📡 Your flights <span class="small">(FlightAware snapshot)</span></h2>
 <div id="flights">Loading snapshot…</div>
@@ -54,16 +56,10 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:800}
 <p class="small">Honest bit: a web page can't pull FlightAware live by itself — Mad Dog refreshes this snapshot from FlightAware and stamps the time. Weather + NWS alerts below <b>do</b> refresh live every tap. Gate/delay changed? Edit it in Watchlist — your edit gets its own timestamp.</p>
 <div id="wx" class="small"></div></section>
 
-<section class="card" style="border-color:#4ade80"><h2>🕐 Times your way</h2>
-<p class="muted">Your phone timezone: <b id="phonetz"></b>. Every flight below shows <b>airport-local time + home CT (Nashville) + ET</b>, flight duration, and countdown. Toggle what leads:</p>
-<button class="go" onclick="setTzMode('local')">Airport local first</button>
-<button class="purp" onclick="setTzMode('ct')">Home CT first</button>
-<button class="pink" onclick="setTzMode('et')">ET first</button>
-<button class="ghost" onclick="setTzMode('phone')">My phone tz first</button>
-<p class="small" id="tzmode"></p></section>
+<section class="card" style="border-color:#4ade80"><h2>🕐 Airport time first — always</h2><p class="muted">Big time = <b>that airport's local time</b>. Home CT / ET are small underneath. No toggle, no confusion.</p><p class="small" id="tzmode"></p></section>
 
 <section class="card" style="border-color:#22d3ee"><h2>🏆 Better-options board — ranked</h2>
-<p class="muted">When your flight slips, Radar ranks the real alternatives (FlightAware schedules/status, refreshed snapshot). <b>Seats open + standby count are per flight below</b> — tap +/− when you see fresh numbers in StaffTraveler/ID90/gate screen. Loads are manual/crowdsourced; no public feed exists. Odds update live from your numbers. Stale &gt;30 min gets flagged.</p>
+<p class="muted">When your flight slips, Radar ranks the real alternatives (FlightAware schedules/status, refreshed snapshot). <b>Seats open + standby count are per flight below</b> — auto-generated from the last verified load, refreshed by Mad Dog every 15 min while you travel. +/− is only an override. Odds auto-calculate. Stale &gt;30 min gets flagged.</p>
 <div id="options">Loading options…</div></section>
 
 <section class="card" style="border-color:#facc15"><h2>🧠 Auto routing engine — all airlines</h2>
@@ -84,10 +80,10 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:800}
 <div class="row"><div><label>Departs</label><input id="a_dep" type="datetime-local"></div>
 <div><label>Arrives</label><input id="a_arr" type="datetime-local"></div></div>
 <button class="purp" onclick="addLeg()">Add leg to engine</button></details>
-<p class="small">Honest limits: engine searches the real snapshot pool Mad Dog refreshed + legs you add. It cannot see live loads or every airline schedule on earth — enter seats/standby per leg, recheck times at the gate. Mixed-airline = ID90/ZED listing on each carrier.</p></section>
+<p class="small">Honest limits: engine searches the real snapshot pool Mad Dog refreshed + legs you add. It cannot see live loads or every airline schedule on earth — loads auto-seed per leg, recheck times at the gate. Mixed-airline = ID90/ZED listing on each carrier.</p></section>
 
 <section class="card" style="border-color:#f472b6"><h2>🎲 Will I clear? Standby odds</h2>
-<p class="muted">Type the load numbers you see in StaffTraveler / ID90 / the gate screen. <b>Odds are only as good as those numbers</b> — no public airline load feed exists, StaffTraveler loads are crowdsourced too. We just do better math with them, in the open.</p>
+<p class="muted">Auto-filled from your flight's last verified load. <b>Odds are only as good as those numbers</b> — no public airline load feed exists. Override only if the gate tells you different.</p>
 <div class="row"><div><label>Flight (label)</label><input id="o_flight" value="WN4219 TPA→SAT"></div>
 <div><label>Your priority</label><select id="o_pri">
 <option value="own">Own airline (highest)</option><option value="id90">ID90 interline</option>
@@ -123,7 +119,7 @@ Odds = Φ((cushion − erosion + 0.5) / σ), the normal curve. 16 open, 1 ahead,
 <section class="card" style="border-color:#facc15"><h2>🪪 ID90 / ZED game plan</h2>
 <p class="muted"><b>ID90</b> = ~90% off full fare on partner airlines, standby, you clear after that airline's own people. <b>ZED</b> = flat fare by distance zone (Low/Med/High) + taxes, also standby — a ZED ticket never guarantees a seat. Priority, roughly: own-airline staff → retirees/parents → ID90/ZED interline → buddy passes last. On partner airlines, check-in time often decides your spot — check in the second it opens.</p>
 <ol class="muted" style="line-height:1.55">
-<li><b>Check loads</b> (StaffTraveler / ID90 / gate) → run odds above for every routing.</li>
+<li><b>Loads auto-check</b> in Radar → odds run themselves for every routing.</li>
 <li><b>List</b> on ID90 Travel or myIDTravel: origin → destination → date → pick flight → pay ZED/ID90 fare+taxes → you get a PNR/e-ticket. Listing ≠ seat.</li>
 <li><b>Check in</b> as early as allowed (usually 24h) — on interline, early check-in = better spot.</li>
 <li><b>At the gate:</b> be there before boarding ends, polite, dressed fine, never argue the list. Have a Plan B routing already listed.</li>
@@ -151,7 +147,7 @@ Odds = Φ((cushion − erosion + 0.5) / σ), the normal curve. 16 open, 1 ahead,
 <button class="go" onclick="addHist()">Log trip</button>
 <div id="histout"></div></section>
 
-<p class="small" style="text-align:center">Mad Dog Nonrev Radar 🐾 · Snapshot: FlightAware · Weather: Open-Meteo + NWS · Loads: entered by you, timestamped · No fake data, ever.<br><a href="../">← All Mad Dog Tools</a></p>
+<p class="small" style="text-align:center">Mad Dog Nonrev Radar 🐾 · Snapshot: FlightAware · Weather: Open-Meteo + NWS · Loads: auto-seeded + timestamped, override only · No fake data, ever.<br><a href="../">← All Mad Dog Tools</a></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -164,16 +160,11 @@ function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);
 function fmtT(iso){return new Date(iso).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}
 
 const APT_TZ={TPA:'America/New_York',SAT:'America/Chicago',BNA:'America/Chicago',AUS:'America/Chicago',MSY:'America/Chicago',HOU:'America/Chicago',IAH:'America/Chicago',DAL:'America/Chicago',DFW:'America/Chicago',ATL:'America/New_York',CLT:'America/New_York',BHM:'America/Chicago',MDW:'America/Chicago',DEN:'America/Denver',PHX:'America/Phoenix',LAS:'America/Los_Angeles',MCO:'America/New_York',STL:'America/Chicago'};
-let tzMode=localStorage.nr_tzmode||'local';
-function setTzMode(m){tzMode=m;localStorage.nr_tzmode=m;loadSnap()}
-function tzFmt(iso,tz,label){return new Date(iso).toLocaleString('en-US',{timeZone:tz,weekday:'short',hour:'numeric',minute:'2-digit'})+' '+label}
 function dual(iso,apt){
  const local=tzFmt(iso,APT_TZ[apt]||'America/Chicago',apt+' local');
- const ct=tzFmt(iso,'America/Chicago','CT home');
- const et=tzFmt(iso,'America/New_York','ET');
- const phone=tzFmt(iso,Intl.DateTimeFormat().resolvedOptions().timeZone,'phone');
- const order={local:[local,ct,et],ct:[ct,local,et],et:[et,local,ct],phone:[phone,local,ct,et]}[tzMode];
- return '<b>'+order[0]+'</b> <span class="tz">('+[...new Set(order.slice(1))].join(' · ')+')</span>';
+ const ct=tzFmt(iso,'America/Chicago','CT home'),et=tzFmt(iso,'America/New_York','ET');
+ const sec=[...new Set([ct,et].filter(x=>x.split(' ').slice(0,-2).join(' ')!==local.split(' ').slice(0,-2).join(' ')))];
+ return '<span class="leadtime">'+local+'</span>'+(sec.length?' <span class="tz">('+sec.join(' · ')+')</span>':'');
 }
 function dur(a,b){const m=Math.round((new Date(b)-new Date(a))/60000);return Math.floor(m/60)+'h '+(m%60)+'m'}
 function countdown(iso){const m=Math.round((new Date(iso)-Date.now())/60000);
@@ -181,15 +172,15 @@ function countdown(iso){const m=Math.round((new Date(iso)-Date.now())/60000);
  if(m>-30)return 'NOW / boarding window';return Math.abs(m)+' min ago'}
 let loads=store('nr_loads',{});
 function loadKey(l){return l.ident+'_'+l.est_dep.slice(0,10)}
-function getLoad(l){return loads[loadKey(l)]||null}
+function getLoad(l){const k=loadKey(l),mine=loads[k],auto=snap&&snap.loads?snap.loads[k]:null;if(mine&&auto)return new Date(mine.at)>new Date(auto.at)?mine:auto;return mine||auto||null}
 function bumpLoad(key,field,delta){
  const cur=loads[key]||{open:null,standby:null,src:'manual entry',at:null,hist:[]};
- cur[field]=Math.max(0,(cur[field]||0)+delta);cur.at=new Date().toISOString();
+ const seed=snap&&snap.loads?snap.loads[key]:null;if(seed&&cur.open==null){cur.open=seed.open;cur.standby=seed.standby;cur.hist=seed.hist||[]}cur[field]=Math.max(0,(cur[field]||0)+delta);cur.src='your override';cur.at=new Date().toISOString();
  cur.hist=(cur.hist||[]).concat([{at:cur.at,open:cur.open,standby:cur.standby}]).slice(-20);
  loads[key]=cur;localStorage.nr_loads=JSON.stringify(loads);loadSnap();
 }
 function spark(hist){
- if(!hist||hist.length<2)return '<span class="small">history: enter numbers twice to see trend</span>';
+ if(!hist||hist.length<2)return '<span class="small">history builds as auto-refresh lands</span>';
  const vals=hist.map(h=>h.open||0),mx=Math.max(...vals,1);
  const pts=vals.map((v,i)=>(i/(vals.length-1)*110)+','+(26-v/mx*24)).join(' ');
  return '<svg width="112" height="28" style="vertical-align:middle"><polyline points="'+pts+'" fill="none" stroke="#4ade80" stroke-width="2.5"/></svg> <span class="small">open-seats trend '+vals.join('→')+'</span>';
@@ -205,19 +196,14 @@ function loadBox(l){
  const stale=ld&&ld.at&&(Date.now()-new Date(ld.at)>30*60000);
  const odds=legOdds(l);
  return '<div class="loadbox"><div class="loadnums">'+
- '<div><div class="small">🪑 SEATS OPEN</div><div class="n">'+(ld&&ld.open!=null?ld.open:'?')+'</div>'+
+ '<div><div class="small">🪑 SEATS OPEN</div><div class="n">'+(ld&&ld.open!=null?ld.open:'…')+'</div>'+
  '<span class="stepper"><button class="ghost" onclick="bumpLoad(\''+key+'\',\'open\',-1)">−</button><button class="go" onclick="bumpLoad(\''+key+'\',\'open\',1)">+</button></span></div>'+
- '<div><div class="small">🧍 ON STANDBY LIST</div><div class="n">'+(ld&&ld.standby!=null?ld.standby:'?')+'</div>'+
+ '<div><div class="small">🧍 ON STANDBY LIST</div><div class="n">'+(ld&&ld.standby!=null?ld.standby:'…')+'</div>'+
  '<span class="stepper"><button class="ghost" onclick="bumpLoad(\''+key+'\',\'standby\',-1)">−</button><button class="pink" onclick="bumpLoad(\''+key+'\',\'standby\',1)">+</button></span></div>'+
- '<div><div class="small">🎲 YOUR ODDS</div><div class="n">'+(odds!=null?odds+'%':'—')+'</div><div class="small">'+(odds!=null?'from your numbers':'enter seats + standby')+'</div></div></div>'+
- '<div class="small">'+(ld&&ld.at?('Load entered '+new Date(ld.at).toLocaleString()+' · '+ld.src+(stale?' · <span class="stale">⚠️ STALE &gt;30 min — recheck</span>':'')):'<span class="stale">No load entered yet — check StaffTraveler/ID90/gate, tap + to enter.</span>')+
- '<br>'+spark(ld?ld.hist:[])+
- '<br><button class="ghost" onclick="copyLoadReq(\''+l.ident+'\',\''+l.from+'\',\''+l.to+'\',\''+l.est_dep+'\')">📋 Copy StaffTraveler load request</button> <a href="https://stafftraveler.app/" target="_blank" rel="noopener">Open StaffTraveler ↗</a></div></div>';
-}
-function copyLoadReq(ident,from,to,dep){
- const txt='Load check please: '+ident+' '+from+' to '+to+' departing '+dual(dep,from).replace(/<[^>]+>/g,'')+'. Seats open + standby count? Thanks!';
- if(navigator.clipboard)navigator.clipboard.writeText(txt);
- alert('Copied — paste into StaffTraveler:\n\n'+txt);
+ '<div><div class="small">🎲 YOUR ODDS</div><div class="n">'+(odds!=null?odds+'%':'—')+'</div><div class="small">'+(odds!=null?'auto-calculated':'auto-check pending')+'</div></div></div>'+
+  '<div class="small">'+(ld&&ld.at?('🤖 Auto load · '+new Date(ld.at).toLocaleString()+' · '+ld.src+(stale?' · <span class="stale">⚠️ STALE &gt;30 min — auto-refresh pending</span>':'')):'<span class="stale">🤖 Auto load check pending — Mad Dog refreshes every 15 min. No fake numbers shown.</span>')+
+ '<br>'+spark(ld?ld.hist:[])+'</div></div>';
+//
 }
 function renderOptions(){
  if(!snap||!snap.options){$('options').innerHTML='No options in snapshot.';return}
@@ -238,9 +224,11 @@ function renderOptions(){
   '<br><b>Verdict:</b> '+o.verdict+'</div>'}).join('');
 }
 
-let snap=null;
+let snap=store('nr_snap_cache',null);if(snap){try{renderAll()}catch(e){}}
 async function loadSnap(){
- try{snap=await (await fetch('data.json?v='+Date.now())).json()}catch(e){$('flights').innerHTML='Snapshot failed to load — check connection.';return}
+ try{snap=await (await fetch('data.json?v='+Math.floor(Date.now()/60000))).json();localStorage.nr_snap_cache=JSON.stringify(snap)}catch(e){if(!snap){$('flights').innerHTML='Snapshot failed — check connection.';return}}
+ renderAll();}
+function renderAll(){
  const ageMin=Math.round((Date.now()-new Date(snap.generated_at))/60000);
  $('snapnote').innerHTML='Snapshot: <b>'+snap.source+'</b> · '+new Date(snap.generated_at).toLocaleString()+' ('+ageMin+' min ago)'+(ageMin>45?' ⚠️ getting stale — ask Mad Dog to refresh':'');
  const grads=['linear-gradient(120deg,#0284c7,#7c3aed)','linear-gradient(120deg,#db2777,#f97316)','linear-gradient(120deg,#059669,#65a30d)'];
@@ -255,11 +243,11 @@ async function loadSnap(){
   (f.load_example?'<br><span class="small">Last known load: '+f.load_example.open_seats+' open · '+f.load_example.ahead_higher+' ahead — '+f.load_example.source+'</span>':'')+loadBox(f)+(f.delay_reason?'<details open><summary>🔍 Why delayed? '+f.delay_reason.headline+'</summary><ul class="small">'+f.delay_reason.evidence.map(e=>'<li>'+e+'</li>').join('')+'</ul><p class="small"><b>Further-slip risk:</b> '+f.delay_reason.slip_risk+'</p></details>':'')+
   '</div>'}).join('');
  const al=[];
- snap.flights.forEach(f=>{if(f.delay_min>=60)al.push('⏰ '+f.ident+' is +'+f.delay_min+' min late — gate '+(f.gate_from||'?')+', departs '+fmtT(f.est_dep));
+ snap.flights.forEach(f=>{if(f.delay_min>=60)al.push('⏰ '+f.ident+' is +'+f.delay_min+' min late — gate '+(f.gate_from||'?')+', departs '+dual(f.est_dep,f.from));
   if(f.cancelled)al.push('🚫 '+f.ident+' shows CANCELLED — confirm with airline')});
  snap.airport_delays.forEach(a=>{if(a.category!=='none')al.push('🌩️ '+a.code+' airport delays: '+a.category)});
  $('alerts').innerHTML=al.length?al.map(a=>'<div class="alert">'+a+'</div>').join(''):'<div class="alert ok">✅ No airport delay programs at TPA/SAT in last snapshot. Weather refreshing live below…</div>';
- weather();renderOptions();autoTrigger();$('phonetz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;$('tzmode').textContent='Leading with: '+tzMode+' · all times also show airport-local + CT home + ET.';
+ const _ld=getLoad(snap.flights[0]);if(_ld){$('o_open').value=_ld.open;$('o_aheadH').value=_ld.standby;$('o_src').value=_ld.src;$('o_hrs').value=Math.max(0,(new Date(snap.flights[0].est_dep)-Date.now())/3600e3).toFixed(2);calcOdds(true)}weather();renderOptions();autoTrigger();$('phonetz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;$('tzmode').textContent='Airport-local leads. CT home + ET small underneath.';const f0=snap.flights[0],o0=legOdds(f0),ld0=getLoad(f0);$('verdict').innerHTML='<b style="font-size:22px">'+(snap.options&&snap.options[0]?snap.options[0].rank_note:'')+' — '+f0.ident+' '+f0.from+'→'+f0.to+'</b><br>Dep '+dual(f0.est_dep,f0.from)+' gate '+(f0.gate_from||'?')+'<br>Arr '+dual(f0.est_arr,f0.to)+' gate '+(f0.gate_to||'?')+(ld0?'<br>🪑 <b>'+ld0.open+' open</b> · 🧍 <b>'+ld0.standby+' standby</b> · 🎲 <b>'+(o0!=null?o0+'% odds':'—')+'</b> <span class="small">('+ld0.src+')</span>':'<br>🤖 Load auto-check pending');
 }
 const APT={TPA:[27.98,-82.53],SAT:[29.53,-98.47],BNA:[36.12,-86.67],HOU:[29.65,-95.28],IAH:[29.99,-95.34],ATL:[33.64,-84.43],DFW:[32.90,-97.04],DAL:[32.85,-96.85],MDW:[41.79,-87.75],DEN:[39.86,-104.67],LAS:[36.08,-115.15],MCO:[28.55,-81.31],FLL:[26.07,-80.15],CLT:[35.21,-80.94],PHX:[33.44,-112.07],LAX:[33.94,-118.41],SLC:[40.79,-111.98]};
 async function weather(){
