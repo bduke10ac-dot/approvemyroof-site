@@ -215,7 +215,7 @@
     var bi=raw&&raw.buildingInsights?raw.buildingInsights:raw;
     var whole=bi&&bi.solarPotential&&bi.solarPotential.wholeRoofStats;
     if(!whole||!(whole.areaMeters2>0))return null;
-    var segs=((bi.solarPotential.roofSegmentStats)||[]).filter(function(s){return s.stats&&s.stats.areaMeters2>0;});
+    var segs=((bi.solarPotential.roofSegmentStats)||[]).filter(function(s){return s.stats&&s.stats.areaMeters2>0&&typeof s.pitchDegrees==="number"&&isFinite(s.pitchDegrees);});
     var facets=segs.map(function(s){
       var a=s.stats.areaMeters2*M2,deg=s.pitchDegrees||0;
       return {pitchPer12:12*Math.tan(deg*Math.PI/180),azimuth:s.azimuthDegrees||0,area:a,squares:a/100};
@@ -227,7 +227,7 @@
     return finish({source:"solar",sourceLabel:"Aerial roof data (Google Solar)",address:addr,
       area:{low:area,mid:area,high:area},
       wastePct:facets.length===0?12:facets.length<=4?10:facets.length<=8?12:15,
-      pitchLabel:wp?"about "+Math.round(wp)+"/12 (area-weighted aerial estimate)":"estimated per facet below",
+      pitchLabel:wp?"Measured pitch: about "+Math.round(wp)+"/12 (area-weighted from Google Solar roof segments)":"Assumed pitch (not measured): 6/12\u20137/12",pitchSource:wp?"measured":"assumed",
       facets:facets,imageryDate:img,imageryQuality:bi.imageryQuality||null,
       note:"ESTIMATE from aerial imagery"+(img?" dated "+img:"")+". We have not validated a fixed accuracy percentage for this tool, and aerial estimates can be materially off. The closest matched building may also be a neighboring or wrong building — check the matched address above. Tree cover, additions, or a roof replaced since the imagery date can move it. Confirm on site before ordering or signing."});
   }
@@ -241,14 +241,14 @@
     var low=foot*1.02,high=foot*1.44;
     return finish({source:"footprint",sourceLabel:label||"Building footprint (OpenStreetMap)",address:addr,
       area:{low:low,mid:foot*1.23,high:high},wastePct:12,
-      pitchLabel:"not measured \u2014 range covers shallow to steep roofs",facets:[],
+      pitchLabel:"Assumed pitch (not measured): 6/12\u20137/12 \u2014 area range covers shallow to steep roofs",pitchSource:"assumed",facets:[],
       note:"ESTIMATE RANGE from a building footprint matched to your address. Pitch was not measured, so the range is wide on purpose \u2014 it covers shallow through steep roofs. The matched outline may be a neighboring building, a garage, or only part of your home, so treat this as a ballpark and check the matched address above. An in-person inspection can verify pitch and squares on site."});
   }
   function typical(addr){
     var low=1300*slope(6)*1.05,high=2000*slope(7)*1.05;
     return finish({source:"typical-range",sourceLabel:"Typical-home estimate \u2014 generic range, NOT your roof (no aerial or footprint data for this address yet)",address:addr,
       area:{low:low,mid:(low+high)/2,high:high},wastePct:12,
-      pitchLabel:"typical estimate 6/12\u20137/12 (not measured)",facets:[],
+      pitchLabel:"Assumed pitch (not measured): 6/12\u20137/12",pitchSource:"assumed",facets:[],
       note:"TYPICAL-HOME ESTIMATE: we couldn\u2019t pull aerial or footprint data for this address yet, so these numbers are a generic typical Middle Tennessee home range \u2014 NOT a measurement or estimate of your specific roof, and your home may fall outside this range. Book the free inspection and our Middle Tennessee partner can check the real roof on site, no charge and no obligation."});
   }
   function polyAreaSqFt(pts){
@@ -365,14 +365,14 @@
     document.getElementById("res-note").textContent=r.note;
     var fh="";
     if(r.facets.length){
-      fh='<table aria-label="Roof facets"><tr><th scope="col">Facet</th><th scope="col">Pitch</th><th scope="col">Faces</th><th scope="col">Area</th></tr>'+
+      fh='<table aria-label="Roof facets"><tr><th scope="col">Facet</th><th scope="col">Measured pitch</th><th scope="col">Faces</th><th scope="col">Area</th></tr>'+
         r.facets.map(function(f,i){return "<tr><th scope=\"row\">#"+(i+1)+"</th><td>"+"about "+Math.round(f.pitchPer12)+"/12</td><td>"+["N","NE","E","SE","S","SW","W","NW"][Math.round(((f.azimuth%360)+360)%360/45)%8]+" ("+Math.round(f.azimuth)+"\u00b0)</td><td>"+fmt(f.area)+" sq ft ("+f.squares.toFixed(1)+" sq)</td></tr>";}).join("")+"</table>";
     }
     document.getElementById("res-facets").innerHTML=fh;
     wirePropertyStep(r);
     document.getElementById("results").style.display="block";
     document.getElementById("results").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-    try{localStorage.setItem("amr-measure-last",JSON.stringify(r));}catch(_){}
+    try{r.savedAt=Date.now();localStorage.setItem("amr-measure-last",JSON.stringify(r));}catch(_){}
   }
   document.getElementById("measure-form").addEventListener("submit",function(e){
     e.preventDefault();
@@ -398,7 +398,7 @@
   });
   document.getElementById("btn-print").addEventListener("click",function(e){e.preventDefault();if(last)window.print();});
   document.getElementById("btn-clear").addEventListener("click",function(e){e.preventDefault();try{localStorage.removeItem("amr-measure-last");}catch(_){}last=null;document.getElementById("results").style.display="none";document.getElementById("address").value="";document.getElementById("address").focus();});
-  try{var saved=JSON.parse(localStorage.getItem("amr-measure-last")||"null");if(saved&&saved.address&&saved.area){document.getElementById("address").value=saved.address;render(saved);}}catch(_){}
+  try{var saved=JSON.parse(localStorage.getItem("amr-measure-last")||"null");if(saved&&saved.address&&saved.area&&saved.savedAt&&Date.now()-saved.savedAt<30*24*3600000){document.getElementById("address").value=saved.address;render(saved);}}catch(_){}
   window.AMRMeasure={parseSolar:parseSolar,fromFootprint:fromFootprint,typical:typical,polyAreaSqFt:polyAreaSqFt,countyFromText:countyFromText,countyLookup:countyLookup};
 })();
 </script>

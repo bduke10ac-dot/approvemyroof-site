@@ -31,8 +31,12 @@ ol{padding-left:22px;line-height:1.55;font-size:17px}li{margin:10px 0}
 <p class="sub">Same apps as Android, loaded the iPhone way — add to your home screen and open like a real app. Works offline.</p></div>
 <div class="wrap">
 <div class="card"><h2>🏠 ApproveMyRoof</h2>
-<p>Free roof measure, claim checklist, photos, Ask Maddie — now with Maddie\u2019s storm-damage video (v1.2).</p>
-<a class="btn" href="../../app-preview/">Open ApproveMyRoof app</a></div>
+<p>Free roof measure, claim checklist, photos, Ask Maddie — with Maddie's storm-damage video, free hail report, photo proof and storm checklist.</p>
+<a class="btn" href="../../app-preview/">Open ApproveMyRoof app</a>
+<p style="margin-top:14px"><b>Free tools (same as Android 1.3):</b></p>
+<a class="btn alt" href="https://approvemyroof.gumroad.com/l/wrkkyu?utm_source=iphone-pwa&utm_medium=download&utm_campaign=free-checklist" style="margin-bottom:10px">Free Storm Damage Checklist</a>
+<a class="btn alt" href="../../hail-report/?utm_source=iphone-pwa&utm_medium=download&utm_campaign=free-tools" style="margin-bottom:10px">Free hail report</a>
+<a class="btn alt" href="../../photo-proof/?utm_source=iphone-pwa&utm_medium=download&utm_campaign=free-tools">Free photo proof</a></div>
 
 <div class="card"><h2>🐾 Mad Dog Bot</h2>
 <p>Your team assistant — queue, decisions, follow-ups.</p>
@@ -57,4 +61,4 @@ document.getElementById('share').onclick=async()=>{
  if(navigator.share){try{await navigator.share(data)}catch(e){}}
  else{await navigator.clipboard.writeText(location.href);document.getElementById('msg').textContent='Link copied — paste it to a friend.'}
 };
-</script><script defer src="/approvemyroof-site/maddie-storm/storm-video.js"></script></body></html>
+</script><script defer src="/approvemyroof-site/maddie-storm/storm-video.js"></script><script src="../../analytics.js"></script></body></html>
