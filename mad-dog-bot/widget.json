@@ -1,7 +1,7 @@
 {
  "queue_count": 114,
- "needs_decision": 28,
- "escalated": 41,
+ "needs_decision": 29,
+ "escalated": 40,
  "next_decision": "615 Answer Engine marketing agency",
  "top_queue": [
   "Decision: 615 Answer Engine marketing agency",
@@ -12,6 +12,7 @@
   "Decision: Roof Lead Radar keyword alerts",
   "Decision: TN insurance-agent lead system",
   "Decision: Money maker business \u2014 Claim Kit + dropship store",
+  "Decision: One Stop Shop daily-life hub",
   "Decision: Wyze cameras in Muse \u2014 settings, monitoring, billing",
   "Decision: Personal finance overview",
   "Decision: Cozy Nook Google review",
@@ -27,8 +28,7 @@
   "Nudge: Mini-PC Black Friday price check",
   "Nudge: Home internet service deal \u2014 1 Gig or better",
   "Nudge: Private pilot license",
-  "Nudge: Return trip: St. Pete to Nashville (Wed Oct 14)",
-  "Nudge: Tennessee\u2013Vanderbilt game tickets"
+  "Nudge: Return trip: St. Pete to Nashville (Wed Oct 14)"
  ],
  "tokens_label": "Unlimited \u2014 owner workspace",
  "owner_unlimited": true,
@@ -64,11 +64,8 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-16T19:28:18.509793+00:00",
+ "updated_at": "2026-12-17T00:25:58.752744+00:00",
  "decision_status": {
-  "01b4d194-1624-4b22-bbab-4474b74bcd29": "approved \u2014 615 Answer Engine launch pack built Dec 15; next: Creekside GEO baseline + landing page; domain buy (~$11.81) needs Brian tap; no sends without exact approval",
-  "b5e53877-233a-4284-a874-53b4c3fdcef5": "approved \u2014 615 Answer Engine launch pack built Dec 15; domain buy (~$11.81) needs Brian tap; no sends without exact approval (duplicate tap, same decision)",
-  "4df4d5ef-796d-4f14-bdac-c0774b5b848c": "done as far as access goes \u2014 ChatGPT already in (1,180 files); Claude not in (old export links spent); Gemini/Grok/Perplexity/Meta AI no import yet. One tap from Brian: request a fresh Claude export and tap its download link himself",
   "96f205b2-4df2-45e1-95d1-426c5aca735f": "same bring-everything tap as 4df4d5ef, 25 seconds later \u2014 handled once",
   "fb849481-b3a8-4b7d-9943-f1ed68f82a21": "on hold \u2014 Mini-PC price check parked per Brian's Hold tap",
   "7ab423c0-1306-4546-b129-1e41203896a3": "done as far as access goes \u2014 email, calendars, chats and files already connected in one place; ChatGPT in; only Meta AI + Claude exports need one Brian tap each",
@@ -86,9 +83,10 @@
   "2e24f0df-6d71-4e3b-bce1-5f4f6f0c2ba9": "done \u2014 Xfinity checked, $0.00 due Dec 27, nothing to pay and no spend made (duplicate tap, handled once)",
   "7efcf0e1-7f9c-4c9f-9d8d-ee2cbd5d48bb": "on hold \u2014 Mini-PC price check parked per Brian's Hold tap",
   "17011b94-4ecf-442a-b3a8-5c31d2dccb24": "done Dec 16 - checked today's email: nothing urgent new this morning; only marketing in Gmail and 3 unread in work inbox (2 Instagram notices, 1 Dec 14 hello)",
-  "last_pickup_at": "2026-12-16T19:28:18.509793+00:00",
-  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m",
   "fb849481-e1e5-4e36-bb6b-ea60ee5b0d83": "on hold \u2014 Mini-PC purchase parked until review, per Brian's Hold tap",
-  "67f8abf3-c1d9-4a3f-b4e2-9f2c6d8a1b0e": "blocked \u2014 Xfinity plan change not made: account changes need Brian's exact approval in chat; Xfinity already renegotiated Dec 14"
+  "67f8abf3-c1d9-4a3f-b4e2-9f2c6d8a1b0e": "blocked \u2014 Xfinity plan change not made: account changes need Brian's exact approval in chat; Xfinity already renegotiated Dec 14",
+  "dcd45cf8-5d2e-476d-86a7-90cd1a56c4de": "done \u2014 smoke test approval reached Muse pickup Dec 16; confirmed, no other action needed",
+  "last_pickup_at": "2026-12-17T00:25:58.752744+00:00",
+  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
  }
 }
