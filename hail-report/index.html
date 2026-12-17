@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Hail & Roof Report for Middle Tennessee Homes | ApproveMyRoof</title>
+<meta name="description" content="Enter your address or ZIP. See a plain-English hail and roof report, what to check next, and get a free inspection checklist. Built for Middle Tennessee homeowners.">
+<link rel="canonical" href="https://approvemyroof.com/hail-report/">
+<meta property="og:title" content="Did hail hit your roof? Free hail & roof report">
+<meta property="og:description" content="Address in, plain-English answer out. Free checklist, no pressure.">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f2233;color:#10202e}
+.wrap{max-width:980px;margin:auto;padding:16px}
+.hero{background:linear-gradient(160deg,#123a56,#0f2233);color:#fff;border-radius:20px;padding:26px 20px}
+.hero h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0}
+.hero p{font-size:18px;line-height:1.45;color:#dbeaf5;max-width:640px}
+.badge{display:inline-block;background:#ffb703;color:#111;font-weight:800;padding:6px 10px;border-radius:999px;font-size:13px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+label{font-weight:700;display:block;margin:12px 0 6px}
+input,select{width:100%;padding:14px;border:2px solid #cbd6df;border-radius:12px;font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.btn{display:block;text-align:center;width:100%;padding:16px;border:0;border-radius:14px;background:#ffb703;color:#111;font-size:18px;font-weight:900;cursor:pointer;text-decoration:none;margin-top:14px}
+.btn2{background:#123a56;color:#fff}
+.small{font-size:13px;color:#5b6b78;line-height:1.45}
+.demo{background:#fff3cd;border:1px solid #e6c65c;padding:10px 12px;border-radius:12px;font-weight:700}
+canvas{width:100%;height:280px;background:#eaf3f9;border-radius:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:640px){.stats{grid-template-columns:1fr}}
+.stat{background:#eef6fb;border-radius:14px;padding:14px}.stat b{font-size:26px;display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:11px 16px;border-radius:999px;border:2px solid #123a56;background:#fff;font-weight:800;cursor:pointer}.tab.on{background:#123a56;color:#fff}
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.col{min-width:230px;flex:1;background:#eef3f7;border-radius:14px;padding:10px}
+.job{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.job button{padding:8px 10px;border-radius:9px;border:0;background:#ffb703;font-weight:800;cursor:pointer}
+ul{line-height:1.6} @media print{.no-print{display:none}body{background:#fff}}
+</style></head><body><main class="wrap">
+<section class="hero">
+<span class="badge">🐾 Maddie says: start here, stay calm</span>
+<h1>Did hail hit your roof?</h1>
+<p>Put in your address or ZIP. Get a plain-English hail &amp; roof report and a simple list of what to check next. Free. No pressure.</p>
+<p class="small" style="color:#bcd3e4">Middle Tennessee homeowners • Takes about 30 seconds</p>
+</section>
+
+<section class="card" id="report-tool">
+<h2>1. Your free hail &amp; roof report</h2>
+<p class="demo">DEMO DATA on this preview: storm pins below are sample data, clearly labeled. Live version plugs into free NOAA / National Weather Service hail reports — see README. We never claim a storm hit your exact house from demo data.</p>
+<label for="addr">Home address or ZIP code</label>
+<input id="addr" placeholder="Example: 37075 or 123 Main St, Hendersonville, TN" autocomplete="street-address">
+<div class="grid">
+<div><label for="sqft">Home size (sq ft, if you know it)</label><input id="sqft" type="number" inputmode="numeric" placeholder="1800"></div>
+<div><label for="pitch">Roof steepness</label><select id="pitch"><option value="">Not sure — show a range</option><option value="4">Low / gentle (4/12)</option><option value="6">Normal (6/12)</option><option value="8">Steep (8/12)</option><option value="10">Very steep (10/12)</option></select></div>
+</div>
+<button class="btn" id="go">Show my report →</button>
+<div id="out" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>2. Hail map (3D-style view)</h2>
+<p>Taller bars = bigger reported hail nearby. This is the idea homeowners understand in 3 seconds — and the clip that works on social.</p>
+<canvas id="map" width="900" height="420" aria-label="3D style hail map demo"></canvas>
+<p class="small">DEMO pins around Middle Tennessee. Live data plan: NOAA/NWS Local Storm Reports (free, public) + NOAA MRMS radar hail swaths already used in our Tennessee Storm Map. Radar estimates are not proof of damage — a roof check is.</p>
+</section>
+
+<section class="card">
+<h2>3. What to do next (plain English)</h2>
+<ul>
+<li><b>Look, don't climb.</b> From the ground: dented gutters, bruised shingles you can see, granules in downspouts.</li>
+<li><b>Take dated photos</b> of gutters, vents, and any ceiling spots inside.</li>
+<li><b>Don't rush to file.</b> First find out if there's real damage worth a claim.</li>
+<li><b>Get the free checklist + inspection</b> so a Preferred Provider in your area can document it right.</li>
+</ul>
+<a class="btn" href="/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist">Get my free inspection &amp; checklist →</a>
+<button class="btn btn2 no-print" onclick="window.print()">Print / save my report</button>
+<p class="small">Share this page with a neighbor who got hail: <button id="share" style="font-weight:800">Share</button> <span id="sharemsg"></span></p>
+</section>
+
+<section class="card no-print">
+<h2>For pros: Cars / Roofs pipeline (demo)</h2>
+<p class="small">Secondary demo tab — the contractor view benchmarked from dent-shop software, rebuilt our way. Homeowners don't need this. Jobs save only on this device.</p>
+<div class="tabs"><button class="tab on" data-kind="Roofs">Roofs</button><button class="tab" data-kind="Cars">Cars</button></div>
+<label for="q">Search name, phone, claim # or VIN</label><input id="q" placeholder="Try: claim, 615, or a name">
+<div class="grid"><div><label>Name</label><input id="jn" placeholder="Customer name"></div><div><label>Phone / claim #</label><input id="jp" placeholder="615-555-0100 / CLM-1001"></div></div>
+<button class="btn btn2" id="add">+ Add job</button>
+<p id="count" class="small"></p><div class="board" id="board"></div>
+</section>
+<p class="small" style="color:#cfe0ec;text-align:center">ApproveMyRoof.com • Free homeowner hail &amp; roof help for Middle Tennessee • Demo data labeled, live NOAA feed is the deploy step</p>
+</main>
+<script>
+// Roof math reused from build-own-tools-2026-12-15/roof_tracer.py (calibrated 31/38 homes)
+function roofEstimate(footprint,pitch){
+  if(!footprint||footprint<200) return null;
+  if(pitch){var f=Math.sqrt(1+Math.pow(pitch/12,2)),mid=footprint*f/100;
+    return {low:+(mid*.92).toFixed(1),mid:+mid.toFixed(1),high:+(mid*1.10).toFixed(1),basis:'steepness '+pitch+'/12'};}
+  return {low:+(footprint*1.02/100).toFixed(1),mid:+(footprint*1.23/100).toFixed(1),high:+(footprint*1.44/100).toFixed(1),basis:'steepness unknown — honest range'};
+}
+// DEMO storm pins (sample only, labeled in UI)
+var PINS=[{town:'Hendersonville',hail:1.25,x:.62,y:.34},{town:'Gallatin',hail:1.0,x:.72,y:.28},{town:'Nashville',hail:.75,x:.48,y:.48},{town:'Murfreesboro',hail:1.5,x:.58,y:.72},{town:'Franklin',hail:.5,x:.40,y:.66},{town:'Lebanon',hail:1.75,x:.80,y:.46}];
+function drawMap(){var c=document.getElementById('map'),x=c.getContext('2d');x.clearRect(0,0,900,420);
+ x.fillStyle='#dcecf6';x.fillRect(0,0,900,420);x.strokeStyle='#b9d2e4';
+ for(var i=0;i<10;i++){x.beginPath();x.moveTo(i*100,420);x.lineTo(i*100+180,0);x.stroke();x.beginPath();x.moveTo(0,i*50);x.lineTo(900,i*50-80);x.stroke();}
+ PINS.slice().sort(function(a,b){return a.y-b.y}).forEach(function(p){var px=p.x*900,py=p.y*420,h=p.hail*95,w=34;
+  x.fillStyle='rgba(18,58,86,.25)';x.beginPath();x.ellipse(px,py,w,10,0,0,7);x.fill();
+  x.fillStyle=p.hail>=1.5?'#d73027':p.hail>=1?'#f07d18':'#ffb703';
+  x.fillRect(px-w/2,py-h,w,h);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(px,py-h,w/2,h);
+  x.fillStyle='#10202e';x.font='bold 20px system-ui';x.textAlign='center';
+  x.fillText(p.hail.toFixed(2)+'"',px,py-h-10);x.font='17px system-ui';x.fillText(p.town,px,py+26);});
+ x.fillStyle='#123a56';x.font='bold 22px system-ui';x.textAlign='left';x.fillText('DEMO hail near Middle TN',18,32);}
+drawMap();
+document.getElementById('go').onclick=function(){
+ var addr=document.getElementById('addr').value.trim(),sq=+document.getElementById('sqft').value,pitch=+document.getElementById('pitch').value||null;
+ var out=document.getElementById('out');
+ if(!addr){out.innerHTML='<p class="demo">Add your address or ZIP first — that is all we need to start.</p>';return;}
+ var est=roofEstimate(sq,pitch);
+ var near=PINS.slice().sort(function(a,b){return b.hail-a.hail})[0];
+ out.innerHTML='<h3>Your report for '+addr.replace(/[<>&"]/g,'')+'</h3><div class="stats">'
+ +'<div class="stat"><span>Biggest DEMO hail nearby</span><b>'+near.hail.toFixed(2)+' in</b><span>'+near.town+' area (sample)</span></div>'
+ +'<div class="stat"><span>Roof size estimate</span><b>'+(est?est.mid+' squares':'Add home size')+'</b><span>'+(est?est.low+'–'+est.high+' squares • '+est.basis:'1 square = 100 sq ft of roof')+'</span></div>'
+ +'<div class="stat"><span>Next step</span><b>Free check</b><span>Photos + checklist before any claim decision</span></div></div>'
+ +'<p><b>What this means:</b> hail this size <i>can</i> bruise shingles and dent soft metal, but only an on-roof check proves damage at your house. Do not file on a map alone.</p>'
+ +'<a class="btn" href="/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist">Get my free inspection &amp; checklist →</a>';};
+document.getElementById('share').onclick=function(){var d={title:document.title,text:'Did hail hit your roof? Free plain-English report:',url:location.href};
+ if(navigator.share)navigator.share(d);else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(function(){document.getElementById('sharemsg').textContent='Link copied ✓';});};
+// Contractor pipeline demo (secondary)
+var STAGES=['New','Estimate Submitted','Approved','In Progress','Done'];
+var seed=[{kind:'Roofs',name:'Demo Homeowner A',info:'615-555-0101 • CLM-1001',stage:0},{kind:'Roofs',name:'Demo Homeowner B',info:'615-555-0102 • CLM-1002',stage:1},{kind:'Cars',name:'Demo Driver A',info:'615-555-0201 • VIN …1234 • CLM-2001',stage:0},{kind:'Cars',name:'Demo Driver B',info:'615-555-0202 • CLM-2002',stage:2}];
+var jobs;try{jobs=JSON.parse(localStorage.getItem('amr-pipeline')||'null')||seed}catch(e){jobs=seed}
+var kind='Roofs';
+function save(){try{localStorage.setItem('amr-pipeline',JSON.stringify(jobs))}catch(e){}}
+function render(){var q=document.getElementById('q').value.toLowerCase();
+ var list=jobs.filter(function(j){return j.kind===kind&&(!q||(j.name+' '+j.info).toLowerCase().indexOf(q)>-1)});
+ document.getElementById('count').textContent=kind+': '+list.length+' job(s) shown • DEMO / device-only';
+ document.getElementById('board').innerHTML=STAGES.map(function(s,si){
+  return '<div class="col"><h3>'+s+'</h3>'+list.filter(function(j){return j.stage===si}).map(function(j){
+   var i=jobs.indexOf(j);return '<div class="job"><b>'+j.name+'</b><br><span class="small">'+j.info+'</span><br>'+(si<4?'<button onclick="move('+i+')">Move →</button>':'✓')+'</div>'}).join('')+'</div>'}).join('');}
+window.move=function(i){jobs[i].stage=Math.min(4,jobs[i].stage+1);save();render()};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){kind=t.dataset.kind;document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===t)});render()}});
+document.getElementById('q').oninput=render;
+document.getElementById('add').onclick=function(){var n=document.getElementById('jn').value.trim();if(!n)return;
+ jobs.unshift({kind:kind,name:n,info:document.getElementById('jp').value.trim()||'—',stage:0});save();render();};
+render();
+</script></body></html>
