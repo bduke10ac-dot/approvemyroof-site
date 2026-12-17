@@ -1,61 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mad Dog Pocket — voice notes on your phone</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
-<style>body{font-family:system-ui;margin:0;background:#111;color:#fff;padding:20px;max-width:640px;margin:auto}
-.face{font-size:64px;text-align:center}h1{text-align:center;margin:4px}.sub{text-align:center;opacity:.85;line-height:1.45}
-button{font-size:17px;padding:14px 20px;border-radius:999px;border:0;margin:6px;cursor:pointer}
-#talk{display:block;margin:16px auto;background:#f5b301;font-weight:800}
-textarea{width:100%;min-height:90px;font-size:17px;border-radius:12px;padding:12px;box-sizing:border-box}
-.note{background:#222;border-radius:12px;padding:12px;margin:10px 0}.note time{opacity:.65;font-size:13px}
-.note button{font-size:14px;padding:8px 14px}.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
-.actions a{background:#222;color:#fff;text-decoration:none;padding:12px 16px;border-radius:999px;font-weight:700}
-.small{opacity:.7;font-size:13px;text-align:center;line-height:1.45}#status{text-align:center;min-height:22px}</style></head>
-<body><div class="face" aria-hidden="true">🐾</div>
-<h1>Mad Dog Pocket</h1>
-<p class="sub"><strong>What this is for:</strong> tap the mic, say a note out loud — a customer name, a measurement, a to-do — and it saves as text on this phone so you don't lose it. Then copy or share it wherever it needs to go.</p>
-<p class="sub">It does <strong>not</strong> answer back or chat — no fake AI replies. It's a voice notebook, nothing more, and your notes never leave this device unless you share them.</p>
-<button id="talk">🎙️ Tap &amp; talk</button>
-<div id="status" role="status"></div>
-<textarea id="draft" placeholder="Your words appear here — or just type a note."></textarea>
-<div class="actions"><button id="save">💾 Save note</button><button id="copyDraft">Copy</button><button id="shareDraft">Share</button></div>
-<h2>Saved notes (on this phone only)</h2>
-<div id="list"><p class="small">No saved notes yet.</p></div>
-<h2 style="text-align:center">Quick actions</h2>
-<nav class="actions">
-<a href="../hub/">🧰 All Mad Dog tools</a>
-<a href="../../photo-proof/">📸 Free photo proof</a>
-<a href="../../hail-report/">🌨️ Free hail report</a>
-<a href="../budget-audit/">🧾 Subscription audit</a>
-<a href="../voice-player/">🔊 Voice scripts</a>
-<a href="../../">🏠 ApproveMyRoof home</a>
-</nav>
-<p class="small">Speech recognition uses your browser's built-in service when available; if it isn't, type instead — it won't pretend to listen. Notes are stored in this browser on this device; clearing browser data deletes them.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mad Dog Pocket — voice notes that save</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16283d">
+<style>body{font-family:system-ui,sans-serif;background:#16283d;color:#fff;margin:0;padding:20px 16px}main{max-width:640px;margin:auto}
+button{background:#e86a17;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:17px;margin:6px 4px;cursor:pointer}
+button.sec{background:#334155}textarea{width:100%;min-height:90px;border-radius:12px;padding:12px;font-size:16px;box-sizing:border-box}
+.card{background:#fff;color:#16202a;border-radius:14px;padding:14px;margin:12px 0}.muted{color:#cbd5e1;font-size:14px}
+.card .muted{color:#5b6b78}a{color:#ffb27a}.row{display:flex;flex-wrap:wrap}</style></head><body><main>
+<h1>🐾 Mad Dog Pocket</h1>
+<p><b>Purpose:</b> capture a thought by voice or typing, save it on this phone, then copy or share it. That's it — no fake AI, no replies invented, nothing sent anywhere unless you tap Share.</p>
+<p class="muted" id="support"></p>
+<textarea id="note" placeholder="Tap 🎙️ Speak, or type here…"></textarea>
+<div class="row">
+<button id="speak">🎙️ Speak</button>
+<button id="save">💾 Save note</button>
+<button class="sec" id="copy">📋 Copy</button>
+<button class="sec" id="share">↗️ Share</button>
+<button class="sec" id="clear">Clear</button>
+</div>
+<p class="muted" id="status"></p>
+<h2>Quick actions</h2>
+<div class="row">
+<button class="sec" onclick="quick('Call: ')">📞 Call note</button>
+<button class="sec" onclick="quick('Buy: ')">🛒 Buy note</button>
+<button class="sec" onclick="quick('Idea: ')">💡 Idea note</button>
+<button class="sec" onclick="location.href='../budget-audit/'">💸 Subscription audit</button>
+<button class="sec" onclick="location.href='../voice-player/'">🎙️ Voice player</button>
+<button class="sec" onclick="location.href='../'">🐾 All tools</button>
+</div>
+<h2>Saved notes (this device only)</h2><div id="list"></div>
 <script>
-const $=id=>document.getElementById(id),KEY='maddog-pocket-notes-v1';
+const $=id=>document.getElementById(id), KEY='mad-dog-pocket-notes-v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
 const store=n=>localStorage.setItem(KEY,JSON.stringify(n));
-function render(){const notes=load(),list=$('list');list.innerHTML=notes.length?'':'<p class="small">No saved notes yet.</p>';
- notes.forEach((n,i)=>{const d=document.createElement('div');d.className='note';
-  const t=document.createElement('time');t.textContent=new Date(n.at).toLocaleString();d.appendChild(t);
-  const p=document.createElement('p');p.textContent=n.text;d.appendChild(p);
-  [['Copy',()=>copy(n.text)],['Share',()=>share(n.text)],['Delete',()=>{const a=load();a.splice(i,1);store(a);render();say('Deleted.');}]]
-  .forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;d.appendChild(b);});
-  list.appendChild(d);});}
-function say(s){$('status').textContent=s;}
-async function copy(text){try{await navigator.clipboard.writeText(text);say('Copied — paste it anywhere.');}catch(e){say('Copy blocked by browser — long-press the text to copy.');}}
-async function share(text){if(navigator.share){try{await navigator.share({text});}catch(e){}}else copy(text);}
-$('save').onclick=()=>{const text=$('draft').value.trim();if(!text){say('Nothing to save yet — talk or type first.');return;}
- const a=load();a.unshift({text,at:Date.now()});store(a);$('draft').value='';render();say('Saved on this phone.');};
-$('copyDraft').onclick=()=>copy($('draft').value);
-$('shareDraft').onclick=()=>share($('draft').value);
-$('talk').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){say('Speech recognition not available in this browser — type your note instead.');$('draft').focus();return;}
- const r=new SR();r.lang='en-US';r.interimResults=true;say('Listening… speak now.');
- r.onresult=e=>{let s='';for(const res of e.results)s+=res[0].transcript;$('draft').value=s;
-  if(e.results[e.results.length-1].isFinal)say('Got it — tap Save note to keep it.');};
- r.onerror=e=>say('Mic error: '+e.error+' — check microphone permission, or type instead.');
+function render(){const n=load();$('list').innerHTML=n.length?'':'<p class="muted">No saved notes yet. Speak or type above, tap Save note.</p>';
+ n.forEach((x,i)=>{const d=document.createElement('div');d.className='card';
+  d.innerHTML='<div class="muted"></div><p></p>';d.children[0].textContent=new Date(x.t).toLocaleString();d.children[1].textContent=x.text;
+  [['📋 Copy',()=>copyText(x.text)],['↗️ Share',()=>shareText(x.text)],['🗑️ Delete',()=>{const a=load();a.splice(i,1);store(a);render();say('Deleted.')}]]
+  .forEach(([label,fn])=>{const b=document.createElement('button');b.className='sec';b.textContent=label;b.onclick=fn;d.appendChild(b)});
+  $('list').appendChild(d)});}
+function say(s){$('status').textContent=s}
+async function copyText(t){try{await navigator.clipboard.writeText(t);say('Copied.')}catch(e){$('note').value=t;$('note').select();document.execCommand('copy');say('Copied.')}}
+async function shareText(t){if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else copyText(t)}
+function quick(p){$('note').value=p+$('note').value;$('note').focus()}
+$('save').onclick=()=>{const t=$('note').value.trim();if(!t)return say('Nothing to save yet — speak or type first.');
+ const a=load();a.unshift({t:Date.now(),text:t});store(a);$('note').value='';render();say('Saved on this device.')};
+$('copy').onclick=()=>$('note').value.trim()?copyText($('note').value):say('Nothing to copy yet.');
+$('share').onclick=()=>$('note').value.trim()?shareText($('note').value):say('Nothing to share yet.');
+$('clear').onclick=()=>{$('note').value='';say('Cleared (saved notes untouched).')};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('support').textContent=SR?'Voice typing is available in this browser. Tap Speak and talk.':'Voice typing is not available in this browser/app view — typing, saving, copy and share still work. Try Chrome/Safari for voice.';
+$('speak').onclick=()=>{if(!SR)return say('No voice recognition here — type instead, it still saves.');
+ const r=new SR();r.interimResults=true;r.lang='en-US';say('Listening… talk now.');
+ r.onresult=e=>{let s='';for(const res of e.results)s+=res[0].transcript;$('note').value=s};
+ r.onerror=e=>say('Voice stopped: '+e.error+'. Typing still works.');
+ r.onend=()=>say($('note').value?'Heard you — tap Save note.':'Nothing heard — try again or type.');
  r.start();};
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script></main></body></html>

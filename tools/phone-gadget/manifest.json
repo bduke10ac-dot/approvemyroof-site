@@ -1,1 +1,1 @@
-{"background_color":"#111111","display":"standalone","icons":[],"name":"Mad Dog Pocket","short_name":"MadDog","start_url":".","theme_color":"#111111"}
+{"name":"Mad Dog Pocket","short_name":"Pocket","start_url":".","display":"standalone","background_color":"#16283d","theme_color":"#16283d","icons":[{"src":"../icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
