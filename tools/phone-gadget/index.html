@@ -1,22 +1,61 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mad Dog Pocket — phone-as-gadget (own AIPI-style, $0)</title>
+<title>Mad Dog Pocket — voice notes on your phone</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
-<style>body{font-family:system-ui;margin:0;background:#111;color:#fff;text-align:center;padding:24px}
-.face{font-size:96px;line-height:1.2}button{font-size:20px;padding:16px 28px;border-radius:999px;border:0}
-#out{min-height:80px;font-size:18px;margin:20px}.small{opacity:.7;font-size:13px}</style></head>
-<body><div class="face" aria-label="Maddie placeholder — swap in approved cartoon, never redraw">🐾</div>
-<h1>Mad Dog Pocket</h1><p>Your phone IS the gadget. No $35.99 hardware, no new account.</p>
-<button id="talk">🎙️ Push to talk</button><div id="out">Tap, speak, transcript appears here. Nothing leaves this device in this stub.</div>
-<p class="small">Uses browser speech recognition if available; honest fallback if not. Wire to Mad Dog Bot backend later — do not fake replies.</p>
+<style>body{font-family:system-ui;margin:0;background:#111;color:#fff;padding:20px;max-width:640px;margin:auto}
+.face{font-size:64px;text-align:center}h1{text-align:center;margin:4px}.sub{text-align:center;opacity:.85;line-height:1.45}
+button{font-size:17px;padding:14px 20px;border-radius:999px;border:0;margin:6px;cursor:pointer}
+#talk{display:block;margin:16px auto;background:#f5b301;font-weight:800}
+textarea{width:100%;min-height:90px;font-size:17px;border-radius:12px;padding:12px;box-sizing:border-box}
+.note{background:#222;border-radius:12px;padding:12px;margin:10px 0}.note time{opacity:.65;font-size:13px}
+.note button{font-size:14px;padding:8px 14px}.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.actions a{background:#222;color:#fff;text-decoration:none;padding:12px 16px;border-radius:999px;font-weight:700}
+.small{opacity:.7;font-size:13px;text-align:center;line-height:1.45}#status{text-align:center;min-height:22px}</style></head>
+<body><div class="face" aria-hidden="true">🐾</div>
+<h1>Mad Dog Pocket</h1>
+<p class="sub"><strong>What this is for:</strong> tap the mic, say a note out loud — a customer name, a measurement, a to-do — and it saves as text on this phone so you don't lose it. Then copy or share it wherever it needs to go.</p>
+<p class="sub">It does <strong>not</strong> answer back or chat — no fake AI replies. It's a voice notebook, nothing more, and your notes never leave this device unless you share them.</p>
+<button id="talk">🎙️ Tap &amp; talk</button>
+<div id="status" role="status"></div>
+<textarea id="draft" placeholder="Your words appear here — or just type a note."></textarea>
+<div class="actions"><button id="save">💾 Save note</button><button id="copyDraft">Copy</button><button id="shareDraft">Share</button></div>
+<h2>Saved notes (on this phone only)</h2>
+<div id="list"><p class="small">No saved notes yet.</p></div>
+<h2 style="text-align:center">Quick actions</h2>
+<nav class="actions">
+<a href="../hub/">🧰 All Mad Dog tools</a>
+<a href="../../photo-proof/">📸 Free photo proof</a>
+<a href="../../hail-report/">🌨️ Free hail report</a>
+<a href="../budget-audit/">🧾 Subscription audit</a>
+<a href="../voice-player/">🔊 Voice scripts</a>
+<a href="../../">🏠 ApproveMyRoof home</a>
+</nav>
+<p class="small">Speech recognition uses your browser's built-in service when available; if it isn't, type instead — it won't pretend to listen. Notes are stored in this browser on this device; clearing browser data deletes them.</p>
 <script>
-const out=document.getElementById('out');
-document.getElementById('talk').onclick=()=>{
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){out.textContent='Speech recognition not available in this browser — type instead (no fake listening).';return;}
- const r=new SR();r.lang='en-US';out.textContent='Listening…';
- r.onresult=e=>{out.textContent='You said: '+e.results[0][0].transcript;};
- r.onerror=e=>{out.textContent='Mic error: '+e.error+' — check permission.';};
+const $=id=>document.getElementById(id),KEY='maddog-pocket-notes-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+const store=n=>localStorage.setItem(KEY,JSON.stringify(n));
+function render(){const notes=load(),list=$('list');list.innerHTML=notes.length?'':'<p class="small">No saved notes yet.</p>';
+ notes.forEach((n,i)=>{const d=document.createElement('div');d.className='note';
+  const t=document.createElement('time');t.textContent=new Date(n.at).toLocaleString();d.appendChild(t);
+  const p=document.createElement('p');p.textContent=n.text;d.appendChild(p);
+  [['Copy',()=>copy(n.text)],['Share',()=>share(n.text)],['Delete',()=>{const a=load();a.splice(i,1);store(a);render();say('Deleted.');}]]
+  .forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;d.appendChild(b);});
+  list.appendChild(d);});}
+function say(s){$('status').textContent=s;}
+async function copy(text){try{await navigator.clipboard.writeText(text);say('Copied — paste it anywhere.');}catch(e){say('Copy blocked by browser — long-press the text to copy.');}}
+async function share(text){if(navigator.share){try{await navigator.share({text});}catch(e){}}else copy(text);}
+$('save').onclick=()=>{const text=$('draft').value.trim();if(!text){say('Nothing to save yet — talk or type first.');return;}
+ const a=load();a.unshift({text,at:Date.now()});store(a);$('draft').value='';render();say('Saved on this phone.');};
+$('copyDraft').onclick=()=>copy($('draft').value);
+$('shareDraft').onclick=()=>share($('draft').value);
+$('talk').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){say('Speech recognition not available in this browser — type your note instead.');$('draft').focus();return;}
+ const r=new SR();r.lang='en-US';r.interimResults=true;say('Listening… speak now.');
+ r.onresult=e=>{let s='';for(const res of e.results)s+=res[0].transcript;$('draft').value=s;
+  if(e.results[e.results.length-1].isFinal)say('Got it — tap Save note to keep it.');};
+ r.onerror=e=>say('Mic error: '+e.error+' — check microphone permission, or type instead.');
  r.start();};
+render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
