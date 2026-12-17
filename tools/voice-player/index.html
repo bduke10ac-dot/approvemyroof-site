@@ -18,19 +18,22 @@ textarea{min-height:120px}.muted{color:#cbd5e1;font-size:14px}a{color:#ffb27a}la
 <p class="muted"><a href="../">🐾 All Mad Dog Tools</a></p>
 <script>
 const $=id=>document.getElementById(id);
-function fillVoices(){const vs=speechSynthesis.getVoices();if(!vs.length)return;
+function fillVoices(){const vs=speechSynthesis.getVoices();if(!vs.length)return;const keep=$('voice').value;
  const rank=v=>v.lang==='en-US'?0:v.lang&&v.lang.startsWith('en')?1:2;
  const sorted=[...vs].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
  $('voice').innerHTML='';sorted.forEach(v=>{const o=document.createElement('option');
   o.value=v.name;o.textContent=v.name+' ('+v.lang+')';$('voice').appendChild(o)});
- const us=sorted.find(v=>v.lang==='en-US');if(us)$('voice').value=us.name;
+ const us=sorted.find(v=>v.lang==='en-US');if(keep&&sorted.some(v=>v.name===keep))$('voice').value=keep;else if(us)$('voice').value=us.name;
  $('status').textContent=us?'Ready — American English voice selected: '+us.name:'Ready — no en-US voice on this device, using the closest English voice.';}
 fillVoices();speechSynthesis.onvoiceschanged=fillVoices;
 $('rate').oninput=e=>$('rateVal').textContent=Number(e.target.value).toFixed(2).replace(/0$/,'');
 $('play').onclick=()=>{const t=$('script').value.trim();if(!t)return $('status').textContent='Type some words first.';
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=Number($('rate').value);
- const v=speechSynthesis.getVoices().find(x=>x.name===$('voice').value);if(v)u.voice=v;
- u.onend=()=>$('status').textContent='Done.';speechSynthesis.speak(u);$('status').textContent='Playing…';};
+ speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(x=>x.name===$('voice').value);
+ const chunks=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];let left=chunks.length;
+ chunks.forEach(c=>{const u=new SpeechSynthesisUtterance(c.trim());u.lang='en-US';u.rate=Number($('rate').value);if(v)u.voice=v;
+  u.onend=()=>{if(--left<=0)$('status').textContent='Done.'};
+  u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')$('status').textContent='Voice error: '+e.error};
+  speechSynthesis.speak(u)});$('status').textContent='Playing…';};
 $('stop').onclick=()=>{speechSynthesis.cancel();$('status').textContent='Stopped.'};
 $('save').onclick=()=>{localStorage.setItem('voice-player-script',$('script').value);$('status').textContent='Saved on this device.'};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('script').value);$('status').textContent='Copied.'}catch(e){$('script').select();document.execCommand('copy');$('status').textContent='Copied.'}};

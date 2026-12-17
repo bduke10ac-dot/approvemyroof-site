@@ -10,8 +10,8 @@ input,select{width:100%;padding:9px;border:1px solid #cbd5dd;border-radius:8px;b
 button.secondary{background:#334155}@media(max-width:700px){table{font-size:13px}th:nth-child(3),td:nth-child(3){display:none}}
 </style></head><body><main>
 <h1>Contractor Subscription Audit</h1>
-<p>Find the software, ads, phone, hosting and insurance bills quietly eating the month. Runs only in your browser — nothing is sent anywhere.</p>
-<div class="card warn"><strong>Example only:</strong> the preloaded rows are a <strong>friend-supplied example</strong> (a friend's screenshot text, Dec 17, 2026) — not Brian's bills and <strong>not your bills</strong> and not a savings promise. Replace them with your real invoices.</div>
+<p><b>Purpose + action:</b> enter your real bills below, mark each Keep / Cut / Renegotiate, and the totals update instantly. Find the software, ads, phone, hosting and insurance bills quietly eating the month. Runs only in your browser — nothing is sent anywhere.</p>
+<div class="card warn"><strong>Example only:</strong> the preloaded rows are a <strong>friend-supplied example</strong> (a friend's screenshot text, Dec 17, 2026) — not Brian's bills and <strong>not your bills</strong> and not a savings promise. Replace them with your real invoices. Your edits save on this device only.</div>
 
 <div class="card grid">
  <div>Current / month<div class="big" id="curM">$0</div></div>
@@ -35,7 +35,7 @@ button.secondary{background:#334155}@media(max-width:700px){table{font-size:13px
 <li>For each “cut”: export your data first, check contract/renewal date, then cancel.</li>
 <li>For each “renegotiate”: get the new price in writing before counting it.</li>
 <li>Re-run this sheet after the next statement — counted savings = bills that actually stopped.</li></ol></div>
-</main>
+<p><a href="../">🐾 All Mad Dog Tools</a></p></main>
 <script>
 // AUDIT-MATH-START
 function computeAudit(rows){
@@ -67,17 +67,18 @@ const EXAMPLE_ROWS=[
  {name:'Insurance (example)',monthly:398.45,category:'Insurance',action:'keep',pct:0}
 ];
 // AUDIT-MATH-END
-let rows = JSON.parse(JSON.stringify(EXAMPLE_ROWS));
+let rows;try{rows=JSON.parse(localStorage.getItem('budget-audit-rows-v1'))||JSON.parse(JSON.stringify(EXAMPLE_ROWS))}catch(e){rows=JSON.parse(JSON.stringify(EXAMPLE_ROWS))}
 const $=id=>document.getElementById(id), money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-function render(){
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function render(){try{localStorage.setItem('budget-audit-rows-v1',JSON.stringify(rows))}catch(e){}
   $('rows').innerHTML = rows.map((r,i)=>`<tr>
-   <td><input value="${r.name.replace(/"/g,'&quot;')}" data-i="${i}" data-k="name"></td>
+   <td><input value="${esc(r.name)}" data-i="${i}" data-k="name"></td>
    <td><input type="number" min="0" step="0.01" value="${r.monthly}" data-i="${i}" data-k="monthly"></td>
-   <td><input value="${(r.category||'').replace(/"/g,'&quot;')}" data-i="${i}" data-k="category"></td>
+   <td><input value="${esc(r.category)}" data-i="${i}" data-k="category"></td>
    <td><select data-i="${i}" data-k="action">${['keep','cut','renegotiate'].map(a=>`<option ${a===r.action?'selected':''}>${a}</option>`).join('')}</select></td>
    <td><input type="number" min="0" max="100" step="1" value="${r.pct}" data-i="${i}" data-k="pct"></td>
    <td><button class="secondary" data-del="${i}" aria-label="Delete row">×</button></td></tr>`).join('');
-  document.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{rows[el.dataset.i][el.dataset.k]=el.value;totals();});
+  document.querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{rows[el.dataset.i][el.dataset.k]=el.value;try{localStorage.setItem('budget-audit-rows-v1',JSON.stringify(rows))}catch(e){}totals();});
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{rows.splice(b.dataset.del,1);render();});
   totals();
 }
@@ -90,6 +91,6 @@ $('example').onclick=()=>{rows=JSON.parse(JSON.stringify(EXAMPLE_ROWS));render()
 $('clear').onclick=()=>{rows=[{name:'',monthly:0,category:'',action:'keep',pct:0}];render();};
 $('csv').onclick=()=>{const csv='bill,monthly,category,action,renegotiate_pct\n'+rows.map(r=>[r.name,r.monthly,r.category||'',r.action,r.pct].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='subscription-audit.csv';a.click();};
-$('copy').onclick=async()=>{const t=computeAudit(rows);await navigator.clipboard.writeText(`Subscription audit: ${money(t.currentMonthly)}/mo (${money(t.currentYearly)}/yr). Marked savings ${money(t.savingsMonthly)}/mo. New total ${money(t.newMonthly)}/mo.`);$('copy').textContent='Copied ✓';};
+$('copy').onclick=async()=>{const t=computeAudit(rows);try{await navigator.clipboard.writeText(`Subscription audit: ${money(t.currentMonthly)}/mo (${money(t.currentYearly)}/yr). Marked savings ${money(t.savingsMonthly)}/mo. New total ${money(t.newMonthly)}/mo.`);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked — use Download CSV'}};
 render();
 </script></body></html>

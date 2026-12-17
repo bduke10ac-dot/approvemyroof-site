@@ -25,6 +25,7 @@ button.sec{background:#334155}.muted{color:#cbd5e1;font-size:14px}a{color:#ffb27
 <p class="muted"><a href="../">🐾 All Mad Dog Tools</a> · Weather: Open-Meteo live forecast for your GPS point.</p>
 <script>
 const $=id=>document.getElementById(id);let summary='';
+const wall=s=>{const m=String(s).match(/T(\d\d):(\d\d)/);if(!m)return s;let h=+m[1];const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+ap};
 const codes={0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm + hail',99:'Thunderstorm + hail'};
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
  $('date').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});}
@@ -42,12 +43,11 @@ async function weather(lat,lon){
   '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto';
  const r=await fetch(url);if(!r.ok)throw new Error('weather '+r.status);const d=await r.json();const c=d.current;
  $('temp').textContent=Math.round(c.temperature_2m)+'°F';
- $('cond').textContent=(codes[c.weather_code]||'Code '+c.weather_code)+' · updated '+new Date(c.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ $('cond').textContent=(codes[c.weather_code]||'Code '+c.weather_code)+' · updated '+wall(c.time)+' local';
  $('wind').textContent=Math.round(c.wind_speed_10m)+' mph';$('gust').textContent='Gusts '+Math.round(c.wind_gusts_10m)+' mph';
  $('hum').textContent=c.relative_humidity_2m+'%';$('precip').textContent='Rain now: '+c.precipitation+' in';
- const sr=new Date(d.daily.sunrise[0]),ss=new Date(d.daily.sunset[0]);
- $('sun').textContent='↑ '+sr.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
- $('sunS').textContent='Sunset '+ss.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ $('sun').textContent='↑ '+wall(d.daily.sunrise[0]);
+ $('sunS').textContent='Sunset '+wall(d.daily.sunset[0])+' (local to that place)';
  try{const g=await (await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=en')).json();
   $('place').textContent=[g.city||g.locality,g.principalSubdivision].filter(Boolean).join(', ')||'Your area';}
  catch(e){$('place').textContent='Your area';}
@@ -60,7 +60,8 @@ function locate(){$('status').textContent='Finding your location…';
  navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude).catch(e=>$('status').textContent='Weather failed to load ('+e.message+'). Tap Refresh to retry.'),
   e=>$('status').textContent='Location not allowed ('+e.message+'). Tap the orange button and allow location to see your weather.',
   {enableHighAccuracy:false,timeout:15000});}
-$('loc').onclick=locate;$('refresh').onclick=()=>{tick();battery();net();locate();};
+$('loc').onclick=locate;
+if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate()}).catch(()=>{});$('refresh').onclick=()=>{tick();battery();net();locate();};
 $('copy').onclick=async()=>{if(!summary)return $('status').textContent='Load weather first, then copy.';
  try{await navigator.clipboard.writeText(summary);$('status').textContent='Readings copied.'}catch(e){$('status').textContent=summary}};
 $('share').onclick=async()=>{if(!summary)return $('status').textContent='Load weather first, then share.';

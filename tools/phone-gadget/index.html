@@ -101,13 +101,13 @@ function startRecog(){ if(!SR||recog)return; wantRecog=true;
  try{r.start()}catch(e){recog=null}
 }
 function stopRecog(){wantRecog=false;if(recog){try{recog.stop()}catch(e){} recog=null}$('interim').textContent='';}
-$('speak').onclick=()=>{if(!$('consent').checked&&false)return;
+$('speak').onclick=()=>{
  if(recog){stopRecog();say('Stopped listening. Tap Save.');return;}
  if(!SR)return say('No voice recognition here — type instead, it still saves.');
  startRecog();say('Listening… talk now. Tap Speak again to stop.');};
 
 /* ---- recorder ---- */
-let mr=null,chunks=[],stream=null,startedAt=0,elapsed=0,tick=null,recName='';
+let mr=null,starting=false,chunks=[],stream=null,startedAt=0,elapsed=0,tick=null,recName='';
 function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function showTimer(){$('timer').textContent=fmt(elapsed+(mr&&mr.state==='recording'?Date.now()-startedAt:0))}
 function setButtons(){$('record').disabled=!!mr;$('pause').disabled=!mr;$('stop').disabled=!mr;
@@ -124,6 +124,8 @@ function playNotice(){return new Promise(done=>{
  u.lang='en-US';let finished=false;const fin=()=>{if(!finished){finished=true;done()}};
  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000);});}
 $('record').onclick=async()=>{
+ if(starting||mr)return;starting=true;$('record').disabled=true;
+ try{
  if(!$('consent').checked)return rsay('Tick the consent box first — everyone must know and agree.');
  if($('notice').checked){rsay('Playing the two-party notice out loud…');await playNotice();}
  else $('noticeBanner').hidden=true;
@@ -135,7 +137,7 @@ $('record').onclick=async()=>{
  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  mr.onstop=finishRecording;
  mr.start(1000);startedAt=Date.now();tick=setInterval(showTimer,250);showTimer();setButtons();
- rsay('🔴 Recording… speakerphone ON so the mic hears both sides.');startRecog();};
+ rsay('🔴 Recording… speakerphone ON so the mic hears both sides.');startRecog();}finally{starting=false;setButtons();}};
 $('pause').onclick=()=>{if(!mr)return;
  if(mr.state==='recording'){mr.pause();elapsed+=Date.now()-startedAt;stopRecog();rsay('⏸️ Paused.');}
  else if(mr.state==='paused'){mr.resume();startedAt=Date.now();startRecog();rsay('🔴 Recording…');}
@@ -161,7 +163,7 @@ $('import').onchange=e=>{const f=e.target.files[0];if(!f)return;importedName=f.n
 $('transcribeImport').onclick=()=>{
  if(!$('consent').checked)return rsay('Tick the consent box first — everyone recorded must have agreed.');
  if(!SR)return say('No live transcript in this browser — open in Chrome to transcribe by playing aloud.');
- const p=$('player');p.currentTime=0;startRecog();p.play();
+ const p=$('player');p.currentTime=0;startRecog();p.play().catch(()=>{stopRecog();say('Playback was blocked — press play on the player, then tap Transcribe again.')});
  say('Playing aloud and listening… keep it quiet, speaker near the mic. Tap Speak to stop listening.');
  p.onended=()=>{stopRecog();say('Done listening. Fix any misheard words, then Save.');};};
 
