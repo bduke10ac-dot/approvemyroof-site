@@ -1,22 +1,59 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mad Dog Pocket — voice notes that save</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16283d">
+<title>Mad Dog Pocket — call recorder + transcript</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16283d">
 <style>body{font-family:system-ui,sans-serif;background:#16283d;color:#fff;margin:0;padding:20px 16px}main{max-width:640px;margin:auto}
 button{background:#e86a17;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:17px;margin:6px 4px;cursor:pointer}
-button.sec{background:#334155}textarea{width:100%;min-height:90px;border-radius:12px;padding:12px;font-size:16px;box-sizing:border-box}
+button.sec{background:#334155}button:disabled{opacity:.45}
+textarea{width:100%;min-height:110px;border-radius:12px;padding:12px;font-size:16px;box-sizing:border-box}
 .card{background:#fff;color:#16202a;border-radius:14px;padding:14px;margin:12px 0}.muted{color:#cbd5e1;font-size:14px}
-.card .muted{color:#5b6b78}a{color:#ffb27a}.row{display:flex;flex-wrap:wrap}</style></head><body><main>
+.card .muted{color:#5b6b78}a{color:#ffb27a}.row{display:flex;flex-wrap:wrap}
+.warn{background:#7c2d12;border:2px solid #e86a17;border-radius:14px;padding:14px;margin:12px 0}
+label.consent{display:block;background:#1e3a5f;border-radius:14px;padding:14px;margin:12px 0;font-size:16px}
+label.consent input{width:22px;height:22px;vertical-align:middle}
+#timer{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+audio{width:100%;margin:8px 0}input[type=file]{font-size:16px;margin:8px 0;max-width:100%}</style></head><body><main>
 <h1>🐾 Mad Dog Pocket</h1>
-<p><b>Purpose:</b> capture a thought by voice or typing, save it on this phone, then copy or share it. That's it — no fake AI, no replies invented, nothing sent anywhere unless you tap Share.</p>
-<p class="muted" id="support"></p>
-<textarea id="note" placeholder="Tap 🎙️ Speak, or type here…"></textarea>
+<p><b>Purpose:</b> record a call or conversation with your phone's microphone, get a written transcript you can edit, save, copy or share — plus voice notes. Everything stays on this phone unless you tap Share or Download.</p>
+<div class="warn"><b>Honest limit — read first:</b> no browser or app like this can tap into a normal phone call's audio on Android. To record a call here, put the call on <b>speakerphone</b> so the mic hears both sides. Or use Samsung's built-in call recording (Phone app → ⋮ → Settings → Record calls), then <b>import that audio file below</b> to play it and make a transcript.</div>
+
+<h2>📞 Call recorder</h2>
+<label class="consent"><input type="checkbox" id="consent"> Everyone on this call/conversation knows I'm recording and agrees to it.
+<br><span class="muted">Plain law note: Tennessee is one-party (your own consent can be enough). Florida is two-party — everyone must agree. When in doubt, tell them and get a yes on the recording.</span></label>
+<label class="consent"><input type="checkbox" id="notice" checked> <b>Two-party state notice</b> — before recording, show + speak out loud: “This call may be recorded and transcribed”, and stamp the time into the transcript.
+<br><span class="muted">Leave ON for Florida and other two-party/all-party states. You can turn it OFF in Tennessee (one-party). Quick list: FL = two-party · TN = one-party. Not legal advice — the other person's state counts too.</span></label>
+<div id="noticeBanner" class="warn" hidden><b>🔔 This call may be recorded and transcribed.</b></div>
+<div id="timer">00:00</div>
+<p class="muted" id="recstatus">Not recording.</p>
 <div class="row">
-<button id="speak">🎙️ Speak</button>
-<button id="save">💾 Save note</button>
+<button id="record">🔴 Start recording</button>
+<button class="sec" id="pause" disabled>⏸️ Pause</button>
+<button class="sec" id="stop" disabled>⏹️ Stop</button>
+</div>
+<audio id="player" controls hidden></audio>
+<div class="row"><a id="download" hidden><button class="sec" type="button">⬇️ Download audio</button></a></div>
+
+<h2>📝 Transcript (edit it — it's yours)</h2>
+<p class="muted" id="support"></p>
+<p class="muted" id="interim"></p>
+<textarea id="note" placeholder="Live transcript lands here while you record. Or tap Speak and talk, or just type…"></textarea>
+<div class="row">
+<button id="speak">🎙️ Speak a note</button>
+<button id="save">💾 Save transcript/note</button>
 <button class="sec" id="copy">📋 Copy</button>
 <button class="sec" id="share">↗️ Share</button>
 <button class="sec" id="clear">Clear</button>
 </div>
 <p class="muted" id="status"></p>
+
+<h2>✅ Best way to capture BOTH sides</h2>
+<div class="card"><p><b>1. Samsung built-in (true both-sides, if your phone shows it):</b> Phone app → ⋮ → Settings → Record calls → Auto record calls → ON → All calls. No auto option? During a call tap <b>Record call</b> (call screen or ⋮ menu). Recordings: Phone → ⋮ → Settings → Record calls → Recorded calls, also My Files → Internal storage → Recordings → Call. Then import the file below to transcribe. Note: availability depends on region/carrier/One UI; US models may show manual only, and it does not work on Wi-Fi calling.</p>
+<p><b>2. Google Voice number (true both-sides, incoming only, free):</b> Voice app → Settings → Calls → Incoming call recording ON. Have them call your Voice number, answer, press <b>4</b> — everyone hears the recording announcement. Press 4 again to stop. Outgoing calls can't be recorded on a free personal account.</p>
+<p><b>3. This Pocket recorder (speakerphone):</b> mic hears both sides through the speaker. Works anywhere, quality depends on the room. Bluetooth earbuds = mic may only hear you — use speakerphone instead.</p>
+<p class="muted">Why no app can just tap the call: Android reserves call audio (CAPTURE_AUDIO_OUTPUT) for pre-installed system apps only. Accessibility/default-dialer tricks don't grant it legitimately. Root/custom ROM would void the safe route — not doing that.</p></div>
+<h2>📂 Import a recording</h2>
+<p class="muted">Pick an audio file (for example a Samsung call recording). It plays here. To transcribe it: tick the consent box above, tap “Transcribe by playing aloud”, and keep the phone speaker near the mic in a quiet room — the mic listens and writes what it hears. That's the honest way a browser can do it; there is no magic file-to-text button here.</p>
+<input type="file" id="import" accept="audio/*">
+<div class="row"><button class="sec" id="transcribeImport" disabled>▶️🎙️ Transcribe by playing aloud</button></div>
+
 <h2>Quick actions</h2>
 <div class="row">
 <button class="sec" onclick="quick('Call: ')">📞 Call note</button>
@@ -26,34 +63,108 @@ button.sec{background:#334155}textarea{width:100%;min-height:90px;border-radius:
 <button class="sec" onclick="location.href='../voice-player/'">🎙️ Voice player</button>
 <button class="sec" onclick="location.href='../'">🐾 All tools</button>
 </div>
-<h2>Saved notes (this device only)</h2><div id="list"></div>
+<h2>Saved transcripts &amp; notes (this device only)</h2><div id="list"></div>
 <script>
 const $=id=>document.getElementById(id), KEY='mad-dog-pocket-notes-v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
 const store=n=>localStorage.setItem(KEY,JSON.stringify(n));
-function render(){const n=load();$('list').innerHTML=n.length?'':'<p class="muted">No saved notes yet. Speak or type above, tap Save note.</p>';
+function render(){const n=load();$('list').innerHTML=n.length?'':'<p class="muted">Nothing saved yet. Record or speak above, tap Save.</p>';
  n.forEach((x,i)=>{const d=document.createElement('div');d.className='card';
-  d.innerHTML='<div class="muted"></div><p></p>';d.children[0].textContent=new Date(x.t).toLocaleString();d.children[1].textContent=x.text;
+  d.innerHTML='<div class="muted"></div><p style="white-space:pre-wrap"></p>';d.children[0].textContent=new Date(x.t).toLocaleString();d.children[1].textContent=x.text;
   [['📋 Copy',()=>copyText(x.text)],['↗️ Share',()=>shareText(x.text)],['🗑️ Delete',()=>{const a=load();a.splice(i,1);store(a);render();say('Deleted.')}]]
   .forEach(([label,fn])=>{const b=document.createElement('button');b.className='sec';b.textContent=label;b.onclick=fn;d.appendChild(b)});
   $('list').appendChild(d)});}
 function say(s){$('status').textContent=s}
+function rsay(s){$('recstatus').textContent=s}
 async function copyText(t){try{await navigator.clipboard.writeText(t);say('Copied.')}catch(e){$('note').value=t;$('note').select();document.execCommand('copy');say('Copied.')}}
 async function shareText(t){if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else copyText(t)}
 function quick(p){$('note').value=p+$('note').value;$('note').focus()}
-$('save').onclick=()=>{const t=$('note').value.trim();if(!t)return say('Nothing to save yet — speak or type first.');
+$('save').onclick=()=>{const t=$('note').value.trim();if(!t)return say('Nothing to save yet — record, speak or type first.');
  const a=load();a.unshift({t:Date.now(),text:t});store(a);$('note').value='';render();say('Saved on this device.')};
 $('copy').onclick=()=>$('note').value.trim()?copyText($('note').value):say('Nothing to copy yet.');
 $('share').onclick=()=>$('note').value.trim()?shareText($('note').value):say('Nothing to share yet.');
-$('clear').onclick=()=>{$('note').value='';say('Cleared (saved notes untouched).')};
+$('clear').onclick=()=>{$('note').value='';say('Cleared (saved items untouched).')};
+
+/* ---- speech recognition (live transcript) ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-$('support').textContent=SR?'Voice typing is available in this browser. Tap Speak and talk.':'Voice typing is not available in this browser/app view — typing, saving, copy and share still work. Try Chrome/Safari for voice.';
-$('speak').onclick=()=>{if(!SR)return say('No voice recognition here — type instead, it still saves.');
- const r=new SR();r.interimResults=true;r.lang='en-US';say('Listening… talk now.');
- r.onresult=e=>{let s='';for(const res of e.results)s+=res[0].transcript;$('note').value=s};
- r.onerror=e=>say('Voice stopped: '+e.error+'. Typing still works.');
- r.onend=()=>say($('note').value?'Heard you — tap Save note.':'Nothing heard — try again or type.');
- r.start();};
-render();
+$('support').textContent=SR?'Live transcript is available in this browser: words appear in the box while you record. Check names/numbers — it can mishear.':'Live transcript is NOT available in this browser/app view — recording, playback, download and typing still work. Open this page in Chrome for live transcript.';
+let recog=null, wantRecog=false;
+function startRecog(){ if(!SR||recog)return; wantRecog=true;
+ const r=new SR();recog=r;r.continuous=true;r.interimResults=true;r.lang='en-US';
+ r.onresult=e=>{let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];
+   if(res.isFinal){$('note').value+=($('note').value&&!/\s$/.test($('note').value)?' ':'')+res[0].transcript.trim()+' ';}
+   else interim+=res[0].transcript;}
+  $('interim').textContent=interim?'Hearing: '+interim:'';};
+ r.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')say('Transcript paused ('+e.error+'). Recording itself keeps going.');};
+ r.onend=()=>{recog=null;$('interim').textContent='';if(wantRecog)setTimeout(startRecog,300);};
+ try{r.start()}catch(e){recog=null}
+}
+function stopRecog(){wantRecog=false;if(recog){try{recog.stop()}catch(e){} recog=null}$('interim').textContent='';}
+$('speak').onclick=()=>{if(!$('consent').checked&&false)return;
+ if(recog){stopRecog();say('Stopped listening. Tap Save.');return;}
+ if(!SR)return say('No voice recognition here — type instead, it still saves.');
+ startRecog();say('Listening… talk now. Tap Speak again to stop.');};
+
+/* ---- recorder ---- */
+let mr=null,chunks=[],stream=null,startedAt=0,elapsed=0,tick=null,recName='';
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function showTimer(){$('timer').textContent=fmt(elapsed+(mr&&mr.state==='recording'?Date.now()-startedAt:0))}
+function setButtons(){$('record').disabled=!!mr;$('pause').disabled=!mr;$('stop').disabled=!mr;
+ $('pause').textContent=mr&&mr.state==='paused'?'▶️ Resume':'⏸️ Pause';}
+const NOTICE_KEY='mad-dog-pocket-notice-v1';
+$('notice').checked=localStorage.getItem(NOTICE_KEY)!=='off';
+$('notice').onchange=()=>localStorage.setItem(NOTICE_KEY,$('notice').checked?'on':'off');
+function playNotice(){return new Promise(done=>{
+ $('noticeBanner').hidden=false;
+ const stamp='[Notice played '+new Date().toLocaleString()+': “This call may be recorded and transcribed.”] ';
+ $('note').value=stamp+$('note').value;
+ if(!window.speechSynthesis)return setTimeout(done,1200);
+ const u=new SpeechSynthesisUtterance('This call may be recorded and transcribed.');
+ u.lang='en-US';let finished=false;const fin=()=>{if(!finished){finished=true;done()}};
+ u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,6000);});}
+$('record').onclick=async()=>{
+ if(!$('consent').checked)return rsay('Tick the consent box first — everyone must know and agree.');
+ if($('notice').checked){rsay('Playing the two-party notice out loud…');await playNotice();}
+ else $('noticeBanner').hidden=true;
+ if(!navigator.mediaDevices||!window.MediaRecorder)return rsay('This browser cannot record audio. Try Chrome, or use Samsung call recording and import the file below.');
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});}
+ catch(e){return rsay('Mic blocked. Allow microphone permission, then tap Start again.');}
+ const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||'';
+ mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];elapsed=0;
+ mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ mr.onstop=finishRecording;
+ mr.start(1000);startedAt=Date.now();tick=setInterval(showTimer,250);showTimer();setButtons();
+ rsay('🔴 Recording… speakerphone ON so the mic hears both sides.');startRecog();};
+$('pause').onclick=()=>{if(!mr)return;
+ if(mr.state==='recording'){mr.pause();elapsed+=Date.now()-startedAt;stopRecog();rsay('⏸️ Paused.');}
+ else if(mr.state==='paused'){mr.resume();startedAt=Date.now();startRecog();rsay('🔴 Recording…');}
+ showTimer();setButtons();};
+$('stop').onclick=()=>{if(!mr||mr.state==='inactive')return;
+ if(mr.state==='recording')elapsed+=Date.now()-startedAt;mr.stop();};
+function finishRecording(){clearInterval(tick);
+ stopRecog();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ const type=(mr&&mr.mimeType)||'audio/webm';mr=null;setButtons();showTimer();
+ const blob=new Blob(chunks,{type});chunks=[];
+ const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+ recName='mad-dog-call-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+ext;
+ showAudio(URL.createObjectURL(blob),recName);
+ rsay('Stopped. Play it back, download the audio, then Save the transcript below.');}
+function showAudio(url,name){const p=$('player');p.src=url;p.hidden=false;
+ const d=$('download');d.href=url;d.download=name;d.hidden=false;}
+
+/* ---- import ---- */
+let importedName='';
+$('import').onchange=e=>{const f=e.target.files[0];if(!f)return;importedName=f.name;
+ showAudio(URL.createObjectURL(f),f.name);$('transcribeImport').disabled=false;
+ rsay('Imported “'+f.name+'”. Press play on the player, or transcribe it below.');};
+$('transcribeImport').onclick=()=>{
+ if(!$('consent').checked)return rsay('Tick the consent box first — everyone recorded must have agreed.');
+ if(!SR)return say('No live transcript in this browser — open in Chrome to transcribe by playing aloud.');
+ const p=$('player');p.currentTime=0;startRecog();p.play();
+ say('Playing aloud and listening… keep it quiet, speaker near the mic. Tap Speak to stop listening.');
+ p.onended=()=>{stopRecog();say('Done listening. Fix any misheard words, then Save.');};};
+
+render();setButtons();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></main></body></html>

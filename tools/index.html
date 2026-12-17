@@ -1,17 +1,27 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mad Dog Tools</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16283d">
-<style>body{font-family:system-ui,sans-serif;background:#16283d;color:#fff;margin:0;padding:24px 16px}main{max-width:640px;margin:auto}
-a.card{display:block;background:#fff;color:#16202a;border-radius:16px;padding:18px;margin:14px 0;text-decoration:none}
-a.card b{font-size:20px}.muted{color:#cbd5e1;font-size:14px}a{color:#ffb27a}</style></head><body><main>
-<h1>🐾 Mad Dog Tools</h1><p class="muted">Free tools that actually do something, in one place. No account. Tap one:</p>
-<a class="card" href="budget-audit/"><b>💸 Subscription Audit</b><br>Find recurring bills eating the month. Preloaded rows are a friend-supplied example — not Brian's bills, not your bills. Replace with your real invoices.</a>
-<a class="card" href="voice-player/"><b>🎙️ Voice Script Player</b><br>Type words, hear them read aloud in an American English voice. Save/copy/share your script.</a>
-<a class="card" href="sensor-dashboard/"><b>🧱 Mad Dog Blox</b><br>Your real weather (GPS) + phone clock, battery and connection. No empty tiles, no fake numbers.</a>
-<a class="card" href="phone-gadget/"><b>📱 Mad Dog Pocket</b><br>Voice notes that actually save: speak or type, save on this phone, copy/share, quick actions. No fake AI.</a>
-<a class="card" href="code-review/"><b>✅ Ship-Check Review Gate</b><br>Check code or copy before it ships.</a>
-<a class="card" href="meeting-notes/"><b>📝 Meeting Notes</b><br>Consent-first meeting notes.</a>
-<a class="card" href="paper-sizing/"><b>📈 Paper Trade Sizing</b><br>Size a paper trade — practice only, no real money.</a>
-<p class="muted">Android: <a href="../download/mad-dog-tools/">Download Mad Dog Tools APK 1.1</a> · iPhone: open this page in Safari → Share → Add to Home Screen.</p>
-<p class="muted">Also: <a href="../download/approvemyroof/">ApproveMyRoof Android</a> · <a href="../download/mad-dog-bot/">Mad Dog Bot Android</a> · <a href="../download/iphone/">iPhone apps</a> · <a href="../porchlight/">Porchlight</a></p>
+<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:linear-gradient(160deg,#0b1a2e,#16283d 55%,#3a2410);color:#fff;min-height:100vh}
+main{max-width:640px;margin:auto;padding:28px 16px 40px}
+.hero{text-align:center;padding:10px 0 6px}.paws{font-size:54px;line-height:1}
+h1{font-size:40px;margin:6px 0 2px;letter-spacing:.5px}h1 .o{color:#ff8a3d}
+.sub{color:#cbd5e1;font-size:17px;margin:4px 0 18px}
+.card{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,var(--c),#16283d 130%);border:2px solid rgba(255,255,255,.18);
+border-radius:20px;padding:18px;margin:12px 0;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card:active{transform:scale(.98)}.ico{font-size:38px;background:rgba(255,255,255,.18);border-radius:16px;padding:10px;line-height:1}
+.card b{font-size:21px}.card small{color:#e2e8f0;font-size:15px}.go{margin-left:auto;font-size:34px;font-weight:800}
+.dl{display:block;text-align:center;background:#e86a17;color:#fff;font-weight:800;font-size:19px;border-radius:16px;padding:16px;margin:20px 0 8px;text-decoration:none}
+.muted{color:#cbd5e1;font-size:14px;text-align:center}.muted a{color:#ffb27a}</style></head><body><main>
+<div class="hero"><div class="paws">🐾</div><h1>Mad Dog <span class="o">Tools</span></h1>
+<p class="sub">Free tools that actually do something.<br>No account. Tap one and go.</p></div>
+<a class="card" style="--c:#e86a17" href="phone-gadget/"><span class="ico">📱</span><span><b>Mad Dog Pocket</b><br><small>Call recorder + live transcript + voice notes. Consent first.</small></span><span class="go">›</span></a>
+<a class="card" style="--c:#16a34a" href="budget-audit/"><span class="ico">💸</span><span><b>Subscription Audit</b><br><small>Find recurring bills eating the month.</small></span><span class="go">›</span></a>
+<a class="card" style="--c:#7c3aed" href="voice-player/"><span class="ico">🎙️</span><span><b>Voice Script Player</b><br><small>Type words, hear them read aloud. Save/share scripts.</small></span><span class="go">›</span></a>
+<a class="card" style="--c:#0284c7" href="sensor-dashboard/"><span class="ico">🌦️</span><span><b>Mad Dog Blox</b><br><small>Your real GPS weather + clock, battery, connection.</small></span><span class="go">›</span></a>
+<a class="card" style="--c:#db2777" href="code-review/"><span class="ico">✅</span><span><b>Ship-Check Gate</b><br><small>Check code/copy before it ships. Flags fake claims.</small></span><span class="go">›</span></a>
+<a class="card" style="--c:#d97706" href="meeting-notes/"><span class="ico">📝</span><span><b>Meeting Notes</b><br><small>Consent-first notes → points + action items.</small></span><span class="go">›</span></a>
+<a class="card" style="--c:#0891b2" href="paper-sizing/"><span class="ico">📈</span><span><b>Paper Trade Sizing</b><br><small>Size a paper trade from your loss cap. Practice only.</small></span><span class="go">›</span></a>
+<a class="dl" href="../download/mad-dog-tools/">📱 Download the Android App (1.2)</a>
+<p class="muted">iPhone: open this page in Safari → Share → Add to Home Screen.<br>
+Also: <a href="../download/approvemyroof/">ApproveMyRoof app</a> · <a href="../download/mad-dog-bot/">Mad Dog Bot app</a> · <a href="../porchlight/">Porchlight</a></p>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 </main></body></html>
