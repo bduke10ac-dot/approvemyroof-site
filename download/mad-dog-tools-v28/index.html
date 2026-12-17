@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<title>Mad Dog Tools 2.8 Android App</title><style>body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#00b8a9,#2563eb 55%,#7c3aed);color:#fff;margin:0;padding:32px 20px;text-align:center}a.btn{display:block;max-width:420px;margin:18px auto;padding:18px;background:#ffc51a;color:#171033;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}a.plain{color:#ffb27a}</style></head>
+<body><img src="../../tools/icon.svg?v=2.8" alt="Maddie in hardhat and safety vest — Mad Dog Tools icon" width="110" height="110" style="border-radius:24px"><h1>Mad Dog Tools 2.8</h1>
+<p>MadDogTools-2.8.apk · 0.16 MB · free · hardhat-Maddie icon · Arrow-cube game (clean arrowhead joins, fast snake exit, sharper taps) offline + Nonrev Radar + Pocket recorder + 6 more tools. No ads.</p>
+<a class="btn" href="#" id="dl">📱 Download APK 2.8</a>
+<p id="st">NEW fresh install — no uninstall needed. Tap download → Download anyway if Chrome warns → open MadDogTools-2.8.apk → Install. This installs beside the old app (new package), so no signature/version conflict. After it opens, you can delete the old Mad Dog Tools icon.</p>
+<p>Build check: 1384c6 · SHA-256 1384c636d5546fc942c7a21d22156c78af648601ae249bb9cbfe07884dce7f10</p>
+<p>On iPhone instead? <a class="plain" href="../../tools/?v=2.8">Open Mad Dog Tools in Safari → Share → Add to Home Screen</a></p>
+<script>
+document.getElementById('dl').onclick=async e=>{e.preventDefault();const st=document.getElementById('st');
+try{let b='';for(let i=0;i<7;i++){st.textContent='Preparing '+(i+1)+'/7…';const r=await fetch('p28-'+i+'.txt?v=2.8',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
+const bin=atob(b.trim()),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+const h=await crypto.subtle.digest('SHA-256',bytes),hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(hex!=='1384c636d5546fc942c7a21d22156c78af648601ae249bb9cbfe07884dce7f10')throw new Error('hash');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+a.download='MadDogTools-2.8.apk';a.click();st.textContent='Downloaded + verified — open MadDogTools-2.8.apk to install.';}
+catch(err){st.textContent='Download failed — refresh and try again.'}};
+</script></body></html>
