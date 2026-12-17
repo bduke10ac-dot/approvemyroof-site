@@ -190,8 +190,11 @@ function rot(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Ma
 function cellCenter(c,lift){const F=FACES[c.f];
  return add(add(mul(F.n,N/2+(lift||0)),mul(F.u,c.i-(N-1)/2)),mul(F.v,c.j-(N-1)/2));}
 function projector(){
- const W=cv.width,H=cv.height,D=N*3.25;
- const F=Math.min(W*2.28,H*1.38)*zoom,cx=W/2+panX,cy=H*.47+panY;
+ const W=cv.width,H=cv.height,D=N*4.4;
+ /* Fit the WHOLE cube on screen by default (silhouette ~1.52N wide):
+    no cropping at zoom=1 on a phone; pinch zooms from there. */
+ const base=Math.min(W*.88,H*.94)/(N*1.52);
+ const F=base*D*zoom,cx=W/2+panX,cy=H*.48+panY;
  return{W,H,D,F,cx,cy,proj:p=>{const q=rot(p),k=F/(D-q[2]);return[cx+q[0]*k,cy-q[1]*k,q[2],k]}};
 }
  /* Snake path: tail->head polyline over the surface (with true edge
@@ -205,12 +208,12 @@ function projector(){
   const pts=[],normals=[];
   a.cells.forEach((c,idx)=>{
    if(idx>0&&c.f!==a.cells[idx-1].f){
-    const A=cellCenter(a.cells[idx-1],.06),B=cellCenter(c,.06),half=N/2;
+    const A=cellCenter(a.cells[idx-1],0),B=cellCenter(c,0),half=N/2;
     const e=[0,1,2].map(k=>Math.abs(A[k])>half-.01?A[k]:Math.abs(B[k])>half-.01?B[k]:(A[k]+B[k])/2);
-    pts.push(add(e,mul(norm(add(FACES[a.cells[idx-1].f].n,FACES[c.f].n)),.06)));
+    pts.push(e);
     normals.push(norm(add(FACES[a.cells[idx-1].f].n,FACES[c.f].n)));
    }
-   pts.push(cellCenter(c,.06));normals.push(FACES[c.f].n);
+   pts.push(cellCenter(c,0));normals.push(FACES[c.f].n);
   });
   const head=a.cells[a.cells.length-1],hp=pts[pts.length-1];
   const ext=Math.ceil(pts.length+N+3);
@@ -243,9 +246,11 @@ function draw(){
    .map(([a,b])=>proj(add(add(mul(Fc.n,half),mul(Fc.u,a)),mul(Fc.v,b))));
   ctx.beginPath();corners.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
   const facing=Math.abs(rot(Fc.n)[2]);
-  ctx.fillStyle=front?`rgba(255,255,255,${.58+.30*facing})`:'rgba(255,255,255,.16)';
+  if(front){const r=Math.round(214+38*facing),g=Math.round(230+23*facing),b=255;
+   ctx.fillStyle=`rgba(${r},${g},${b},.88)`;}
+  else ctx.fillStyle='rgba(210,228,248,.20)';
   ctx.fill();
-  ctx.strokeStyle=front?'rgba(90,130,180,.75)':'rgba(130,160,195,.22)';
+  ctx.strokeStyle=front?'rgba(70,110,165,.85)':'rgba(130,160,195,.25)';
   ctx.lineWidth=Math.max(1,W*.0022);ctx.stroke();
  };
  function arrowAdvance(a){
@@ -254,93 +259,113 @@ function draw(){
    if(t<1)return Math.sin(t*Math.PI)*.42}
   return 0;
  }
- const arrowPass=(front,halo)=>{
+ const faceQuad=f=>{const Fc=FACES[f],half=N/2;
+  return [[-half,-half],[half,-half],[half,half],[-half,half]]
+   .map(([a,b])=>proj(add(add(mul(Fc.n,half),mul(Fc.u,a)),mul(Fc.v,b))));};
+ const domFace=nor=>{let bi=0;for(let k=1;k<3;k++)if(Math.abs(nor[k])>Math.abs(nor[bi]))bi=k;
+  return FACES.findIndex(F=>F.n[bi]===Math.sign(nor[bi]));};
+ /* Arrows are drawn as ribbons lying IN each face plane (offset corners
+    projected in 3D), clipped to that face's quad, split at edges so a
+    wrap bends exactly on the corner like paint on the box. A pale
+    groove underlay makes the line read inset into the face. */
+ const arrowPass=front=>{
   for(const a of arrows){
    if(a.gone)continue;
    const flashing=a.flash&&now-a.flash<520;
    const hinting=a.id===hintId&&now<hintUntil;
    const path=arrowPath(a),s=arrowAdvance(a),L=path.bodyLen;
    ctx.globalAlpha=a.off?Math.max(0,1-Math.max(0,s-L+1.5)/3.5):1;
-   ctx.lineCap='round';ctx.lineJoin='round';
-   const steps=Math.max(2,Math.ceil(L/.25));
-   let prev=null;
+   const color=flashing?'#e11d2e':hinting||a.off?'#0f7bff':
+     front?'#101c2e':'rgba(110,150,195,.26)';
+   const steps=Math.max(2,Math.ceil(L/.08)),samples=[];
    for(let k=0;k<=steps;k++){
-    const u=L*k/steps,at=pathAt(path,u+s),q=proj(at.p);
-    const facing=rot(at.nor)[2];
-    const cur={q,at,facing};
-    if(prev){
-     const fAvg=(prev.facing+facing)/2;
-     const isFront=fAvg>.03,isBack=fAvg<-.03;
-     if((front&&isFront)||(!front&&isBack)){
-      const side3=mul(norm(cross(at.nor,at.tan)),.105); // .21-cell shaft (was .47)
-      const w1=proj(add(at.p,side3)),w2=proj(add(at.p,mul(side3,-1)));
-      const w=Math.max(1.4,Math.hypot(w1[0]-w2[0],w1[1]-w2[1]));
-      if(halo){
-       if(front&&!flashing&&!hinting&&!a.off){
-        ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=w+q[3]*.14;
-        ctx.beginPath();ctx.moveTo(prev.q[0],prev.q[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
-       }
-      }else{
-       const shade=Math.round(52-42*Math.min(1,Math.abs(fAvg)));
-       ctx.strokeStyle=flashing?'#e11d2e':hinting||a.off?'#1687ff':
-        front?`rgb(${shade},${shade+8},${shade+22})`:'rgba(125,160,195,.30)';
-       ctx.lineWidth=front?w:w*.8;
-       if(hinting||a.off){ctx.shadowColor='rgba(22,135,255,.7)';ctx.shadowBlur=12}else ctx.shadowBlur=0;
-       ctx.beginPath();ctx.moveTo(prev.q[0],prev.q[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
-      }
-     }
-    }
-    prev=cur;
+    const at=pathAt(path,L*k/steps+s);
+    samples.push({at,facing:rot(at.nor)[2],face:domFace(at.nor)});
    }
-   ctx.shadowBlur=0;
-   if(!halo){
-    const at=pathAt(path,L+s),facing=rot(at.nor)[2];
-    if((front&&facing>.03)||(!front&&facing<-.03)){
-     const side=mul(norm(cross(at.nor,at.tan)),.27); // .54-cell head (was .96)
-     const tip=proj(add(at.p,mul(at.tan,.52)));
-     const base=add(at.p,mul(at.tan,-.03));
-     const b1=proj(add(base,side)),b2=proj(add(base,mul(side,-1)));
-     ctx.beginPath();ctx.moveTo(tip[0],tip[1]);ctx.lineTo(b1[0],b1[1]);ctx.lineTo(b2[0],b2[1]);ctx.closePath();
-     const shade=Math.round(52-42*Math.min(1,Math.abs(facing)));
-     ctx.fillStyle=flashing?'#e11d2e':hinting||a.off?'#1687ff':
-      front?`rgb(${shade},${shade+8},${shade+22})`:'rgba(125,160,195,.30)';
-     if(hinting||a.off){ctx.shadowColor='rgba(22,135,255,.7)';ctx.shadowBlur=12}
-     ctx.fill();ctx.shadowBlur=0;
+   const ribbon=(run,half,fill)=>{
+    if(run.length<2)return;
+    const left=[],right=[];
+    for(const sm of run){
+     const side=mul(norm(cross(sm.at.nor,sm.at.tan)),half);
+     left.push(proj(add(sm.at.p,side)));right.push(proj(add(sm.at.p,mul(side,-1))));
     }
+    ctx.beginPath();
+    left.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+    for(let k=right.length-1;k>=0;k--)ctx.lineTo(right[k][0],right[k][1]);
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+   };
+   let run=[],runFace=-1;
+   const flush=()=>{
+    if(run.length>=2){
+     ctx.save();
+     if(!s){const q=faceQuad(runFace);ctx.beginPath();
+      q.forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+      ctx.closePath();ctx.clip();}
+     if(front&&!flashing&&!hinting&&!a.off)ribbon(run,.145,'rgba(146,182,224,.42)');
+     ribbon(run,front?.082:.07,color);
+     ctx.restore();
+    }
+    run=[];
+   };
+   for(const sm of samples){
+    const inPass=front?sm.facing>.02:sm.facing<-.02;
+    if(!inPass||(run.length&&sm.face!==runFace)){flush();runFace=sm.face}
+    if(inPass){if(!run.length)runFace=sm.face;run.push(sm)}
+   }
+   flush();
+   /* Crisp head: big filled triangle in the face plane, clipped to it. */
+   const at=pathAt(path,L+s),facing=rot(at.nor)[2];
+   if((front&&facing>.02)||(!front&&facing<-.02)){
+    const side=mul(norm(cross(at.nor,at.tan)),front?.34:.3);
+    const tip=proj(add(at.p,mul(at.tan,.66)));
+    const base=add(at.p,mul(at.tan,-.04));
+    const b1=proj(add(base,side)),b2=proj(add(base,mul(side,-1)));
+    ctx.save();
+    if(!s){const q=faceQuad(domFace(at.nor));ctx.beginPath();
+     q.forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+     ctx.closePath();ctx.clip();}
+    ctx.beginPath();ctx.moveTo(tip[0],tip[1]);ctx.lineTo(b1[0],b1[1]);ctx.lineTo(b2[0],b2[1]);ctx.closePath();
+    ctx.fillStyle=color;ctx.fill();ctx.restore();
    }
    ctx.globalAlpha=1;
   }
  };
  for(const{f,z}of faces.filter(o=>o.z<=0).sort((a,b)=>a.z-b.z))plate(f,false);
- arrowPass(false,false);                 // faint back arrows
+ arrowPass(false);                       // faint back arrows
  for(const{f,z}of faces.filter(o=>o.z>0).sort((a,b)=>a.z-b.z))plate(f,true);
- arrowPass(true,true);                   // white separation halo
- arrowPass(true,false);                  // thin crisp front arrows
+ arrowPass(true);                        // inset front arrows
  if(anims.size||bumpAnim||rotateAnim||(hintId>=0&&now<hintUntil))requestAnimationFrame(draw);
 }
-function pick(px,py){
- /* Score in cell units on the arrow's true surface path (not chords
-    through the cube), front-facing segments only. Nearest wins;
-    facing breaks near-ties so edge-on neighbours don't steal taps. */
- const{proj}=projector();let best=null,bs=1e9;
+function pick(px,py,scale){
+ /* Exact screen-space distance (CSS px) to the projected centreline
+    and head triangle; nearest arrow wins, no facing bonus to steal
+    taps. Called at pointerdown, before any rotation moves the cube. */
+ const{proj}=projector();let best=null,bd=1e9;
  const segDist=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;
   let t=((x-a[0])*dx+(y-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));
   return Math.hypot(x-(a[0]+t*dx),y-(a[1]+t*dy))};
  for(const a of arrows){if(a.gone)continue;
-  const path=arrowPath(a),L=path.bodyLen,steps=Math.max(2,Math.ceil(L/.2));
+  const path=arrowPath(a),L=path.bodyLen,steps=Math.max(2,Math.ceil(L/.08));
   let prev=null;
   for(let k=0;k<=steps;k++){
    const at=pathAt(path,L*k/steps),q=proj(at.p),facing=rot(at.nor)[2];
    const cur={q,facing};
-   if(prev&&(prev.facing+facing)/2>.12){
-    const scale=(prev.q[3]+q[3])/2;
-    const score=segDist(px,py,prev.q,q)/scale-((prev.facing+facing)/2)*.04;
-    if(score<.42&&score<bs){bs=score;best=a}
+   if(prev&&(prev.facing+facing)/2>.02){
+    const d=segDist(px,py,prev.q,q)/scale;
+    if(d<bd){bd=d;best=a}
    }
    prev=cur;
   }
+  const at=pathAt(path,L);
+  if(rot(at.nor)[2]>.02){
+   const side=mul(norm(cross(at.nor,at.tan)),.34);
+   const tip=proj(add(at.p,mul(at.tan,.66))),base=add(at.p,mul(at.tan,-.04));
+   const b1=proj(add(base,side)),b2=proj(add(base,mul(side,-1)));
+   const d=Math.min(segDist(px,py,tip,b1),segDist(px,py,b1,b2),segDist(px,py,b2,tip))/scale;
+   if(d<bd){bd=d;best=a}
+  }
  }
- return best;
+ return bd<=20?best:null;
 }
 function removeArrows(list,free){
  if(!list.length||won)return;
@@ -382,9 +407,11 @@ function checkWin(){
  $('win').classList.add('show');beep(784,.15);setTimeout(()=>beep(1047,.2),140);sync();
 }
 /* drag rotate with inertia + pinch zoom/pan + tap */
-let pointers=new Map(),dragged=0,lastPinch=0,lastMid=null,vx=0,vy=0,inertia=null,downAt=0,downX=0,downY=0;
+let pointers=new Map(),dragged=0,lastPinch=0,lastMid=null,vx=0,vy=0,inertia=null,downAt=0,downX=0,downY=0,downPick=null,moved=false,lastX=0,lastY=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=0;vx=vy=0;lastPinch=0;lastMid=null;downAt=performance.now();downX=e.clientX;downY=e.clientY;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=0;vx=vy=0;lastPinch=0;lastMid=null;downAt=performance.now();downX=lastX=e.clientX;downY=lastY=e.clientY;moved=false;
+ if(pointers.size===1){const r=cv.getBoundingClientRect(),d=cv.width/r.width;
+  downPick=pick((e.clientX-r.left)*d,(e.clientY-r.top)*d,d)}else downPick=null;
  if(inertia)cancelAnimationFrame(inertia),inertia=null;
  if(rotateAnim)rotateAnim=null;});
 cv.addEventListener('pointermove',e=>{
@@ -394,22 +421,21 @@ cv.addEventListener('pointermove',e=>{
  if(pointers.size===2){
   const[a,b]=[...pointers.values()];
   const d=Math.hypot(a.x-b.x,a.y-b.y),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-  if(lastPinch)zoom=Math.min(2.6,Math.max(.7,zoom*d/lastPinch));
+  if(lastPinch)zoom=Math.min(3.2,Math.max(.55,zoom*d/lastPinch));
   if(lastMid){const r=cv.getBoundingClientRect(),s=cv.width/r.width;
    panX+=(mid.x-lastMid.x)*s;panY+=(mid.y-lastMid.y)*s}
   lastPinch=d;lastMid=mid;dragged+=10;draw();return;
  }
- dragged+=Math.abs(dx)+Math.abs(dy);
- yaw+=dx*.011;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*.011));
- vx=dx*.011;vy=dy*.011;draw();
+ if(!moved&&Math.hypot(e.clientX-downX,e.clientY-downY)<9)return;
+ const rdx=moved?dx:e.clientX-downX,rdy=moved?dy:e.clientY-downY;
+ moved=true;dragged+=Math.abs(rdx)+Math.abs(rdy);
+ yaw+=rdx*.011;pitch=Math.max(-1.45,Math.min(1.45,pitch+rdy*.011));
+ vx=rdx*.011;vy=rdy*.011;draw();
 });
 function endPointer(e){
- const wasTap=pointers.size===1&&Math.hypot(e.clientX-downX,e.clientY-downY)<12&&performance.now()-downAt<500;
+ const wasTap=pointers.size===1&&!moved&&Math.hypot(e.clientX-downX,e.clientY-downY)<14&&performance.now()-downAt<600;
  pointers.delete(e.pointerId);lastPinch=0;lastMid=null;
- if(wasTap){
-  const r=cv.getBoundingClientRect(),d=cv.width/r.width;
-  tapArrow(pick((e.clientX-r.left)*d,(e.clientY-r.top)*d));
- }else if(pointers.size===0&&(Math.abs(vx)>.0016||Math.abs(vy)>.0016)){
+ if(wasTap)tapArrow(downPick);else if(pointers.size===0&&(Math.abs(vx)>.0016||Math.abs(vy)>.0016)){
   const spin=()=>{yaw+=vx;pitch=Math.max(-1.45,Math.min(1.45,pitch+vy));
    vx*=.93;vy*=.93;draw();
    if(Math.abs(vx)>.00045||Math.abs(vy)>.00045)inertia=requestAnimationFrame(spin);else inertia=null};
