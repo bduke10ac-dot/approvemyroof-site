@@ -32,7 +32,7 @@ button:active{transform:scale(.95) rotate(-.5deg)}
 .bar{height:18px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:10px 0}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f43f5e,#facc15,#4ade80);background-size:680px 100%;transition:width .7s cubic-bezier(.2,1.4,.4,1)}
 .flight{border-radius:18px;padding:15px;margin:11px 0;color:#fff;box-shadow:0 14px 28px rgba(0,0,0,.4);transform-style:preserve-3d;transition:transform .18s}
-.flight b{font-size:21px}.pill{display:inline-block;background:rgba(0,0,0,.32);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;margin:2px 2px 2px 0}
+.flight b{font-size:21px}.loadbox{background:rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.4);border-radius:14px;padding:10px;margin-top:9px}.loadnums{display:flex;gap:12px;flex-wrap:wrap}.loadnums div{flex:1;min-width:120px;text-align:center;background:rgba(255,255,255,.14);border-radius:12px;padding:8px}.loadnums .n{font-size:34px;font-weight:900}.stepper button{padding:6px 14px;margin:2px}.stale{color:#fde68a;font-weight:800}.tz{font-size:13px;opacity:.92}.pill{display:inline-block;background:rgba(0,0,0,.32);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;margin:2px 2px 2px 0}
 .alert{border-radius:16px;padding:13px 15px;margin:10px 0;font-weight:700;background:linear-gradient(120deg,#b45309,#db2777)}
 .ok{background:linear-gradient(120deg,#15803d,#0891b2)}
 a{color:#7dd3fc;font-weight:700}.linkbtn{display:block;text-align:center;text-decoration:none;color:#fff;border-radius:15px;padding:14px;font-weight:800;margin:9px 0;box-shadow:0 10px 20px rgba(0,0,0,.35)}
@@ -53,6 +53,18 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:800}
 <button class="ghost" onclick="askNotify()">🔔 Turn on phone alerts</button>
 <p class="small">Honest bit: a web page can't pull FlightAware live by itself — Mad Dog refreshes this snapshot from FlightAware and stamps the time. Weather + NWS alerts below <b>do</b> refresh live every tap. Gate/delay changed? Edit it in Watchlist — your edit gets its own timestamp.</p>
 <div id="wx" class="small"></div></section>
+
+<section class="card" style="border-color:#4ade80"><h2>🕐 Times your way</h2>
+<p class="muted">Your phone timezone: <b id="phonetz"></b>. Every flight below shows <b>airport-local time + home CT (Nashville) + ET</b>, flight duration, and countdown. Toggle what leads:</p>
+<button class="go" onclick="setTzMode('local')">Airport local first</button>
+<button class="purp" onclick="setTzMode('ct')">Home CT first</button>
+<button class="pink" onclick="setTzMode('et')">ET first</button>
+<button class="ghost" onclick="setTzMode('phone')">My phone tz first</button>
+<p class="small" id="tzmode"></p></section>
+
+<section class="card" style="border-color:#22d3ee"><h2>🏆 Better-options board — ranked</h2>
+<p class="muted">When your flight slips, Radar ranks the real alternatives (FlightAware schedules/status, refreshed snapshot). <b>Seats open + standby count are per flight below</b> — tap +/− when you see fresh numbers in StaffTraveler/ID90/gate screen. Loads are manual/crowdsourced; no public feed exists. Odds update live from your numbers. Stale &gt;30 min gets flagged.</p>
+<div id="options">Loading options…</div></section>
 
 <section class="card" style="border-color:#f472b6"><h2>🎲 Will I clear? Standby odds</h2>
 <p class="muted">Type the load numbers you see in StaffTraveler / ID90 / the gate screen. <b>Odds are only as good as those numbers</b> — no public airline load feed exists, StaffTraveler loads are crowdsourced too. We just do better math with them, in the open.</p>
@@ -130,6 +142,82 @@ function phi(z){return .5*(1+erf(z/Math.SQRT2))}
 function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);
  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
 function fmtT(iso){return new Date(iso).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})}
+
+const APT_TZ={TPA:'America/New_York',SAT:'America/Chicago',BNA:'America/Chicago',AUS:'America/Chicago',MSY:'America/Chicago',HOU:'America/Chicago',IAH:'America/Chicago',DAL:'America/Chicago',DFW:'America/Chicago',ATL:'America/New_York',CLT:'America/New_York',BHM:'America/Chicago',MDW:'America/Chicago',DEN:'America/Denver',PHX:'America/Phoenix',LAS:'America/Los_Angeles',MCO:'America/New_York',STL:'America/Chicago'};
+let tzMode=localStorage.nr_tzmode||'local';
+function setTzMode(m){tzMode=m;localStorage.nr_tzmode=m;loadSnap()}
+function tzFmt(iso,tz,label){return new Date(iso).toLocaleString('en-US',{timeZone:tz,weekday:'short',hour:'numeric',minute:'2-digit'})+' '+label}
+function dual(iso,apt){
+ const local=tzFmt(iso,APT_TZ[apt]||'America/Chicago',apt+' local');
+ const ct=tzFmt(iso,'America/Chicago','CT home');
+ const et=tzFmt(iso,'America/New_York','ET');
+ const phone=tzFmt(iso,Intl.DateTimeFormat().resolvedOptions().timeZone,'phone');
+ const order={local:[local,ct,et],ct:[ct,local,et],et:[et,local,ct],phone:[phone,local,ct,et]}[tzMode];
+ return '<b>'+order[0]+'</b> <span class="tz">('+[...new Set(order.slice(1))].join(' · ')+')</span>';
+}
+function dur(a,b){const m=Math.round((new Date(b)-new Date(a))/60000);return Math.floor(m/60)+'h '+(m%60)+'m'}
+function countdown(iso){const m=Math.round((new Date(iso)-Date.now())/60000);
+ if(m>0)return 'in '+Math.floor(m/60)+'h '+(m%60)+'m';
+ if(m>-30)return 'NOW / boarding window';return Math.abs(m)+' min ago'}
+let loads=store('nr_loads',{});
+function loadKey(l){return l.ident+'_'+l.est_dep.slice(0,10)}
+function getLoad(l){return loads[loadKey(l)]||null}
+function bumpLoad(key,field,delta){
+ const cur=loads[key]||{open:null,standby:null,src:'manual entry',at:null,hist:[]};
+ cur[field]=Math.max(0,(cur[field]||0)+delta);cur.at=new Date().toISOString();
+ cur.hist=(cur.hist||[]).concat([{at:cur.at,open:cur.open,standby:cur.standby}]).slice(-20);
+ loads[key]=cur;localStorage.nr_loads=JSON.stringify(loads);loadSnap();
+}
+function spark(hist){
+ if(!hist||hist.length<2)return '<span class="small">history: enter numbers twice to see trend</span>';
+ const vals=hist.map(h=>h.open||0),mx=Math.max(...vals,1);
+ const pts=vals.map((v,i)=>(i/(vals.length-1)*110)+','+(26-v/mx*24)).join(' ');
+ return '<svg width="112" height="28" style="vertical-align:middle"><polyline points="'+pts+'" fill="none" stroke="#4ade80" stroke-width="2.5"/></svg> <span class="small">open-seats trend '+vals.join('→')+'</span>';
+}
+function legOdds(l){
+ const ld=getLoad(l);if(!ld||ld.open==null)return null;
+ const hrs=Math.max(0,(new Date(l.est_dep)-Date.now())/3600e3);
+ const cushion=ld.open-(ld.standby||0)-1,sigma=Math.sqrt(2+2.2*hrs);
+ return Math.round(Math.min(.99,Math.max(.005,phi((cushion-1.1*hrs+.5)/sigma)))*100);
+}
+function loadBox(l){
+ const ld=getLoad(l),key=loadKey(l);
+ const stale=ld&&ld.at&&(Date.now()-new Date(ld.at)>30*60000);
+ const odds=legOdds(l);
+ return '<div class="loadbox"><div class="loadnums">'+
+ '<div><div class="small">🪑 SEATS OPEN</div><div class="n">'+(ld&&ld.open!=null?ld.open:'?')+'</div>'+
+ '<span class="stepper"><button class="ghost" onclick="bumpLoad(\''+key+'\',\'open\',-1)">−</button><button class="go" onclick="bumpLoad(\''+key+'\',\'open\',1)">+</button></span></div>'+
+ '<div><div class="small">🧍 ON STANDBY LIST</div><div class="n">'+(ld&&ld.standby!=null?ld.standby:'?')+'</div>'+
+ '<span class="stepper"><button class="ghost" onclick="bumpLoad(\''+key+'\',\'standby\',-1)">−</button><button class="pink" onclick="bumpLoad(\''+key+'\',\'standby\',1)">+</button></span></div>'+
+ '<div><div class="small">🎲 YOUR ODDS</div><div class="n">'+(odds!=null?odds+'%':'—')+'</div><div class="small">'+(odds!=null?'from your numbers':'enter seats + standby')+'</div></div></div>'+
+ '<div class="small">'+(ld&&ld.at?('Load entered '+new Date(ld.at).toLocaleString()+' · '+ld.src+(stale?' · <span class="stale">⚠️ STALE &gt;30 min — recheck</span>':'')):'<span class="stale">No load entered yet — check StaffTraveler/ID90/gate, tap + to enter.</span>')+
+ '<br>'+spark(ld?ld.hist:[])+
+ '<br><button class="ghost" onclick="copyLoadReq(\''+l.ident+'\',\''+l.from+'\',\''+l.to+'\',\''+l.est_dep+'\')">📋 Copy StaffTraveler load request</button> <a href="https://stafftraveler.app/" target="_blank" rel="noopener">Open StaffTraveler ↗</a></div></div>';
+}
+function copyLoadReq(ident,from,to,dep){
+ const txt='Load check please: '+ident+' '+from+' to '+to+' departing '+dual(dep,from).replace(/<[^>]+>/g,'')+'. Seats open + standby count? Thanks!';
+ if(navigator.clipboard)navigator.clipboard.writeText(txt);
+ alert('Copied — paste into StaffTraveler:\n\n'+txt);
+}
+function renderOptions(){
+ if(!snap||!snap.options){$('options').innerHTML='No options in snapshot.';return}
+ let day='';
+ $('options').innerHTML=snap.options.map((o,i)=>{
+  const legs=o.legs,first=legs[0],last=legs[legs.length-1];
+  const tripOdds=legs.map(legOdds);
+  const combined=tripOdds.every(v=>v!=null)?Math.round(tripOdds.reduce((a,b)=>a*b/100,1)*100):null;
+  const conn=legs.length>1?Math.round((new Date(legs[1].est_dep)-new Date(legs[0].est_arr))/60000):null;
+  const head=o.day!==day?'<h3>'+o.day+'</h3>':'';day=o.day;
+  return head+'<div class="flight" style="background:'+['linear-gradient(120deg,#059669,#0891b2)','linear-gradient(120deg,#2563eb,#7c3aed)','linear-gradient(120deg,#db2777,#f97316)','linear-gradient(120deg,#475569,#334155)'][i%4]+'">'+
+  '<b>#'+(i+1)+' '+legs.map(l=>l.ident+' '+l.from+'→'+l.to).join(' + ')+'</b> <span class="pill">'+o.rank_note+'</span>'+
+  (combined!=null?' <span class="pill">🎲 trip odds '+combined+'%</span>':'')+
+  legs.map(l=>'<br>✈️ <b>'+l.ident+'</b> gate '+(l.gate_from||'?')+'→'+(l.gate_to||'?')+' · '+l.status+(l.capacity?' · '+l.capacity+' seats':'')+
+   '<br>Dep '+dual(l.est_dep,l.from)+' · '+countdown(l.est_dep)+
+   '<br>Arr '+dual(l.est_arr,l.to)+' · flight '+dur(l.est_dep,l.est_arr)+loadBox(l)).join('')+
+  (conn!=null?'<br><span class="pill">🔁 connection '+conn+' min'+(conn<40?' ⚠️ TIGHT':conn<75?' ok':' comfortable')+'</span>':'')+
+  '<br><b>Verdict:</b> '+o.verdict+'</div>'}).join('');
+}
+
 let snap=null;
 async function loadSnap(){
  try{snap=await (await fetch('data.json?v='+Date.now())).json()}catch(e){$('flights').innerHTML='Snapshot failed to load — check connection.';return}
@@ -142,16 +230,16 @@ async function loadSnap(){
   return '<div class="flight" style="background:'+grads[i%3]+'"><b>'+f.ident+' '+f.from+'→'+f.to+'</b> '+
   '<span class="pill">'+f.status+'</span>'+(f.delay_min>=30?'<span class="pill">⏰ +'+f.delay_min+' min late</span>':'<span class="pill">✅ on time</span>')+
   '<br>Gate <b>'+(f.gate_from||'?')+'</b> → '+(f.gate_to||'?')+' · '+f.aircraft+(f.tail?' · '+f.tail:'')+
-  '<br>Departs <b>'+fmtT(f.est_dep)+'</b> (sched '+fmtT(f.sched_dep)+') · '+cd+
-  '<br>Arrives <b>'+fmtT(f.est_arr)+'</b> '+f.to_city+
-  (f.load_example?'<br><span class="pill">Load example: '+f.load_example.open_seats+' open · '+f.load_example.ahead_higher+' ahead</span><br><span class="small">'+f.load_example.source+'</span>':'')+
+  '<br>Departs '+dual(f.est_dep,f.from)+' · '+cd+'<br><span class="small">was '+dual(f.sched_dep,f.from)+'</span>'+
+  '<br>Arrives '+dual(f.est_arr,f.to)+' '+f.to_city+' · flight '+dur(f.est_dep,f.est_arr)+'<br>⏰ Check-in opens '+dual(new Date(new Date(f.est_dep)-24*3600e3).toISOString(),f.from)+' ('+countdown(new Date(new Date(f.est_dep)-24*3600e3).toISOString())+')'+
+  (f.load_example?'<br><span class="small">Last known load: '+f.load_example.open_seats+' open · '+f.load_example.ahead_higher+' ahead — '+f.load_example.source+'</span>':'')+loadBox(f)+(f.delay_reason?'<details open><summary>🔍 Why delayed? '+f.delay_reason.headline+'</summary><ul class="small">'+f.delay_reason.evidence.map(e=>'<li>'+e+'</li>').join('')+'</ul><p class="small"><b>Further-slip risk:</b> '+f.delay_reason.slip_risk+'</p></details>':'')+
   '</div>'}).join('');
  const al=[];
  snap.flights.forEach(f=>{if(f.delay_min>=60)al.push('⏰ '+f.ident+' is +'+f.delay_min+' min late — gate '+(f.gate_from||'?')+', departs '+fmtT(f.est_dep));
   if(f.cancelled)al.push('🚫 '+f.ident+' shows CANCELLED — confirm with airline')});
  snap.airport_delays.forEach(a=>{if(a.category!=='none')al.push('🌩️ '+a.code+' airport delays: '+a.category)});
  $('alerts').innerHTML=al.length?al.map(a=>'<div class="alert">'+a+'</div>').join(''):'<div class="alert ok">✅ No airport delay programs at TPA/SAT in last snapshot. Weather refreshing live below…</div>';
- weather();
+ weather();renderOptions();$('phonetz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;$('tzmode').textContent='Leading with: '+tzMode+' · all times also show airport-local + CT home + ET.';
 }
 const APT={TPA:[27.98,-82.53],SAT:[29.53,-98.47],BNA:[36.12,-86.67],HOU:[29.65,-95.28],IAH:[29.99,-95.34],ATL:[33.64,-84.43],DFW:[32.90,-97.04],DAL:[32.85,-96.85],MDW:[41.79,-87.75],DEN:[39.86,-104.67],LAS:[36.08,-115.15],MCO:[28.55,-81.31],FLL:[26.07,-80.15],CLT:[35.21,-80.94],PHX:[33.44,-112.07],LAX:[33.94,-118.41],SLC:[40.79,-111.98]};
 async function weather(){
