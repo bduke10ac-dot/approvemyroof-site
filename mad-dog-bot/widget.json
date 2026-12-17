@@ -64,9 +64,8 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-17T08:06:05.746051+00:00",
+ "updated_at": "2026-12-17T14:03:06.417828+00:00",
  "decision_status": {
-  "1aca66b6-6be1-419c-b21d-66e539e30495": "checked \u2014 Gemini not in yet, no import on file. One Brian tap: Google Takeout Gemini Apps export, drop the file in chat; Mad Dog indexes it",
   "17011b94-1426-4bb7-82f5-4fd93dbb306c": "checked \u2014 Claude not in yet, old export links spent. One Brian tap: request a fresh Claude data export in Claude settings, tap the download link himself, drop the file in chat",
   "cecbdfd7-a9e5-4ecf-a5fd-e9b2d4dc4fc7": "same bring-everything tap as earlier \u2014 handled once: ChatGPT in (1,180 files); Claude + Meta AI exports are the one Brian tap left each",
   "e0a9c7f7-1df7-4f0e-bd71-0e62e2d9cf7a": "same bring-everything tap as earlier \u2014 handled once: ChatGPT in (1,180 files); Claude + Meta AI exports are the one Brian tap left each",
@@ -86,7 +85,8 @@
   "1c90d6b8-3e5f-47a2-9d4c-8b1a6f3e5d72": "checked \u2014 Meta AI not in yet, no import on file. One Brian tap: download Meta AI data in Meta Accounts Center and drop the file in chat; Mad Dog indexes it",
   "37d0a5e9-1b4c-48f6-a2d7-9e3c5b8f1a64": "done \u2014 ChatGPT already in: 1,180 files indexed in one place; no tap needed",
   "3c79e2a4-5d8b-41f6-9a3c-7e1d4b6f8a20": "done as far as access goes \u2014 ChatGPT in; Claude, Gemini and Meta AI exports are the one Brian tap left each",
-  "last_pickup_at": "2026-12-17T08:06:05.746051+00:00",
+  "dcd45cf8-bc60-48a2-8db7-4d24f5f07fb1": "done \u2014 ApproveMyRoof site audited live, nothing changed: homeowner free tools sit below the realtor reports; moving the free calculator and checklist first is the one fix that helps homeowners trust and start",
+  "last_pickup_at": "2026-12-17T14:03:06.417828+00:00",
   "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
  }
 }
