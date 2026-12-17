@@ -1,16 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mad Dog Tools Android App</title><style>body{font-family:system-ui,sans-serif;background:#16283d;color:#fff;margin:0;padding:32px 20px;text-align:center}a.btn{display:block;max-width:420px;margin:18px auto;padding:16px;background:#e86a17;color:#fff;border-radius:14px;font-weight:800;text-decoration:none}a.plain{color:#ffb27a}</style></head>
 <body><h1>🐾 Mad Dog Tools Android App</h1>
-<p>MadDogTools-1.0.apk · 2.1 MB · free · 4 tools in one app: subscription audit (friend-supplied example rows — not Brian's bills, not your bills), voice script player, Mad Dog Blox, Mad Dog Pocket voice notes that save/copy/share. No fake AI.</p>
-<a class="btn" href="#" id="dl">📱 Download APK 1.0</a>
-<p id="st">Tap download, then open the file to install. Allow unknown apps if asked. Future versions install over this one (same package/key).</p>
-<p>Build check: cc86f6 · SHA-256 cc86f6e0f8674cfe9192efb139090f5a50811aeabd3836ac8985bfacf2c926d2</p>
+<p>MadDogTools-1.1.apk · 2.1 MB · free · 4 tools in one app: subscription audit (friend-supplied example rows — not Brian's bills, not your bills), voice script player, Mad Dog Blox, Mad Dog Pocket voice notes that save/copy/share. No fake AI.</p>
+<a class="btn" href="#" id="dl">📱 Download APK 1.1</a>
+<p id="st">Tap download, then open the file to install. Allow unknown apps if asked. 1.1 adds GPS weather permission. Installs over 1.0 (same package/key) — do not uninstall first.</p>
+<p>Build check: 2a605f · SHA-256 2a605f463083d2ad752fad79e69e3fdd722aaef288e1f6c3d338971693712699</p>
 <p>On iPhone instead? <a class="plain" href="../../tools/">Open Mad Dog Tools in Safari → Share → Add to Home Screen</a></p>
 <script>
 document.getElementById('dl').onclick=async e=>{e.preventDefault();const st=document.getElementById('st');st.textContent='Preparing download…';
 try{let b='';for(let i=0;i<7;i++){st.textContent='Preparing '+(i+1)+'/7…';b+=await (await fetch('part-'+i+'.txt')).text()}
 const bin=atob(b),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
-a.download='MadDogTools-1.0.apk';a.click();st.textContent='Downloaded — open the file to install.';}
+a.download='MadDogTools-1.1.apk';a.click();st.textContent='Downloaded — open the file to install.';}
 catch(err){st.textContent='Download failed — refresh and try again.'}};
 </script></body></html>
