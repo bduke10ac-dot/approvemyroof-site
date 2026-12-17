@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maddie Vision + Video + Widgets 🐾</title><link rel="icon" href="../icon.svg">
+<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:linear-gradient(160deg,#0f172a,#312e81 55%,#134e4a);color:#fff;min-height:100vh}
+main{max-width:680px;margin:auto;padding:20px 14px 48px}h1{font-size:34px;margin:6px 0}.sub{opacity:.92}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button,.btn{background:#fff;color:#1e1b4b;border:0;border-radius:14px;padding:13px 16px;font-weight:800;font-size:16px;cursor:pointer}
+.tabs button.on{background:#facc15}.btn.alt{background:#22d3ee}.btn.pink{background:#f472b6;color:#fff}.btn:disabled{opacity:.5}
+.card{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:20px;padding:16px;margin:12px 0}
+video.cam,canvas.stage{width:100%;border-radius:16px;background:#000;aspect-ratio:9/16;object-fit:cover}
+canvas.stage{aspect-ratio:9/16}input,select,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
+label{font-weight:700}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.thumbs{display:flex;gap:8px;overflow-x:auto}.thumbs img{width:84px;height:112px;object-fit:cover;border-radius:10px}
+.widget{background:linear-gradient(130deg,#db2777,#7c3aed,#0284c7);border-radius:24px;padding:20px;box-shadow:0 16px 34px rgba(0,0,0,.45);min-height:150px}
+.widget b{font-size:26px}.emoji{font-size:88px;text-align:center;filter:drop-shadow(0 14px 10px rgba(0,0,0,.5));transform:perspective(400px) rotateX(12deg) rotateY(-14deg);animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:perspective(400px) rotateX(-8deg) rotateY(14deg) translateY(-12px) scale(1.06)}}
+.picks{display:flex;gap:6px;flex-wrap:wrap}.picks button{font-size:34px;background:rgba(255,255,255,.2);border:0;border-radius:14px;padding:8px;cursor:pointer}
+small{opacity:.9}a{color:#fde68a;font-weight:700}.hide{display:none}
+</style></head><body><main>
+<a href="../hub/">‹ Mad Dog Tools</a>
+<h1>👁️ Maddie Vision + Video + Widgets</h1>
+<p class="sub">Our free versions of the new Android tricks. Works on Brian's Galaxy S23 Ultra. No account, no ads, your photos stay on your phone.</p>
+<div class="tabs">
+<button data-t="vision" class="on">👁️ Vision</button><button data-t="video">🎬 Video Maker</button><button data-t="widget">🧩 My Widget</button><button data-t="emoji">😎 3D Emoji</button>
+</div>
+
+<section id="vision">
+<div class="card"><b>Roof / room guided vision</b><br><small>Point, capture, dictate what you see. Maddie walks the checklist out loud. For live AI describing, open Gemini Live (works on S23 Ultra: Gemini app → Live → share camera). This page never fakes an AI description.</small>
+<video class="cam" id="cam" autoplay playsinline muted></video>
+<div class="row"><button class="btn" id="camBtn">📷 Start camera</button><button class="btn alt" id="shotBtn">📸 Capture</button></div>
+<label>Checklist</label><select id="check"><option>Roof inspection</option><option>Storm damage</option><option>Room / contents</option><option>Garage / inventory</option></select>
+<div class="row"><button class="btn pink" id="speakBtn">🔊 Read checklist</button><button class="btn" id="dictBtn">🎙️ Dictate note</button></div>
+<textarea id="note" rows="4" placeholder="Your dictated / typed notes…"></textarea>
+<div class="thumbs" id="thumbs"></div>
+<div class="row"><button class="btn alt" id="copyBtn">📋 Copy report for Mad Dog</button><button class="btn" id="shareBtn">↗️ Share</button></div>
+<p id="vstatus"><small>Camera needs permission. Captures download/share from your phone only.</small></p></div>
+</section>
+
+<section id="video" class="hide">
+<div class="card"><b>Beat-style video maker (our Photos equivalent)</b><br><small>Pick photos/clips, pick a mood, Maddie cuts a vertical video you can post. Real file out — no watermark.</small>
+<input type="file" id="files" accept="image/*,video/*" multiple>
+<label>Title on video</label><input id="vtitle" value="Maddie checks the roof 🐾">
+<label>Mood</label><select id="mood"><option value="fun">🎉 Fun / personable</option><option value="care">❤️ Serious / caring</option><option value="edu">🎓 Educational</option></select>
+<label>Seconds per photo</label><select id="secs"><option>1.5</option><option selected>2.5</option><option>4</option></select>
+<canvas class="stage" id="stage" width="720" height="1280"></canvas>
+<div class="row"><button class="btn" id="previewBtn">▶️ Preview</button><button class="btn pink" id="makeBtn">🎬 Make video</button></div>
+<p id="mstatus"><small>Tip: 6–10 good photos beat 30 meh ones. Then post feed + Story.</small></p>
+<a id="dl" class="hide" download="maddie-video.webm">⬇️ Download your video</a></div>
+</section>
+
+<section id="widget" class="hide">
+<div class="card"><b>Describe your widget</b><br><small>Google's is Pixel-only — so Maddie builds yours here. Try: “countdown to Titans game”, “weather + checklist”, “flight standby”, “leads today”.</small>
+<input id="wdesc" value="Countdown to Titans game + weather">
+<div class="row"><button class="btn" id="wBtn">🧩 Build widget</button><button class="btn alt" id="wSave">💾 Save mine</button></div>
+<div class="widget" id="widgetBox"><b>🐾 Your widget</b><p>Describe it above.</p></div>
+<p><small>Pin it: open this page in Chrome → ⋮ → Add to Home screen. Saved widgets stay on this phone.</small></p>
+<div id="saved"></div></div>
+</section>
+
+<section id="emoji" class="hide">
+<div class="card"><b>3D-style emoji stickers</b><br><small>Samsung won't get Google's 3D emoji — Maddie makes big glossy ones for posts/Stories instead.</small>
+<div class="emoji" id="bigEmoji">🐾</div>
+<div class="picks" id="picks"></div>
+<label>Caption</label><input id="ecap" value="Maddie approved!">
+<div class="row"><button class="btn" id="eBtn">⬇️ Download sticker PNG</button><button class="btn alt" id="eCopy">📋 Copy emoji</button></div></div>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['vision','video','widget','emoji'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t))});
+// Vision
+let stream,shots=[];
+$('camBtn').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('cam').srcObject=stream;$('vstatus').textContent='Camera on. Frame it, capture, dictate.'}catch(e){$('vstatus').textContent='Camera blocked — allow camera permission, or use your camera app then Video Maker.'}};
+$('shotBtn').onclick=()=>{const v=$('cam');if(!v.videoWidth){$('vstatus').textContent='Start camera first.';return}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const url=c.toDataURL('image/jpeg',.85);shots.push(url);const i=document.createElement('img');i.src=url;$('thumbs').append(i);$('vstatus').textContent=shots.length+' capture(s) saved on this page.'};
+const lists={'Roof inspection':'Wide shot. Each slope. Ridge and valleys. Flashing and vents. Shingle close-up. Gutters. Interior ceiling below.','Storm damage':'Wide shot first. Hail hits with a coin for scale. Creased or missing shingles. Dents on metal. Windows and siding. Do not climb a wet roof.','Room / contents':'Each wall. Floor and ceiling. Big items. Serial labels. Anything damaged, close up.','Garage / inventory':'Wide shot. Each shelf. Labels close up. Keep, donate, toss piles.'};
+$('speakBtn').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('check').value+'. '+lists[$('check').value]);u.lang='en-US';speechSynthesis.speak(u)};
+$('dictBtn').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('vstatus').textContent='Dictation not in this browser — type it, or open in Chrome.';return}const r=new R();r.lang='en-US';r.onresult=e=>{$('note').value+=e.results[0][0].transcript+' '};r.start();$('vstatus').textContent='Listening… speak now.'};
+function report(){return $('check').value+' — '+new Date().toLocaleString()+'\nCaptures: '+shots.length+'\nNotes: '+$('note').value+'\nChecklist: '+lists[$('check').value]}
+$('copyBtn').onclick=async()=>{await navigator.clipboard.writeText(report());$('vstatus').textContent='Report copied — paste it to Mad Dog.'};
+$('shareBtn').onclick=async()=>{if(navigator.share)await navigator.share({title:'Maddie Vision report',text:report()});else $('copyBtn').click()};
+// Video
+let media=[];
+$('files').onchange=async e=>{media=[];for(const f of e.target.files){if(f.type.startsWith('image/')){const img=new Image();img.src=URL.createObjectURL(f);await img.decode();media.push(img)}else{const v=document.createElement('video');v.src=URL.createObjectURL(f);v.muted=true;await new Promise(r=>v.onloadeddata=r);media.push(v)}}$('mstatus').textContent=media.length+' item(s) loaded. Preview or make it.';draw(0)};
+const moods={fun:['#db2777','#7c3aed'],'care':['#0f766e','#155e75'],'edu':['#1d4ed8','#7c3aed']};
+function draw(i){const c=$('stage'),x=c.getContext('2d'),g=x.createLinearGradient(0,0,720,1280);g.addColorStop(0,moods[$('mood').value][0]);g.addColorStop(1,moods[$('mood').value][1]);x.fillStyle=g;x.fillRect(0,0,720,1280);const m=media[i%Math.max(media.length,1)];if(m){const w=m.videoWidth||m.width,h=m.videoHeight||m.height,s=Math.max(720/w,1280/h);x.drawImage(m,(720-w*s)/2,(1280-h*s)/2,w*s,h*s)}x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,1060,720,220);x.fillStyle='#fff';x.font='bold 54px system-ui';x.textAlign='center';wrap(x,$('vtitle').value,360,1140,640,62);x.font='36px system-ui';x.fillText('🐾 Mad Dog Tools',360,1240)}
+function wrap(x,t,cx,y,mw,lh){const words=t.split(' ');let line='';for(const w of words){if(x.measureText(line+w).width>mw){x.fillText(line,cx,y);y+=lh;line=''}line+=w+' '}x.fillText(line,cx,y)}
+async function play(record){if(!media.length){$('mstatus').textContent='Pick photos/clips first.';return}let rec,chunks=[];if(record){const s=$('stage').captureStream(30);rec=new MediaRecorder(s,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));$('dl').href=url;$('dl').classList.remove('hide');$('mstatus').textContent='Done! Download it, post feed + Story.'};rec.start()}
+for(let i=0;i<media.length;i++){const m=media[i];if(m.tagName==='VIDEO'){m.currentTime=0;await m.play()}const end=Date.now()+$('secs').value*1000;while(Date.now()<end){draw(i);await new Promise(r=>requestAnimationFrame(r))}if(m.tagName==='VIDEO')m.pause()}if(rec)rec.stop()}
+$('previewBtn').onclick=()=>play(false);$('makeBtn').onclick=()=>play(true);draw(0);
+// Widget
+function buildWidget(){const d=$('wdesc').value.toLowerCase();let body='';
+if(d.includes('countdown')||d.includes('titans')||d.includes('game'))body='<b>🏈 Titans countdown</b><p>Next game day — check the date, Maddie keeps the hype.</p>';
+else if(d.includes('flight')||d.includes('standby'))body='<b>✈️ Nonrev Radar</b><p>Seats + standby + odds, airport time first.</p><p><a href="../flight-intel/">Open Radar ›</a></p>';
+else if(d.includes('lead'))body='<b>🏠 ApproveMyRoof</b><p>Free checklist + hail report. Link in bio.</p>';
+else if(d.includes('weather'))body='<b>🌦️ Weather + checklist</b><p>Real GPS weather in Mad Dog Blox.</p><p><a href="../sensor-dashboard/">Open Blox ›</a></p>';
+else body='<b>🐾 '+$('wdesc').value.replace(/</g,'&lt;')+'</b><p>Maddie widget, built your way.</p>';
+$('widgetBox').innerHTML=body+'<small>'+new Date().toLocaleString()+'</small>'}
+$('wBtn').onclick=buildWidget;buildWidget();
+$('wSave').onclick=()=>{const all=JSON.parse(localStorage.maddieWidgets||'[]');all.push($('wdesc').value);localStorage.maddieWidgets=JSON.stringify(all);renderSaved()};
+function renderSaved(){$('saved').innerHTML=(JSON.parse(localStorage.maddieWidgets||'[]')).map(w=>'<p>🧩 '+w.replace(/</g,'&lt;')+'</p>').join('')}renderSaved();
+// Emoji
+const em=['🐾','🏠','🔨','⛈️','☀️','❤️','🎉','🏈','✈️','🧊','😎','🙏'];
+$('picks').innerHTML=em.map(e=>'<button>'+e+'</button>').join('');
+document.querySelectorAll('#picks button').forEach(b=>b.onclick=()=>$('bigEmoji').textContent=b.textContent);
+$('eCopy').onclick=()=>navigator.clipboard.writeText($('bigEmoji').textContent);
+$('eBtn').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');const g=x.createRadialGradient(540,420,80,540,540,760);g.addColorStop(0,'#f472b6');g.addColorStop(1,'#312e81');x.fillStyle=g;x.fillRect(0,0,1080,1080);x.font='560px system-ui';x.textAlign='center';x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=40;x.shadowOffsetY=34;x.fillText($('bigEmoji').textContent,540,660);x.shadowBlur=0;x.fillStyle='#fff';x.font='bold 72px system-ui';x.fillText($('ecap').value,540,960);const a=document.createElement('a');a.download='maddie-sticker.png';a.href=c.toDataURL('image/png');a.click()};
+</script></main></body></html>
