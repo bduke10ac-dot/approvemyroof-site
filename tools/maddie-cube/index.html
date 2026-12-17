@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Maddie Cube Away — ad-free 3D puzzle</title>
-<meta name="description" content="Tap arrow cubes to slide them out. Drag to spin. Completely ad-free, free, works offline.">
+<title>Maddie Cube Away — arrows on a rotating cube</title>
+<meta name="description" content="Rotate the cube. Tap a black arrow with a clear path and it slides off the cube. Ad-free, free, offline.">
 <link rel="manifest" href="../manifest.json"><link rel="icon" href="../icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden}
@@ -11,23 +11,21 @@ header{display:flex;align-items:center;gap:8px;padding:10px 2px 4px}
 header h1{font-size:21px;margin:0;flex:1;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 header h1 small{display:block;font-size:12px;font-weight:600;opacity:.92}
 .pill{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 11px;font-weight:800;font-size:14px;white-space:nowrap}
-#stats{display:flex;gap:8px;padding:6px 0}
-#stats .pill{flex:1;text-align:center}
+#stats{display:flex;gap:8px;padding:6px 0}#stats .pill{flex:1;text-align:center}
 #wrap{flex:1;position:relative;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:22px;background:radial-gradient(120% 90% at 50% 20%,rgba(255,255,255,.22),rgba(0,0,0,.14) 70%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 18px 40px rgba(0,0,0,.3)}
-#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(15,10,40,.72);padding:8px 16px;border-radius:999px;font-weight:800;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:94%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:22px;background:radial-gradient(120% 90% at 50% 18%,rgba(255,255,255,.25),rgba(0,0,0,.16) 72%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 18px 40px rgba(0,0,0,.3)}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(15,10,40,.75);padding:8px 16px;border-radius:999px;font-weight:800;font-size:15px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:94%}
 #msg.show{opacity:1}
 #bar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding-top:10px}
 button{border:0;border-radius:16px;padding:13px 2px;font-size:15px;font-weight:900;color:#171033;background:linear-gradient(180deg,#fff,#dbeafe);box-shadow:0 5px 0 rgba(0,0,0,.28);cursor:pointer;min-height:52px}
-button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
-button:disabled{opacity:.45}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28)}button:disabled{opacity:.45}
 #hintBtn{background:linear-gradient(180deg,#fde68a,#f59e0b)}
-#how{text-align:center;font-size:13.5px;font-weight:700;padding:8px 4px 0;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+#how{text-align:center;font-size:14px;font-weight:800;padding:8px 4px 0;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,6,35,.55);border-radius:22px;z-index:5;padding:16px}
 .overlay.show{display:flex}
 .panel{background:linear-gradient(165deg,#fff,#e0e7ff);color:#171033;border-radius:24px;padding:22px;width:min(420px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .panel h2{margin:0 0 6px;font-size:28px}.panel p{margin:6px 0 14px;font-weight:600}
-.stars{font-size:44px;letter-spacing:6px;color:#f59e0b;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.stars{font-size:44px;letter-spacing:6px;color:#f59e0b}
 .panel button{width:100%;margin-top:9px;background:linear-gradient(180deg,#fde68a,#f59e0b)}
 .panel button.alt{background:linear-gradient(180deg,#fff,#c7d2fe)}
 #levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
@@ -36,167 +34,316 @@ button:disabled{opacity:.45}
 #levels button small{display:block;font-size:11px;color:#b45309}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div id="app">
-<header><h1>🐾 Maddie Cube Away<small>Ad-free · free · no timers forcing you</small></h1><span class="pill" id="lvlPill">Level 1</span></header>
-<div id="stats"><span class="pill">🧊 <span id="left">0</span> left</span><span class="pill">👆 <span id="moves">0</span> taps</span><span class="pill">⏱ <span id="time">0:00</span></span><span class="pill">⭐ <span id="totStars">0</span></span></div>
+<header><h1>🐾 Maddie Cube Away<small>Arrows on a rotating cube · ad-free · offline</small></h1><span class="pill" id="lvlPill">Level 1</span></header>
+<div id="stats"><span class="pill">➜ <span id="left">0</span> arrows</span><span class="pill">⭐ <span id="starsNow">★★★★★</span></span><span class="pill">⏱ <span id="time">0:00</span></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="msg"></div>
 <div class="overlay" id="win"><div class="panel"><h2>🎉 Cube cleared!</h2><div class="stars" id="winStars">★★★</div><p id="winText"></p>
 <button id="nextBtn">Next level ›</button><button class="alt" id="replayBtn">Replay this level</button><button class="alt" id="winLevelsBtn">All levels</button></div></div>
-<div class="overlay" id="lvlOverlay"><div class="panel"><h2>Pick a level</h2><p>Progress saves on this phone. Endless levels — they keep growing.</p><div id="levels"></div><button class="alt" id="closeLevels">Back to game</button></div></div>
+<div class="overlay" id="lvlOverlay"><div class="panel"><h2>Pick a level</h2><p>Progress saves on this phone. Bigger cubes, more arrows, bent arrows wrap the edges.</p><div id="levels"></div><button class="alt" id="closeLevels">Back to game</button></div></div>
 </div>
 <div id="bar"><button id="undoBtn">↩ Undo</button><button id="hintBtn">💡 Hint</button><button id="restartBtn">⟳ Restart</button><button id="levelsBtn">▦ Levels</button><button id="soundBtn">🔊 Sound</button></div>
-<div id="how">Drag to spin the cube · Tap a block — it slides out the way its arrow points, if the path is clear.</div>
+<div id="how">Drag to rotate the cube · Pinch to zoom · Tap a black arrow — if its path is clear it slides off the cube.</div>
 </div>
 <script>
 /*LOGIC-START*/
-const DIRS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+/* CubeAway-style mechanic, original code/art: ONE cube, six faces covered in
+   black arrows (straight + bent, some wrapping an edge). Tap an arrow whose
+   head has a clear run to the edge of its face and the whole arrow slides
+   off the cube in the direction it points. Blocked = shake + red flash. */
+const FACES=[
+ {n:[0,0,1], u:[1,0,0], v:[0,1,0]},   // front
+ {n:[0,0,-1],u:[-1,0,0],v:[0,1,0]},   // back
+ {n:[1,0,0], u:[0,0,-1],v:[0,1,0]},   // right
+ {n:[-1,0,0],u:[0,0,1], v:[0,1,0]},   // left
+ {n:[0,1,0], u:[1,0,0], v:[0,0,-1]},  // top
+ {n:[0,-1,0],u:[1,0,0], v:[0,0,1]}];  // bottom
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function levelSpec(n){const size=n<=1?2:n<=4?3:n<=14?4:5;const cap=Math.floor(size*size*size*.68);
- const count=Math.min(cap,[6,10,14,18][n-1]||(20+(n-5)*2));return{size,count}}
+function levelSpec(n){
+ const grid=n<=2?3:n<=6?4:n<=14?5:n<=30?6:7;
+ const cells=6*grid*grid;
+ const fill=Math.min(.82,.42+n*.012);
+ const count=Math.round(cells*fill/2.9); // avg arrow ~2.9 cells
+ return{grid,count};
+}
+/* one step on the cube surface; dir is a 3D tangent vector.
+   Wraps around edges onto the next face. Returns {f,i,j,dir}. */
+function stepCell(N,f,i,j,dir){
+ const F=FACES[f],di=dot(dir,F.u),dj=dot(dir,F.v);
+ const ni=i+di,nj=j+dj;
+ if(ni>=0&&ni<N&&nj>=0&&nj<N)return{f,i:ni,j:nj,dir};
+ // cross an edge: new face normal = dir, travel direction becomes -old normal
+ const n2=dir,f2=FACES.findIndex(x=>x.n[0]===n2[0]&&x.n[1]===n2[1]&&x.n[2]===n2[2]);
+ const c=add(add(mul(dir,N/2),mul(F.n,(N-1)/2)),
+   di!==0?mul(F.v,j-(N-1)/2):mul(F.u,i-(N-1)/2));
+ const F2=FACES[f2];
+ return{f:f2,i:Math.round(dot(c,F2.u)+(N-1)/2),j:Math.round(dot(c,F2.v)+(N-1)/2),dir:mul(F.n,-1)};
+}
+function cellKey(c){return c.f+','+c.i+','+c.j}
+/* cells ahead of the head, on the head's face, up to the edge */
+function rayCells(N,arrow){
+ const head=arrow.cells[arrow.cells.length-1],F=FACES[head.f];
+ const di=dot(arrow.dir,F.u),dj=dot(arrow.dir,F.v),out=[];
+ let i=head.i+di,j=head.j+dj;
+ while(i>=0&&i<N&&j>=0&&j<N){out.push({f:head.f,i,j});i+=di;j+=dj}
+ return out;
+}
+function isClear(N,arrow,arrows){
+ const occ=new Set();
+ for(const a of arrows){if(a.id===arrow.id||a.gone)continue;for(const c of a.cells)occ.add(cellKey(c))}
+ return rayCells(N,arrow).every(c=>!occ.has(cellKey(c)));
+}
 function genLevel(n){
- const{size,count}=levelSpec(n);let best=null;
- for(let attempt=0;attempt<40;attempt++){const r=rng(1234567+n*987654+attempt*7919),occ=new Map(),blocks=[];
- const key=(x,y,z)=>x+','+y+','+z;
- // Reverse construction: add blocks last-removed first. A new block's arrow
- // ray must miss every block already placed (= blocks still present when it
- // is removed in the solution), so a solution always exists.
- let guard=0;
- while(blocks.length<count&&guard++<20000){
-  const x=(r()*size)|0,y=(r()*size)|0,z=(r()*size)|0;
-  if(occ.has(key(x,y,z)))continue;
-  const dirs=[0,1,2,3,4,5].sort(()=>r()-.5);let placed=false;
-  for(const d of dirs){const[dx,dy,dz]=DIRS[d];let cx=x+dx,cy=y+dy,cz=z+dz,clear=true;
-   while(cx>=0&&cy>=0&&cz>=0&&cx<size&&cy<size&&cz<size){if(occ.has(key(cx,cy,cz))){clear=false;break}cx+=dx;cy+=dy;cz+=dz}
-   if(clear){const b={id:blocks.length,x,y,z,dir:d};blocks.push(b);occ.set(key(x,y,z),b);placed=true;break}}
-  if(!placed)continue;
+ const{grid:N,count}=levelSpec(n);let best=null;
+ for(let attempt=0;attempt<60;attempt++){
+  const r=rng(987654321+n*1234567+attempt*7919),occ=new Map(),arrows=[];
+  let guard=0;
+  /* Reverse construction: arrows placed first are removed last. A newly
+     placed arrow's head ray must miss every arrow already placed (those are
+     still on the cube when this one comes off in the solution), so a full
+     clearing order always exists. */
+  while(arrows.length<count&&guard++<30000){
+   const f=(r()*6)|0,F=FACES[f];
+   const dirs=[F.u,mul(F.u,-1),F.v,mul(F.v,-1)].sort(()=>r()-.5);
+   let placed=false;
+   for(const dir of dirs){
+    const head={f,i:(r()*N)|0,j:(r()*N)|0};
+    const arrow={id:arrows.length,cells:[],dir,gone:false};
+    // tail grows backwards from the head, sometimes bending once,
+    // sometimes wrapping around an edge onto the next face
+    const len=2+((r()*(n<=2?2:3))|0); // 2..4 cells
+    const bendAt=r()<.45?1+((r()*(len-1))|0):-1;
+    let cur={f:head.f,i:head.i,j:head.j,dir:mul(dir,-1)},cells=[{f:head.f,i:head.i,j:head.j}],ok=true;
+    for(let s=1;s<len;s++){
+     if(s===bendAt){const F2=FACES[cur.f];const side=dot(cur.dir,F2.u)!==0?F2.v:F2.u;
+       cur={...cur,dir:mul(side,r()<.5?1:-1)}}
+     cur=stepCell(N,cur.f,cur.i,cur.j,cur.dir);
+     const cell={f:cur.f,i:cur.i,j:cur.j};
+     if(cells.some(c=>cellKey(c)===cellKey(cell))){ok=false;break}
+     cells.unshift(cell);
+    }
+    if(!ok)continue;
+    arrow.cells=cells;
+    if(cells.some(c=>occ.has(cellKey(c))))continue;
+    if(rayCells(N,arrow).some(c=>occ.has(cellKey(c))))continue;
+    arrows.push(arrow);for(const c of cells)occ.set(cellKey(c),arrow);placed=true;break;
+   }
+   if(!placed)continue;
+  }
+  if(!best||arrows.length>best.arrows.length)
+   best={grid:N,arrows,solution:arrows.slice().reverse().map(a=>a.id)};
+  if(arrows.length>=count)break;
  }
- if(!best||blocks.length>best.blocks.length)best={size,blocks,solution:blocks.slice().reverse().map(b=>b.id)};
-  if(blocks.length>=count)break}
  return best;
 }
-function isClear(block,blocks,size){const[dx,dy,dz]=DIRS[block.dir];let x=block.x+dx,y=block.y+dy,z=block.z+dz;
- const occ=new Set(blocks.filter(b=>b.id!==block.id).map(b=>b.x+','+b.y+','+b.z));
- while(x>=0&&y>=0&&z>=0&&x<size&&y<size&&z<size){if(occ.has(x+','+y+','+z))return false;x+=dx;y+=dy;z+=dz}return true}
-if(typeof module!=='undefined')module.exports={DIRS,genLevel,levelSpec,isClear};
+if(typeof module!=='undefined')module.exports={FACES,genLevel,levelSpec,isClear,rayCells,stepCell};
 /*LOGIC-END*/
 (function(){
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
-const PALETTE=['#f8fafc','#bae6fd','#fbcfe8','#bbf7d0','#fde68a','#ddd6fe','#fecaca','#a5f3fc'];
 let prog;try{prog=JSON.parse(localStorage.getItem('mca_progress')||'{}')}catch(e){prog={}}
 prog.unlocked=prog.unlocked||1;prog.stars=prog.stars||{};if(prog.sound===undefined)prog.sound=true;
-let level=Math.min(prog.unlocked,999),size=3,blocks=[],moves=0,mistakes=0,hints=0,undoStack=[],startT=0,elapsed=0,timer=null,won=false;
-let yaw=-.65,pitch=.55,anim=null,faces=[],hintId=-1,hintUntil=0,shake=null,particles=[];
+let level=Math.min(prog.unlocked,999),N=3,arrows=[],bumps=0,hints=0,undoStack=[],startT=0,elapsed=0,timer=null,won=false;
+let yaw=-.6,pitch=.5,zoom=1,anim=null,hintId=-1,hintUntil=0,shake=null;
 const save=()=>{try{localStorage.setItem('mca_progress',JSON.stringify(prog))}catch(e){}};
 function beep(f,d=.09,type='sine',g=.12){if(!prog.sound)return;try{const AC=beep.ac||(beep.ac=new(window.AudioContext||window.webkitAudioContext)());
  const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);
  v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-let msgT;function msg(s){const m=$('msg');m.textContent=s;m.classList.add('show');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('show'),1600)}
+let msgT;function msg(s){const m=$('msg');m.textContent=s;m.classList.add('show');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('show'),1700)}
 function fmt(s){return((s/60)|0)+':'+String(s%60).padStart(2,'0')}
-function load(n){level=n;const g=genLevel(n);size=g.size;blocks=g.blocks.map(b=>({...b,off:0,gone:false}));
- moves=mistakes=hints=0;undoStack=[];won=false;hintId=-1;anim=null;shake=null;particles=[];
+function starsLeft(){return Math.max(1,5-bumps)}
+function load(n){level=n;const g=genLevel(n);N=g.grid;
+ arrows=g.arrows.map(a=>({...a,cells:a.cells.map(c=>({...c})),gone:false,off:0,flash:0}));
+ bumps=hints=0;undoStack=[];won=false;hintId=-1;anim=null;shake=null;zoom=1;
  $('win').classList.remove('show');$('lvlOverlay').classList.remove('show');
- startT=Date.now();elapsed=0;clearInterval(timer);timer=setInterval(()=>{if(!won){elapsed=((Date.now()-startT)/1000)|0;$('time').textContent=fmt(elapsed)}},500);
+ startT=Date.now();elapsed=0;clearInterval(timer);
+ timer=setInterval(()=>{if(!won){elapsed=((Date.now()-startT)/1000)|0;$('time').textContent=fmt(elapsed)}},500);
  $('time').textContent='0:00';sync();draw();
- msg('Level '+n+' — '+blocks.length+' cubes. Drag to spin!');}
-function sync(){$('lvlPill').textContent='Level '+level;$('left').textContent=blocks.filter(b=>!b.gone).length;
- $('moves').textContent=moves;$('totStars').textContent=Object.values(prog.stars).reduce((a,b)=>a+b,0);
- $('undoBtn').disabled=!undoStack.length||!!anim;$('soundBtn').textContent=prog.sound?'🔊 Sound':'🔇 Muted'}
+ msg('Level '+n+' — '+arrows.length+' arrows on the cube. Drag to rotate!');}
+function sync(){$('lvlPill').textContent='Level '+level;
+ $('left').textContent=arrows.filter(a=>!a.gone).length;
+ $('starsNow').textContent='★'.repeat(starsLeft())+'☆'.repeat(5-starsLeft());
+ $('undoBtn').disabled=!undoStack.length||!!anim;
+ $('soundBtn').textContent=prog.sound?'🔊 Sound':'🔇 Muted'}
 function resize(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
  cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);draw()}
 addEventListener('resize',resize);
 function rot(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
- let[x,y,z]=p;let x1=x*cy+z*sy,z1=-x*sy+z*cy;let y2=y*cp-z1*sp,z2=y*sp+z1*cp;return[x1,y2,z2]}
-const FACES=[[[1,0,0],[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]],[[-1,0,0],[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]],
-[[0,1,0],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],[[0,-1,0],[-1,-1,1],[1,-1,1],[1,-1,-1],[-1,-1,-1]],
-[[0,0,1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[0,0,-1],[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]];
-function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
- r=Math.min(255,r*f)|0;g=Math.min(255,g*f)|0;b=Math.min(255,b*f)|0;return`rgb(${r},${g},${b})`}
-function draw(){const W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
- const scale=Math.min(W,H)/(size*2.35),cx=W/2,cy=H/2,half=(size-1)/2;
- const proj=p=>{const q=rot(p);return[cx+q[0]*scale,cy-q[1]*scale,q[2]]};
- // soft shadow
- ctx.beginPath();ctx.ellipse(cx,cy+size*scale*.78,size*scale*.95,size*scale*.22,0,0,7);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fill();
- faces=[];const drawList=[];
- for(const b of blocks){if(b.gone)continue;const d=DIRS[b.dir];
-  let ox=b.x-half+d[0]*b.off,oy=b.y-half+d[1]*b.off,oz=b.z-half+d[2]*b.off;
-  if(shake&&shake.id===b.id){const s=Math.sin(shake.t*40)*.06*(1-shake.t);ox+=s;oy+=s*.5}
-  for(const f of FACES){const n=rot(f[0]);if(n[2]<=.02)continue;
-   const pts=f.slice(1).map(v=>proj([ox+v[0]*.47,oy+v[1]*.47,oz+v[2]*.47]));
-   const depth=pts.reduce((a,p)=>a+p[2],0)/4;
-   drawList.push({b,pts,depth,light:.72+n[2]*.38,normal:f[0]})}}
- drawList.sort((a,b)=>a.depth-b.depth);
- for(const it of drawList){const b=it.b,base=PALETTE[(b.x*3+b.y*5+b.z*7)%PALETTE.length];
-  ctx.beginPath();it.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
-  const isHint=b.id===hintId&&Date.now()<hintUntil;
-  ctx.fillStyle=isHint?'#fbbf24':shade(base,it.light);ctx.fill();
-  ctx.lineWidth=Math.max(1.5,scale*.035);ctx.strokeStyle='rgba(23,16,51,.55)';ctx.stroke();
-  faces.push({id:b.id,pts:it.pts,depth:it.depth});
-  // arrow on the face pointing the block's way, or top face for up/down
-  const d=DIRS[b.dir];
-  if(it.normal[0]===d[0]&&it.normal[1]===d[1]&&it.normal[2]===d[2]||(Math.abs(d[1])===1&&it.normal[1]===1&&d[1]<0)){
-   const c=[0,1].map(i=>it.pts.reduce((a,p)=>a+p[i],0)/4);
-   const c3=[b.x-half+d[0]*b.off,b.y-half+d[1]*b.off,b.z-half+d[2]*b.off];
-   const tip=proj([c3[0]+d[0]*.42,c3[1]+d[1]*.42,c3[2]+d[2]*.42]);
-   let vx=tip[0]-c[0],vy=tip[1]-c[1];const len=Math.hypot(vx,vy)||1;vx/=len;vy/=len;
-   const L=scale*.34,Wd=scale*.17,px=-vy,py=vx;
-   ctx.beginPath();ctx.moveTo(c[0]+vx*L,c[1]+vy*L);
-   ctx.lineTo(c[0]-vx*L*.25+px*Wd,c[1]-vy*L*.25+py*Wd);ctx.lineTo(c[0]-vx*L*.25+px*Wd*.38,c[1]-vy*L*.25+py*Wd*.38);
-   ctx.lineTo(c[0]-vx*L,c[1]-vy*L);ctx.lineTo(c[0]-vx*L*.25-px*Wd*.38,c[1]-vy*L*.25-py*Wd*.38);
-   ctx.lineTo(c[0]-vx*L*.25-px*Wd,c[1]-vy*L*.25-py*Wd);ctx.closePath();
-   ctx.fillStyle='rgba(23,16,51,.82)';ctx.fill()}}
- for(const p of particles){ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r,0,7);ctx.fillStyle=p.c;ctx.fill()}
+ let[x,y,z]=p;const x1=x*cy+z*sy,z1=-x*sy+z*cy;const y2=y*cp-z1*sp,z2=y*sp+z1*cp;return[x1,y2,z2]}
+function cellCenter(c,lift){
+ const F=FACES[c.f];
+ return add(add(mul(F.n,N/2+(lift||0)),mul(F.u,c.i-(N-1)/2)),mul(F.v,c.j-(N-1)/2));
 }
-let raf=null;function loop(){raf=null;let busy=false;const now=performance.now();
- if(anim){busy=true;const t=Math.min(1,(now-anim.t0)/380);anim.b.off=t*t*(size+3.2);
-  if(t>=1){anim.b.gone=true;anim=null;sync();if(!blocks.some(b=>!b.gone))win()} }
- if(shake){busy=true;shake.t=(now-shake.t0)/320;if(shake.t>=1)shake=null}
- if(hintId>=0&&Date.now()<hintUntil)busy=true;
- if(particles.length){busy=true;particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.0006;p.r*=.985});
-  particles=particles.filter(p=>p.y<1.05&&p.r>.6)}
- draw();if(busy&&!raf)raf=requestAnimationFrame(loop)}
-function kick(){if(!raf)raf=requestAnimationFrame(loop)}
-function win(){won=true;clearInterval(timer);
- const stars=(mistakes+hints===0)?3:(mistakes+hints<=3)?2:1;
- prog.stars[level]=Math.max(prog.stars[level]||0,stars);
- prog.unlocked=Math.max(prog.unlocked,level+1);save();sync();
- $('winStars').textContent='★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
- $('winText').textContent='Level '+level+' in '+fmt(elapsed)+' · '+moves+' taps'+(mistakes?' · '+mistakes+' blocked':'')+(hints?' · '+hints+' hints':' · no hints!');
- setTimeout(()=>$('win').classList.add('show'),350);beep(660,.14);setTimeout(()=>beep(880,.18),130);setTimeout(()=>beep(1174,.24),280);
- const cols=['#f59e0b','#ec4899','#22d3ee','#a3e635','#fff'];
- for(let i=0;i<70;i++)particles.push({x:.5,y:.45,vx:(Math.random()-.5)*.02,vy:-Math.random()*.016-.004,r:3+Math.random()*5,c:cols[i%5]});
- kick()}
-function tapBlock(id){if(anim||won)return;const b=blocks.find(x=>x.id===id);if(!b||b.gone)return;
- moves++;hintId=-1;
- if(isClear(b,blocks.filter(x=>!x.gone),size)){undoStack.push(id);anim={b,t0:performance.now()};beep(520,.08,'sine',.1);setTimeout(()=>beep(760,.07,'sine',.07),60)}
- else{mistakes++;shake={id,t0:performance.now(),t:0};beep(150,.13,'square',.06);msg('Blocked! Another cube is in its path 🚧');
-  if(navigator.vibrate)navigator.vibrate(35)}
- sync();kick()}
-let drag=null;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- drag.moved+=Math.abs(dx)+Math.abs(dy);if(drag.moved>7){yaw+=dx*.012;pitch=Math.max(-1.35,Math.min(1.35,pitch+dy*.012));draw()}
- drag.x=e.clientX;drag.y=e.clientY});
-cv.addEventListener('pointerup',e=>{if(!drag)return;const wasDrag=drag.moved>9;drag=null;if(wasDrag)return;
- const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*(cv.width/r.width),y=(e.clientY-r.top)*(cv.height/r.height);
- const hit=faces.slice().sort((a,b)=>b.depth-a.depth).find(f=>{let inside=false;const p=f.pts;
-  for(let i=0,j=p.length-1;i<p.length;j=i++){if(((p[i][1]>y)!==(p[j][1]>y))&&(x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0]))inside=!inside}return inside});
- if(hit)tapBlock(hit.id)});
-$('undoBtn').onclick=()=>{if(anim||!undoStack.length)return;const id=undoStack.pop();const b=blocks.find(x=>x.id===id);
- b.gone=false;b.off=0;won=false;$('win').classList.remove('show');beep(420,.07);sync();draw()};
-$('hintBtn').onclick=()=>{const alive=blocks.filter(b=>!b.gone);const free=alive.filter(b=>isClear(b,alive,size));
- if(!free.length){msg('No cube can move — undo or restart');return}
- hints++;hintId=free[(Math.random()*free.length)|0].id;hintUntil=Date.now()+1600;beep(980,.09);msg('💡 Tap the glowing cube');sync();kick()};
+function draw(){
+ const W=cv.width,H=cv.height;if(!W)return;ctx.clearRect(0,0,W,H);
+ const scale=Math.min(W,H)/(N*1.55)*zoom,cx=W/2,cy=H/2;
+ const proj=p=>{const q=rot(p);return[cx+q[0]*scale,cy-q[1]*scale,q[2]]};
+ ctx.beginPath();ctx.ellipse(cx,cy+N*scale*.72,N*scale*.72,N*scale*.17,0,0,7);
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
+ const now=performance.now();
+ // face tiles, back faces first and faint (see-through cube)
+ const faceOrder=FACES.map((F,f)=>({f,z:rot(F.n)[2]})).sort((a,b)=>a.z-b.z);
+ const tileShade=['#f8fafc','#e2e8f0','#e0f2fe','#fce7f3','#fef9c3','#dcfce7'];
+ for(const{f,z}of faceOrder){
+  const F=FACES[f],front=z>0.02;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+   const c=cellCenter({f,i,j},0);
+   const corners=[[-.46,-.46],[.46,-.46],[.46,.46],[-.46,.46]].map(([a,b])=>
+     proj(add(add(c,mul(F.u,a)),mul(F.v,b))));
+   ctx.beginPath();corners.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+   ctx.globalAlpha=front?1:.13;
+   ctx.fillStyle=tileShade[f];ctx.fill();
+   ctx.strokeStyle='rgba(30,41,59,.35)';ctx.lineWidth=Math.max(1,scale*.03);ctx.stroke();
+  }
+ }
+ ctx.globalAlpha=1;
+ // arrows: big black lines on the faces, arrowhead at the head cell
+ const drawArrow=(a,front)=>{
+  const pts=a.cells.map(c=>{
+   let p=cellCenter(c,.07);
+   if(a.off)p=add(p,mul(a.dir,a.off));
+   if(shake&&shake.id===a.id){const t=(now-shake.t0)/320;
+     if(t<1)p=add(p,mul(a.dir,Math.sin(t*Math.PI*3)*.14*(1-t)))}
+   return proj(p);
+  });
+  const head=a.cells[a.cells.length-1],F=FACES[head.f];
+  let hp=cellCenter(head,.07);if(a.off)hp=add(hp,mul(a.dir,a.off));
+  if(shake&&shake.id===a.id){const t=(now-shake.t0)/320;
+    if(t<1)hp=add(hp,mul(a.dir,Math.sin(t*Math.PI*3)*.14*(1-t)))}
+  const tip=proj(add(hp,mul(a.dir,.42)));
+  const side=dot(a.dir,F.u)!==0?F.v:F.u;
+  const b1=proj(add(add(hp,mul(a.dir,.02)),mul(side,.30)));
+  const b2=proj(add(add(hp,mul(a.dir,.02)),mul(side,-.30)));
+  const flashing=a.flash&&now-a.flash<450;
+  const hinting=a.id===hintId&&now<hintUntil;
+  ctx.globalAlpha=(front?1:.16)*(a.off?Math.max(0,1-a.off/(N+2)):1);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // white halo so the black arrow pops off the light cube
+  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=scale*.46;
+  ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.lineTo(tip[0],tip[1]);ctx.stroke();
+  ctx.strokeStyle=flashing?'#dc2626':hinting?'#f59e0b':'#111827';
+  ctx.lineWidth=scale*.34;
+  ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.lineTo(tip[0],tip[1]);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(tip[0],tip[1]);ctx.lineTo(b1[0],b1[1]);ctx.lineTo(b2[0],b2[1]);ctx.closePath();
+  ctx.fillStyle=flashing?'#dc2626':hinting?'#f59e0b':'#111827';ctx.fill();
+  ctx.globalAlpha=1;
+ };
+ const sorted=arrows.filter(a=>!a.gone).map(a=>{
+   const head=a.cells[a.cells.length-1];
+   return{a,z:rot(FACES[head.f].n)[2]};
+ }).sort((x,y)=>x.z-y.z);
+ for(const{a,z}of sorted)drawArrow(a,z>0.02);
+ if(anim||shake||(hintId>=0&&now<hintUntil))requestAnimationFrame(draw);
+}
+/* tap picking: nearest arrow cell center on a front-facing side */
+function pick(px,py){
+ const W=cv.width,H=cv.height,scale=Math.min(W,H)/(N*1.55)*zoom,cx=W/2,cy=H/2;
+ let best=null,bd=1e9;
+ for(const a of arrows){if(a.gone)continue;
+  for(const c of a.cells){
+   if(rot(FACES[c.f].n)[2]<=0.12)continue;
+   const q=rot(cellCenter(c,.07));
+   const x=cx+q[0]*scale,y=cy-q[1]*scale,d=Math.hypot(x-px,y-py);
+   if(d<bd){bd=d;best=a}
+  }}
+ return bd<scale*.75?best:null;
+}
+function tapArrow(a){
+ if(!a||anim||won)return;
+ if(isClear(N,a,arrows)){
+  undoStack.push(a.id);anim={id:a.id,t0:performance.now()};
+  beep(660,.12,'sine',.14);setTimeout(()=>beep(990,.1,'sine',.1),70);
+  const step=()=>{
+   const t=(performance.now()-anim.t0)/420;
+   a.off=t*(N+2.5);
+   if(t<1){draw();requestAnimationFrame(step)}
+   else{a.gone=true;a.off=0;anim=null;sync();draw();checkWin()}
+  };requestAnimationFrame(step);
+ }else{
+  bumps++;a.flash=performance.now();shake={id:a.id,t0:performance.now()};
+  beep(160,.15,'square',.08);if(navigator.vibrate)navigator.vibrate(60);
+  msg('Blocked — another arrow is in front of its head. Rotate and look!');
+  sync();draw();
+ }
+}
+function checkWin(){
+ if(arrows.some(a=>!a.gone))return;
+ won=true;clearInterval(timer);
+ const st=bumps===0&&hints===0?3:bumps<=3?2:1;
+ prog.stars[level]=Math.max(prog.stars[level]||0,st);
+ prog.unlocked=Math.max(prog.unlocked,level+1);save();
+ $('winStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('winText').textContent='Level '+level+' cleared in '+fmt(elapsed)+' · '+bumps+' bumps · '+hints+' hints.';
+ $('win').classList.add('show');beep(784,.15);setTimeout(()=>beep(1047,.2),140);sync();
+}
+/* drag rotate (with inertia) + pinch zoom + tap */
+let pointers=new Map(),dragged=0,lastPinch=0,vx=0,vy=0,inertia=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});dragged=0;vx=vy=0;
+ if(inertia)cancelAnimationFrame(inertia),inertia=null;});
+cv.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ const p=pointers.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2){
+  const[q]=[...pointers.values()];
+  const d=Math.hypot(e.clientX-q.x,e.clientY-q.y);
+  if(lastPinch)zoom=Math.min(2.4,Math.max(.65,zoom*d/lastPinch));
+  lastPinch=d;dragged+=10;draw();return;
+ }
+ dragged+=Math.abs(dx)+Math.abs(dy);
+ yaw+=dx*.012;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*.012));
+ vx=dx*.012;vy=dy*.012;draw();
+});
+function endPointer(e){
+ const wasTap=pointers.size===1&&dragged<9;
+ pointers.delete(e.pointerId);lastPinch=0;
+ if(wasTap){
+  const r=cv.getBoundingClientRect(),d=cv.width/r.width;
+  tapArrow(pick((e.clientX-r.left)*d,(e.clientY-r.top)*d));
+ }else if(pointers.size===0&&(Math.abs(vx)>.002||Math.abs(vy)>.002)){
+  const spin=()=>{yaw+=vx;pitch=Math.max(-1.45,Math.min(1.45,pitch+vy));
+   vx*=.92;vy*=.92;draw();
+   if(Math.abs(vx)>.0006||Math.abs(vy)>.0006)inertia=requestAnimationFrame(spin)};
+  inertia=requestAnimationFrame(spin);
+ }
+}
+cv.addEventListener('pointerup',endPointer);
+cv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);lastPinch=0});
+$('undoBtn').onclick=()=>{const id=undoStack.pop();if(id===undefined)return;
+ const a=arrows.find(x=>x.id===id);if(a){a.gone=false;a.off=0}sync();draw()};
+$('hintBtn').onclick=()=>{
+ const free=arrows.filter(a=>!a.gone&&isClear(N,a,arrows));
+ if(!free.length){msg('No arrow can leave — that should not happen, restart.');return}
+ const a=free[(Math.random()*free.length)|0];
+ hintId=a.id;hintUntil=performance.now()+2600;hints++;
+ // rotate the cube so the hinted arrow's face comes to the front
+ const n=FACES[a.cells[a.cells.length-1].f].n;
+ yaw=Math.atan2(n[0],n[2])-.45;pitch=Math.max(-1.2,Math.min(1.2,Math.asin(Math.max(-1,Math.min(1,n[1])))+.35));
+ msg('💡 This arrow can slide off — tap it!');beep(880,.1);draw();};
 $('restartBtn').onclick=()=>load(level);
-$('nextBtn').onclick=()=>load(level+1);$('replayBtn').onclick=()=>load(level);
-function showLevels(){const box=$('levels');box.innerHTML='';
- const max=Math.max(30,prog.unlocked+4);
- for(let i=1;i<=max;i++){const btn=document.createElement('button');const locked=i>prog.unlocked;
-  btn.className=locked?'locked':'';btn.innerHTML=(locked?'🔒':i)+(prog.stars[i]?'<small>'+'★'.repeat(prog.stars[i])+'</small>':'');
-  btn.onclick=()=>{if(!locked)load(i)};box.appendChild(btn)}
- $('lvlOverlay').classList.add('show')}
-$('levelsBtn').onclick=showLevels;$('winLevelsBtn').onclick=()=>{$('win').classList.remove('show');showLevels()};
+$('nextBtn').onclick=()=>load(level+1);
+$('replayBtn').onclick=()=>load(level);
+function showLevels(){
+ const box=$('levels');box.innerHTML='';
+ const max=Math.max(prog.unlocked+4,10);
+ for(let n=1;n<=max;n++){
+  const b=document.createElement('button');
+  const locked=n>prog.unlocked;
+  b.className=locked?'locked':'';
+  b.innerHTML=n+(prog.stars[n]?'<small>'+'★'.repeat(prog.stars[n])+'</small>':'<small>&nbsp;</small>');
+  b.onclick=()=>{if(locked){msg('Clear level '+(n-1)+' first!');return}load(n)};
+  box.appendChild(b);
+ }
+ $('lvlOverlay').classList.add('show');
+}
+$('levelsBtn').onclick=showLevels;
+$('winLevelsBtn').onclick=()=>{$('win').classList.remove('show');showLevels()};
 $('closeLevels').onclick=()=>$('lvlOverlay').classList.remove('show');
-$('soundBtn').onclick=()=>{prog.sound=!prog.sound;save();sync();if(prog.sound)beep(700,.08)};
+$('soundBtn').onclick=()=>{prog.sound=!prog.sound;save();sync();if(prog.sound)beep(880,.08)};
 resize();load(level);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 })();
 </script></body></html>
