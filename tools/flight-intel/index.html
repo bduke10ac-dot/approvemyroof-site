@@ -66,6 +66,26 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:800}
 <p class="muted">When your flight slips, Radar ranks the real alternatives (FlightAware schedules/status, refreshed snapshot). <b>Seats open + standby count are per flight below</b> — tap +/− when you see fresh numbers in StaffTraveler/ID90/gate screen. Loads are manual/crowdsourced; no public feed exists. Odds update live from your numbers. Stale &gt;30 min gets flagged.</p>
 <div id="options">Loading options…</div></section>
 
+<section class="card" style="border-color:#facc15"><h2>🧠 Auto routing engine — all airlines</h2>
+<p class="muted">Auto-generates when your flight is delayed &gt;45 min or odds drop under 70%. It invents unlisted combos itself: any airline, mixed-airline ID90/ZED legs, hubs HOU/DAL/ATL/DFW/CLT/MIA/ORD/DEN + everywhere in the snapshot pool. Ranked by arrival, odds product, connection buffer, and last-flight risk (stranded-at-hub danger).</p>
+<div id="autotrigger"></div>
+<div class="row3"><div><label>From</label><input id="e_from" value="TPA"></div>
+<div><label>To</label><input id="e_to" value="SAT"></div>
+<div><label>Earliest departure</label><input id="e_after" type="datetime-local"></div></div>
+<div class="row3"><div><label>Min connection (min)</label><input id="e_minconn" type="number" value="35"></div>
+<div><label>Max layover (hrs)</label><input id="e_maxlay" type="number" value="7"></div>
+<div><label>Show top</label><input id="e_top" type="number" value="8"></div></div>
+<button class="gold" onclick="runEngine()">🧠 Generate every routing</button>
+<button class="ghost" onclick="$('e_from').value='SAT';$('e_to').value='BNA';runEngine()">Tomorrow SAT→BNA</button>
+<div id="engineout"></div>
+<details><summary>➕ Add a leg you found (any airline)</summary>
+<div class="row3"><div><label>Flight</label><input id="a_ident" placeholder="DL1234"></div>
+<div><label>From</label><input id="a_from" placeholder="ATL"></div><div><label>To</label><input id="a_to" placeholder="SAT"></div></div>
+<div class="row"><div><label>Departs</label><input id="a_dep" type="datetime-local"></div>
+<div><label>Arrives</label><input id="a_arr" type="datetime-local"></div></div>
+<button class="purp" onclick="addLeg()">Add leg to engine</button></details>
+<p class="small">Honest limits: engine searches the real snapshot pool Mad Dog refreshed + legs you add. It cannot see live loads or every airline schedule on earth — enter seats/standby per leg, recheck times at the gate. Mixed-airline = ID90/ZED listing on each carrier.</p></section>
+
 <section class="card" style="border-color:#f472b6"><h2>🎲 Will I clear? Standby odds</h2>
 <p class="muted">Type the load numbers you see in StaffTraveler / ID90 / the gate screen. <b>Odds are only as good as those numbers</b> — no public airline load feed exists, StaffTraveler loads are crowdsourced too. We just do better math with them, in the open.</p>
 <div class="row"><div><label>Flight (label)</label><input id="o_flight" value="WN4219 TPA→SAT"></div>
@@ -239,7 +259,7 @@ async function loadSnap(){
   if(f.cancelled)al.push('🚫 '+f.ident+' shows CANCELLED — confirm with airline')});
  snap.airport_delays.forEach(a=>{if(a.category!=='none')al.push('🌩️ '+a.code+' airport delays: '+a.category)});
  $('alerts').innerHTML=al.length?al.map(a=>'<div class="alert">'+a+'</div>').join(''):'<div class="alert ok">✅ No airport delay programs at TPA/SAT in last snapshot. Weather refreshing live below…</div>';
- weather();renderOptions();$('phonetz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;$('tzmode').textContent='Leading with: '+tzMode+' · all times also show airport-local + CT home + ET.';
+ weather();renderOptions();autoTrigger();$('phonetz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;$('tzmode').textContent='Leading with: '+tzMode+' · all times also show airport-local + CT home + ET.';
 }
 const APT={TPA:[27.98,-82.53],SAT:[29.53,-98.47],BNA:[36.12,-86.67],HOU:[29.65,-95.28],IAH:[29.99,-95.34],ATL:[33.64,-84.43],DFW:[32.90,-97.04],DAL:[32.85,-96.85],MDW:[41.79,-87.75],DEN:[39.86,-104.67],LAS:[36.08,-115.15],MCO:[28.55,-81.31],FLL:[26.07,-80.15],CLT:[35.21,-80.94],PHX:[33.44,-112.07],LAX:[33.94,-118.41],SLC:[40.79,-111.98]};
 async function weather(){
@@ -307,6 +327,78 @@ function renderHist(){
  '<table><tr><th>Flight</th><th>Predicted</th><th>Result</th></tr>'+
  hist.slice().reverse().map(h=>'<tr><td>'+h.f+'</td><td>'+h.p+'%</td><td>'+(h.r?'✅':'❌')+'</td></tr>').join('')+'</table>';
 }
+
+let userLegs=store('nr_userlegs',[]);
+function addLeg(){
+ if(!$('a_ident').value||!$('a_dep').value||!$('a_arr').value){alert('Flight + times needed');return}
+ userLegs.push({ident:$('a_ident').value.toUpperCase(),from:$('a_from').value.toUpperCase(),to:$('a_to').value.toUpperCase(),
+  est_dep:new Date($('a_dep').value).toISOString(),est_arr:new Date($('a_arr').value).toISOString(),gate_from:'',gate_to:'',status:'Added by you',delay_min:0,capacity:null});
+ localStorage.nr_userlegs=JSON.stringify(userLegs);runEngine();
+}
+function poolLegs(){
+ let pool=[...(snap&&snap.pool||[]),...userLegs];
+ // dedupe codeshares: same route+times keep first operating-looking ident
+ const pref=id=>/^(WN|AA|DL|UA|AS|F9|NK|B6)/.test(id)?0:1;
+ pool.sort((a,b)=>pref(a.ident)-pref(b.ident));
+ const seen=new Set(),out=[];
+ for(const l of pool){const k=l.from+l.to+l.est_dep+l.est_arr;if(seen.has(k))continue;seen.add(k);out.push(l)}
+ return out;
+}
+function airlineOf(id){return (id.match(/^[A-Z0-9]{2}/)||['??'])[0]}
+function runEngine(){
+ const from=$('e_from').value.toUpperCase(),to=$('e_to').value.toUpperCase();
+ const after=$('e_after').value?new Date($('e_after').value).getTime():Date.now()-30*60000;
+ const minConn=(+$('e_minconn').value||35)*60000,maxLay=(+$('e_maxlay').value||7)*3600e3,top=+$('e_top').value||8;
+ const pool=poolLegs().filter(l=>new Date(l.est_dep).getTime()>=after);
+ const combos=[];
+ pool.filter(l=>l.from===from&&l.to===to).forEach(l=>combos.push([l]));
+ pool.filter(l=>l.from===from&&l.to!==to).forEach(l1=>{
+  pool.filter(l2=>l2.from===l1.to&&l2.to===to).forEach(l2=>{
+   const conn=new Date(l2.est_dep)-new Date(l1.est_arr);
+   if(conn>=minConn&&conn<=maxLay)combos.push([l1,l2]);
+  });
+ });
+ const scored=combos.map(legs=>{
+  const arr=new Date(legs[legs.length-1].est_arr).getTime();
+  const odds=legs.map(legOdds);
+  const combined=odds.every(v=>v!=null)?odds.reduce((a,b)=>a*b/100,1)*100:null;
+  const conn=legs.length>1?Math.round((new Date(legs[1].est_dep)-new Date(legs[0].est_arr))/60000):null;
+  const mixed=new Set(legs.map(l=>airlineOf(l.ident))).size>1;
+  // last-flight risk: no later leg from hub to dest after this one
+  let lastRisk=false;
+  if(legs.length>1)lastRisk=!pool.some(l=>l.from===legs[1].from&&l.to===to&&new Date(l.est_dep)>new Date(legs[1].est_dep));
+  // score: arrival minutes from earliest + penalties; odds unknown = neutral, known low odds penalized
+  let score=arr/60000;
+  if(combined!=null)score+=(100-combined)*1.5;
+  if(conn!=null&&conn<45)score+=(45-conn)*1.2;
+  if(conn!=null&&conn>240)score+=(conn-240)*0.15;
+  if(lastRisk)score+=25;
+  if(mixed)score+=10;
+  return {legs,arr,odds,combined,conn,mixed,lastRisk,score};
+ }).sort((a,b)=>a.score-b.score).slice(0,top);
+ $('engineout').innerHTML=scored.length?scored.map((c,i)=>
+  '<div class="flight" style="background:'+['linear-gradient(120deg,#059669,#0891b2)','linear-gradient(120deg,#2563eb,#7c3aed)','linear-gradient(120deg,#db2777,#f97316)','linear-gradient(120deg,#d97706,#65a30d)'][i%4]+'">'+
+  '<b>#'+(i+1)+' '+c.legs.map(l=>l.ident+' '+l.from+'→'+l.to).join(' + ')+'</b>'+
+  (c.mixed?' <span class="pill">🔀 mixed airline — ID90/ZED each leg</span>':' <span class="pill">same airline</span>')+
+  (c.combined!=null?' <span class="pill">🎲 trip odds '+Math.round(c.combined)+'%</span>':' <span class="pill">🎲 enter loads for odds</span>')+
+  (c.lastRisk?' <span class="pill">⚠️ LAST flight from hub — miss it, stranded</span>':'')+
+  c.legs.map(l=>'<br>✈️ <b>'+l.ident+'</b> gate '+(l.gate_from||'?')+' · '+l.status+
+   '<br>Dep '+dual(l.est_dep,l.from)+' · '+countdown(l.est_dep)+
+   '<br>Arr '+dual(l.est_arr,l.to)+' · flight '+dur(l.est_dep,l.est_arr)+loadBox(l)).join('')+
+  (c.conn!=null?'<br><span class="pill">🔁 connection '+c.conn+' min'+(c.conn<45?' ⚠️ TIGHT':c.conn<90?' ok':' comfortable')+'</span>':'')+
+  '<br><b>Arrives '+dual(c.legs[c.legs.length-1].est_arr,to)+'</b></div>').join('')
+ :'<p class="muted">No combos in snapshot pool for '+from+'→'+to+' after that time. Add legs you find above, or ask Mad Dog to refresh the pool.</p>';
+ return scored;
+}
+function autoTrigger(){
+ if(!snap)return;
+ const f=snap.flights[0],odds=legOdds(f);
+ const fire=f.delay_min>45||(odds!=null&&odds<70);
+ $('autotrigger').innerHTML=fire?'<div class="alert">🚨 Auto-generated: '+f.ident+' delayed +'+f.delay_min+' min'+(odds!=null?' · odds '+odds+'%':'')+' — engine ran itself below. Ranked alternatives ready.</div>'
+ :'<div class="alert ok">✅ No trigger: delay ≤45 min and odds healthy. Engine still available manually.</div>';
+ if(fire)runEngine();
+}
+
 function askNotify(){
  if(!('Notification' in window)){alert('This browser has no notifications — in-app alerts above still work.');return}
  Notification.requestPermission().then(p=>{
