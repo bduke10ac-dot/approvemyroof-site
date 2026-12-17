@@ -1,32 +1,72 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mad Dog Blox — modular sensor/time dashboard (own BlackBlox-style, $0)</title>
-<style>body{font-family:system-ui;margin:16px;background:#0f1115;color:#eee}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.tile{background:#1a1e27;border-radius:16px;padding:16px}.v{font-size:32px}.nodata{opacity:.65;font-size:15px}
-button,input{padding:10px;border-radius:10px;border:0;margin:4px}</style></head><body>
-<h1>🧱 Mad Dog Blox</h1>
-<p>Modular tiles like BlackBlox — but software-first on phone/browser. <b>No sensor = “No data yet”, never a fake number.</b></p>
-<div class="grid" id="grid"></div>
-<h3>Add a real reading (manual entry, timestamped)</h3>
-<input id="name" placeholder="Tile e.g. Attic temp °F"><input id="val" placeholder="Value">
-<button onclick="add()">Add tile</button>
-<h3>⏱️ Time metric</h3><div class="v" id="timer">00:00</div>
-<button onclick="startT()">Start</button><button onclick="stopT()">Stop</button>
-<p id="stamp"></p>
+<title>Weather &amp; Home Readings — real conditions where you are</title>
+<style>body{font-family:system-ui;margin:0;background:#0f1115;color:#eee;padding:18px;max-width:760px;margin:auto;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.tile{background:#1a1e27;border-radius:16px;padding:16px}.v{font-size:30px;font-weight:800}.lbl{opacity:.75;font-size:14px}
+button,input{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
+button{background:#f5b301;font-weight:800;cursor:pointer}input{width:calc(50% - 16px);box-sizing:border-box}
+.small{opacity:.75;font-size:13px}.alert{background:#5b1a1a;border-radius:12px;padding:12px;margin:10px 0}
+.reading{background:#1a1e27;border-radius:12px;padding:12px;margin:8px 0}.reading button{padding:7px 12px;font-size:14px}
+a{color:#f5b301}</style></head><body>
+<h1>🌦️ Weather &amp; Home Readings</h1>
+<p><strong>What this is for:</strong> see the real weather where you're standing right now — temperature, wind, rain, and any National Weather Service alerts — plus keep your own home readings (attic temp, humidity, a leak check) saved on this phone.</p>
+<p class="small">Weather is live from Open-Meteo + the National Weather Service using your phone's GPS. Nothing is made up: if it can't get your location or the weather, it says so instead of showing a fake number.</p>
+<button id="gps">📍 Get weather where I am</button>
+<p id="status" role="status"></p>
+<div id="alerts"></div>
+<div class="grid" id="wx"></div>
+<p class="small" id="source"></p>
+<h2>Your home readings</h2>
+<p class="small">Type a real reading you just took. It saves on this phone only, with the time.</p>
+<input id="name" placeholder="What? e.g. Attic temp"><input id="val" placeholder="Reading e.g. 112°F">
+<button id="add">Save reading</button>
+<div id="readings"><p class="small">No readings saved yet.</p></div>
+<p class="small"><a href="../hub/">← All Mad Dog tools</a> · <a href="../../hail-report/">Free hail report</a></p>
 <script>
-const defaults=['Attic temp °F','Humidity %','Leak sensor','Motion','Roof surface °F','Battery %'];
-let tiles=JSON.parse(localStorage.getItem('blox')||'null')||defaults.map(n=>({n,v:null,t:null}));
-function render(){document.getElementById('grid').innerHTML=tiles.map(x=>
- `<div class="tile"><div>${x.n}</div><div class="v">${x.v??'<span class=nodata>No data yet — connect or enter a real reading</span>'}</div>
-  <small>${x.t?'Source: manual entry · '+x.t:'No source connected'}</small></div>`).join('');
- localStorage.setItem('blox',JSON.stringify(tiles));}
-function add(){const n=nameEl.value.trim(),v=valEl.value.trim();if(!n||!v)return alert('Enter both — no fake tiles.');
- tiles.push({n,v,t:new Date().toISOString()});render();}
-const nameEl=document.getElementById('name'),valEl=document.getElementById('val');
-let t0=null,iv=null;
-function startT(){t0=Date.now();iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);
- timer.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500)}
-function stopT(){clearInterval(iv);stamp.textContent='Stopped '+new Date().toISOString()+' · elapsed '+timer.textContent}
+const $=id=>document.getElementById(id),KEY='maddog-readings-v1';
+const codes={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm w/ hail',99:'Thunderstorm w/ hail'};
+function tile(lbl,val){return `<div class="tile"><div class="lbl">${lbl}</div><div class="v">${val}</div></div>`;}
+$('gps').onclick=()=>{
+  if(!navigator.geolocation){$('status').textContent='This browser has no GPS — weather not shown rather than guessed.';return;}
+  $('status').textContent='Getting your location… allow it if asked.';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat=pos.coords.latitude,lon=pos.coords.longitude;
+    $('status').textContent='Location found. Fetching live weather…';
+    try{
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch`);
+      if(!r.ok)throw new Error('weather service '+r.status);
+      const d=await r.json(),c=d.current;
+      $('wx').innerHTML=
+        tile('Outside now',Math.round(c.temperature_2m)+'°F')+
+        tile('Feels like',Math.round(c.apparent_temperature)+'°F')+
+        tile('Conditions',codes[c.weather_code]||('Code '+c.weather_code))+
+        tile('Wind',Math.round(c.wind_speed_10m)+' mph')+
+        tile('Gusts',Math.round(c.wind_gusts_10m)+' mph')+
+        tile('Humidity',c.relative_humidity_2m+'%')+
+        tile('Rain (last hour)',c.precipitation+' in');
+      $('source').textContent='Source: Open-Meteo live weather for '+lat.toFixed(2)+', '+lon.toFixed(2)+' · reading time '+(c.time||'').replace('T',' ')+' · fetched '+new Date().toLocaleTimeString();
+      $('status').textContent='Live weather loaded.';
+    }catch(e){$('status').textContent='Could not fetch weather ('+e.message+'). No numbers shown rather than fake ones — try again.';}
+    try{
+      const a=await (await fetch(`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`)).json();
+      const feats=a.features||[];
+      $('alerts').innerHTML=feats.length?feats.map(f=>`<div class="alert">⚠️ <strong>${f.properties.event}</strong> — ${f.properties.headline||''}<div class="small">National Weather Service · until ${f.properties.expires?new Date(f.properties.expires).toLocaleString():''}</div></div>`).join('')
+        :'<p class="small">No active National Weather Service alerts at your location right now.</p>';
+    }catch(e){$('alerts').innerHTML='<p class="small">Could not check NWS alerts — do not assume there are none.</p>';}
+  },err=>{$('status').textContent='Location not available ('+err.message+'). Weather not shown rather than guessed — allow location and tap again.';},
+  {timeout:15000});
+};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+function render(){const a=load();$('readings').innerHTML=a.length?'':'<p class="small">No readings saved yet.</p>';
+  a.forEach((x,i)=>{const d=document.createElement('div');d.className='reading';
+    const p=document.createElement('div');p.textContent=x.name+': '+x.val;d.appendChild(p);
+    const s=document.createElement('div');s.className='small';s.textContent='Your manual entry · '+new Date(x.at).toLocaleString()+' · saved on this phone';d.appendChild(s);
+    const b=document.createElement('button');b.textContent='Delete';b.onclick=()=>{const r=load();r.splice(i,1);localStorage.setItem(KEY,JSON.stringify(r));render();};
+    d.appendChild(b);$('readings').appendChild(d);});}
+$('add').onclick=()=>{const n=$('name').value.trim(),v=$('val').value.trim();
+  if(!n||!v){$('status').textContent='Type both what you measured and the reading — no empty tiles.';return;}
+  const a=load();a.unshift({name:n,val:v,at:Date.now()});localStorage.setItem(KEY,JSON.stringify(a));
+  $('name').value='';$('val').value='';render();$('status').textContent='Reading saved on this phone.';};
 render();
 </script></body></html>
