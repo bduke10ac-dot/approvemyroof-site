@@ -1,72 +1,68 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weather &amp; Home Readings — real conditions where you are</title>
-<style>body{font-family:system-ui;margin:0;background:#0f1115;color:#eee;padding:18px;max-width:760px;margin:auto;line-height:1.45}
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mad Dog Blox — your real weather + phone readings</title>
+<style>body{font-family:system-ui,sans-serif;background:#16283d;color:#fff;margin:0;padding:20px 16px}main{max-width:720px;margin:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
-.tile{background:#1a1e27;border-radius:16px;padding:16px}.v{font-size:30px;font-weight:800}.lbl{opacity:.75;font-size:14px}
-button,input{padding:13px;border-radius:10px;border:0;margin:4px;font-size:16px}
-button{background:#f5b301;font-weight:800;cursor:pointer}input{width:calc(50% - 16px);box-sizing:border-box}
-.small{opacity:.75;font-size:13px}.alert{background:#5b1a1a;border-radius:12px;padding:12px;margin:10px 0}
-.reading{background:#1a1e27;border-radius:12px;padding:12px;margin:8px 0}.reading button{padding:7px 12px;font-size:14px}
-a{color:#f5b301}</style></head><body>
-<h1>🌦️ Weather &amp; Home Readings</h1>
-<p><strong>What this is for:</strong> see the real weather where you're standing right now — temperature, wind, rain, and any National Weather Service alerts — plus keep your own home readings (attic temp, humidity, a leak check) saved on this phone.</p>
-<p class="small">Weather is live from Open-Meteo + the National Weather Service using your phone's GPS. Nothing is made up: if it can't get your location or the weather, it says so instead of showing a fake number.</p>
-<button id="gps">📍 Get weather where I am</button>
-<p id="status" role="status"></p>
-<div id="alerts"></div>
-<div class="grid" id="wx"></div>
-<p class="small" id="source"></p>
-<h2>Your home readings</h2>
-<p class="small">Type a real reading you just took. It saves on this phone only, with the time.</p>
-<input id="name" placeholder="What? e.g. Attic temp"><input id="val" placeholder="Reading e.g. 112°F">
-<button id="add">Save reading</button>
-<div id="readings"><p class="small">No readings saved yet.</p></div>
-<p class="small"><a href="../hub/">← All Mad Dog tools</a> · <a href="../../hail-report/">Free hail report</a></p>
+.tile{background:#fff;color:#16202a;border-radius:16px;padding:16px}.tile .k{font-size:13px;color:#5b6b78;font-weight:700}
+.tile .v{font-size:28px;font-weight:800;margin-top:4px}.tile .s{font-size:13px;color:#5b6b78}
+button{background:#e86a17;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:17px;margin:6px 4px;cursor:pointer}
+button.sec{background:#334155}.muted{color:#cbd5e1;font-size:14px}a{color:#ffb27a}</style></head><body><main>
+<h1>🧱 Mad Dog Blox</h1>
+<p><b>What this does:</b> shows real readings only — the weather where you actually are (GPS), plus your phone's clock, battery, and connection. No empty tiles, no made-up numbers. If a reading isn't available, it says so plainly.</p>
+<button id="loc">📍 Use my location for weather</button>
+<button class="sec" id="refresh">↻ Refresh</button>
+<p class="muted" id="status">Tap the orange button and allow location — weather loads from Open-Meteo (free, no account).</p>
+<div class="grid">
+ <div class="tile"><div class="k">🌡️ Temperature</div><div class="v" id="temp">—</div><div class="s" id="cond">Waiting for location</div></div>
+ <div class="tile"><div class="k">💨 Wind</div><div class="v" id="wind">—</div><div class="s" id="gust"></div></div>
+ <div class="tile"><div class="k">💧 Humidity</div><div class="v" id="hum">—</div><div class="s" id="precip"></div></div>
+ <div class="tile"><div class="k">🕐 Time</div><div class="v" id="clock">—</div><div class="s" id="date"></div></div>
+ <div class="tile"><div class="k">🔋 Battery</div><div class="v" id="batt">—</div><div class="s" id="battS"></div></div>
+ <div class="tile"><div class="k">📶 Connection</div><div class="v" id="net">—</div><div class="s" id="netS"></div></div>
+ <div class="tile"><div class="k">📍 Location</div><div class="v" id="place" style="font-size:20px">—</div><div class="s" id="coords"></div></div>
+ <div class="tile"><div class="k">🌅 Sun</div><div class="v" id="sun" style="font-size:20px">—</div><div class="s" id="sunS"></div></div>
+</div>
+<button class="sec" id="copy">📋 Copy readings</button><button class="sec" id="share">↗️ Share readings</button>
+<p class="muted"><a href="../">🐾 All Mad Dog Tools</a> · Weather: Open-Meteo live forecast for your GPS point.</p>
 <script>
-const $=id=>document.getElementById(id),KEY='maddog-readings-v1';
-const codes={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm w/ hail',99:'Thunderstorm w/ hail'};
-function tile(lbl,val){return `<div class="tile"><div class="lbl">${lbl}</div><div class="v">${val}</div></div>`;}
-$('gps').onclick=()=>{
-  if(!navigator.geolocation){$('status').textContent='This browser has no GPS — weather not shown rather than guessed.';return;}
-  $('status').textContent='Getting your location… allow it if asked.';
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    const lat=pos.coords.latitude,lon=pos.coords.longitude;
-    $('status').textContent='Location found. Fetching live weather…';
-    try{
-      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch`);
-      if(!r.ok)throw new Error('weather service '+r.status);
-      const d=await r.json(),c=d.current;
-      $('wx').innerHTML=
-        tile('Outside now',Math.round(c.temperature_2m)+'°F')+
-        tile('Feels like',Math.round(c.apparent_temperature)+'°F')+
-        tile('Conditions',codes[c.weather_code]||('Code '+c.weather_code))+
-        tile('Wind',Math.round(c.wind_speed_10m)+' mph')+
-        tile('Gusts',Math.round(c.wind_gusts_10m)+' mph')+
-        tile('Humidity',c.relative_humidity_2m+'%')+
-        tile('Rain (last hour)',c.precipitation+' in');
-      $('source').textContent='Source: Open-Meteo live weather for '+lat.toFixed(2)+', '+lon.toFixed(2)+' · reading time '+(c.time||'').replace('T',' ')+' · fetched '+new Date().toLocaleTimeString();
-      $('status').textContent='Live weather loaded.';
-    }catch(e){$('status').textContent='Could not fetch weather ('+e.message+'). No numbers shown rather than fake ones — try again.';}
-    try{
-      const a=await (await fetch(`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`)).json();
-      const feats=a.features||[];
-      $('alerts').innerHTML=feats.length?feats.map(f=>`<div class="alert">⚠️ <strong>${f.properties.event}</strong> — ${f.properties.headline||''}<div class="small">National Weather Service · until ${f.properties.expires?new Date(f.properties.expires).toLocaleString():''}</div></div>`).join('')
-        :'<p class="small">No active National Weather Service alerts at your location right now.</p>';
-    }catch(e){$('alerts').innerHTML='<p class="small">Could not check NWS alerts — do not assume there are none.</p>';}
-  },err=>{$('status').textContent='Location not available ('+err.message+'). Weather not shown rather than guessed — allow location and tap again.';},
-  {timeout:15000});
-};
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
-function render(){const a=load();$('readings').innerHTML=a.length?'':'<p class="small">No readings saved yet.</p>';
-  a.forEach((x,i)=>{const d=document.createElement('div');d.className='reading';
-    const p=document.createElement('div');p.textContent=x.name+': '+x.val;d.appendChild(p);
-    const s=document.createElement('div');s.className='small';s.textContent='Your manual entry · '+new Date(x.at).toLocaleString()+' · saved on this phone';d.appendChild(s);
-    const b=document.createElement('button');b.textContent='Delete';b.onclick=()=>{const r=load();r.splice(i,1);localStorage.setItem(KEY,JSON.stringify(r));render();};
-    d.appendChild(b);$('readings').appendChild(d);});}
-$('add').onclick=()=>{const n=$('name').value.trim(),v=$('val').value.trim();
-  if(!n||!v){$('status').textContent='Type both what you measured and the reading — no empty tiles.';return;}
-  const a=load();a.unshift({name:n,val:v,at:Date.now()});localStorage.setItem(KEY,JSON.stringify(a));
-  $('name').value='';$('val').value='';render();$('status').textContent='Reading saved on this phone.';};
-render();
-</script></body></html>
+const $=id=>document.getElementById(id);let summary='';
+const codes={0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm + hail',99:'Thunderstorm + hail'};
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ $('date').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});}
+tick();setInterval(tick,10000);
+async function battery(){try{const b=await navigator.getBattery();
+ const show=()=>{$('batt').textContent=Math.round(b.level*100)+'%';$('battS').textContent=b.charging?'Charging':'Not charging'};
+ show();b.onlevelchange=show;b.onchargingchange=show;}catch(e){$('batt').textContent='N/A';$('battS').textContent='Battery reading not available in this browser';}}
+battery();
+function net(){const c=navigator.connection;$('net').textContent=navigator.onLine?'Online':'Offline';
+ $('netS').textContent=c&&c.effectiveType?'Speed type: '+c.effectiveType:'';}
+net();addEventListener('online',net);addEventListener('offline',net);
+async function weather(lat,lon){
+ $('coords').textContent=lat.toFixed(3)+', '+lon.toFixed(3);
+ const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
+  '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&daily=sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto';
+ const r=await fetch(url);if(!r.ok)throw new Error('weather '+r.status);const d=await r.json();const c=d.current;
+ $('temp').textContent=Math.round(c.temperature_2m)+'°F';
+ $('cond').textContent=(codes[c.weather_code]||'Code '+c.weather_code)+' · updated '+new Date(c.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ $('wind').textContent=Math.round(c.wind_speed_10m)+' mph';$('gust').textContent='Gusts '+Math.round(c.wind_gusts_10m)+' mph';
+ $('hum').textContent=c.relative_humidity_2m+'%';$('precip').textContent='Rain now: '+c.precipitation+' in';
+ const sr=new Date(d.daily.sunrise[0]),ss=new Date(d.daily.sunset[0]);
+ $('sun').textContent='↑ '+sr.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ $('sunS').textContent='Sunset '+ss.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ try{const g=await (await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=en')).json();
+  $('place').textContent=[g.city||g.locality,g.principalSubdivision].filter(Boolean).join(', ')||'Your area';}
+ catch(e){$('place').textContent='Your area';}
+ summary='Mad Dog Blox '+new Date().toLocaleString('en-US')+': '+$('temp').textContent+' '+$('cond').textContent+
+  ', wind '+$('wind').textContent+', humidity '+$('hum').textContent+', at '+$('place').textContent+' ('+$('coords').textContent+')';
+ $('status').textContent='Live weather loaded for your location.';
+}
+function locate(){$('status').textContent='Finding your location…';
+ if(!navigator.geolocation)return $('status').textContent='GPS is not available in this browser — weather cannot load without a location. Clock/battery/connection above are still real.';
+ navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude).catch(e=>$('status').textContent='Weather failed to load ('+e.message+'). Tap Refresh to retry.'),
+  e=>$('status').textContent='Location not allowed ('+e.message+'). Tap the orange button and allow location to see your weather.',
+  {enableHighAccuracy:false,timeout:15000});}
+$('loc').onclick=locate;$('refresh').onclick=()=>{tick();battery();net();locate();};
+$('copy').onclick=async()=>{if(!summary)return $('status').textContent='Load weather first, then copy.';
+ try{await navigator.clipboard.writeText(summary);$('status').textContent='Readings copied.'}catch(e){$('status').textContent=summary}};
+$('share').onclick=async()=>{if(!summary)return $('status').textContent='Load weather first, then share.';
+ if(navigator.share)try{await navigator.share({text:summary})}catch(e){}else $('copy').click();};
+</script></main></body></html>

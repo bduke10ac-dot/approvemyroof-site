@@ -1,47 +1,39 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice Script Player — hear a script read out loud</title>
-<style>body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f6f7f9;color:#16202a}main{max-width:820px;margin:auto;padding:20px}.card{background:#fff;border:1px solid #dde3e8;border-radius:14px;padding:18px;margin:14px 0}textarea,select,input{width:100%;padding:10px;border:1px solid #cbd5dd;border-radius:8px;box-sizing:border-box;margin:6px 0;font-size:16px}button{padding:14px 20px;border:0;border-radius:9px;background:#14532d;color:#fff;font-weight:700;cursor:pointer;margin:4px;font-size:17px}button.secondary{background:#334155}.muted{color:#5b6b78;line-height:1.5}</style></head>
-<body><main><h1>Voice Script Player</h1>
-<p><strong>What this is for:</strong> pick a script, tap Speak, and hear it read out loud in a U.S. English voice from this phone — so you can check how the words sound before anyone records or publishes them.</p>
-<p class="muted">Free, on-device browser voice only. No account, no upload, nothing sent anywhere. The Maddie script is a <strong>preview only</strong> — this robot voice is not Maddie's approved voice, and public audio still needs Brian's preview + approval first.</p>
-<div class="card">
-<label>1 · Pick a script<select id="preset">
-<option value="Hi, I'm Maddie. If a storm just hit your roof, take a breath. Start with photos from the ground, never climb a damaged roof. Then check what hail and wind actually hit your address, and get a free inspection before you file anything you're unsure about.">Maddie — storm guide (preview only)</option>
-<option value="Thanks for calling. I'm an automated assistant, and I can take your details for a callback. Are you calling about a leak happening right now, storm damage, or something else?">Receptionist — greeting (discloses AI)</option>
-<option value="Welcome to your home file. This is where your roof, systems, documents, and storm history live in one place.">Orivaz — welcome (private test)</option>
-<option value="Here are today's Nashville picks for locals. What's on, what's worth it, and what to skip.">Local 615 — daily picks</option>
-</select></label>
-<label>2 · Words to read (edit freely)<textarea id="text" rows="6"></textarea></label>
-<label>3 · Voice (U.S. English first)<select id="voice"></select></label>
-<label>Speed <span id="rateVal">0.95</span><input id="rate" type="range" min="0.7" max="1.2" step="0.05" value="0.95"></label>
-<button id="speak">▶ Speak</button><button class="secondary" id="stop">Stop</button>
-<p class="muted" id="status" role="status"></p></div>
-<p class="muted"><a href="../hub/">← All Mad Dog tools</a></p></main>
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Script Player — hear your words out loud</title>
+<style>body{font-family:system-ui,sans-serif;background:#16283d;color:#fff;margin:0;padding:20px 16px}main{max-width:640px;margin:auto}
+button{background:#e86a17;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-size:17px;margin:6px 4px;cursor:pointer}
+button.sec{background:#334155}textarea,select{width:100%;border-radius:12px;padding:12px;font-size:16px;box-sizing:border-box;margin:8px 0}
+textarea{min-height:120px}.muted{color:#cbd5e1;font-size:14px}a{color:#ffb27a}label{font-weight:700}</style></head><body><main>
+<h1>🎙️ Voice Script Player</h1>
+<p><b>What this does:</b> type or paste words, tap Play, and your phone reads them out loud in an American English voice. Use it to hear how a script, ad, or message sounds before you record or send it. Free, on this device, no account, nothing uploaded.</p>
+<label for="script">Your words</label>
+<textarea id="script">Hi, this is a quick test. If you can hear me clearly, the voice player is working.</textarea>
+<label for="voice">Voice (American English first)</label>
+<select id="voice"></select>
+<label>Speed <span id="rateVal">1.0</span></label>
+<input type="range" id="rate" min="0.6" max="1.4" step="0.05" value="1" style="width:100%">
+<div><button id="play">▶️ Play</button><button class="sec" id="stop">⏹️ Stop</button>
+<button class="sec" id="save">💾 Save script</button><button class="sec" id="copy">📋 Copy</button><button class="sec" id="share">↗️ Share</button></div>
+<p class="muted" id="status"></p>
+<p class="muted"><a href="../">🐾 All Mad Dog Tools</a></p>
 <script>
 const $=id=>document.getElementById(id);
-let voices=[];
-function loadVoices(){
-  const all=speechSynthesis.getVoices(); if(!all.length)return;
-  // U.S. English first, then other English, then the rest — never default to a non-English voice.
-  const rank=v=>/^en[-_]US/i.test(v.lang)?0:/^en/i.test(v.lang)?1:2;
-  voices=[...all].sort((a,b)=>rank(a)-rank(b));
-  $('voice').innerHTML=voices.map((x,i)=>`<option value="${i}">${x.name} (${x.lang})</option>`).join('');
-  const pref=voices.findIndex(v=>/^en[-_]US/i.test(v.lang)&&/google us english|samantha|zira|aria|jenny/i.test(v.name));
-  $('voice').value=String(pref>=0?pref:0);
-  const v=voices[Number($('voice').value)];
-  $('status').textContent='Ready. Voice: '+v.name+' ('+v.lang+'). Tap Speak.';
-}
-$('preset').onchange=()=>$('text').value=$('preset').value; $('text').value=$('preset').value;
-$('rate').oninput=()=>$('rateVal').textContent=$('rate').value;
-$('speak').onclick=()=>{speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance($('text').value.trim());
-  const v=voices[Number($('voice').value)]; if(v){u.voice=v;u.lang=v.lang;} else u.lang='en-US';
-  u.rate=Number($('rate').value);
-  u.onend=()=>$('status').textContent='Done.';
-  u.onerror=e=>$('status').textContent='Speech error: '+e.error;
-  $('status').textContent='Speaking in '+(v?v.name+' ('+v.lang+')':'en-US')+'…';
-  speechSynthesis.speak(u);};
-$('stop').onclick=()=>{speechSynthesis.cancel();$('status').textContent='Stopped.';};
-if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
-else $('status').textContent='This browser has no speech synthesis — use a human phone recording instead.';
-</script></body></html>
+function fillVoices(){const vs=speechSynthesis.getVoices();if(!vs.length)return;
+ const rank=v=>v.lang==='en-US'?0:v.lang&&v.lang.startsWith('en')?1:2;
+ const sorted=[...vs].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+ $('voice').innerHTML='';sorted.forEach(v=>{const o=document.createElement('option');
+  o.value=v.name;o.textContent=v.name+' ('+v.lang+')';$('voice').appendChild(o)});
+ const us=sorted.find(v=>v.lang==='en-US');if(us)$('voice').value=us.name;
+ $('status').textContent=us?'Ready — American English voice selected: '+us.name:'Ready — no en-US voice on this device, using the closest English voice.';}
+fillVoices();speechSynthesis.onvoiceschanged=fillVoices;
+$('rate').oninput=e=>$('rateVal').textContent=Number(e.target.value).toFixed(2).replace(/0$/,'');
+$('play').onclick=()=>{const t=$('script').value.trim();if(!t)return $('status').textContent='Type some words first.';
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=Number($('rate').value);
+ const v=speechSynthesis.getVoices().find(x=>x.name===$('voice').value);if(v)u.voice=v;
+ u.onend=()=>$('status').textContent='Done.';speechSynthesis.speak(u);$('status').textContent='Playing…';};
+$('stop').onclick=()=>{speechSynthesis.cancel();$('status').textContent='Stopped.'};
+$('save').onclick=()=>{localStorage.setItem('voice-player-script',$('script').value);$('status').textContent='Saved on this device.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('script').value);$('status').textContent='Copied.'}catch(e){$('script').select();document.execCommand('copy');$('status').textContent='Copied.'}};
+$('share').onclick=async()=>{if(navigator.share)try{await navigator.share({text:$('script').value})}catch(e){}else $('copy').click()};
+const saved=localStorage.getItem('voice-player-script');if(saved)$('script').value=saved;
+</script></main></body></html>
