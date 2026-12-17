@@ -3,11 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free Roof Photo Proof — Stamp Storm Damage Photos With Time &amp; Address | ApproveMyRoof</title>
 <meta name="description" content="Free tool: stamp roof and storm-damage photos with the date, time and address, sort them by stage, and download a claim-ready photo report. No account. Photos stay on your phone.">
-<link rel="canonical" href="https://approvemyroof.com/photo-proof/">
+<link rel="canonical" href="https://bduke10ac-dot.github.io/approvemyroof-site/photo-proof/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Every stage, stamped. Free roof photo proof.">
 <meta property="og:description" content="Stamp damage and repair-stage photos with time + address. Download a claim-ready report. Free, no account.">
-<meta property="og:url" content="https://approvemyroof.com/photo-proof/">
+<meta property="og:url" content="https://bduke10ac-dot.github.io/approvemyroof-site/photo-proof/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ApproveMyRoof Photo Proof","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Stamp roof damage and repair stage photos with date, time and address and export a claim-ready report."}</script>
 <style>
@@ -89,7 +89,7 @@ figure .row button{padding:10px;font-size:14px}
 <section class="cta">
 <h2 style="margin-top:0">Not sure what the damage means?</h2>
 <p>Get the free ApproveMyRoof checklist and inspection next steps — plain English, no pressure.</p>
-<a class="btn dark" style="width:100%" href="https://approvemyroof.com/start/?src=photo-proof&amp;utm_source=photo-proof&amp;utm_medium=tool&amp;utm_campaign=stage-stamp">Start free — checklist + next steps →</a>
+<a class="btn dark" style="width:100%" href="https://bduke10ac-dot.github.io/approvemyroof-site/start/?src=photo-proof&amp;utm_source=photo-proof&amp;utm_medium=tool&amp;utm_campaign=stage-stamp">Start free — checklist + next steps →</a>
 </section>
 
 <p class="small">Contractors: the same stages (tear-off → underlayment → shingles → flashing → final) make a clean proof-of-work packet for the homeowner. Homeowner tool first — crew/team accounts are not part of this free page.</p>
@@ -211,7 +211,7 @@ function reportHTML(){
   "<br><strong>Made:</strong> "+esc(new Date().toLocaleString())+" · "+state.photos.length+" stamped photos"+
   "<br>Made free with ApproveMyRoof Photo Proof. Sources: date/time = device clock when each photo was added (not when taken); address = entered by the user; GPS = device location only when the user allowed it. No generated or substitute photos. Keep originals.</p>"+
   (groups||"<p>No photos yet.</p>")+
-  '<p>Next steps: <a href="https://approvemyroof.com/start/?src=photo-proof&amp;utm_source=photo-proof-report&amp;utm_medium=report&amp;utm_campaign=stage-stamp">approvemyroof.com/start</a></p>';
+  '<p>Next steps: <a href="https://bduke10ac-dot.github.io/approvemyroof-site/start/?src=photo-proof&amp;utm_source=photo-proof-report&amp;utm_medium=report&amp;utm_campaign=stage-stamp">Start here — free checklist + next steps</a></p>';
 }
 $("downloadReport").addEventListener("click",function(){
   var html="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Roof Photo Proof Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}img{border-radius:10px}</style></head><body>"+reportHTML()+"</body></html>";
@@ -222,7 +222,7 @@ $("downloadReport").addEventListener("click",function(){
 });
 $("printReport").addEventListener("click",function(){$("report").innerHTML=reportHTML();window.print();});
 $("shareBtn").addEventListener("click",function(){
-  var data={title:"Free Roof Photo Proof — ApproveMyRoof",text:"Stamp roof damage photos with time + address and get a claim-ready report. Free, no account.",url:"https://approvemyroof.com/photo-proof/?utm_source=share&utm_medium=tool&utm_campaign=stage-stamp"};
+  var data={title:"Free Roof Photo Proof — ApproveMyRoof",text:"Stamp roof damage photos with time + address and get a claim-ready report. Free, no account.",url:"https://bduke10ac-dot.github.io/approvemyroof-site/photo-proof/?utm_source=share&utm_medium=tool&utm_campaign=stage-stamp"};
   if(navigator.share){navigator.share(data).catch(function(){});}
   else if(navigator.clipboard){navigator.clipboard.writeText(data.url);$("status").textContent="✓ Link copied: "+data.url;}
   else{$("status").textContent=data.url;}
