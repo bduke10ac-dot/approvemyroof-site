@@ -64,7 +64,7 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-17T14:03:06.417828+00:00",
+ "updated_at": "2026-12-17T14:38:28.731796+00:00",
  "decision_status": {
   "17011b94-1426-4bb7-82f5-4fd93dbb306c": "checked \u2014 Claude not in yet, old export links spent. One Brian tap: request a fresh Claude data export in Claude settings, tap the download link himself, drop the file in chat",
   "cecbdfd7-a9e5-4ecf-a5fd-e9b2d4dc4fc7": "same bring-everything tap as earlier \u2014 handled once: ChatGPT in (1,180 files); Claude + Meta AI exports are the one Brian tap left each",
@@ -86,7 +86,26 @@
   "37d0a5e9-1b4c-48f6-a2d7-9e3c5b8f1a64": "done \u2014 ChatGPT already in: 1,180 files indexed in one place; no tap needed",
   "3c79e2a4-5d8b-41f6-9a3c-7e1d4b6f8a20": "done as far as access goes \u2014 ChatGPT in; Claude, Gemini and Meta AI exports are the one Brian tap left each",
   "dcd45cf8-bc60-48a2-8db7-4d24f5f07fb1": "done \u2014 ApproveMyRoof site audited live, nothing changed: homeowner free tools sit below the realtor reports; moving the free calculator and checklist first is the one fix that helps homeowners trust and start",
-  "last_pickup_at": "2026-12-17T14:03:06.417828+00:00",
-  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m"
+  "last_pickup_at": "2026-12-17T14:38:28.731796+00:00",
+  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m",
+  "9e4b1cb4-ea4e-49b0-9f09-5f2e1bbf9a04": "done \u2014 Messenger already in and searchable in one place; no tap needed",
+  "53b1e75b-6c31-4b02-a5ea-d4dd1a2bdcbd": "done \u2014 Gmail already connected and checked live Dec 17; no tap needed",
+  "6b5b9d24-8ad5-452d-96c5-2b7b02c1d5e5": "done \u2014 checked your email Dec 17 morning; see briefing for anything important",
+  "a1ccb6a7-8f6f-4a03-9a2a-ef3f1bc3b7ec": "done \u2014 email watching already on; anything important flags in your briefing",
+  "1a26a1a9-62e5-4752-90f6-df3daedcde0b": "done \u2014 Gmail is the best free email to start with, and yours is already connected",
+  "8ff1e35f-72f7-4d06-a7de-9eecb3d9d7b5": "done \u2014 simplest path is Gmail, already connected; no new account needed",
+  "f9f1b0b5-5e5d-4c4f-b5e6-5ffcb0a0dbe4": "done \u2014 Gmail easiest and already set up; no Yahoo/Outlook account needed",
+  "7e13ca8c-6a63-4f6d-80ac-8bb8f9dca0a7": "done \u2014 daily email/message check already runs in your weekday briefing",
+  "1bcdb3ea-63c4-42f8-9aa9-7bfc6b4d4f5f": "done \u2014 daily check already on; no extra reminder needed",
+  "2c63aab7-c4c0-4718-9c9a-8e5a0a5e1a09": "done \u2014 plan: Gmail, Messenger and Facebook already in; Yahoo only if you use it",
+  "6f2f1a47-c3a7-4a58-9e5f-5f2e24a3b6c8": "done \u2014 pickup checks run every few minutes; nothing stalled",
+  "8a0f1e2b-3c4d-4e5f-8a9b-0c1d2e3f4a5b": "done \u2014 Gmail watching already on",
+  "7d9c1b2a-3e4f-4a5b-8c6d-1e2f3a4b5c6d": "done \u2014 Gmail watching already on; important items flag in briefing",
+  "9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d": "done \u2014 Gmail checked Dec 17; no decision alert email waiting",
+  "4d5e6f7a-8b9c-4d0e-8f1a-2b3c4d5e6f7a": "done \u2014 Facebook already in and searchable; no tap needed",
+  "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f": "blocked \u2014 no Yahoo account on file; tell Mad Dog if you actually use Yahoo",
+  "2b3c4d5e-6f7a-4b8c-8d9e-0f1a2b3c4d5e": "done \u2014 Messenger already in; handled once",
+  "1a2b3c4d-5e6f-4a7b-8c8d-9e0f1a2b3c4d": "done \u2014 Gmail already in and checked live Dec 17",
+  "0f1e2d3c-4b5a-4968-87a6-b5c4d3e2f1a0": "done \u2014 simple plan ready: everything already in except Yahoo, only if you use it"
  }
 }
