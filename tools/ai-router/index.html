@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheap AI Router 🐾 Mad Dog Tools</title>
+<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;color:#fff;min-height:100vh;background:linear-gradient(160deg,#111827,#065f46 45%,#b45309);padding:20px 14px 40px}
+main{max-width:640px;margin:auto}h1{font-size:34px;margin:6px 0}.sub{opacity:.92}
+.card{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:18px;padding:16px;margin:14px 0}
+button{background:#34d399;color:#06231f;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:16px;margin:4px;cursor:pointer}
+textarea,select,input{width:100%;padding:12px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
+table{width:100%;border-collapse:collapse;background:#fff;color:#111;border-radius:14px;overflow:hidden}
+td,th{padding:10px;text-align:left}tr.best{background:#bbf7d0;font-weight:800}
+a{color:#fde68a}.dog{font-size:54px;display:inline-block;animation:b 2s ease-in-out infinite}
+@keyframes b{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+small{opacity:.85}</style></head><body><main>
+<a href="../">← Toolbox</a><div class="dog">🐾</div>
+<h1>Cheap AI Router</h1><p class="sub">Paste a job, see what each AI would cost (estimate), and which one Mad Dog should use. Built by Mad Dog — no paid router, no trial pitch.</p>
+
+<div class="card"><b>1. What job?</b>
+<select id="job"><option value="caption">Caption / short post</option><option value="draft">Draft / rewrite</option><option value="summary">Summarize a doc</option><option value="hard">Hard thinking / code</option></select>
+<textarea id="prompt" rows="5" placeholder="Paste the text you'd send the AI…"></textarea>
+<label>How many times a month? <input id="runs" type="number" value="100" min="1"></label>
+<button onclick="calc()">Show cheapest ✨</button>
+<p id="verdict"></p><div id="tbl"></div></div>
+
+<div class="card"><b>How Brian uses it</b><p>Before Mad Dog burns expensive AI on 100 captions, check here: cheap model for captions/drafts, big brain only for hard jobs. Green row = cheapest that can do the job well.</p>
+<small>Prices are labeled estimates per 1M tokens from Dec 18, 2026 scout (Mistral Nano/Flash) and typical published rates — verify before big spend. Token count estimated at ~4 characters/token. This tool spends nothing.</small></div>
+</main><script>
+// est $/1M tokens in/out, quality tier 1=basic 2=good 3=hard
+const MODELS=[
+{name:"Mistral 5 Nano",pin:.105,pout:.30,tier:1,note:"scout Dec 18"},
+{name:"Mistral 5 Flash",pin:.30,pout:.90,tier:2,note:"scout Dec 18, est."},
+{name:"Small fast model (typical)",pin:.15,pout:.60,tier:2,note:"typical rate, est."},
+{name:"Mid model (typical)",pin:1.25,pout:5,tier:2,note:"typical rate, est."},
+{name:"Big brain (typical)",pin:5,pout:15,tier:3,note:"typical rate, est."}];
+const NEED={caption:1,draft:2,summary:2,hard:3};
+function calc(){const chars=prompt.value.length||400,tokIn=Math.max(50,Math.round(chars/4)),tokOut=tokIn,need=NEED[job.value],runsV=+runs.value||1;
+const rows=MODELS.map(m=>({...m,cost:(tokIn*m.pin+tokOut*m.pout)/1e6,ok:m.tier>=need})).sort((a,b)=>a.cost-b.cost);
+const best=rows.find(r=>r.ok);
+verdict.innerHTML=best?`🐾 Use <b>${best.name}</b> — est. $${best.cost.toFixed(4)} per run, $${(best.cost*runsV).toFixed(2)}/month at ${runsV} runs.`:"";
+tbl.innerHTML=`<table><tr><th>Model</th><th>Est. / run</th><th>Est. / month</th><th>Fits job?</th></tr>`+
+rows.map(r=>`<tr class="${best&&r.name==best.name?'best':''}"><td>${r.name}<br><small>${r.note}</small></td><td>$${r.cost.toFixed(4)}</td><td>$${(r.cost*runsV).toFixed(2)}</td><td>${r.ok?"✅":"too light"}</td></tr>`).join("")+"</table>";}
+calc();
+</script></body></html>

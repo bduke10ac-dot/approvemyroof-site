@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video-to-Page 🐾 Mad Dog Tools</title>
+<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;color:#fff;min-height:100vh;background:linear-gradient(160deg,#2b0a3d,#86198f 45%,#0e7490);padding:20px 14px 40px}
+main{max-width:640px;margin:auto}h1{font-size:34px;margin:6px 0}.sub{opacity:.92}
+.card{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:18px;padding:16px;margin:14px 0}
+button{background:#facc15;color:#1c1033;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:16px;margin:4px;cursor:pointer}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
+#preview{background:#fff;color:#111;border-radius:18px;padding:18px;margin-top:12px}
+#preview video,#preview img{width:100%;border-radius:14px}
+a{color:#fde68a}.dog{font-size:54px;display:inline-block;animation:b 2s ease-in-out infinite}
+@keyframes b{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+small{opacity:.85}.cta{display:inline-block;background:#16a34a;color:#fff!important;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none}</style></head><body><main>
+<a href="../">← Toolbox</a><div class="dog">🐾</div>
+<h1>Video-to-Page</h1><p class="sub">Drop a roof video or photo, add two lines, get a clean one-page card you can screenshot or download and share. Built by Mad Dog (Snap-style, ours, free). Everything stays on your phone — nothing uploads.</p>
+
+<div class="card"><b>1. Your video or photo</b>
+<input type="file" id="file" accept="video/*,image/*">
+<input id="title" placeholder="Headline — e.g. Hail hit this Hendersonville roof Tuesday">
+<textarea id="text" rows="3" placeholder="Two plain lines — what happened, what you found, what happens next."></textarea>
+<input id="ctaText" placeholder="Button text — e.g. Free storm checklist">
+<input id="ctaUrl" placeholder="Button link — paste your bio/checklist link">
+<button onclick="build()">Build my page ✨</button>
+<button onclick="downloadPage()">Download page file</button></div>
+
+<div id="preview"><h2 id="pTitle">Your page preview</h2><div id="pMedia"></div><p id="pText">Add a video/photo and headline, then tap Build.</p><a class="cta" id="pCta" href="#" style="display:none"></a>
+<p><small>Made with Mad Dog Tools 🐾</small></p></div>
+
+<div class="card"><b>How Brian uses it</b><p>After an inspection, pick the best 10-second clip, headline it with the town + what hit, two honest lines, button to the free checklist. Screenshot it for Stories, or download the page file and send it to the homeowner. One job = one shareable page in a minute.</p>
+<small>Replaces: paid video-to-website tools like Snap by Brila. Client-side only — your files never leave this device.</small></div>
+</main><script>
+let mediaUrl="",mediaType="";
+file.onchange=()=>{const f=file.files[0];if(!f)return;mediaUrl=URL.createObjectURL(f);mediaType=f.type;build();};
+function build(){pTitle.textContent=title.value||"Your page preview";pText.textContent=text.value||"";
+pMedia.innerHTML=mediaUrl?(mediaType.startsWith("video")?`<video src="${mediaUrl}" controls playsinline></video>`:`<img src="${mediaUrl}">`):"";
+if(ctaText.value&&ctaUrl.value){pCta.style.display="inline-block";pCta.textContent=ctaText.value;pCta.href=ctaUrl.value;}else pCta.style.display="none";}
+function downloadPage(){const html=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title.value}</title><body style="font-family:system-ui;max-width:640px;margin:auto;padding:20px"><h1>${title.value}</h1><p>${text.value}</p>${ctaUrl.value?`<p><a href="${ctaUrl.value}" style="background:#16a34a;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:800">${ctaText.value||"Learn more"}</a></p>`:""}<p><small>Note: attach/send your video or photo alongside this page — media stays on your device by design.</small></p></body>`;
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download="mad-dog-page.html";a.click();}
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intent Sweep 🐾 Mad Dog Tools</title>
+<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;color:#fff;min-height:100vh;background:linear-gradient(160deg,#052e22,#065f46 40%,#7c2d12);padding:20px 14px 40px}
+main{max-width:640px;margin:auto}h1{font-size:34px;margin:6px 0}.sub{opacity:.92}
+.card{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:18px;padding:16px;margin:14px 0;backdrop-filter:blur(6px)}
+button{background:#f59e0b;color:#1c1033;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:16px;margin:4px;cursor:pointer}
+button.alt{background:#fff}textarea,input,select{width:100%;padding:12px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
+.chip{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;margin:3px;cursor:pointer}
+.chip.on{background:#f59e0b;color:#1c1033;font-weight:800}
+.out{white-space:pre-wrap;background:#fff;color:#111;border-radius:14px;padding:14px;min-height:80px}
+a{color:#fde68a}.dog{font-size:54px;display:inline-block;animation:b 2s ease-in-out infinite}
+@keyframes b{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+small{opacity:.85}</style></head><body><main>
+<a href="../">← Toolbox</a><div class="dog">🐾</div>
+<h1>Intent Sweep</h1><p class="sub">Find homeowners already asking for help — then reply like a neighbor, not a salesman. Built by Mad Dog (SideChime-style, ours, free).</p>
+
+<div class="card"><b>1. Pick a keyword pack</b><div id="packs"></div>
+<p><small>Tap a phrase to copy a ready search for Facebook groups, Nextdoor, Reddit, or Google. You paste it where you already have access — this tool never scrapes anyone's account.</small></p>
+<div id="phrases"></div></div>
+
+<div class="card"><b>2. Paste what the homeowner said</b>
+<textarea id="post" rows="4" placeholder="e.g. Hail last night in Hendersonville, shingles in the yard, insurance said cosmetic, who do I call?"></textarea>
+<input id="town" placeholder="Town (e.g. Hendersonville)">
+<select id="tone"><option value="neighbor">Neighborly</option><option value="expert">Expert / plain-English</option><option value="short">Short &amp; sweet</option></select>
+<button onclick="draft()">Draft my reply ✨</button>
+<div class="out" id="out">Your draft shows here. Edit it, make it yours, then post it yourself.</div>
+<button class="alt" onclick="copyOut()">Copy draft</button></div>
+
+<div class="card"><b>How Brian uses it</b><p>Morning coffee: pick “Storm just hit”, tap 2–3 phrases, search your local groups. Found a post? Paste it in step 2, get a reply that helps first and mentions the free checklist second. No cold blasts, no fake accounts.</p>
+<small>Replaces: paid lead-intent tools like SideChime. Estimates only — always read the post yourself before replying.</small></div>
+</main><script>
+const PACKS={
+"⛈️ Storm just hit":["hail damage roof","shingles in yard after storm","roof leak after hail","storm damage who to call","tarp roof emergency"],
+"🚫 Claim denied":["insurance denied roof claim","adjuster said cosmetic","claim denied hail","insurance won't pay roof","roof claim help Tennessee"],
+"🔍 Looking for roofer":["need roofer recommendation","roof inspection free","best roofer near me","roof estimate Nashville","second opinion roof"],
+"🏠 Buying / selling":["home inspection roof issues","roof age insurance","selling house roof","new home roof check"]};
+let cur=Object.keys(PACKS)[0];
+function render(){packs.innerHTML=Object.keys(PACKS).map(k=>`<span class="chip ${k==cur?'on':''}" onclick="cur='${k}';render()">${k}</span>`).join('');
+phrases.innerHTML=PACKS[cur].map(p=>`<span class="chip" onclick="navigator.clipboard.writeText('${p}');this.textContent='✓ copied: ${p}'">${p}</span>`).join('');}
+render();
+function draft(){const p=post.value.trim(),t=town.value.trim()||"Middle Tennessee",toneV=tone.value;
+let hook="Sorry you're dealing with that — storm stuff is stressful enough without the runaround.";
+if(/denied|cosmetic/i.test(p))hook="“Cosmetic” is the word that stops a lot of good claims cold. It doesn't always mean the roof is fine.";
+else if(/leak|drip|stain/i.test(p))hook="A new drip or stain after hail is worth taking seriously — small now can mean decking later.";
+else if(/shingle|yard/i.test(p))hook="Shingles in the yard means the roof took a real hit, not just a scare.";
+const body=toneV=="short"?`${hook} I'm Brian with Quality Exteriors, I cover ${t} and the Nashville area. Happy to take a free look and tell you straight what I see — no pressure either way.`
+:toneV=="expert"?`${hook} Quick plain-English version: photos from the ground first (don't climb it), note the storm date, and get the damage documented before anyone argues about words like “cosmetic.” I'm Brian Duke with Quality Exteriors — I cover ${t} and the Nashville area and do free inspections. There's also a free storm checklist in my bio if you want the steps first. Want me to look?`
+:`${hook} I'm Brian — I live/work around ${t} with Quality Exteriors and cover the Nashville area. If it helps, I'll come do a free inspection and show you photos of exactly what I find, good or bad. No sales pitch, just answers. There's a free storm checklist in my bio too.`;
+out.textContent=body;}
+function copyOut(){navigator.clipboard.writeText(out.textContent);alert("Copied — paste it where the homeowner posted.");}
+</script></body></html>
