@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script>/*pages-base*/(function(){var B="/approvemyroof-site";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+"/")!==0){sr(history.state,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash)}}window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);setTimeout(restore,800)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);window.addEventListener("load",function(){setTimeout(restore,2500)});setTimeout(restore,7000);})();</script><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Beyond the Local — Nashville Christmas Weekend + things to do</title>
 <meta name="description" content="Beyond the Local: past the tourist traps, where locals actually go. Nashville edition: Christmas lights, Santa, markets, shows, brunch — updated every day, always current when you open it.">
@@ -30,12 +30,23 @@ a.btn.green{background:#22c55e;color:#fff}button.btn.ghost{background:rgba(255,2
 <div class="snow" id="snow"></div>
 <img class="icon" src="icon.svg" alt="Beyond the Local icon — city skyline, dotted path to a hidden locals pin">
 <h1>🎄 Beyond the Local</h1>
-<p class="sub">Past the tourist traps, where locals actually go. Nashville Christmas Weekend Edition — lights, Santa, markets, shows, brunch &amp; sips.</p>
+<p class="sub">Just landed and no clue what to do? Past the tourist traps, where locals actually go — tonight and this weekend, free first. Nashville Christmas Weekend Edition inside.</p>
 <p id="today"></p>
 <a class="btn" id="installBtn" href="../download/local-615/?auto=1">📱 Install the app — one tap</a>
 <a class="btn ghost" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🎄 Open today's edition</a>
 <button class="btn ghost" id="share">📤 Share it — always up to date</button>
 <p><small>Self-updates every day. Nobody has to install an update, ever — open it and it's current.</small></p>
+
+
+<div class="card"><h2>✈️ Travelers &amp; crew — start here</h2>
+<p><b>City:</b> <span id="cityName">Nashville</span> edition
+<button class="btn ghost" id="cityNash" style="color:#072040;background:#e8f2f5">🎸 Nashville</button>
+<button class="btn ghost" id="citySA" style="color:#072040;background:#e8f2f5">🌵 San Antonio</button></p>
+<p id="citySt"><small>San Antonio edition is built; its public link is being switched on. Nashville is live now.</small></p>
+<p><b>Layover mode</b> — short on time?</p>
+<a class="btn green" id="layTonight" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🌙 Tonight near downtown</a>
+<a class="btn green" id="layWeekend" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🗓️ This weekend, free first</a>
+<small>Every pick shows hours + area so you can judge airport/downtown distance and make your report time. New city? Tap “Share my general area” below and the app opens to your nearest edition.</small></div>
 
 <div class="card"><h2>🤖 Android — real app (APK)</h2>
 <ol><li>Tap <a href="../download/local-615/?auto=1"><b>Install the app</b></a> — the file downloads straight to your phone</li>
@@ -67,6 +78,15 @@ for(let i=0;i<36;i++){const f=document.createElement('i'),s=3+Math.random()*5;
  f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*10}s`;
  snow.appendChild(f);}
 
+
+const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
+function setCity(k){const c=CITIES[k];document.getElementById('cityName').textContent=c.name;
+ const st=document.getElementById('citySt');
+ if(c.url){st.innerHTML='<small>'+c.name+' edition is live — buttons above open it.</small>';
+  document.getElementById('layTonight').href=c.url;document.getElementById('layWeekend').href=c.url;}
+ else st.innerHTML='<small>'+c.name+' edition is built; public link being switched on — Nashville stays open meanwhile.</small>';}
+document.getElementById('cityNash').onclick=()=>setCity('nashville');
+document.getElementById('citySA').onclick=()=>setCity('sanantonio');
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 if(isIOS){const b=document.getElementById('installBtn');b.removeAttribute('download');b.href='#iphone';b.textContent='🍎 Add to Home Screen — tap Share below ⬇';}
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=document.getElementById('installBtn');b.onclick=async ev=>{ev.preventDefault();deferred.prompt();};});
@@ -75,7 +95,7 @@ navigator.geolocation.getCurrentPosition(async pos=>{
  const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
  let city='';try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);const j=await r.json();city=j.city||j.locality||'';}catch(e){}
  try{const r=await fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/local615_usage',{method:'POST',headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca',Authorization:'Bearer sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({lat,lng,city:city||null,platform:isIOS?'ios':(/Android/.test(navigator.userAgent)?'android':'web'),consent:true})});
- st.textContent=r.ok?`Thanks! General area shared${city?' ('+city+')':''}.`:'Location got, but saving is not switched on yet — try again soon.';}
+ setCity(Math.hypot(lat-36.16,lng+86.78)<Math.hypot(lat-29.42,lng+98.49)?'nashville':'sanantonio');st.textContent=r.ok?`Thanks! General area shared${city?' ('+city+')':''}.`:'Location got, but saving is not switched on yet — try again soon.';}
  catch(e){st.textContent='Could not save right now — app still works.';}
 },()=>{st.textContent='No problem — location not shared. App still works.';},{timeout:10000});};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
