@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>The Local 615 — Where it's being used</title>
+<style>body{font-family:system-ui,sans-serif;background:#072040;color:#fff;margin:0;padding:24px}table{border-collapse:collapse;width:100%;max-width:640px}td,th{padding:10px;border-bottom:1px solid #ffffff33;text-align:left}.pin{display:inline-block;background:#0a4a34;border-radius:12px;padding:8px 12px;margin:4px}</style></head>
+<body><h1>📍 Where The Local 615 is being used</h1>
+<p>Coarse, opt-in only: city/area level (coordinates rounded to ~7 miles), no names, no exact locations. Real data only — empty means nobody has shared yet.</p>
+<p id="st">Loading…</p><div id="pins"></div><table id="t"></table>
+<script>
+(async()=>{const st=document.getElementById('st');
+try{const r=await fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/rpc/local615_usage_summary',{method:'POST',headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca',Authorization:'Bearer sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json'},body:'{}'});
+if(!r.ok)throw new Error(r.status);const rows=await r.json();
+if(!rows.length){st.textContent='No shared locations yet. Share the app, people tap "Share my general area", and areas show up here.';return;}
+const total=rows.reduce((a,x)=>a+Number(x.uses),0);st.textContent=total+' shared use'+(total==1?'':'s')+' across '+rows.length+' area'+(rows.length==1?'':'s')+'.';
+document.getElementById('pins').innerHTML=rows.map(x=>`<span class="pin">📍 ${x.city||'Unknown area'} · ${x.uses}</span>`).join('');
+document.getElementById('t').innerHTML='<tr><th>Area</th><th>Uses</th><th>Last used</th></tr>'+rows.map(x=>`<tr><td>${x.city||'Unknown'}<br><small>${x.lat}, ${x.lng}</small></td><td>${x.uses}</td><td>${new Date(x.last_used).toLocaleString()}</td></tr>`).join('');
+}catch(e){st.textContent='Usage saving is not switched on yet (database table pending). No data is being faked here.';}})();
+</script></body></html>

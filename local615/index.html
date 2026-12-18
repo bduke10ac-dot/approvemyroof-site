@@ -32,23 +32,27 @@ a.btn.green{background:#22c55e;color:#fff}button.btn.ghost{background:rgba(255,2
 <h1>🎄 The Local 615</h1>
 <p class="sub">Nashville, for the locals. Christmas Weekend Edition — lights, Santa, markets, shows, brunch &amp; sips.</p>
 <p id="today"></p>
-<a class="btn" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🎄 Open today's edition</a>
+<a class="btn" id="installBtn" href="../download/local-615/TheLocal615-1.0.apk" download>📱 Install the app — one tap</a>
+<a class="btn ghost" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🎄 Open today's edition</a>
 <button class="btn ghost" id="share">📤 Share it — always up to date</button>
 <p><small>Self-updates every day. Nobody has to install an update, ever — open it and it's current.</small></p>
 
 <div class="card"><h2>🤖 Android — real app (APK)</h2>
-<ol><li>Tap <a href="../download/local-615/">Download The Local 615 1.0</a></li>
+<ol><li>Tap <a href="../download/local-615/TheLocal615-1.0.apk" download><b>Install the app</b></a> — the file downloads straight to your phone</li>
 <li>Tap <b>Download anyway</b> if Chrome warns</li>
 <li>Open <b>TheLocal615-1.0.apk</b> → <b>Install</b></li>
 <li>New skyline-and-tree icon lands on your home screen</li></ol></div>
 
-<div class="card"><h2>🍎 iPhone / iPad — add the app</h2>
+<div class="card" id="iphone"><h2>🍎 iPhone / iPad — add the app</h2>
 <ol><li>Open this page in <b>Safari</b> (not Chrome)</li>
 <li>Tap the <b>Share</b> button (square with arrow up)</li>
 <li>Tap <b>Add to Home Screen</b> → <b>Add</b></li>
 <li>Open <b>Local 615</b> from your home screen — full-screen app, same icon, always current</li></ol>
 <small>No App Store, no payment. Apple only allows home-screen apps this way without a store listing.</small></div>
 
+<div class="card"><h2>📍 See what's near you</h2>
+<p>Tap below and allow location — we record only your <b>general area (city level, rounded)</b>, time, and phone type so Brian can see where The Local 615 is being used and add picks near you. No name, no exact address, never sold. Skip it and the app still works.</p>
+<button class="btn" id="gpsBtn">📍 Share my general area</button><p id="gpsSt"></p></div>
 <script>
 const now=new Date(),ct=new Date(now.toLocaleString('en-US',{timeZone:'America/Chicago'}));
 const days=Math.ceil((new Date(ct.getFullYear(),11,25)-new Date(ct.getFullYear(),ct.getMonth(),ct.getDate()))/864e5);
@@ -62,5 +66,17 @@ const snow=document.getElementById('snow');
 for(let i=0;i<36;i++){const f=document.createElement('i'),s=3+Math.random()*5;
  f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*10}s`;
  snow.appendChild(f);}
+
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+if(isIOS){const b=document.getElementById('installBtn');b.removeAttribute('download');b.href='#iphone';b.textContent='🍎 Add to Home Screen — tap Share below ⬇';}
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=document.getElementById('installBtn');b.onclick=async ev=>{ev.preventDefault();deferred.prompt();};});
+document.getElementById('gpsBtn').onclick=()=>{const st=document.getElementById('gpsSt');st.textContent='Asking your phone…';
+navigator.geolocation.getCurrentPosition(async pos=>{
+ const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
+ let city='';try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);const j=await r.json();city=j.city||j.locality||'';}catch(e){}
+ try{const r=await fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/local615_usage',{method:'POST',headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca',Authorization:'Bearer sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({lat,lng,city:city||null,platform:isIOS?'ios':(/Android/.test(navigator.userAgent)?'android':'web'),consent:true})});
+ st.textContent=r.ok?`Thanks! General area shared${city?' ('+city+')':''}.`:'Location got, but saving is not switched on yet — try again soon.';}
+ catch(e){st.textContent='Could not save right now — app still works.';}
+},()=>{st.textContent='No problem — location not shared. App still works.';},{timeout:10000});};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
