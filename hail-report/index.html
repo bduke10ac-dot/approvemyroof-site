@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><script>/*pages-base*/(function(){var B="/approvemyroof-site";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+"/")!==0){sr(history.state,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash)}}window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);setTimeout(restore,800)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);window.addEventListener("load",function(){setTimeout(restore,2500)});setTimeout(restore,7000);})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Real Hail Reports Near Your Home | ApproveMyRoof</title>
 <meta name="description" content="Enter an address or ZIP. See real NOAA Storm Prediction Center hail reports and live National Weather Service alerts near that location, with source, time, and distance.">
@@ -220,7 +220,7 @@ document.getElementById("go").onclick=async function(){
         }).join("")+(near.length>50?"<p class='small'>Showing closest 50 of "+near.length+" reports.</p>":"");
     }
     html+="<p><b>What this means:</b> reported hail nearby can be a reason to look for bruised shingles and dented soft metal, but only an on-roof check proves damage at your house. Do not file a claim on a map or report list alone.</p>"+
-      "<a class='btn' href='/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist'>Get my free inspection &amp; checklist →</a>";
+      "<a class='btn' href='/approvemyroof-site/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist'>Get my free inspection &amp; checklist →</a>";
     out.innerHTML=html;
   }catch(e){
     out.innerHTML="<p class='warn'><b>Live data check failed:</b> "+esc(e.message)+". No report was generated and nothing was substituted. Please try again in a few minutes.</p>";

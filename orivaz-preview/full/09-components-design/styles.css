@@ -1,5 +1,5 @@
 /* Orivaz design tokens + primitives — owned vanilla CSS (no Tailwind/Radix/shadcn runtime).
-   Source of truth: ~/workspace/goals/orivaz/codebase/src/index.css + tailwind.config.ts
+   Source of truth: ~/workspace/goals/orivaz/codebase/src/approvemyroof-site/index.css + tailwind.config.ts
    ("trustworthy, banking-inspired", deep trust blue, verified green, slate, HSL vars).
    Fidelity rule: original token values kept verbatim EXCEPT two AA fixes, marked [AA-FIX]:
      1. --accent 152 56% 38% -> 32%  (white on accent 3.67:1 FAIL -> 4.93:1 PASS)
