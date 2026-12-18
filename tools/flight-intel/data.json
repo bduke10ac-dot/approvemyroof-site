@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-17T23:59:49Z",
- "source": "FlightAware via Mad Dog connector, auto-refreshed 2026-12-17T23:59:49Z (WN4219/WN3764/WN4224/WN2729/WN4324/WN693 verified 2026-12-17T23:59:49Z)",
+ "generated_at": "2026-12-18T00:27:46Z",
+ "source": "FlightAware via Mad Dog connector, auto-refreshed 2026-12-18T00:27:46Z (WN4219/WN4224/WN2729/WN4324 verified 2026-12-18T00:27:46Z; WN3764/WN693 FlightAware rate-limited this run - last verified 2026-12-17T23:59:49Z kept, labeled stale)",
  "note": "Auto-generated snapshot. Airport-local time leads everywhere. Loads auto-seeded from last verified source with timestamp; Mad Dog refreshes every 15 min while traveling. No public airline load feed exists - never fake numbers.",
  "airport_delays": [
   {
@@ -41,7 +41,7 @@
    "est_arr": "2026-12-17T19:12:00-06:00",
    "gate_from": "C34",
    "gate_to": "A11",
-   "status": "En Route / Delayed - airborne 5:17pm ET",
+   "status": "En Route / Delayed - airborne 5:17pm ET, 71% en route",
    "delay_min": 257,
    "capacity": 137,
    "icao": "SWA4219",
@@ -58,7 +58,7 @@
     "headline": "Inbound aircraft late - root cause unpublished",
     "evidence": [
      "Your plane N900WN inbound from Birmingham as WN2456 was late (scheduled TPA arrival 12:30pm ET, est gate 4:28pm ET C34).",
-     "WN4219 left TPA gate C34 5:02pm ET, took off 5:17pm ET, en route, est arrive SAT 7:12pm CT gate A11 (FlightAware checked 2026-12-17T23:59:49Z).",
+     "WN4219 left TPA gate C34 5:02pm ET, took off 5:17pm ET, en route (71% at 2026-12-18T00:27:46Z), est arrive SAT 7:12pm CT gate A11 (FlightAware checked 2026-12-18T00:27:46Z).",
      "Loads: last verified 16 open / 1 standby (Brian screenshot 11:59am ET Dec 17, stale). StaffTraveler credits 0 blocks new load requests - no numbers faked. Flight departed, load now moot.",
      "No FAA ground delay/stop program at TPA, SAT, or BHM at last check (~2:58pm ET Dec 17)."
     ],
@@ -89,7 +89,7 @@
    "delay_reason": {
     "headline": "On time - no delay to explain",
     "evidence": [
-     "FlightAware 2026-12-17T23:59:49Z: on time Fri Dec 18, depart SAT 5:40pm CT gate A16, arrive BNA 7:55pm CT gate D4, tail N950WN. StaffTraveler load not displayed - credits 0 at 5:50pm ET Dec 17 re-check, request not posted, no numbers faked."
+     "FlightAware last verified 2026-12-17T23:59:49Z (rate-limited on 2026-12-18T00:27:46Z run, kept stale): on time Fri Dec 18, depart SAT 5:40pm CT gate A16, arrive BNA 7:55pm CT gate D4, tail N950WN. StaffTraveler re-checked 7:24-7:26pm ET Dec 17: logged in as Brian, credits 0, no load displayed for WN3764/WN4324/WN693, request blocked - no numbers faked."
     ],
     "slip_risk": "LOW right now. Check-in opens Thu 5:40pm CT / 6:40pm ET - while airborne on WN4219, use plane wifi or check in at landing."
    }
@@ -120,7 +120,7 @@
    "id": "today-bna",
    "day": "Today Thu Dec 17 - TPA to SAT",
    "rank_note": "Plan B if WN4219 cancels",
-   "verdict": "WN4224 arrived BNA gate 5:29pm CT D6; WN2729 delayed, est out 5:56pm CT D1, est arr SAT 8:15pm CT A12. WN4219 airborne - Plan B moot unless diversion.",
+   "verdict": "WN4224 arrived BNA gate 5:29pm CT D6; WN2729 departed BNA 5:58pm CT D1, est arr SAT 8:23pm CT A12. WN4219 airborne - Plan B moot unless diversion.",
    "legs": [
     {
      "ident": "WN4224",
@@ -138,12 +138,12 @@
      "ident": "WN2729",
      "from": "BNA",
      "to": "SAT",
-     "est_dep": "2026-12-17T17:56:00-06:00",
-     "est_arr": "2026-12-17T20:15:00-06:00",
+     "est_dep": "2026-12-17T17:58:00-06:00",
+     "est_arr": "2026-12-17T20:23:00-06:00",
      "gate_from": "D1",
      "gate_to": "A12",
-     "status": "Delayed - est dep 5:56pm CT",
-     "delay_min": 10,
+     "status": "En Route / Delayed - departed 5:58pm CT",
+     "delay_min": 18,
      "capacity": 175
     }
    ]
@@ -244,7 +244,7 @@
    "id": "tom-current",
    "day": "Tomorrow Fri Dec 18 - SAT to BNA",
    "rank_note": "Your current flight",
-   "verdict": "On time SAT 5:40pm CT A16 to BNA 7:55pm CT D4. Check-in opens Thu 5:40pm CT / 6:40pm ET while airborne - plane wifi or at landing.",
+   "verdict": "On time SAT 5:40pm CT A16 to BNA 7:55pm CT D4 (last verified 6:59pm ET Dec 17, FlightAware rate-limited this run). Check-in opened Thu 5:40pm CT / 6:40pm ET.",
    "legs": [
     {
      "ident": "WN3764",
@@ -1142,12 +1142,12 @@
    "ident": "WN2729",
    "from": "BNA",
    "to": "SAT",
-   "est_dep": "2026-12-17T23:56:00Z",
-   "est_arr": "2026-12-18T02:15:00Z",
+   "est_dep": "2026-12-17T23:58:00Z",
+   "est_arr": "2026-12-18T02:23:00Z",
    "gate_from": "D1",
    "gate_to": "A12",
-   "status": "Scheduled / Delayed",
-   "delay_min": 10,
+   "status": "En Route / Delayed",
+   "delay_min": 18,
    "capacity": 175
   },
   {
@@ -2648,7 +2648,7 @@
   "loads_blocker": "StaffTraveler credits 0"
  },
  "loads_status": {
-  "checked_at": "2026-12-17T22:53:35Z",
-  "stafftraveler": "Re-checked 5:50pm ET Dec 17 via saved login: WN3764/WN4324/WN693 SAT-BNA Dec 18 - no load numbers displayed for any; Credits 0 / Priority 0, nothing bought/spent/posted, no numbers faked. WN4219 departed, last verified 16 open / 1 standby (Brian screenshot 11:59am ET Dec 17, stale, moot)."
+  "checked_at": "2026-12-18T00:27:46Z",
+  "stafftraveler": "Re-checked 7:24-7:26pm ET Dec 17 via saved/Google login: logged in as Brian, Credits 0 / Priority 0, WN3764/WN4324/WN693 SAT-BNA Dec 18 listed with no load numbers displayed; post request blocked (insufficient credits), nothing bought/spent, no numbers faked. WN4219 departed, last verified 16 open / 1 standby (Brian screenshot 11:59am ET Dec 17, stale, moot)."
  }
 }
