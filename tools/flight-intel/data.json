@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-17T23:45:19Z",
- "source": "FlightAware via Mad Dog connector, auto-refreshed 2026-12-17T23:45:19Z (WN4219/WN3764/WN4224/WN2729/WN4324/WN693 verified 2026-12-17T23:45:19Z; FlightAware 429 on re-reads, first verified reads used)",
+ "generated_at": "2026-12-17T23:59:49Z",
+ "source": "FlightAware via Mad Dog connector, auto-refreshed 2026-12-17T23:59:49Z (WN4219/WN3764/WN4224/WN2729/WN4324/WN693 verified 2026-12-17T23:59:49Z)",
  "note": "Auto-generated snapshot. Airport-local time leads everywhere. Loads auto-seeded from last verified source with timestamp; Mad Dog refreshes every 15 min while traveling. No public airline load feed exists - never fake numbers.",
  "airport_delays": [
   {
@@ -58,7 +58,7 @@
     "headline": "Inbound aircraft late - root cause unpublished",
     "evidence": [
      "Your plane N900WN inbound from Birmingham as WN2456 was late (scheduled TPA arrival 12:30pm ET, est gate 4:28pm ET C34).",
-     "WN4219 left TPA gate C34 5:02pm ET, took off 5:17pm ET, en route, est arrive SAT 7:12pm CT gate A11 (FlightAware checked 2026-12-17T23:45:19Z).",
+     "WN4219 left TPA gate C34 5:02pm ET, took off 5:17pm ET, en route, est arrive SAT 7:12pm CT gate A11 (FlightAware checked 2026-12-17T23:59:49Z).",
      "Loads: last verified 16 open / 1 standby (Brian screenshot 11:59am ET Dec 17, stale). StaffTraveler credits 0 blocks new load requests - no numbers faked. Flight departed, load now moot.",
      "No FAA ground delay/stop program at TPA, SAT, or BHM at last check (~2:58pm ET Dec 17)."
     ],
@@ -89,7 +89,7 @@
    "delay_reason": {
     "headline": "On time - no delay to explain",
     "evidence": [
-     "FlightAware 2026-12-17T23:45:19Z: on time Fri Dec 18, depart SAT 5:40pm CT gate A16, arrive BNA 7:55pm CT gate D4, tail N950WN. StaffTraveler load not displayed - credits 0 at 5:50pm ET Dec 17 re-check, request not posted, no numbers faked."
+     "FlightAware 2026-12-17T23:59:49Z: on time Fri Dec 18, depart SAT 5:40pm CT gate A16, arrive BNA 7:55pm CT gate D4, tail N950WN. StaffTraveler load not displayed - credits 0 at 5:50pm ET Dec 17 re-check, request not posted, no numbers faked."
     ],
     "slip_risk": "LOW right now. Check-in opens Thu 5:40pm CT / 6:40pm ET - while airborne on WN4219, use plane wifi or check in at landing."
    }
@@ -120,7 +120,7 @@
    "id": "today-bna",
    "day": "Today Thu Dec 17 - TPA to SAT",
    "rank_note": "Plan B if WN4219 cancels",
-   "verdict": "WN4224 arrived BNA gate 5:29pm CT D6; WN2729 out 5:44pm CT D1, est arr SAT 7:58pm CT A12. WN4219 airborne - Plan B moot unless diversion.",
+   "verdict": "WN4224 arrived BNA gate 5:29pm CT D6; WN2729 delayed, est out 5:56pm CT D1, est arr SAT 8:15pm CT A12. WN4219 airborne - Plan B moot unless diversion.",
    "legs": [
     {
      "ident": "WN4224",
@@ -138,12 +138,12 @@
      "ident": "WN2729",
      "from": "BNA",
      "to": "SAT",
-     "est_dep": "2026-12-17T17:44:00-06:00",
-     "est_arr": "2026-12-17T19:58:00-06:00",
+     "est_dep": "2026-12-17T17:56:00-06:00",
+     "est_arr": "2026-12-17T20:15:00-06:00",
      "gate_from": "D1",
      "gate_to": "A12",
-     "status": "Scheduled - est dep 5:44pm CT",
-     "delay_min": -7,
+     "status": "Delayed - est dep 5:56pm CT",
+     "delay_min": 10,
      "capacity": 175
     }
    ]
@@ -687,11 +687,11 @@
    "from": "TPA",
    "to": "BNA",
    "est_dep": "2026-12-17T21:36:00Z",
-   "est_arr": "2026-12-17T23:27:00Z",
+   "est_arr": "2026-12-17T23:29:00Z",
    "gate_from": "C30",
    "gate_to": "D6",
-   "status": "En Route / On Time",
-   "delay_min": 7,
+   "status": "Arrived / Gate Arrival",
+   "delay_min": 9,
    "capacity": null
   },
   {
@@ -843,11 +843,11 @@
    "from": "TPA",
    "to": "SAT",
    "est_dep": "2026-12-17T22:02:00Z",
-   "est_arr": "2026-12-18T01:09:00Z",
+   "est_arr": "2026-12-18T01:12:00Z",
    "gate_from": "C34",
    "gate_to": "A11",
    "status": "En Route / Delayed",
-   "delay_min": 254,
+   "delay_min": 257,
    "capacity": null
   },
   {
@@ -1142,12 +1142,12 @@
    "ident": "WN2729",
    "from": "BNA",
    "to": "SAT",
-   "est_dep": "2026-12-17T23:44:00Z",
-   "est_arr": "2026-12-18T02:03:00Z",
+   "est_dep": "2026-12-17T23:56:00Z",
+   "est_arr": "2026-12-18T02:15:00Z",
    "gate_from": "D1",
    "gate_to": "A12",
-   "status": "Scheduled",
-   "delay_min": 0,
+   "status": "Scheduled / Delayed",
+   "delay_min": 10,
    "capacity": 175
   },
   {
@@ -2643,7 +2643,7 @@
   "next": "Mad Dog snapshot job",
   "loads_pending": [
    "WN3764 2026-12-18",
-   "WN4224/WN2729 Plan B Dec 17"
+   "WN4324/WN693 2026-12-18"
   ],
   "loads_blocker": "StaffTraveler credits 0"
  },
