@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-18T00:53:40Z",
- "source": "FlightAware via Mad Dog connector, auto-refreshed 2026-12-18T00:53:40Z (WN4219/WN3764/WN4224/WN2729/WN4324/WN693 verified 2026-12-18T00:50Z; StaffTraveler re-checked 7:51-7:52pm ET Dec 17 - credits 0, loads blocked, last verified kept labeled stale)",
+ "generated_at": "2026-12-18T01:12:58Z",
+ "source": "FlightAware via Mad Dog connector, auto-refreshed 2026-12-18T01:12:58Z (WN4219 landed SAT 7:08pm CT Dec 17, est gate 7:17pm CT A11; WN3764/WN2729/WN4324/WN693 verified 2026-12-18T01:12:58Z; StaffTraveler re-checked 7:51-7:52pm ET Dec 17 - credits 0, loads blocked, last verified kept labeled stale)",
  "note": "Auto-generated snapshot. Airport-local time leads everywhere. Loads auto-seeded from last verified source with timestamp; Mad Dog refreshes every 15 min while traveling. No public airline load feed exists - never fake numbers.",
  "airport_delays": [
   {
@@ -38,11 +38,11 @@
    "from": "TPA",
    "to": "SAT",
    "est_dep": "2026-12-17T17:02:00-05:00",
-   "est_arr": "2026-12-17T19:14:00-06:00",
+   "est_arr": "2026-12-17T19:17:17-06:00",
    "gate_from": "C34",
    "gate_to": "A11",
-   "status": "En Route / Delayed - airborne 5:17pm ET, 86% en route",
-   "delay_min": 259,
+   "status": "Landed / Taxiing - landed SAT 7:08pm CT, est gate 7:17pm CT A11",
+   "delay_min": 262,
    "capacity": 137,
    "icao": "SWA4219",
    "date": "2026-12-17",
@@ -58,11 +58,11 @@
     "headline": "Inbound aircraft late - root cause unpublished",
     "evidence": [
      "Your plane N900WN inbound from Birmingham as WN2456 was late (scheduled TPA arrival 12:30pm ET, est gate 4:28pm ET C34).",
-     "WN4219 left TPA gate C34 5:02pm ET, took off 5:17pm ET, en route (86% at 2026-12-18T00:50Z), est arrive SAT 7:14pm CT gate A11 (FlightAware checked 2026-12-18T00:50Z).",
+     "WN4219 left TPA gate C34 5:02pm ET, took off 5:17pm ET, landed SAT 7:08pm CT, est gate 7:17pm CT A11 (FlightAware checked 2026-12-18T01:12:58Z).",
      "Loads: last verified 16 open / 1 standby (Brian screenshot 11:59am ET Dec 17, stale). StaffTraveler credits 0 blocks new load requests - no numbers faked. Flight departed, load now moot.",
      "No FAA ground delay/stop program at TPA, SAT, or BHM at last check (~2:58pm ET Dec 17)."
     ],
-    "slip_risk": "LOW: airborne en route to SAT."
+    "slip_risk": "LANDED in San Antonio."
    }
   },
   {
@@ -100,18 +100,18 @@
    "id": "today-direct",
    "day": "Today Thu Dec 17 - TPA to SAT",
    "rank_note": "BEST - stay on this",
-   "verdict": "AIRBORNE: took off TPA 5:17pm ET, est arrive SAT 7:14pm CT gate A11.",
+   "verdict": "LANDED SAT 7:08pm CT, est gate 7:17pm CT A11.",
    "legs": [
     {
      "ident": "WN4219",
      "from": "TPA",
      "to": "SAT",
      "est_dep": "2026-12-17T17:02:00-05:00",
-     "est_arr": "2026-12-17T19:14:00-06:00",
+     "est_arr": "2026-12-17T19:17:17-06:00",
      "gate_from": "C34",
      "gate_to": "A11",
-     "status": "En Route / Delayed +259m arr",
-     "delay_min": 259,
+     "status": "Landed / Taxiing",
+     "delay_min": 262,
      "capacity": 137
     }
    ]
