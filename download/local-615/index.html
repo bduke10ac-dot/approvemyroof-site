@@ -1,31 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
-<title>The Local 615 1.0 — Android App Download</title>
-<meta name="description" content="Free Android app: The Local 615, Nashville Christmas Weekend Edition. Self-updates daily, no forced updates.">
+<title>Beyond the Local 1.2 — Android App Download</title>
+<meta name="description" content="Free Android app: Beyond the Local, Nashville Christmas Weekend Edition. Self-updates daily, no forced updates.">
 <link rel="icon" href="../../local615/icon.svg" type="image/svg+xml">
-<style>body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#072040,#0a4a34);color:#fff;margin:0;padding:32px 20px;text-align:center}
+<style>body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#072040,#085c6e);color:#fff;margin:0;padding:32px 20px;text-align:center}
 a.btn{display:block;max-width:440px;margin:18px auto;padding:18px;background:#ffc107;color:#072040;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
 a.plain{color:#ffd66e}img{border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.45)}</style></head>
-<body><img src="../../local615/icon.svg" alt="The Local 615 icon" width="116" height="116">
-<h1>🎄 The Local 615 1.0</h1>
-<p>TheLocal615-1.0.apk · 0.42 MB · free · Nashville skyline + Christmas tree icon.<br>
+<body><img src="../../local615/icon.svg" alt="Beyond the Local icon" width="116" height="116">
+<h1>🎄 Beyond the Local 1.2</h1>
+<p>BeyondTheLocal-1.2.apk · 0.26 MB · free · standard skyline + hidden-locals-pin icon, no city number — scales city to city (seasonal themes live inside the app).<br>
 Christmas Weekend Edition inside, self-updates every day — no forced updates, no ads.</p>
-<a class="btn" href="#" id="dl2">📱 Install The Local 615</a>
+<a class="btn" href="#" id="dl2">📱 Install Beyond the Local</a>
 <p><small>Download starts automatically. Then open the file → Install.</small></p>
-<p id="st">Tap install above → <b>Download anyway</b> if Chrome warns → open <b>TheLocal615-1.0.apk</b> → <b>Install</b>. Brand-new app, nothing to uninstall first.</p><details><summary>Download not starting? Backup download</summary><a class="btn" href="#" id="dl">Backup download</a><p>Tap download → <b>Download anyway</b> if Chrome warns → open <b>TheLocal615-1.0.apk</b> → <b>Install</b>. Brand-new app, nothing to uninstall first.</p>
-<p><small>Build check: 2facda · SHA-256 2facda2dcf31abd8e03cbc091d140343960ff7c05be005a3fcb621dee8d74817</small></p>
-<p>On iPhone instead? <a class="plain" href="../../local615/">Open The Local 615 in Safari → Share → Add to Home Screen</a></p>
+<p id="st">Tap install above → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-1.2.apk</b> → <b>Install</b>. Installs over 1.0/1.1 — same app, standard icon, nothing to uninstall.</p><details><summary>Download not starting? Backup download</summary><a class="btn" href="#" id="dl">Backup download</a><p>Tap download → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-1.2.apk</b> → <b>Install</b>. Installs over 1.0/1.1 — same app, standard icon, nothing to uninstall.</p>
+<p><small>Build check: 259e90 · SHA-256 259e9089632696622d7670876b1df59f69b2717584b2d195e82b8a8db871e395</small></p>
+<p>On iPhone instead? <a class="plain" href="../../local615/">Open Beyond the Local in Safari → Share → Add to Home Screen</a></p>
 <p><a class="plain" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">Just open today's Christmas edition →</a></p>
 <script>
 const startDl=async e=>{if(e)e.preventDefault();const st=document.getElementById('st');
-try{let b='';for(let i=0;i<10;i++){st.textContent='Preparing '+(i+1)+'/10…';
-const r=await fetch('p-'+i+'.txt?v=1.0',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
+try{let b='';for(let i=0;i<6;i++){st.textContent='Preparing '+(i+1)+/6…';
+const r=await fetch('p-'+i+'.txt?v=1.1',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
 const bin=atob(b.trim()),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
 const h=await crypto.subtle.digest('SHA-256',bytes),hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(hex!=='2facda2dcf31abd8e03cbc091d140343960ff7c05be005a3fcb621dee8d74817')throw new Error('hash');
+if(hex!=='259e9089632696622d7670876b1df59f69b2717584b2d195e82b8a8db871e395')throw new Error('hash');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
-a.download='TheLocal615-1.0.apk';a.click();st.textContent='Downloaded + verified — open TheLocal615-1.0.apk to install.';}
+a.download='BeyondTheLocal-1.2.apk';a.click();st.textContent='Downloaded + verified — open BeyondTheLocal-1.2.apk to install.';}
 catch(err){st.textContent='Download failed — tap Install to try again.'}};
 document.getElementById('dl').onclick=startDl;document.getElementById('dl2').onclick=startDl;startDl();
 </script></details></body></html>
