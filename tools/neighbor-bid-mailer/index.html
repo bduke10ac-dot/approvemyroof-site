@@ -1,25 +1,38 @@
-<!doctype html><html lang="en"><head><script>/*pages-base*/(function(){var B="/approvemyroof-site";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+"/")!==0){sr(history.state,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash)}}window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);setTimeout(restore,800)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);window.addEventListener("load",function(){setTimeout(restore,2500)});setTimeout(restore,7000);})();</script><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Neighbor Bid Mailer — Mad Dog Tools</title>
-<meta name="description" content="Pin the neighbors around a roof job, estimate each roof, print neighbor postcards with a free storm-damage checklist QR.">
+<meta name="description" content="Zoom the satellite map to a roof job, tap houses to pin them, collect free public data per pin, estimate each roof, print neighbor postcards.">
+<link rel="stylesheet" href="leaflet.css">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(160deg,#12081f,#1c1033 45%,#06231f);color:#fff;min-height:100vh}
-main{max-width:720px;margin:auto;padding:22px 16px 60px}
-h1{font-size:36px;margin:6px 0}h1 .o{background:linear-gradient(90deg,#f472b6,#a78bfa,#22d3ee,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}
+main{max-width:760px;margin:auto;padding:18px 14px 60px}
+h1{font-size:34px;margin:6px 0}h1 .o{background:linear-gradient(90deg,#f472b6,#a78bfa,#22d3ee,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:#e2e8f0;font-size:16px;line-height:1.45}
 .card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:16px;margin:14px 0}
 label{display:block;font-weight:700;margin:12px 0 5px}
 input,textarea,select{width:100%;padding:13px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:#fff;color:#111;font-size:16px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:800;cursor:pointer;width:100%;margin:8px 0}
+button{border:0;border-radius:14px;padding:14px 16px;font-size:16px;font-weight:800;cursor:pointer;width:100%;margin:7px 0}
 .big{background:linear-gradient(90deg,#db2777,#7c3aed,#0284c7);color:#fff}
 .alt{background:#fff;color:#1c1033}
 .ghost{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35)}
-.neighbor{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:rgba(255,255,255,.1);border-radius:14px;padding:12px;margin:9px 0}
-.neighbor input[type=checkbox]{width:26px;height:26px;margin-top:4px}
-.neighbor b{font-size:17px}.est{color:#fde68a;font-weight:800}
-small{color:#cbd5e1;line-height:1.4}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{width:auto;padding:10px 14px;font-size:14px}
 .step{display:inline-block;background:#f59e0b;color:#111;font-weight:900;border-radius:999px;padding:3px 12px;margin-bottom:4px}
+small{color:#cbd5e1;line-height:1.45}
+#map{height:460px;border-radius:16px;border:2px solid rgba(255,255,255,.35);z-index:1;background:#0b2a1e}
+.leaflet-container{font:inherit}.leaflet-control input{width:auto;padding:0}.leaflet-control-layers{color:#111;font-weight:700}
+.pinico{background:#db2777;color:#fff;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pinico span{transform:rotate(45deg);font-size:14px}
+.pinico.mailed{background:#0284c7}.pinico.replied{background:#16a34a}.pinico.job{background:#f59e0b;color:#111}
+.jobico{background:#f59e0b;color:#111;border:3px solid #fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.neighbor{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;margin:9px 0;border:2px solid transparent}
+.neighbor.active{border-color:#f59e0b}
+.neighbor b{font-size:16px}.est{color:#fde68a;font-weight:800}
+.data{font-size:14px;color:#e2e8f0;line-height:1.55;margin-top:6px}
+.data b{color:#fff}
+.tag{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 2px 2px 0}
+#detail{display:none}
+#status{font-weight:700;color:#fde68a;min-height:22px}
 #cards{display:none}
 @media print{
  body{background:#fff;color:#000}main>*{display:none!important}
@@ -32,100 +45,285 @@ small{color:#cbd5e1;line-height:1.4}
  @page{size:letter;margin:.5in}
 }
 </style></head><body><main>
-<div style="font-size:54px">📬🏠</div>
+<div style="font-size:48px">📬🏠</div>
 <h1>Neighbor <span class="o">Bid Mailer</span></h1>
-<p class="sub">The neighbor's watching the crew. He needs one too.<br>
-Pin the houses around your job, estimate each roof, print the postcards yourself. <b>No $3.50-a-piece vendor. No signup.</b></p>
+<p class="sub">Zoom into the job street. <b>Tap each house to pin it.</b> Every pin collects its free public data — address, parcel owner, building footprint, hail history — then you print the postcards. No $3.50-a-piece vendor. No signup.</p>
 
 <div class="card"><span class="step">1 · THE JOB</span>
 <label>Job address (the roof going up)</label>
 <input id="job" placeholder="e.g. 123 Maple St, Hendersonville, TN">
+<button class="big" onclick="findJob()">🔎 Zoom map to job</button>
 <label>Your message on the card</label>
 <textarea id="msg" rows="2">Your neighbor just got a new roof. While the crew is on your street, get your free roof check + storm-damage checklist.</textarea>
 <div class="row"><div><label>Price per square ($)</label><input id="pps" type="number" value="450"></div>
 <div><label>Range ± %</label><input id="spread" type="number" value="15"></div></div>
-<small>Estimates only — final price after inspection. Edit the per-square number to your real pricing.</small>
+<small>Estimates only — final price after inspection. Edit per-square to your real pricing.</small>
 </div>
 
-<div class="card"><span class="step">2 · PIN THE NEIGHBORS</span>
-<label>Neighbor addresses — one per line</label>
-<textarea id="addrs" rows="5" placeholder="121 Maple St, Hendersonville, TN&#10;125 Maple St, Hendersonville, TN&#10;124 Maple St, Hendersonville, TN"></textarea>
-<div class="row"><div><label>Default roof size (squares)</label><input id="sq" type="number" value="24"></div>
-<div><label>Pitch</label><select id="pitch"><option value="1.05">Low (4/12)</option><option value="1.12" selected>Standard (6/12)</option><option value="1.25">Steep (9/12)</option><option value="1.41">Very steep (12/12)</option></select></div></div>
-<small>Or enter footprint sq ft per house below after adding — squares = footprint × pitch ÷ 100.</small>
-<button class="big" onclick="addNeighbors()">📍 Add neighbors</button>
-<button class="ghost" onclick="openMap()">🗺️ Open job street on map to pick houses</button>
-<div id="list"></div>
+<div class="card"><span class="step">2 · TAP HOUSES TO PIN THEM</span>
+<p id="status">Search the job address, pinch-zoom to rooftops, then tap a house.</p>
+<div id="map"></div>
+<div class="chips">
+<button class="ghost" onclick="selectRadius(300)">Select ≤300 ft</button>
+<button class="ghost" onclick="selectRadius(600)">≤600 ft</button>
+<button class="ghost" onclick="selectRadius(1000)">≤1,000 ft</button>
+<button class="ghost" onclick="selectAll(true)">Select all</button>
+<button class="ghost" onclick="selectAll(false)">Clear</button>
+</div>
+<small>⭐ = job house. Pink pins = neighbors. Tap a pin for its data card. Drag to move the map — a tap that doesn't drag drops a pin. Satellite © Esri; streets © OpenStreetMap contributors.</small>
+<details><summary style="font-weight:800;margin-top:10px">Or paste neighbor addresses</summary>
+<textarea id="addrs" rows="4" placeholder="121 Maple St, Hendersonville, TN&#10;125 Maple St, Hendersonville, TN"></textarea>
+<button class="alt" onclick="addByAddress()">📍 Add + pin these</button>
+</details>
+<div class="row"><div><label>Default roof (squares, if no footprint)</label><input id="sq" type="number" value="24"></div>
+<div><label>Default pitch</label><select id="pitch"><option value="1.05">Low (4/12)</option><option value="1.12" selected>Standard (6/12)</option><option value="1.25">Steep (9/12)</option><option value="1.41">Very steep (12/12)</option></select></div></div>
 </div>
 
-<div class="card"><span class="step">3 · PRINT &amp; EXPORT</span>
+<div class="card" id="detail"><span class="step">PIN DATA</span>
+<div id="detailBody"></div>
+</div>
+
+<div class="card"><span class="step">3 · PINS, PRINT &amp; EXPORT</span>
+<div id="list"><small>No pins yet — tap houses on the map.</small></div>
 <button class="big" onclick="printCards()">🖨️ Print postcards (front + back, PDF)</button>
-<button class="alt" onclick="exportCSV()">⬇️ Export mailing list CSV</button>
-<small>Print on card stock, or save as PDF and hand to any local printer. Nothing is mailed or sent by this tool — you control every piece. QR goes to the free ApproveMyRoof checklist.</small>
+<button class="alt" onclick="exportCSV()">⬇️ Export pins + data CSV</button>
+<small>Nothing is mailed or sent by this tool — you control every piece. QR goes to the free ApproveMyRoof checklist. Pins save on this phone only.</small>
 <p><small id="count"></small></p>
 </div>
-<p><small>Internal Mad Dog tool. Estimates labeled as estimates. No homeowner data leaves your phone — everything runs on this page.</small></p>
+<p><small>Data, labeled per pin: address © OpenStreetMap/Nominatim · parcel owner/address: TN Comptroller Property Boundaries (86 of 95 counties; not Davidson/Williamson/Rutherford) · footprint: OpenStreetMap buildings · hail: NOAA Storm Events reports near the pin (report locations, not your roof) · year built / living sq ft: not in the free parcel layer — manual fields, never invented. Estimates labeled as estimates.</small></p>
 <div id="cards"></div>
 </main>
+<script src="leaflet.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let neighbors=[];
 const QR='https://bduke10ac-dot.github.io/approvemyroof-site/bio/';
+let pins=[], jobLoc=null, jobMarker=null, activeId=null, hailCache={}, markers={};
+try{const s=JSON.parse(localStorage.getItem('nbm2')||'{}');pins=s.pins||[];jobLoc=s.jobLoc||null;if(s.job)$('job').value=s.job;if(s.pps)$('pps').value=s.pps;if(s.spread)$('spread').value=s.spread;}catch(e){}
+function save(){try{localStorage.setItem('nbm2',JSON.stringify({pins,jobLoc,job:$('job').value,pps:$('pps').value,spread:$('spread').value}))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return '$'+(Math.round(n/100)*100).toLocaleString('en-US')}
-function est(n){
- const pps=+$('pps').value||450, sp=(+$('spread').value||15)/100;
- const mid=n.squares*pps; return {lo:mid*(1-sp),hi:mid*(1+sp),mid};
+function est(p){const pps=+$('pps').value||450,sp=(+$('spread').value||15)/100,mid=(p.squares||0)*pps;return{lo:mid*(1-sp),hi:mid*(1+sp),mid}}
+function status(t){$('status').textContent=t}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let lastNom=0;
+async function nom(url){const wait=Math.max(0,1100-(Date.now()-lastNom));if(wait)await sleep(wait);lastNom=Date.now();const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+
+/* ---------- map ---------- */
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
+const labels=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20});
+const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+const map=L.map('map',{layers:[sat,labels],tapTolerance:15}).setView([36.304,-86.62],12);
+L.control.layers({'🛰️ Satellite':L.layerGroup([sat,labels]),'🗺️ Streets':streets},null,{collapsed:false}).addTo(map);
+let downAt=null,downPt=null;
+map.on('mousedown touchstart',e=>{downAt=Date.now();downPt=e.latlng});
+map.on('click',e=>{
+  if(downPt && map.distance(downPt,e.latlng)>25) return;           /* it was a drag */
+  if(downAt && Date.now()-downAt>600) return;                        /* long-press, not tap */
+  addPin(e.latlng.lat,e.latlng.lng);
+});
+function pinIcon(p,i){return L.divIcon({className:'',html:`<div class="pinico ${p.status!=='not mailed'?p.status:''}"><span>${i+1}</span></div>`,iconSize:[30,30],iconAnchor:[15,28]})}
+function drawJob(){
+  if(jobMarker)jobMarker.remove();
+  if(jobLoc)jobMarker=L.marker([jobLoc.lat,jobLoc.lng],{icon:L.divIcon({className:'',html:'<div class="jobico">⭐</div>',iconSize:[36,36],iconAnchor:[18,18]})}).addTo(map).bindTooltip('JOB: '+esc($('job').value));
 }
-function addNeighbors(){
- const lines=$('addrs').value.split('\n').map(s=>s.trim()).filter(Boolean);
- if(!lines.length){alert('Add at least one neighbor address first.');return}
- const sq=+$('sq').value||24, pf=+$('pitch').value;
- lines.forEach(a=>{ if(!neighbors.find(n=>n.addr===a)) neighbors.push({addr:a,squares:+(sq*pf).toFixed(1),footprint:'',sel:true}); });
- render();
+async function findJob(){
+  const q=$('job').value.trim();if(!q){alert('Enter the job address first.');return}
+  status('Finding '+q+' …');
+  try{
+    const d=await nom('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(q));
+    if(!d.length){status('Address not found — add city + ZIP and try again.');return}
+    jobLoc={lat:+d[0].lat,lng:+d[0].lon};
+    map.setView([jobLoc.lat,jobLoc.lng],19);drawJob();save();
+    status('⭐ Job found. Pinch-zoom to the rooftops, then tap each neighbor house.');
+  }catch(e){status('Address lookup failed ('+e.message+') — check connection, try again.')}
 }
-function openMap(){
- const j=$('job').value.trim(); if(!j){alert('Enter the job address first.');return}
- window.open('https://www.google.com/maps/search/'+encodeURIComponent(j),'_blank');
+
+/* ---------- pins + data collection ---------- */
+function addPin(lat,lng,knownAddr){
+  if(pins.some(p=>Math.abs(p.lat-lat)<0.00005&&Math.abs(p.lng-lng)<0.00005)){status('Already pinned there.');return null}
+  const p={id:Date.now()+Math.random(),lat,lng,addr:knownAddr||'Collecting address…',sel:true,
+    squares:+( (+$('sq').value||24)*(+$('pitch').value) ).toFixed(1),pitch:+$('pitch').value,
+    footprint:'',footprintSrc:'',owner:'',parcel:'',subdiv:'',tpad:'',yearBuilt:'',livingSqft:'',
+    hail:'collecting…',hailMax:'',hailLatest:'',hailCount:'',status:'not mailed',notes:'',
+    pinnedAt:new Date().toISOString(),dataAt:''};
+  pins.push(p);render();collect(p);return p;
 }
+async function collect(p){
+  const jobs=[];
+  jobs.push((async()=>{ /* reverse geocode */
+    try{const d=await nom(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lng}&zoom=18&addressdetails=1`);
+      const a=d.address||{};
+      p.addr=[a.house_number,a.road].filter(Boolean).join(' ')||d.display_name||'Address not found';
+      p.city=a.city||a.town||a.village||'';p.zip=a.postcode||'';
+    }catch(e){if(p.addr.startsWith('Collecting'))p.addr='Address lookup failed — edit in data card'}
+  })());
+  jobs.push((async()=>{ /* TN parcel: owner/address/subdiv (no year/sqft in free layer) */
+    try{
+      const u='https://services1.arcgis.com/YuVBSS7Y1of2Qud1/arcgis/rest/services/Tennessee_Property_Boundaries_Public_Use/FeatureServer/0/query?'+
+        new URLSearchParams({geometry:p.lng+','+p.lat,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'ADDRESS,OWNER,OWNER2,SUBDIV,PARCELID,COUNTY_NAME,LINK_TPAD',returnGeometry:'false',f:'json'});
+      const d=await (await fetch(u)).json();const f=d.features&&d.features[0];
+      if(f){const a=f.attributes;p.owner=[a.OWNER,a.OWNER2].filter(Boolean).join(' · ');p.parcelAddr=a.ADDRESS||'';p.parcel=a.PARCELID||'';p.subdiv=a.SUBDIV||'';p.county=a.COUNTY_NAME||'';p.tpad=a.LINK_TPAD||'';}
+      else p.owner='Not in TN free parcel layer (county not covered or pin off-parcel)';
+    }catch(e){p.owner='Parcel lookup failed'}
+  })());
+  jobs.push((async()=>{ /* OSM building footprint, mirrors in order */
+    const q=`[out:json][timeout:20];way["building"](around:45,${p.lat},${p.lng});out geom;`;
+    for(const host of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter']){
+      try{
+        const r=await fetch(host,{method:'POST',body:new URLSearchParams({data:q})});
+        if(!r.ok)continue;const d=await r.json();
+        let best=null;
+        for(const e of d.elements||[]){const g=e.geometry||[];if(g.length<4)continue;
+          const pts=g.map(pt=>[(pt.lon-p.lng)*364000*Math.cos(p.lat*Math.PI/180),(pt.lat-p.lat)*364000]);
+          let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1]}
+          area=Math.abs(area)/2;
+          const cx=pts.reduce((s,x)=>s+x[0],0)/pts.length,cy=pts.reduce((s,x)=>s+x[1],0)/pts.length;
+          const dist=Math.hypot(cx,cy);
+          if(area>300&&area<20000&&(!best||dist<best.dist))best={area:Math.round(area),dist,tags:e.tags||{}};
+        }
+        if(best){p.footprint=best.area;p.footprintSrc='OpenStreetMap building polygon';
+          p.squares=+(best.area*p.pitch/100).toFixed(1);
+          if(best.tags['building:levels'])p.levels=best.tags['building:levels'];
+          if(best.tags.start_date)p.yearBuilt=best.tags.start_date;
+        }else{p.footprintSrc='No OSM building found — manual squares'}
+        return;
+      }catch(e){/* next mirror */}
+    }
+    p.footprintSrc='Building lookup unavailable — manual squares';
+  })());
+  jobs.push((async()=>{ /* NOAA Storm Events hail near pin, cached per ~1km */
+    const key=p.lat.toFixed(2)+','+p.lng.toFixed(2);
+    try{
+      if(!hailCache[key]){
+        const since=new Date(Date.now()-6*365.25*864e5).toISOString().slice(0,10);
+        const u=`https://folkweather.com/edr/collections/hail/radius?coords=POINT(${p.lng}%20${p.lat})&within=8km&datetime=${since}/2027-12-31`;
+        const d=await (await fetch(u)).json();
+        const fs=(d.features||[]).map(f=>f.properties).filter(x=>x.magnitude);
+        fs.sort((a,b)=>new Date(b.datetime)-new Date(a.datetime));
+        hailCache[key]={count:fs.length,max:fs.length?Math.max(...fs.map(x=>x.magnitude)):null,
+          latest:fs.length?fs[0]:null};
+      }
+      const h=hailCache[key];p.hailCount=h.count;p.hailMax=h.max||'';
+      p.hailLatest=h.latest?h.latest.datetime.slice(0,10):'';
+      p.hail=h.count?`${h.count} NOAA hail report(s) within ~5 mi, last 6 yrs · largest ${h.max}" · latest ${p.hailLatest} (${h.latest.begin_location||''})`
+                     :'No NOAA hail reports within ~5 mi, last 6 yrs';
+    }catch(e){p.hail='Hail lookup unavailable'}
+  })());
+  await Promise.allSettled(jobs);
+  p.dataAt=new Date().toISOString();save();render();
+  if(activeId===p.id)showDetail(p);
+}
+async function addByAddress(){
+  const lines=$('addrs').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){alert('Paste at least one address.');return}
+  for(const a of lines){
+    status('Pinning '+a+' …');
+    try{const d=await nom('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q='+encodeURIComponent(a));
+      if(d.length){const p=addPin(+d[0].lat,+d[0].lon,a);if(p)map.setView([p.lat,p.lng],19);}
+      else status('Not found: '+a);
+    }catch(e){status('Lookup failed: '+a)}
+  }
+  status(pins.length+' pin(s) on the map. Tap a pin for its data.');
+}
+function distFt(p){if(!jobLoc)return null;return Math.round(map.distance([jobLoc.lat,jobLoc.lng],[p.lat,p.lng])*3.28084)}
+function selectRadius(ft){if(!jobLoc){alert('Zoom to the job first (Step 1).');return}
+  pins.forEach(p=>p.sel=distFt(p)<=ft);save();render();status('Selected pins within '+ft+' ft of the job.')}
+function selectAll(v){pins.forEach(p=>p.sel=v);save();render()}
+function removePin(id){pins=pins.filter(p=>p.id!==id);if(activeId===id){activeId=null;$('detail').style.display='none'}save();render()}
+
+/* ---------- render list + detail ---------- */
 function render(){
- $('list').innerHTML=neighbors.map((n,i)=>{const e=est(n);return `
- <div class="neighbor"><input type="checkbox" ${n.sel?'checked':''} onchange="neighbors[${i}].sel=this.checked;render()">
- <div><b>📍 ${n.addr}</b><br>
- <span class="est">Est. ${money(e.lo)} – ${money(e.hi)}</span> <small>(${n.squares} squares × $${$('pps').value}/sq, estimate only)</small>
- <div class="row" style="margin-top:8px">
- <input type="number" placeholder="Squares" value="${n.squares}" onchange="neighbors[${i}].squares=+this.value||0;render()">
- <input type="number" placeholder="Footprint sq ft" value="${n.footprint}" onchange="setFoot(${i},this.value)">
- </div></div></div>`}).join('');
- const sel=neighbors.filter(n=>n.sel).length;
- $('count').textContent=sel?sel+' neighbor(s) selected · vendor price would be ~$'+(sel*3.50).toFixed(2)+' — yours: paper + postage you choose.':'';
+  Object.values(markers).forEach(m=>m.remove());markers={};
+  pins.forEach((p,i)=>{
+    const m=L.marker([p.lat,p.lng],{icon:pinIcon(p,i)}).addTo(map);
+    m.on('click',()=>{activeId=p.id;render();showDetail(p);$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})});
+    markers[p.id]=m;
+  });
+  drawJob();
+  $('list').innerHTML=pins.length?pins.map((p,i)=>{const e=est(p),d=distFt(p);return `
+  <div class="neighbor ${p.id===activeId?'active':''}">
+    <label style="margin:0"><input type="checkbox" style="width:26px;height:26px" ${p.sel?'checked':''} onchange="toggleSel(${p.id},this.checked)">
+    <b>${i+1}. 📍 ${esc(p.addr)}${p.city?', '+esc(p.city):''}</b></label>
+    <div class="data">
+      <span class="est">Est. ${money(e.lo)} – ${money(e.hi)}</span> (${p.squares} sq, estimate only)${d!=null?' · '+d+' ft from job':''}<br>
+      ${p.owner?'<span class="tag">👤 '+esc(p.owner)+'</span>':''}
+      ${p.footprint?'<span class="tag">🏠 footprint '+Number(p.footprint).toLocaleString()+' sq ft</span>':''}
+      ${p.hailMax?'<span class="tag">🧊 hail up to '+p.hailMax+'" nearby</span>':''}
+      <span class="tag">${esc(p.status)}</span>
+      <div class="chips"><button class="ghost" onclick="focusPin(${p.id})">Data card</button>
+      <button class="ghost" onclick="removePin(${p.id})">✕ Remove pin</button></div>
+    </div></div>`}).join('')
+  :'<small>No pins yet — tap houses on the map.</small>';
+  const sel=pins.filter(p=>p.sel).length;
+  $('count').textContent=sel?sel+' pin(s) selected · vendor price would be ~$'+(sel*3.50).toFixed(2)+' — yours: paper + postage you choose.':'';
 }
-function setFoot(i,v){neighbors[i].footprint=v; if(+v>0){neighbors[i].squares=+((+v)*(+$('pitch').value)/100).toFixed(1)} render()}
-function selected(){const s=neighbors.filter(n=>n.sel); if(!s.length)alert('Add + select neighbors first (Step 2).'); return s}
+function toggleSel(id,v){const p=pins.find(x=>x.id===id);if(p)p.sel=v;save();render()}
+function focusPin(id){const p=pins.find(x=>x.id===id);if(!p)return;activeId=id;map.setView([p.lat,p.lng],Math.max(map.getZoom(),19));render();showDetail(p);$('detail').scrollIntoView({behavior:'smooth'})}
+function upd(id,field,val){const p=pins.find(x=>x.id===id);if(!p)return;p[field]=val;
+  if(field==='footprint'&&+val>0)p.squares=+(+val*p.pitch/100).toFixed(1);
+  if(field==='pitch'){p.pitch=+val;if(+p.footprint>0)p.squares=+(p.footprint*p.pitch/100).toFixed(1)}
+  save();render();showDetail(p)}
+function showDetail(p){
+  const e=est(p),d=distFt(p);$('detail').style.display='block';
+  $('detailBody').innerHTML=`
+  <b style="font-size:19px">📍 ${esc(p.addr)}${p.city?', '+esc(p.city):''} ${esc(p.zip||'')}</b>
+  <div class="data">
+  <b>Estimate:</b> <span class="est">${money(e.lo)} – ${money(e.hi)}</span> (${p.squares} squares × $${esc($('pps').value)}/sq, estimate only)<br>
+  <b>Owner (TN parcel):</b> ${esc(p.owner||'collecting…')}${p.parcelAddr?' · parcel address '+esc(p.parcelAddr):''}${p.subdiv?' · '+esc(p.subdiv):''}${p.parcel?' · parcel '+esc(p.parcel):''}
+  ${p.tpad?' · <a style="color:#7dd3fc" target="_blank" href="'+esc(p.tpad)+'">TN assessment record ↗</a>':''}<br>
+  <b>Footprint:</b> ${p.footprint?Number(p.footprint).toLocaleString()+' sq ft ('+esc(p.footprintSrc)+')':esc(p.footprintSrc||'collecting…')}${p.levels?' · '+esc(p.levels)+' level(s)':''}<br>
+  <b>Hail:</b> ${esc(p.hail)} <small>(NOAA Storm Events; report spots near the pin, not this roof)</small><br>
+  <b>Year built / living sq ft:</b> ${p.yearBuilt||p.livingSqft?esc(p.yearBuilt||'—')+' / '+esc(p.livingSqft||'—'):'not in free public layer — fill manually below if known'}<br>
+  <small>Pinned ${new Date(p.pinnedAt).toLocaleString()}${p.dataAt?' · data collected '+new Date(p.dataAt).toLocaleString():''}${d!=null?' · '+d+' ft from job':''} · ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}</small>
+  </div>
+  <div class="row">
+    <div><label>Squares</label><input type="number" step="0.1" value="${p.squares}" onchange="upd(${p.id},'squares',+this.value||0)"></div>
+    <div><label>Footprint sq ft</label><input type="number" value="${p.footprint||''}" placeholder="manual" onchange="upd(${p.id},'footprint',this.value)"></div>
+    <div><label>Pitch</label><select onchange="upd(${p.id},'pitch',this.value)">
+      ${[['1.05','Low (4/12)'],['1.12','Standard (6/12)'],['1.25','Steep (9/12)'],['1.41','Very steep (12/12)']].map(o=>`<option value="${o[0]}" ${+p.pitch===+o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+    <div><label>Status</label><select onchange="upd(${p.id},'status',this.value)">
+      ${['not mailed','mailed','replied','job'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label>Year built (manual)</label><input value="${esc(p.yearBuilt||'')}" placeholder="not available" onchange="upd(${p.id},'yearBuilt',this.value)"></div>
+    <div><label>Living sq ft (manual)</label><input value="${esc(p.livingSqft||'')}" placeholder="not available" onchange="upd(${p.id},'livingSqft',this.value)"></div>
+  </div>
+  <label>Address (edit if reverse-geocode missed)</label><input value="${esc(p.addr)}" onchange="upd(${p.id},'addr',this.value)">
+  <label>Notes</label><textarea rows="2" onchange="upd(${p.id},'notes',this.value)">${esc(p.notes||'')}</textarea>
+  <button class="ghost" onclick="removePin(${p.id})">✕ Remove this pin</button>`;
+}
+
+/* ---------- print + CSV ---------- */
+function selected(){const s=pins.filter(p=>p.sel);if(!s.length)alert('Pin + select houses first (Step 2).');return s}
 function printCards(){
- const s=selected(); if(!s.length)return;
- const job=$('job').value.trim()||'your street', msg=$('msg').value.trim();
- const qr='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(QR);
- $('cards').innerHTML=s.map(n=>{const e=est(n);return `
- <div class="pc"><div style="font-size:13px;font-weight:900;letter-spacing:2px">CUSTOM ROOF ESTIMATE ENCLOSED</div>
- <h2>Your neighbor just<br>got a new roof. 🏠</h2>
- <p style="font-size:17px">${msg}</p>
- <div class="foot">Near ${job} · Free checklist: ${QR}</div></div>
- <div class="pc"><img class="qr" src="${qr}" alt="QR to free checklist">
- <div style="font-size:13px;font-weight:900;letter-spacing:2px">FOR: ${n.addr.toUpperCase()}</div>
- <h2>Your roof estimate</h2>
- <div class="price">${money(e.lo)} – ${money(e.hi)}</div>
- <p style="font-size:16px">Based on ~${n.squares} squares. <b>Estimate only</b> — final price after a free inspection. Storm damage? Insurance may help — get the free checklist first.</p>
- <p style="font-size:16px"><b>Scan for your free storm-damage checklist</b><br>${QR}</p>
- <div class="foot">Estimate range, not a contract or guaranteed price. No obligation.</div></div>`}).join('');
- setTimeout(()=>window.print(),350);
+  const s=selected();if(!s.length)return;
+  const job=$('job').value.trim()||'your street',msg=$('msg').value.trim();
+  const qr='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(QR);
+  $('cards').innerHTML=s.map(p=>{const e=est(p);
+    const hailLine=(+p.hailMax>=1)?`<p style="font-size:15px">🧊 NOAA records show hail up to <b>${p.hailMax}"</b> reported near your street (latest ${esc(p.hailLatest)}). Worth a free look before small damage becomes a leak.</p>`:'';
+    return `
+  <div class="pc"><div style="font-size:13px;font-weight:900;letter-spacing:2px">CUSTOM ROOF ESTIMATE ENCLOSED</div>
+  <h2>Your neighbor just<br>got a new roof. 🏠</h2>
+  <p style="font-size:17px">${esc(msg)}</p>${hailLine}
+  <div class="foot">Near ${esc(job)} · Free checklist: ${QR}</div></div>
+  <div class="pc"><img class="qr" src="${qr}" alt="QR to free checklist">
+  <div style="font-size:13px;font-weight:900;letter-spacing:2px">FOR: ${esc((p.addr+(p.city?', '+p.city:'')).toUpperCase())}</div>
+  <h2>Your roof estimate</h2>
+  <div class="price">${money(e.lo)} – ${money(e.hi)}</div>
+  <p style="font-size:16px">Based on ~${p.squares} squares${p.footprint?' ('+Number(p.footprint).toLocaleString()+' sq ft footprint)':''}. <b>Estimate only</b> — final price after a free inspection. Storm damage? Insurance may help — get the free checklist first.</p>
+  <p style="font-size:16px"><b>Scan for your free storm-damage checklist</b><br>${QR}</p>
+  <div class="foot">Estimate range, not a contract or guaranteed price. No obligation.</div></div>`}).join('');
+  setTimeout(()=>window.print(),350);
 }
 function exportCSV(){
- const s=selected(); if(!s.length)return;
- const rows=[['neighbor_address','job_address','squares_est','estimate_low','estimate_high','checklist_url']];
- s.forEach(n=>{const e=est(n);rows.push([n.addr,$('job').value,n.squares,Math.round(e.lo),Math.round(e.hi),QR])});
- const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download='neighbor-bid-mailer.csv';a.click();
+  const s=selected();if(!s.length)return;
+  const rows=[['address','city','zip','lat','lng','distance_ft_from_job','owner_tn_parcel','parcel_address','parcel_id','subdivision','county','footprint_sqft','footprint_source','squares_est','pitch_factor','estimate_low','estimate_high','hail_reports_5mi_6yr','hail_max_in','hail_latest','year_built','living_sqft','status','notes','pinned_at','data_collected_at','job_address','checklist_url']];
+  s.forEach(p=>{const e=est(p);rows.push([p.addr,p.city||'',p.zip||'',p.lat.toFixed(6),p.lng.toFixed(6),distFt(p)??'',p.owner||'',p.parcelAddr||'',p.parcel||'',p.subdiv||'',p.county||'',p.footprint||'',p.footprintSrc||'',p.squares,p.pitch,Math.round(e.lo),Math.round(e.hi),p.hailCount??'',p.hailMax||'',p.hailLatest||'',p.yearBuilt||'',p.livingSqft||'',p.status,p.notes||'',p.pinnedAt,p.dataAt||'',$('job').value,QR])});
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='neighbor-bid-mailer-pins.csv';a.click();
 }
-['pps','spread'].forEach(id=>$(id).addEventListener('input',render));
+['pps','spread','job'].forEach(id=>$(id).addEventListener('input',()=>{save();render()}));
+if(jobLoc)map.setView([jobLoc.lat,jobLoc.lng],18);
+setTimeout(()=>map.invalidateSize(),300);window.addEventListener('resize',()=>map.invalidateSize());
+render();
+if(pins.length)status(pins.length+' saved pin(s) restored. Tap houses to add more.');
 </script></body></html>
