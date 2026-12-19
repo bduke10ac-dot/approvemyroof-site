@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><head><script>/*pages-base*/(function(){var B="/approvemyroof-site";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+"/")!==0){sr(history.state,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash)}}window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);setTimeout(restore,800)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);window.addEventListener("load",function(){setTimeout(restore,2500)});setTimeout(restore,7000);})();</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neighbor Bid Mailer — Mad Dog Tools</title>
+<meta name="description" content="Pin the neighbors around a roof job, estimate each roof, print neighbor postcards with a free storm-damage checklist QR.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(160deg,#12081f,#1c1033 45%,#06231f);color:#fff;min-height:100vh}
+main{max-width:720px;margin:auto;padding:22px 16px 60px}
+h1{font-size:36px;margin:6px 0}h1 .o{background:linear-gradient(90deg,#f472b6,#a78bfa,#22d3ee,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#e2e8f0;font-size:16px;line-height:1.45}
+.card{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:16px;margin:14px 0}
+label{display:block;font-weight:700;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:13px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:#fff;color:#111;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:800;cursor:pointer;width:100%;margin:8px 0}
+.big{background:linear-gradient(90deg,#db2777,#7c3aed,#0284c7);color:#fff}
+.alt{background:#fff;color:#1c1033}
+.ghost{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.35)}
+.neighbor{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:rgba(255,255,255,.1);border-radius:14px;padding:12px;margin:9px 0}
+.neighbor input[type=checkbox]{width:26px;height:26px;margin-top:4px}
+.neighbor b{font-size:17px}.est{color:#fde68a;font-weight:800}
+small{color:#cbd5e1;line-height:1.4}
+.step{display:inline-block;background:#f59e0b;color:#111;font-weight:900;border-radius:999px;padding:3px 12px;margin-bottom:4px}
+#cards{display:none}
+@media print{
+ body{background:#fff;color:#000}main>*{display:none!important}
+ #cards{display:block!important;max-width:none;padding:0}
+ .pc{width:6in;height:4in;border:2px solid #111;border-radius:14px;padding:22px;margin:0 auto 18px;page-break-after:always;position:relative;font-family:system-ui,sans-serif;color:#111;background:#fff}
+ .pc h2{font-size:30px;margin:4px 0;line-height:1.05}
+ .pc .price{font-size:26px;font-weight:900;color:#7c3aed}
+ .pc .foot{position:absolute;bottom:16px;left:22px;right:22px;font-size:12px;color:#444}
+ .pc img.qr{width:110px;height:110px;float:right}
+ @page{size:letter;margin:.5in}
+}
+</style></head><body><main>
+<div style="font-size:54px">📬🏠</div>
+<h1>Neighbor <span class="o">Bid Mailer</span></h1>
+<p class="sub">The neighbor's watching the crew. He needs one too.<br>
+Pin the houses around your job, estimate each roof, print the postcards yourself. <b>No $3.50-a-piece vendor. No signup.</b></p>
+
+<div class="card"><span class="step">1 · THE JOB</span>
+<label>Job address (the roof going up)</label>
+<input id="job" placeholder="e.g. 123 Maple St, Hendersonville, TN">
+<label>Your message on the card</label>
+<textarea id="msg" rows="2">Your neighbor just got a new roof. While the crew is on your street, get your free roof check + storm-damage checklist.</textarea>
+<div class="row"><div><label>Price per square ($)</label><input id="pps" type="number" value="450"></div>
+<div><label>Range ± %</label><input id="spread" type="number" value="15"></div></div>
+<small>Estimates only — final price after inspection. Edit the per-square number to your real pricing.</small>
+</div>
+
+<div class="card"><span class="step">2 · PIN THE NEIGHBORS</span>
+<label>Neighbor addresses — one per line</label>
+<textarea id="addrs" rows="5" placeholder="121 Maple St, Hendersonville, TN&#10;125 Maple St, Hendersonville, TN&#10;124 Maple St, Hendersonville, TN"></textarea>
+<div class="row"><div><label>Default roof size (squares)</label><input id="sq" type="number" value="24"></div>
+<div><label>Pitch</label><select id="pitch"><option value="1.05">Low (4/12)</option><option value="1.12" selected>Standard (6/12)</option><option value="1.25">Steep (9/12)</option><option value="1.41">Very steep (12/12)</option></select></div></div>
+<small>Or enter footprint sq ft per house below after adding — squares = footprint × pitch ÷ 100.</small>
+<button class="big" onclick="addNeighbors()">📍 Add neighbors</button>
+<button class="ghost" onclick="openMap()">🗺️ Open job street on map to pick houses</button>
+<div id="list"></div>
+</div>
+
+<div class="card"><span class="step">3 · PRINT &amp; EXPORT</span>
+<button class="big" onclick="printCards()">🖨️ Print postcards (front + back, PDF)</button>
+<button class="alt" onclick="exportCSV()">⬇️ Export mailing list CSV</button>
+<small>Print on card stock, or save as PDF and hand to any local printer. Nothing is mailed or sent by this tool — you control every piece. QR goes to the free ApproveMyRoof checklist.</small>
+<p><small id="count"></small></p>
+</div>
+<p><small>Internal Mad Dog tool. Estimates labeled as estimates. No homeowner data leaves your phone — everything runs on this page.</small></p>
+<div id="cards"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let neighbors=[];
+const QR='https://bduke10ac-dot.github.io/approvemyroof-site/bio/';
+function money(n){return '$'+(Math.round(n/100)*100).toLocaleString('en-US')}
+function est(n){
+ const pps=+$('pps').value||450, sp=(+$('spread').value||15)/100;
+ const mid=n.squares*pps; return {lo:mid*(1-sp),hi:mid*(1+sp),mid};
+}
+function addNeighbors(){
+ const lines=$('addrs').value.split('\n').map(s=>s.trim()).filter(Boolean);
+ if(!lines.length){alert('Add at least one neighbor address first.');return}
+ const sq=+$('sq').value||24, pf=+$('pitch').value;
+ lines.forEach(a=>{ if(!neighbors.find(n=>n.addr===a)) neighbors.push({addr:a,squares:+(sq*pf).toFixed(1),footprint:'',sel:true}); });
+ render();
+}
+function openMap(){
+ const j=$('job').value.trim(); if(!j){alert('Enter the job address first.');return}
+ window.open('https://www.google.com/maps/search/'+encodeURIComponent(j),'_blank');
+}
+function render(){
+ $('list').innerHTML=neighbors.map((n,i)=>{const e=est(n);return `
+ <div class="neighbor"><input type="checkbox" ${n.sel?'checked':''} onchange="neighbors[${i}].sel=this.checked;render()">
+ <div><b>📍 ${n.addr}</b><br>
+ <span class="est">Est. ${money(e.lo)} – ${money(e.hi)}</span> <small>(${n.squares} squares × $${$('pps').value}/sq, estimate only)</small>
+ <div class="row" style="margin-top:8px">
+ <input type="number" placeholder="Squares" value="${n.squares}" onchange="neighbors[${i}].squares=+this.value||0;render()">
+ <input type="number" placeholder="Footprint sq ft" value="${n.footprint}" onchange="setFoot(${i},this.value)">
+ </div></div></div>`}).join('');
+ const sel=neighbors.filter(n=>n.sel).length;
+ $('count').textContent=sel?sel+' neighbor(s) selected · vendor price would be ~$'+(sel*3.50).toFixed(2)+' — yours: paper + postage you choose.':'';
+}
+function setFoot(i,v){neighbors[i].footprint=v; if(+v>0){neighbors[i].squares=+((+v)*(+$('pitch').value)/100).toFixed(1)} render()}
+function selected(){const s=neighbors.filter(n=>n.sel); if(!s.length)alert('Add + select neighbors first (Step 2).'); return s}
+function printCards(){
+ const s=selected(); if(!s.length)return;
+ const job=$('job').value.trim()||'your street', msg=$('msg').value.trim();
+ const qr='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(QR);
+ $('cards').innerHTML=s.map(n=>{const e=est(n);return `
+ <div class="pc"><div style="font-size:13px;font-weight:900;letter-spacing:2px">CUSTOM ROOF ESTIMATE ENCLOSED</div>
+ <h2>Your neighbor just<br>got a new roof. 🏠</h2>
+ <p style="font-size:17px">${msg}</p>
+ <div class="foot">Near ${job} · Free checklist: ${QR}</div></div>
+ <div class="pc"><img class="qr" src="${qr}" alt="QR to free checklist">
+ <div style="font-size:13px;font-weight:900;letter-spacing:2px">FOR: ${n.addr.toUpperCase()}</div>
+ <h2>Your roof estimate</h2>
+ <div class="price">${money(e.lo)} – ${money(e.hi)}</div>
+ <p style="font-size:16px">Based on ~${n.squares} squares. <b>Estimate only</b> — final price after a free inspection. Storm damage? Insurance may help — get the free checklist first.</p>
+ <p style="font-size:16px"><b>Scan for your free storm-damage checklist</b><br>${QR}</p>
+ <div class="foot">Estimate range, not a contract or guaranteed price. No obligation.</div></div>`}).join('');
+ setTimeout(()=>window.print(),350);
+}
+function exportCSV(){
+ const s=selected(); if(!s.length)return;
+ const rows=[['neighbor_address','job_address','squares_est','estimate_low','estimate_high','checklist_url']];
+ s.forEach(n=>{const e=est(n);rows.push([n.addr,$('job').value,n.squares,Math.round(e.lo),Math.round(e.hi),QR])});
+ const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='neighbor-bid-mailer.csv';a.click();
+}
+['pps','spread'].forEach(id=>$(id).addEventListener('input',render));
+</script></body></html>
