@@ -207,14 +207,14 @@ function reportHTML(){
       (p.address?" · Address entered by you: "+esc(p.address):" · Address: not entered")+(p.gps?" · GPS from device: "+esc(p.gps):" · GPS: not added")+(p.note?"<br>"+esc(p.note):"")+"</figcaption></figure>";
     }).join("");
   }).join("");
-  return "<h1>Roof Photo Proof Report</h1><p><strong>Address:</strong> "+esc(state.address||"(not entered)")+
+  return "<h2>Roof Photo Proof Report</h2><p><strong>Address:</strong> "+esc(state.address||"(not entered)")+
   "<br><strong>Made:</strong> "+esc(new Date().toLocaleString())+" · "+state.photos.length+" stamped photos"+
   "<br>Made free with ApproveMyRoof Photo Proof. Sources: date/time = device clock when each photo was added (not when taken); address = entered by the user; GPS = device location only when the user allowed it. No generated or substitute photos. Keep originals.</p>"+
   (groups||"<p>No photos yet.</p>")+
   '<p>Next steps: <a href="https://bduke10ac-dot.github.io/approvemyroof-site/start/?src=photo-proof&amp;utm_source=photo-proof-report&amp;utm_medium=report&amp;utm_campaign=stage-stamp">Start here — free checklist + next steps</a></p>';
 }
 $("downloadReport").addEventListener("click",function(){
-  var html="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Roof Photo Proof Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}img{border-radius:10px}</style></head><body>"+reportHTML()+"</body></html>";
+  var html="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Roof Photo Proof Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}img{border-radius:10px}</style></head><body>"+reportHTML()+"<nav aria-label="ApproveMyRoof free tools" data-seo-nav="1" style="max-width:760px;margin:32px auto;padding:20px;font-family:system-ui,sans-serif;line-height:1.9"><strong>Free Middle Tennessee roof-claim help:</strong><br><a href="/approvemyroof-site/">ApproveMyRoof home</a> · <a href="/approvemyroof-site/free-checklist/">Free storm-damage checklist</a> · <a href="/approvemyroof-site/hail-report/">Free hail report</a> · <a href="/approvemyroof-site/photo-proof/">Photo proof tool</a> · <a href="/approvemyroof-site/guides/">Roof insurance claim guides</a> · <a href="/approvemyroof-site/roof-inspection-middle-tennessee/">Roof inspection in Middle Tennessee</a> · <a href="/approvemyroof-site/roof-inspection-nashville-tn/">Nashville</a> · <a href="/approvemyroof-site/roof-inspection-hendersonville-tn/">Hendersonville</a> · <a href="/approvemyroof-site/roof-inspection-murfreesboro-tn/">Murfreesboro</a> · <a href="/approvemyroof-site/roof-inspection-franklin-tn/">Franklin</a> · <a href="/approvemyroof-site/start/">Book a free roof inspection</a></nav></body></html>";
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
   a.download="roof-photo-proof-report.html";a.click();

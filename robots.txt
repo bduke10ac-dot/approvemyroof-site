@@ -16,5 +16,4 @@ Disallow: /realtor-roof-report/thanks/
 Disallow: /thank-you
 Disallow: /waitlist-confirm
 
-Sitemap: https://approvemyroof.com/sitemap.xml
 Sitemap: https://bduke10ac-dot.github.io/approvemyroof-site/sitemap.xml
