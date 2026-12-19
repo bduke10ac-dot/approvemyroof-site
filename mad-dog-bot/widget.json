@@ -64,7 +64,7 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-18T11:29:46.825101+00:00",
+ "updated_at": "2026-12-19T07:10:58.460954+00:00",
  "decision_status": {
   "5ba6cc1f-2d3a-4a41-9cb9-3d3a0dc0c39f": "same organize-everything tap \u2014 handled once, already in one place",
   "9d3fc0ac-ea2e-4a03-8d15-2eb1cd8c6c47": "same organize-everything tap \u2014 handled once, already in one place",
@@ -86,7 +86,8 @@
   "5a7f2fa8-f2c3-44f4-96ff-0e8f8fca7a92": "Done: read-only check complete, nothing changed.",
   "3df8d53e-7a25-4868-b9a4-2f4da5b0fe37": "Done: read-only check complete, nothing changed.",
   "dcd45cba-1b09-40ba-b0fe-7f7fa24aa1f1": "Done: read-only check complete, nothing changed.",
-  "last_pickup_at": "2026-12-18T11:29:44.640948+00:00",
-  "last_pickup_cron": "mad-dog-bot-decision-pickup"
+  "last_pickup_at": "2026-12-19T07:10:58.460954+00:00",
+  "last_pickup_cron": "mad-dog-bot-decision-pickup",
+  "9a6dcfbc-56a3-4bf1-8db4-5f2c2f6cb8da": "Done: Messenger already in one place, no tap needed."
  }
 }
