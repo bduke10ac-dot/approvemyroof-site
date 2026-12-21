@@ -26,4 +26,22 @@
 <a class="cta" href="/approvemyroof-site/start/?src=free-checklist">Book a free roof inspection</a>
 <div class="card"><strong>Ceiling stain after a freeze?</strong><p>It may be attic condensation frost melting, not a roof leak. Run the free 5-clue test before paying for the wrong fix.</p><a href="/approvemyroof-site/guides/attic-frost-leak-or-condensation-middle-tennessee/">Attic frost or roof leak? Free guide</a></div>
 <p>More free help: <a href="/approvemyroof-site/hail-report/">free hail report</a> · <a href="/approvemyroof-site/photo-proof/">photo proof tool</a> · <a href="/approvemyroof-site/guides/">roof insurance claim guides</a> · <a href="/approvemyroof-site/roof-inspection-middle-tennessee/">roof inspection in Middle Tennessee</a> · <a href="/approvemyroof-site/roof-inspection-nashville-tn/">Nashville</a> · <a href="/approvemyroof-site/roof-inspection-hendersonville-tn/">Hendersonville</a> · <a href="/approvemyroof-site/roof-inspection-murfreesboro-tn/">Murfreesboro</a></p>
+
+<div class="card"><h2 style="margin-top:0">Email me the free checklist</h2>
+<p>No checkout, no payment. Enter your email and we will send the checklist and next steps.</p>
+<form id="fc-form"><label>Email<br><input type="email" name="email" required placeholder="you@example.com" style="width:100%;padding:14px;border-radius:10px;border:0;font-size:17px;margin:8px 0"></label>
+<button class="cta" type="submit" style="width:100%;border:0;cursor:pointer;font-size:17px">Send my free checklist</button>
+<p id="fc-msg" aria-live="polite"></p></form></div>
+<script>
+document.getElementById('fc-form').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
+ msg.textContent='Sending…';
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+  headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({email:email,source:'free-checklist',note:'Free storm checklist request Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it — check your inbox. Meanwhile, work the 6 steps above.':'That did not go through — work the 6 steps above and try again.';if(r.ok)ev.target.reset();})
+ .catch(function(){msg.textContent='That did not go through — work the 6 steps above and try again.';});
+});
+</script>
 </main></body></html>
