@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Neighbor Bid Mailer — Mad Dog Tools</title>
-<meta name="description" content="Zoom the satellite map to a roof job, tap houses to pin them, collect free public data per pin, estimate each roof, print neighbor postcards.">
+<meta name="description" content="Zoom the satellite map to a roof job, tap houses to pin them, collect free public data per pin, estimate each roof, print neighbor postcards and worn-roof letters.">
 <link rel="stylesheet" href="leaflet.css">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(160deg,#12081f,#1c1033 45%,#06231f);color:#fff;min-height:100vh}
@@ -34,6 +34,20 @@ small{color:#cbd5e1;line-height:1.45}
 #detail{display:none}
 #status{font-weight:700;color:#fde68a;min-height:22px}
 #cards{display:none}
+.wear{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0}
+.wear label{display:flex;gap:10px;align-items:flex-start;font-weight:600;background:rgba(255,255,255,.08);border-radius:12px;padding:11px;margin:0;cursor:pointer}
+.wear input{width:24px;height:24px;flex:0 0 auto;margin-top:1px}
+#photoBox{border:3px dashed rgba(255,255,255,.45);border-radius:16px;padding:16px;text-align:center;color:#e2e8f0}
+#photoBox img{max-width:100%;border-radius:12px;display:block;margin:auto}
+#letterPreview{background:#fff;color:#111;border-radius:14px;padding:22px;margin:12px 0;line-height:1.5;font-size:16px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+#letterPreview h2{font-size:27px;line-height:1.1;margin:4px 0 10px}
+#letterPreview .lh{font-size:12px;font-weight:900;letter-spacing:2px;color:#7c3aed}
+#letterPreview img.aerial{width:100%;border-radius:10px;border:2px solid #ddd}
+#letterPreview .qrrow{display:flex;gap:16px;align-items:center;margin-top:14px;overflow-wrap:anywhere}
+#letterPreview .qrrow>div{min-width:0}
+#letterPreview small,.letter-page small{color:#555}
+#letterPreview canvas.qr{width:132px;height:132px;flex:0 0 auto}
+.routing{background:rgba(22,163,74,.2);border:2px solid #4ade80;border-radius:14px;padding:12px;font-weight:700;line-height:1.45}
 @media print{
  body{background:#fff;color:#000}main>*{display:none!important}
  #cards{display:block!important;max-width:none;padding:0}
@@ -41,13 +55,20 @@ small{color:#cbd5e1;line-height:1.45}
  .pc h2{font-size:30px;margin:4px 0;line-height:1.05}
  .pc .price{font-size:26px;font-weight:900;color:#7c3aed}
  .pc .foot{position:absolute;bottom:16px;left:22px;right:22px;font-size:12px;color:#444}
- .pc img.qr{width:110px;height:110px;float:right}
+ .pc img.qr,.pc canvas.qr{width:110px;height:110px;float:right}
+ .letter-page{width:7.5in;min-height:9.3in;margin:0 auto;padding:.25in .15in;page-break-after:always;font-family:system-ui,sans-serif;color:#111;background:#fff;line-height:1.5;font-size:16px}
+ .letter-page h2{font-size:30px;line-height:1.1;margin:4px 0 12px}
+ .letter-page .lh{font-size:12px;font-weight:900;letter-spacing:2px;color:#7c3aed}
+ .letter-page img.aerial{width:100%;max-height:3.4in;object-fit:cover;border-radius:10px;border:2px solid #ddd}
+ .letter-page .qrrow{display:flex;gap:18px;align-items:center;margin-top:16px;overflow-wrap:anywhere}
+ .letter-page .qrrow>div{min-width:0}
+ .letter-page canvas.qr{width:150px;height:150px;flex:0 0 auto}
  @page{size:letter;margin:.5in}
 }
 </style></head><body><main>
 <div style="font-size:48px">📬🏠</div>
 <h1>Neighbor <span class="o">Bid Mailer</span></h1>
-<p class="sub">Zoom into the job street. <b>Tap each house to pin it.</b> Every pin collects its free public data — address, parcel owner, building footprint, hail history — then you print the postcards. No $3.50-a-piece vendor. No signup.</p>
+<p class="sub">Zoom into the job street. <b>Tap each house to pin it.</b> Every pin collects its free public data — address, parcel owner, building footprint, hail history — then you print the postcards — or a worn-roof letter with their own roof on the page (Step 4). No $3.50-a-piece vendor. No signup. No mail fulfillment, no spend: you print and deliver every piece yourself.</p>
 
 <div class="card"><span class="step">1 · THE JOB</span>
 <label>Job address (the roof going up)</label>
@@ -87,8 +108,32 @@ small{color:#cbd5e1;line-height:1.45}
 <div id="list"><small>No pins yet — tap houses on the map.</small></div>
 <button class="big" onclick="printCards()">🖨️ Print postcards (front + back, PDF)</button>
 <button class="alt" onclick="exportCSV()">⬇️ Export pins + data CSV</button>
-<small>Nothing is mailed or sent by this tool — you control every piece. QR goes to the free ApproveMyRoof checklist. Pins save on this phone only.</small>
+<small>Nothing is mailed or sent by this tool — you control every piece. QR is generated on-device and goes to the free ApproveMyRoof checklist with a per-letter code. Pins save on this phone only. Exclusive routing: every call/text/scan goes to you alone.</small>
 <p><small id="count"></small></p>
+</div>
+
+<div class="card"><span class="step">4 · WORN-ROOF LETTER</span>
+<p class="sub" style="margin:6px 0">Only worn roofs get a letter, with their own roof on the page. Pick a pin (or type an address), check only what you actually observed, attach your own aerial/street screenshot, preview, print. <b>Nothing is mailed, sent, or paid for by this tool</b> — no fulfillment, no spend. You print and deliver it.</p>
+<p class="routing">🔒 Exclusive routing: every call, text, and scan from your letters goes to you alone — your number, your per-letter code, nobody else gets the lead.</p>
+<label>Pin / address for this letter</label>
+<select id="letterPin" onchange="letterPinChanged()"><option value="">✍️ Manual address (no pin)</option></select>
+<div class="row"><div><label>Address (manual, or edit pin address in its data card)</label><input id="letterAddr" placeholder="e.g. 121 Maple St, Hendersonville, TN" oninput="updateLetter()"></div>
+<div><label>Homeowner name (optional)</label><input id="letterName" placeholder="Leave blank for “Neighbor”" oninput="updateLetter()"></div></div>
+<label>What did you actually observe? (honest language only — no diagnosis)</label>
+<div class="wear" id="wearBox"></div>
+<small>Check only what you saw from the street or aerial view. The letter says so plainly and that only a hands-on look can tell for sure — never a fake diagnosis.</small>
+<label>Aerial / street photo of this roof</label>
+<div id="photoBox"><div id="photoEmpty">📸 Attach your own screenshot or photo of this roof.<br><small>It stays on this device — never uploaded. Not saved between visits, so attach it right before printing.</small></div><img id="photoImg" alt="Aerial view of this roof" style="display:none"></div>
+<input type="file" id="photoFile" accept="image/*" onchange="photoChosen(this)" style="margin-top:10px">
+<div class="row"><div><label>Photo caption / source</label><input id="photoCap" value="Aerial view of your roof" oninput="updateLetter()"></div>
+<div><label>Photo date (optional)</label><input id="photoDate" placeholder="e.g. Dec 2026" oninput="updateLetter()"></div></div>
+<button class="ghost" onclick="clearPhoto()">✕ Remove photo</button>
+<label>Letter preview</label>
+<div id="letterPreview"></div>
+<button class="big" onclick="printLetter(false)">🖨️ Print this letter (PDF)</button>
+<button class="alt" onclick="printLetter(true)">🖨️ Print letters for all selected pins</button>
+<button class="alt" onclick="exportKnockCSV()">⬇️ Export knock list CSV (selected pins)</button>
+<small>QR is generated on this device (no external QR service) and points to the free checklist with this letter’s code, so a scan tells you which letter worked. Call/text on every letter: <b>Brian, 615-979-7404</b>.</small>
 </div>
 <p><small>Data, labeled per pin: address © OpenStreetMap/Nominatim · parcel owner/address: TN Comptroller Property Boundaries (86 of 95 counties; not Davidson/Williamson/Rutherford) · footprint: OpenStreetMap buildings · hail: NOAA Storm Events reports near the pin (report locations, not your roof) · year built / living sq ft: not in the free parcel layer — manual fields, never invented. Estimates labeled as estimates.</small></p>
 <div id="cards"></div>
@@ -96,9 +141,13 @@ small{color:#cbd5e1;line-height:1.45}
 <script src="leaflet.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const QR='https://bduke10ac-dot.github.io/approvemyroof-site/bio/';
+const QR='https://bduke10ac-dot.github.io/approvemyroof-site/free-checklist/?src=letter';
+const BRIAN_PHONE='615-979-7404';
+function letterCodeFor(p){if(p.letterCode)return p.letterCode;let h=5381;const s=String(p.addr||'')+'|'+p.lat+'|'+p.lng;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;p.letterCode=h.toString(36).toUpperCase().padStart(6,'0').slice(-6);return p.letterCode}
+function qrUrlFor(p){return QR+'&code='+encodeURIComponent(p?letterCodeFor(p):manualCode())}
+function manualCode(){let h=5381;const s=($('letterAddr').value||'manual').trim().toLowerCase();for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase().padStart(6,'0').slice(-6)}
 let pins=[], jobLoc=null, jobMarker=null, activeId=null, hailCache={}, markers={};
-try{const s=JSON.parse(localStorage.getItem('nbm2')||'{}');pins=s.pins||[];jobLoc=s.jobLoc||null;if(s.job)$('job').value=s.job;if(s.pps)$('pps').value=s.pps;if(s.spread)$('spread').value=s.spread;}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('nbm2')||'{}');pins=(s.pins||[]).map(p=>Object.assign({wear:[],letterCode:''},p));jobLoc=s.jobLoc||null;if(s.job)$('job').value=s.job;if(s.pps)$('pps').value=s.pps;if(s.spread)$('spread').value=s.spread;}catch(e){}
 function save(){try{localStorage.setItem('nbm2',JSON.stringify({pins,jobLoc,job:$('job').value,pps:$('pps').value,spread:$('spread').value}))}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return '$'+(Math.round(n/100)*100).toLocaleString('en-US')}
@@ -144,7 +193,7 @@ function addPin(lat,lng,knownAddr){
   const p={id:Date.now()+Math.random(),lat,lng,addr:knownAddr||'Collecting address…',sel:true,
     squares:+( (+$('sq').value||24)*(+$('pitch').value) ).toFixed(1),pitch:+$('pitch').value,
     footprint:'',footprintSrc:'',owner:'',parcel:'',subdiv:'',tpad:'',yearBuilt:'',livingSqft:'',
-    hail:'collecting…',hailMax:'',hailLatest:'',hailCount:'',status:'not mailed',notes:'',
+    hail:'collecting…',hailMax:'',hailLatest:'',hailCount:'',status:'not mailed',notes:'',wear:[],letterCode:'',
     pinnedAt:new Date().toISOString(),dataAt:''};
   pins.push(p);render();collect(p);return p;
 }
@@ -251,9 +300,11 @@ function render(){
       ${p.hailMax?'<span class="tag">🧊 hail up to '+p.hailMax+'" nearby</span>':''}
       <span class="tag">${esc(p.status)}</span>
       <div class="chips"><button class="ghost" onclick="focusPin(${p.id})">Data card</button>
+      <button class="ghost" onclick="usePinForLetter(${p.id})">✉️ Worn-roof letter</button>
       <button class="ghost" onclick="removePin(${p.id})">✕ Remove pin</button></div>
     </div></div>`}).join('')
   :'<small>No pins yet — tap houses on the map.</small>';
+  const lp=$('letterPin');if(lp){const cur=lp.value;lp.innerHTML='<option value="">✍️ Manual address (no pin)</option>'+pins.map((p,i)=>`<option value="${p.id}">${i+1}. 📍 ${esc(p.addr)}${p.city?', '+esc(p.city):''}</option>`).join('');if([...lp.options].some(o=>o.value===cur))lp.value=cur;syncWearBox();updateLetter()}
   const sel=pins.filter(p=>p.sel).length;
   $('count').textContent=sel?sel+' pin(s) selected · vendor price would be ~$'+(sel*3.50).toFixed(2)+' — yours: paper + postage you choose.':'';
 }
@@ -296,34 +347,180 @@ function selected(){const s=pins.filter(p=>p.sel);if(!s.length)alert('Pin + sele
 function printCards(){
   const s=selected();if(!s.length)return;
   const job=$('job').value.trim()||'your street',msg=$('msg').value.trim();
-  const qr='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(QR);
+  save(); /* persist any letter codes minted below */
   $('cards').innerHTML=s.map(p=>{const e=est(p);
     const hailLine=(+p.hailMax>=1)?`<p style="font-size:15px">🧊 NOAA records show hail up to <b>${p.hailMax}"</b> reported near your street (latest ${esc(p.hailLatest)}). Worth a free look before small damage becomes a leak.</p>`:'';
     return `
   <div class="pc"><div style="font-size:13px;font-weight:900;letter-spacing:2px">CUSTOM ROOF ESTIMATE ENCLOSED</div>
   <h2>Your neighbor just<br>got a new roof. 🏠</h2>
   <p style="font-size:17px">${esc(msg)}</p>${hailLine}
-  <div class="foot">Near ${esc(job)} · Free checklist: ${QR}</div></div>
-  <div class="pc"><img class="qr" src="${qr}" alt="QR to free checklist">
+  <div class="foot">Near ${esc(job)} · Free checklist: ${QR} · Call/text Brian ${BRIAN_PHONE}</div></div>
+  <div class="pc"><canvas class="qr" data-qr="${esc(qrUrlFor(p))}" width="220" height="220" role="img" aria-label="QR to free checklist"></canvas>
   <div style="font-size:13px;font-weight:900;letter-spacing:2px">FOR: ${esc((p.addr+(p.city?', '+p.city:'')).toUpperCase())}</div>
   <h2>Your roof estimate</h2>
   <div class="price">${money(e.lo)} – ${money(e.hi)}</div>
   <p style="font-size:16px">Based on ~${p.squares} squares${p.footprint?' ('+Number(p.footprint).toLocaleString()+' sq ft footprint)':''}. <b>Estimate only</b> — final price after a free inspection. Storm damage? Insurance may help — get the free checklist first.</p>
-  <p style="font-size:16px"><b>Scan for your free storm-damage checklist</b><br>${QR}</p>
+  <p style="font-size:16px"><b>Scan for your free storm-damage checklist</b><br>${esc(qrUrlFor(p))}<br><b>Call/text Brian: ${BRIAN_PHONE}</b> · code ${esc(letterCodeFor(p))}</p>
   <div class="foot">Estimate range, not a contract or guaranteed price. No obligation.</div></div>`}).join('');
-  setTimeout(()=>window.print(),350);
+  paintQRs($('cards'));setTimeout(()=>window.print(),350);
 }
 function exportCSV(){
   const s=selected();if(!s.length)return;
-  const rows=[['address','city','zip','lat','lng','distance_ft_from_job','owner_tn_parcel','parcel_address','parcel_id','subdivision','county','footprint_sqft','footprint_source','squares_est','pitch_factor','estimate_low','estimate_high','hail_reports_5mi_6yr','hail_max_in','hail_latest','year_built','living_sqft','status','notes','pinned_at','data_collected_at','job_address','checklist_url']];
-  s.forEach(p=>{const e=est(p);rows.push([p.addr,p.city||'',p.zip||'',p.lat.toFixed(6),p.lng.toFixed(6),distFt(p)??'',p.owner||'',p.parcelAddr||'',p.parcel||'',p.subdiv||'',p.county||'',p.footprint||'',p.footprintSrc||'',p.squares,p.pitch,Math.round(e.lo),Math.round(e.hi),p.hailCount??'',p.hailMax||'',p.hailLatest||'',p.yearBuilt||'',p.livingSqft||'',p.status,p.notes||'',p.pinnedAt,p.dataAt||'',$('job').value,QR])});
+  const rows=[['address','city','zip','lat','lng','distance_ft_from_job','owner_tn_parcel','parcel_address','parcel_id','subdivision','county','footprint_sqft','footprint_source','squares_est','pitch_factor','estimate_low','estimate_high','hail_reports_5mi_6yr','hail_max_in','hail_latest','year_built','living_sqft','status','notes','pinned_at','data_collected_at','job_address','checklist_url','letter_code','qr_url','wear_observed']];
+  s.forEach(p=>{const e=est(p);rows.push([p.addr,p.city||'',p.zip||'',p.lat.toFixed(6),p.lng.toFixed(6),distFt(p)??'',p.owner||'',p.parcelAddr||'',p.parcel||'',p.subdiv||'',p.county||'',p.footprint||'',p.footprintSrc||'',p.squares,p.pitch,Math.round(e.lo),Math.round(e.hi),p.hailCount??'',p.hailMax||'',p.hailLatest||'',p.yearBuilt||'',p.livingSqft||'',p.status,p.notes||'',p.pinnedAt,p.dataAt||'',$('job').value,QR,letterCodeFor(p),qrUrlFor(p),(p.wear||[]).join('; ')])});
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='neighbor-bid-mailer-pins.csv';a.click();
 }
+
+/* ---------- worn-roof letter (Step 4) ---------- */
+const WEAR=[
+ ['dark-patches','Dark patches or streaks visible from above','dark patches/streaks visible from above'],
+ ['uneven-color','Patchy, uneven shingle color','patchy, uneven shingle color'],
+ ['lifted-edges','Lifted or curled-looking shingle edges (from the street)','shingle edges that look lifted or curled from the street'],
+ ['missing','Shingles that look missing or out of place','shingles that look missing or out of place'],
+ ['sagging','Uneven or sagging-looking roofline','a roofline that looks uneven'],
+ ['growth','Moss/algae-like growth or debris buildup','growth/debris buildup on the roof'],
+ ['age','Roof looks older — age unknown','a roof that looks like it has some years on it (age unknown)']];
+let letterPhoto=''; /* dataURL, this device + this visit only, never uploaded */
+function letterPin(){const v=$('letterPin').value;return pins.find(p=>String(p.id)===v)||null}
+function usePinForLetter(id){$('letterPin').value=String(id);letterPinChanged();document.querySelector('#letterPin').scrollIntoView({behavior:'smooth'})}
+function letterPinChanged(){const p=letterPin();if(p){activeId=p.id;$('letterName').value=p.letterName||''}syncWearBox();updateLetter()}
+function currentWear(){const p=letterPin();return p?(p.wear||[]):[...document.querySelectorAll('#wearBox input:checked')].map(i=>i.value)}
+function syncWearBox(){const p=letterPin(),on=p?(p.wear||[]):currentWear();
+  $('wearBox').innerHTML=WEAR.map(w=>`<label><input type="checkbox" value="${w[0]}" ${on.includes(w[0])?'checked':''} onchange="wearChanged()"> ${esc(w[1])}</label>`).join('')}
+function wearChanged(){const p=letterPin();if(p){p.wear=[...document.querySelectorAll('#wearBox input:checked')].map(i=>i.value);save()}updateLetter()}
+function photoChosen(input){const f=input.files&&input.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,1200/img.width);
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    letterPhoto=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);
+    $('photoImg').src=letterPhoto;$('photoImg').style.display='block';$('photoEmpty').style.display='none';updateLetter()};
+  img.src=URL.createObjectURL(f)}
+function clearPhoto(){letterPhoto='';$('photoFile').value='';$('photoImg').style.display='none';$('photoEmpty').style.display='block';updateLetter()}
+function letterHTML(p){
+  const addr=p?(p.addr+(p.city?', '+p.city:'')):($('letterAddr').value.trim()||'[address]');
+  const name=(p?(p.letterName||$('letterName').value):$('letterName').value).trim();
+  const wear=(p?(p.wear||[]):currentWear()).map(k=>(WEAR.find(w=>w[0]===k)||[])[2]).filter(Boolean);
+  const code=p?letterCodeFor(p):manualCode(),url=qrUrlFor(p);
+  const e=p?est(p):null;
+  const hail=(p&&+p.hailMax>=1)?`<p>Also worth knowing: NOAA records show hail up to <b>${esc(p.hailMax)}"</b> reported near your street (latest ${esc(p.hailLatest)}). Report locations aren't your roof — another reason a free look beats guessing.</p>`:'';
+  return `<div class="lh">YOUR ROOF, FROM ABOVE · CODE ${esc(code)}</div>
+  <h2>Your roof at ${esc(addr)}, from above.</h2>
+  ${letterPhoto?`<img class="aerial" src="${letterPhoto}" alt="Aerial view of the roof at ${esc(addr)}"><div style="font-size:13px;color:#555">${esc($('photoCap').value)}${$('photoDate').value?' · '+esc($('photoDate').value):''} — attached by Brian, not a satellite diagnosis.</div>`:''}
+  <p>Hi ${esc(name||'Neighbor')},</p>
+  <p>I'm Brian Duke, with Quality Exteriors — I cover Middle Tennessee and the Nashville area. ${wear.length?`Looking at your roof ${letterPhoto?'in the photo above':'from the street / aerial view'}, I noticed <b>${wear.map(esc).join('; ')}</b>.`:'Your roof caught my eye as one that may be showing its age.'}</p>
+  <p>Honest version: that's a sign of possible wear, <b>not a diagnosis</b>. Nobody can call a roof from a photo — only a hands-on look can tell for sure, and plenty of roofs that look worn have years left.</p>
+  ${hail}
+  <p>So here's the offer: a <b>free look, not a sales visit</b>. I'll check it, show you photos of what I find, and lay out your options plainly — a tune-up, a repair, or replacement if it's truly time. If it's fine, I'll tell you that too.${e?` If replacement ever is needed, a roof your size runs roughly <b>${money(e.lo)} – ${money(e.hi)}</b> (estimate only, ~${p.squares} squares; final price after inspection).`:''}</p>
+  <div class="qrrow"><canvas class="qr" data-qr="${esc(url)}" width="300" height="300" role="img" aria-label="QR to free roof checklist"></canvas>
+  <div><b>Scan for your free roof checklist</b> — what to check, what photos to take, and what to ask any roofer.<br>${esc(url)}<br><br>
+  <b>Call or text Brian: ${BRIAN_PHONE}</b><br>Mention code <b>${esc(code)}</b> so I know it's your roof. No obligation, no pressure.</div></div>
+  <p style="margin-top:16px">— Brian<br><small>Estimate ranges are not a contract or guaranteed price. This letter is based on what was visible from outside your home; it is not an inspection.</small></p>`;
+}
+function updateLetter(){const el=$('letterPreview');if(!el)return;const p=letterPin();
+  if(p&&$('letterName').value!==undefined)p.letterName=$('letterName').value;
+  el.innerHTML=letterHTML(p);paintQRs(el)}
+function printLetter(all){
+  let list;
+  if(all){list=selected();if(!list.length)return}
+  else{const p=letterPin();if(!p&&!$('letterAddr').value.trim()){alert('Pick a pin or type an address first.');return}list=[p]}
+  $('cards').innerHTML=list.map(p=>`<div class="letter-page">${letterHTML(p)}</div>`).join('');
+  paintQRs($('cards'));save();setTimeout(()=>window.print(),350);
+}
+function exportKnockCSV(){
+  const s=selected();if(!s.length)return;save();
+  const rows=[['knock_order','address','city','zip','owner_tn_parcel','status','wear_observed','letter_code','qr_url','call_text','estimate_low','estimate_high','hail_max_in','hail_latest','distance_ft_from_job','notes','job_address']];
+  s.forEach((p,i)=>{const e=est(p);rows.push([i+1,p.addr,p.city||'',p.zip||'',p.owner||'',p.status,
+    (p.wear||[]).map(k=>(WEAR.find(w=>w[0]===k)||[])[1]||k).join('; '),letterCodeFor(p),qrUrlFor(p),BRIAN_PHONE,
+    Math.round(e.lo),Math.round(e.hi),p.hailMax||'',p.hailLatest||'',distFt(p)??'',p.notes||'',$('job').value])});
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='neighbor-bid-mailer-knock-list.csv';a.click();
+}
+
+/* ---------- client-side QR (byte mode, EC level M, versions 1-10, mask 0) ----------
+   No external QR service / CDN. Format+version info computed per spec; any mask
+   is valid when the format bits name it, so mask 0 is used deterministically. */
+const QR_M={1:[26,10,1],2:[44,16,1],3:[70,26,1],4:[100,18,2],5:[134,24,2],6:[172,16,4],7:[196,18,4],8:[242,22,4],9:[292,22,5],10:[346,26,5]};
+const QR_ALIGN={2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+const GF_EXP=new Array(512),GF_LOG=new Array(256);
+{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255]}
+function gfMul(a,b){return a&&b?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0}
+function rsDivisor(deg){const r=new Array(deg).fill(0);r[deg-1]=1;let root=1;
+  for(let i=0;i<deg;i++){for(let j=0;j<r.length;j++){r[j]=gfMul(r[j],root);if(j+1<r.length)r[j]^=r[j+1]}root=gfMul(root,2)}return r}
+function rsRemainder(data,div){const r=new Array(div.length).fill(0);
+  for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=gfMul(c,f))}return r}
+function qrMatrix(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  let ver=0,dataCw=0;
+  for(let v=1;v<=10;v++){const[tot,ec,blocks]=QR_M[v];const dc=tot-ec*blocks;
+    const head=v<=9?2:3; /* mode+length bits rounded up to codewords for byte mode */
+    if(bytes.length+head<=dc){ver=v;dataCw=dc;break}}
+  if(!ver)throw new Error('QR text too long');
+  const[tot,ecPer,blocks]=QR_M[ver];
+  const bits=[];const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  push(0b0100,4);push(bytes.length,ver<=9?8:16);bytes.forEach(b=>push(b,8));
+  const cap=dataCw*8;push(0,Math.min(4,cap-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let pad=0xec;bits.length<cap;pad^=0xec^0x11)push(pad,8);
+  const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+  /* split into blocks (short group first), EC each, interleave */
+  const shortLen=Math.floor(dataCw/blocks),longCount=dataCw%blocks,div=rsDivisor(ecPer);
+  const blks=[];let at=0;
+  for(let i=0;i<blocks;i++){const len=shortLen+(i>=blocks-longCount?1:0);
+    const d=data.slice(at,at+len);at+=len;blks.push({d,e:rsRemainder(d,div)})}
+  const cw=[];const maxD=Math.max(...blks.map(b=>b.d.length));
+  for(let i=0;i<maxD;i++)blks.forEach(b=>{if(i<b.d.length)cw.push(b.d[i])});
+  for(let i=0;i<ecPer;i++)blks.forEach(b=>cw.push(b.e[i]));
+  const size=ver*4+17,m=Array.from({length:size},()=>new Array(size).fill(null));
+  const set=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size)m[y][x]=v};
+  const finder=(x0,y0)=>{for(let dy=-1;dy<8;dy++)for(let dx=-1;dx<8;dx++){
+    const ring=Math.max(Math.abs(dx-3),Math.abs(dy-3));set(x0+dx,y0+dy,ring!==2&&ring!==4)}};
+  finder(0,0);finder(size-7,0);finder(0,size-7);
+  for(let i=8;i<size-8;i++){set(i,6,i%2===0);set(6,i,i%2===0)}
+  const al=QR_ALIGN[ver]||[];
+  for(const cy of al)for(const cx of al){
+    if((cx<9&&cy<9)||(cx>size-10&&cy<9)||(cx<9&&cy>size-10))continue;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+  set(8,size-8,true); /* dark module */
+  /* reserve format areas */
+  for(let i=0;i<9;i++){if(m[8][i]===null)set(i,8,false);if(m[i][8]===null)set(8,i,false)}
+  for(let i=0;i<8;i++){set(size-1-i,8,false);set(8,size-1-i,false)}
+  if(ver>=7)for(let i=0;i<6;i++)for(let j=0;j<3;j++){set(size-11+j,i,false);set(i,size-11+j,false)}
+  /* data placement, mask 0: flip where (row+col) even */
+  const allBits=[];cw.forEach(b=>push2(allBits,b));
+  function push2(a,b){for(let i=7;i>=0;i--)a.push((b>>>i)&1)}
+  const rem={1:0,2:7,3:7,4:7,5:7,6:7,7:0,8:0,9:0,10:0}[ver];
+  for(let i=0;i<rem;i++)allBits.push(0);
+  let bi=0,up=true;
+  for(let col=size-1;col>0;col-=2){if(col===6)col=5;
+    for(let k=0;k<size;k++){const row=up?size-1-k:k;
+      for(const c of[col,col-1]){if(m[row][c]===null){
+        let bit=bi<allBits.length?allBits[bi++]:0;
+        if((row+c)%2===0)bit^=1;m[row][c]=!!bit}}}
+    up=!up}
+  /* format info: EC level M = 00, mask 000 */
+  let fmt=0;{let d=0b00000<<10;const g=0x537;for(let i=14;i>=10;i--)if(d>>i&1)d^=g<<(i-10);fmt=((0b00000<<10)|d)^0x5412}
+  const fb=i=>(fmt>>>i)&1;
+  for(let i=0;i<=5;i++)set(8,i,!!fb(i));
+  set(8,7,!!fb(6));set(8,8,!!fb(7));set(7,8,!!fb(8));
+  for(let i=9;i<15;i++)set(14-i,8,!!fb(i));
+  for(let i=0;i<8;i++)set(size-1-i,8,!!fb(i));
+  for(let i=8;i<15;i++)set(8,size-15+i,!!fb(i));
+  set(8,size-8,true);
+  if(ver>=7){let d=ver<<12;const g=0x1f25;for(let i=17;i>=12;i--)if(d>>i&1)d^=g<<(i-12);
+    const vi=(ver<<12)|d;for(let i=0;i<18;i++){const bit=!!((vi>>>i)&1);set(size-11+i%3,Math.floor(i/3),bit);set(Math.floor(i/3),size-11+i%3,bit)}}
+  return m;
+}
+function paintQRs(root){root.querySelectorAll('canvas[data-qr]').forEach(cv=>{
+  try{const m=qrMatrix(cv.dataset.qr),n=m.length,quiet=4,px=cv.width/(n+quiet*2),ctx=cv.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#111';
+    m.forEach((row,y)=>row.forEach((v,x)=>{if(v)ctx.fillRect((x+quiet)*px,(y+quiet)*px,Math.ceil(px),Math.ceil(px))}));
+  }catch(e){cv.replaceWith(document.createTextNode(cv.dataset.qr))}})}
+
 ['pps','spread','job'].forEach(id=>$(id).addEventListener('input',()=>{save();render()}));
 if(jobLoc)map.setView([jobLoc.lat,jobLoc.lng],18);
 setTimeout(()=>map.invalidateSize(),300);window.addEventListener('resize',()=>map.invalidateSize());
-render();
+syncWearBox();render();
 if(pins.length)status(pins.length+' saved pin(s) restored. Tap houses to add more.');
 </script></body></html>
