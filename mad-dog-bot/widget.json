@@ -64,7 +64,7 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-21T00:45:17.479183+00:00",
+ "updated_at": "2026-12-21T03:31:27.428323+00:00",
  "decision_status": {
   "5ba6cc1f-2d3a-4a41-9cb9-3d3a0dc0c39f": "same organize-everything tap \u2014 handled once, already in one place",
   "9d3fc0ac-ea2e-4a03-8d15-2eb1cd8c6c47": "same organize-everything tap \u2014 handled once, already in one place",
@@ -86,13 +86,23 @@
   "5a7f2fa8-f2c3-44f4-96ff-0e8f8fca7a92": "Done: read-only check complete, nothing changed.",
   "3df8d53e-7a25-4868-b9a4-2f4da5b0fe37": "Done: read-only check complete, nothing changed.",
   "dcd45cba-1b09-40ba-b0fe-7f7fa24aa1f1": "Done: read-only check complete, nothing changed.",
-  "last_pickup_at": "2026-12-19T16:46:01.565484+00:00",
+  "last_pickup_at": "2026-12-21T03:31:27.428323+00:00",
   "last_pickup_cron": "mad-dog-bot-decision-pickup",
   "9a6dcfbc-56a3-4bf1-8db4-5f2c2f6cb8da": "Done: Messenger already in one place, no tap needed.",
   "2cba0c4a-4a03-42c1-b2b1-fd34d0aeec7f": "done \u2014 ChatGPT already in: 1,180 files indexed in one place; no tap needed",
   "8ff5aee2-0b61-45d4-9f2c-1a90f0a4a6b9": "checked \u2014 Claude not in yet, old export links spent. One Brian tap: request a fresh Claude data export, tap the download link himself, drop the file in chat",
   "fd7ceba6-6cbd-4e04-bbcd-1bcd1f04ff35": "done \u2014 Google Drive already connected and searchable in one place; no tap needed",
   "b5e53877-3c9d-4b7f-8e5a-2c9d0f7a6b51": "done \u2014 same 615 Answer Engine approval tap, handled once; launch pack already built",
-  "e2b0e37c-2d1b-4e3b-b7dd-5b1ecf2b63de": "Done: test pickup confirmed Dec 20 \u2014 queue read, nothing else to do."
+  "e2b0e37c-2d1b-4e3b-b7dd-5b1ecf2b63de": "Done: test pickup confirmed Dec 20 \u2014 queue read, nothing else to do.",
+  "4d7a6e5a-5d6a-45c3-9e3e-5e5c2a8e7b32": "Done: SEO audit fixes already live Dec 18, pages now indexed and ranking. 615 Answer Engine domain not bought yet, so nothing to audit there.",
+  "8f3a2c1e-9b7d-4e6a-a5c4-1d2e3f4a5b6c": "Same SEO audit tap, handled once.",
+  "2c63aea6-c6fd-4e40-bf60-3a6a0a6d2b53": "Already in: Messenger connected, handled once.",
+  "7d4e5f6a-8b9c-4d1e-9f2a-3b4c5d6e7f8a": "Already in: Messenger connected, handled once.",
+  "4b9c4c4f-bb8f-463a-8e5a-8ff5bd9e1a34": "Already in: ChatGPT imported, handled once.",
+  "6c5d4e3f-2a1b-4c9d-8e7f-6a5b4c3d2e1f": "Already in: ChatGPT imported, handled once.",
+  "3b7b6c7d-0c9f-4a6b-9c9e-3b7b6c7d0c9f": "Already checked: Claude inventory done, handled once.",
+  "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d": "Already checked: Claude inventory done, handled once.",
+  "5e5c2a8e-7b32-4c9a-8f6d-2a5e8c7b324c": "Already checked: Gemini inventory done, handled once.",
+  "1f2e3d4c-5b6a-4987-8675-4a3b2c1d0e9f": "Already checked: Gemini inventory done, handled once."
  }
 }
