@@ -1,19 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /auth
-Disallow: /reset-password
-Disallow: /checkout/
-Disallow: /_app/
-Disallow: /api/
-Disallow: /claims
-Disallow: /dashboard
-Disallow: /admin
-Disallow: /crm
-Disallow: /estimator
-Disallow: /account
-Disallow: /upload
-Disallow: /realtor-roof-report/thanks/
-Disallow: /thank-you
-Disallow: /waitlist-confirm
-
+Disallow: /approvemyroof-site/tools/
+Disallow: /approvemyroof-site/local615/
+Disallow: /approvemyroof-site/porchlight/
 Sitemap: https://bduke10ac-dot.github.io/approvemyroof-site/sitemap.xml

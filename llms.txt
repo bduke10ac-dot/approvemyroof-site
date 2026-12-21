@@ -87,3 +87,5 @@
 
 - Free storm-damage checklist: https://bduke10ac-dot.github.io/approvemyroof-site/free-checklist/
 - Sitemap: https://bduke10ac-dot.github.io/approvemyroof-site/sitemap.xml
+
+- [Hail or wind claim — what to file and when](https://bduke10ac-dot.github.io/approvemyroof-site/guides/hail-or-wind-claim-what-to-file/): One storm is one claim; file hail and wind together when both damaged the home.
