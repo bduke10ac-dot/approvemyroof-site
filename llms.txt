@@ -89,3 +89,9 @@
 - Sitemap: https://bduke10ac-dot.github.io/approvemyroof-site/sitemap.xml
 
 - [Hail or wind claim — what to file and when](https://bduke10ac-dot.github.io/approvemyroof-site/guides/hail-or-wind-claim-what-to-file/): One storm is one claim; file hail and wind together when both damaged the home.
+- [Why a Two-Story Roof Costs More Than a One-Story](https://bduke10ac-dot.github.io/approvemyroof-site/guides/why-two-story-roof-costs-more/): Height is labor, staging, safety, and debris — not pricier shingles; compare squares, pitch, layers, and access.
+- [Hip vs. Gable Roof Cost — Why Shape Changes the Price](https://bduke10ac-dot.github.io/approvemyroof-site/guides/hip-vs-gable-roof-cost/): Four sloped planes mean cut waste, more cap, slower detail; pitch can outweigh shape.
+- [Steep Roof Charge Explained — Pitch, Safety, and Time](https://bduke10ac-dot.github.io/approvemyroof-site/guides/steep-roof-charge-explained/): Pitch is geometry plus safety time; demand the measured pitch per slope before accepting the charge.
+- [Roof Valley Cost Explained — Where Two Slopes Meet](https://bduke10ac-dot.github.io/approvemyroof-site/guides/roof-valley-cost-explained/): Valleys are roof gutters: extra membrane, metal or cut work, concentrated water.
+- [Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs](https://bduke10ac-dot.github.io/approvemyroof-site/guides/tear-off-vs-layover-roof/): Layover saves tear-off today, hides deck/flashing problems, and makes the next tear-off bigger.
+- [Soffits, Ventilation, and Ice Dams in Middle Tennessee](https://bduke10ac-dot.github.io/approvemyroof-site/guides/soffit-ice-dam-middle-tennessee/): Freeze-thaw plus blocked soffits and attic heat back water under shingles; ventilation is the fix.
