@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GlowUp — AI Photo Enhancer</title>
+<style>body{margin:0;font-family:system-ui;background:#0f0a1f;color:#fff;text-align:center;padding:22px}h1{font-size:42px;margin:8px}.hl{background:linear-gradient(90deg,#ff2e88,#00c2ff);-webkit-background-clip:text;color:transparent}button,label.btn{border:0;border-radius:999px;padding:14px 20px;font-weight:900;font-size:16px;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff;cursor:pointer;display:inline-block;margin:6px}button.alt{background:#262040}canvas{max-width:100%;border-radius:20px;margin:14px 0;box-shadow:0 16px 40px #0008}.presets button{background:#262040}.presets button.on{background:#ffc107;color:#111}input[type=range]{width:min(520px,90%)}p{color:#cfc8e8}</style></head>
+<body><h1>✨ <span class="hl">GlowUp</span></h1><p>One tap. Better photo. Share it.<br>Free · no signup · photo never leaves your phone</p>
+<label class="btn">📸 Pick a photo<input id="file" type="file" accept="image/*" hidden></label>
+<div class="presets" id="presets"></div>
+<canvas id="cv" width="900" height="900"></canvas><br>
+<label>Before ⟷ After<br><input id="split" type="range" min="0" max="100" value="100"></label>
+<div><button id="share">📤 Share glow-up</button><button class="alt" id="dl">⬇ Save</button><button class="alt" id="challenge">👯 Challenge a friend</button></div>
+<p>Pro planned $4.99/mo: HD export, batch glow-up, no watermark. Nothing to buy in this build — no fake checkout.</p>
+<script>
+const cv=document.getElementById('cv'),x=cv.getContext('2d');let img=new Image(),preset='glow',split=1;
+const P={glow:'brightness(1.12) contrast(1.15) saturate(1.35)',vivid:'contrast(1.25) saturate(1.7)',soft:'brightness(1.18) contrast(.92) saturate(1.15) sepia(.18)',mono:'grayscale(1) contrast(1.25)',golden:'sepia(.45) saturate(1.5) brightness(1.08) contrast(1.1)',original:'none'};
+const names={glow:'✨ Glow',vivid:'🌈 Vivid',soft:'☁️ Soft',mono:'🎞️ Mono',golden:'🌅 Golden',original:'Original'};
+for(const k in P){const b=document.createElement('button');b.textContent=names[k];b.className=k===preset?'on':'';b.onclick=()=>{preset=k;document.querySelectorAll('#presets button').forEach(e=>e.classList.remove('on'));b.classList.add('on');draw()};document.getElementById('presets').appendChild(b)}
+function demo(){const g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,'#7c3aed');g.addColorStop(1,'#00c2ff');x.fillStyle=g;x.fillRect(0,0,900,900);x.fillStyle='#fff';x.textAlign='center';x.font='900 90px system-ui';x.fillText('✨',450,420);x.font='800 54px system-ui';x.fillText('Pick a photo',450,540);x.font='600 36px system-ui';x.fillText('to see your glow-up',450,610)}
+function draw(){if(!img.src){demo();return}const s=Math.min(1200/img.width,1200/img.height,1);cv.width=img.width*s;cv.height=img.height*s;
+ x.filter='none';x.drawImage(img,0,0,cv.width,cv.height);
+ x.save();x.beginPath();x.rect(0,0,cv.width*split,cv.height);x.clip();x.filter=P[preset];x.drawImage(img,0,0,cv.width,cv.height);x.restore();
+ if(split<1){x.fillStyle='#fff';x.fillRect(cv.width*split-2,0,4,cv.height)}
+ x.filter='none';x.fillStyle='rgba(0,0,0,.45)';x.fillRect(cv.width-250,cv.height-58,250,58);x.fillStyle='#fff';x.font='800 30px system-ui';x.textAlign='center';x.fillText('✨ GlowUp',cv.width-125,cv.height-20)}
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;img.onload=draw;img.src=URL.createObjectURL(f)};
+document.getElementById('split').oninput=e=>{split=e.target.value/100;draw()};
+async function share(){cv.toBlob(async b=>{const file=new File([b],'glowup.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'My GlowUp',text:'✨ GlowUp — one tap, better photo'});
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='glowup.png';a.click()}},'image/png')}
+document.getElementById('share').onclick=share;document.getElementById('dl').onclick=share;
+document.getElementById('challenge').onclick=async()=>{const t='✨ GlowUp challenge: pick your worst photo, one tap, post the glow-up. https://bduke10ac-dot.github.io/approvemyroof-site/glowup/';
+ if(navigator.share)await navigator.share({title:'GlowUp Challenge',text:t});else{await navigator.clipboard.writeText(t);alert('Challenge copied 📋')}};
+demo();
+</script></body></html>
