@@ -116,6 +116,24 @@ footer .wrap{max-width:980px}footer a{display:inline-flex;align-items:center;min
 </section>
 <p class="note">Last updated December 11, 2026.</p>
 <section class="card"><h2>Free homeowner tools</h2><p>Before you pay anyone or file anything: <a href="../../hail-report/">check real hail reports near your home</a> · <a href="../../photo-proof/">stamp storm-damage photos with date, time and address</a> · <a href="../../kit/">get the free storm-damage checklist</a> · <a href="../../guides">read the plain-English claim guides</a>.</p><p class="note">Free tools are educational. A hail report near your home is not proof your roof is damaged, and nothing here guarantees an insurance outcome.</p></section>
+
+<div class="card"><h2 style="margin-top:0">Email me the free storm checklist</h2>
+<p>Reading up before you sign? Get the free checklist and next steps by email. No checkout, no payment.</p>
+<form id="fc-form"><label>Email<br><input type="email" name="email" required placeholder="you@example.com" style="width:100%;padding:14px;border-radius:10px;border:0;font-size:17px;margin:8px 0"></label>
+<button class="cta" type="submit" style="width:100%;border:0;cursor:pointer;font-size:17px">Send my free checklist</button>
+<p id="fc-msg" aria-live="polite"></p></form></div>
+<script>
+document.getElementById('fc-form').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
+ msg.textContent='Sending\u2026';
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+  headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({email:email,source:'guide-hail-damage-signs-middle-tennessee',note:'Free storm checklist request from hail-damage-signs-middle-tennessee Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+ .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
+});
+</script>
 </main>
 <footer><div class="wrap">
 <p>ApproveMyRoof is an educational tool that helps homeowners understand the roof insurance process and work through it on their own. It is not an appraiser, public adjuster, attorney, insurance carrier, or licensed home inspector, and it cannot act as one. Nothing on this page guarantees that a carrier will cover, approve, or pay any claim or any specific amount. For claim-specific advice or representation, hire a qualified professional, such as a Tennessee-licensed public adjuster or a licensed attorney. In-person roof work in Middle Tennessee is performed by our Middle Tennessee partner.</p>

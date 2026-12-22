@@ -50,4 +50,22 @@
 <a class="alt" href="/approvemyroof-site/start/?src=hail-or-wind-guide">Book a free roof inspection — Middle Tennessee</a>
 <p>More free help: <a href="/approvemyroof-site/guides/roof-insurance-claim-process/">roof insurance claim process</a> · <a href="/approvemyroof-site/guides/adjuster-meeting-what-to-expect/">adjuster meeting</a> · <a href="/approvemyroof-site/guides/denied-or-underpaid/">denied or underpaid</a> · <a href="/approvemyroof-site/roof-inspection-middle-tennessee/">roof inspection in Middle Tennessee</a> · <a href="/approvemyroof-site/roof-inspection-nashville-tn/">Nashville</a> · <a href="/approvemyroof-site/roof-inspection-hendersonville-tn/">Hendersonville</a></p>
 <p class="fine">Educational information only, not legal, insurance, or tax advice. ApproveMyRoof is not an appraiser, attorney, or public adjuster, and this page is not a roof inspection. Your policy language controls coverage, deductibles, and deadlines. No outcome is guaranteed. In Middle Tennessee, inspections are handled by our Middle Tennessee partner, a Preferred Provider in your area. Sources: National Weather Service storm reporting; policy terms vary by insurer. Last updated December 21, 2026.</p>
+
+<div class="card"><h2 style="margin-top:0">Email me the free storm checklist</h2>
+<p>Reading up before you sign? Get the free checklist and next steps by email. No checkout, no payment.</p>
+<form id="fc-form"><label>Email<br><input type="email" name="email" required placeholder="you@example.com" style="width:100%;padding:14px;border-radius:10px;border:0;font-size:17px;margin:8px 0"></label>
+<button class="cta" type="submit" style="width:100%;border:0;cursor:pointer;font-size:17px">Send my free checklist</button>
+<p id="fc-msg" aria-live="polite"></p></form></div>
+<script>
+document.getElementById('fc-form').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
+ msg.textContent='Sending\u2026';
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+  headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({email:email,source:'guide-hail-or-wind-claim-what-to-file',note:'Free storm checklist request from hail-or-wind-claim-what-to-file Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+ .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
+});
+</script>
 </main><script src="/approvemyroof-site/analytics.js"></script></body></html>
