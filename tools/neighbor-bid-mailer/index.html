@@ -732,6 +732,10 @@ summary{font-weight:700;color:var(--navy);cursor:pointer;font-size:15px}
 .trashbtn:active{background:#7a271a!important}
 .pinrow{display:flex;gap:12px;align-items:flex-start}.pinrow label{flex:1}
 .deletebig{background:#b42318!important;color:#fff!important;font-size:18px;padding:18px}
+.clearallbar{position:sticky;top:8px;z-index:600;background:#fff8ec;border:2px solid #b42318;border-radius:16px;padding:10px;margin:0 0 14px;box-shadow:0 10px 24px rgba(16,42,66,.18)}
+.clearallbar button{margin:0}
+.clearallbar button:disabled{opacity:.45;cursor:default}
+.clearallnote{display:block;text-align:center;margin-top:6px}
 #undoToast{position:fixed;left:14px;right:14px;bottom:18px;z-index:9999;background:#102a42;color:#fff;border-radius:16px;padding:14px 16px;display:none;align-items:center;gap:12px;box-shadow:0 14px 36px rgba(0,0,0,.45);font-weight:700}
 #undoToast button{width:auto;margin:0;padding:13px 20px;background:#c9a45c;color:#171106;border-radius:12px;font-size:16px}
 .leaflet-popup-content{font:inherit;min-width:210px}.leaflet-popup-content button{margin:6px 0}
@@ -861,6 +865,7 @@ footer b{color:#c9d5df}
 </section>
 
 <section class="card"><div class="stephead"><div class="stepnum">3</div><div><small>Step Three</small><h2>Pins, Print &amp; Export</h2></div><div class="rule"></div></div>
+<div class="clearallbar"><button id="clearAllBtn" class="deletebig" onclick="clearAllPins()">🗑 Clear all pins — start fresh</button><small class="clearallnote" id="clearAllNote">Deletes every pin below in one tap. UNDO brings them all back.</small></div>
 <div id="list"><small>No pins yet — tap houses on the map.</small></div>
 <button class="big" onclick="printCards()">Print postcards (front + back, PDF)</button>
 <button class="alt" onclick="exportCSV()">Export pins + data CSV</button>
@@ -1037,6 +1042,7 @@ function renderCollected(){
   const box=$('collectedBox');if(!box)return;
   if(!collected.length){box.innerHTML='';return}
   box.innerHTML='<p style="margin:12px 0 6px"><b>'+collected.length+' address(es) inside the highlighted area</b> — verify before mailing; city/ZIP from area center.</p>'+
+   '<button class="deletebig" onclick="clearCollected()">🗑 Clear all '+collected.length+' collected — start fresh</button>'+
    '<div style="max-height:260px;overflow:auto;border:1px solid #e3d5ae;border-radius:10px;padding:10px;background:#fff">'+
    collected.map((c,i)=>'<div style="display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #f0e6cc"><div style="flex:1"><b>'+(i+1)+'. '+esc(c.addr)+'</b>'+(c.city?', '+esc(c.city):'')+(c.zip?' '+esc(c.zip):'')+
      (c.owner?'<br><small>Owner: '+esc(c.owner)+'</small>':'')+' <small>· '+esc(c.src)+'</small></div>'+
@@ -1183,6 +1189,20 @@ function distFt(p){if(!jobLoc)return null;return Math.round(map.distance([jobLoc
 function selectRadius(ft){if(!jobLoc){alert('Zoom to the job first (Step 1).');return}
   pins.forEach(p=>p.sel=distFt(p)<=ft);save();render();status('Selected pins within '+ft+' ft of the job.')}
 function selectAll(v){pins.forEach(p=>p.sel=v);save();render()}
+function showUndo(msg,ms){const t=$('undoToast');if(!t)return;$('undoMsg').textContent=msg;t.style.display='flex';
+  clearTimeout(undoTimer);undoTimer=setTimeout(()=>{t.style.display='none';lastDeleted=null},ms||10000)}
+function clearAllPins(){if(!pins.length)return;const n=pins.length;
+  if(!confirm('Delete ALL '+n+' pin(s) and start fresh?\n\nYou can tap UNDO right after to bring every pin back.'))return;
+  lastDeleted={allPins:pins.slice(),wasActiveId:activeId};pins=[];activeId=null;
+  const d=$('detail');if(d)d.style.display='none';
+  save();render();if(map)map.closePopup();
+  showUndo('Deleted all '+n+' pin(s) — fresh list.',30000);
+  status('All '+n+' pin(s) deleted — start fresh. Tap UNDO below to bring them all back.')}
+function clearCollected(){if(!collected.length)return;const n=collected.length;
+  if(!confirm('Delete ALL '+n+' collected address(es) and start fresh?\n\nYou can tap UNDO right after to bring them all back.'))return;
+  lastDeleted={allCollected:collected.slice()};collected=[];saveDraw();renderCollected();
+  showUndo('Deleted all '+n+' collected address(es) — fresh list.',30000);
+  status('All '+n+' collected address(es) deleted. Tap UNDO below to bring them all back.')}
 let lastDeleted=null,undoTimer=null;
 function removePin(id){const i=pins.findIndex(p=>p.id===id);if(i<0)return;const pin=pins[i];
   lastDeleted={pin,index:i,wasActive:activeId===id};pins.splice(i,1);
@@ -1191,7 +1211,15 @@ function removePin(id){const i=pins.findIndex(p=>p.id===id);if(i<0)return;const 
   const t=$('undoToast');if(t){$('undoMsg').textContent='Deleted pin: '+(pin.addr||'house');t.style.display='flex';
     clearTimeout(undoTimer);undoTimer=setTimeout(()=>{t.style.display='none';lastDeleted=null},10000)}
   status('Pin deleted: '+(pin.addr||'')+' — tap UNDO below if that was wrong.')}
-function undoDelete(){if(!lastDeleted)return;const{pin,index,wasActive}=lastDeleted;
+function undoDelete(){if(!lastDeleted)return;
+  if(lastDeleted.allPins){pins=lastDeleted.allPins;const wa=lastDeleted.wasActiveId;lastDeleted=null;
+    const t=$('undoToast');if(t)t.style.display='none';clearTimeout(undoTimer);
+    save();render();const ap=pins.find(x=>x.id===wa);if(ap){activeId=ap.id;render();showDetail(ap)}
+    status('All '+pins.length+' pin(s) restored.');return}
+  if(lastDeleted.allCollected){collected=lastDeleted.allCollected;lastDeleted=null;
+    const t=$('undoToast');if(t)t.style.display='none';clearTimeout(undoTimer);
+    saveDraw();renderCollected();status('All '+collected.length+' collected address(es) restored.');return}
+  const{pin,index,wasActive}=lastDeleted;
   pins.splice(Math.min(index,pins.length),0,pin);lastDeleted=null;
   const t=$('undoToast');if(t)t.style.display='none';clearTimeout(undoTimer);
   save();render();if(wasActive){activeId=pin.id;render();showDetail(pin)}
@@ -1229,6 +1257,9 @@ function render(){
     </div></div>`}).join('')
   :'<small>No pins yet — tap houses on the map.</small>';
   const lp=$('letterPin');if(lp){const cur=lp.value;lp.innerHTML='<option value="">Manual address (no pin)</option>'+pins.map((p,i)=>`<option value="${p.id}">${i+1}. ${esc(p.addr)}${p.city?', '+esc(p.city):''}</option>`).join('');if([...lp.options].some(o=>o.value===cur))lp.value=cur;syncWearBox();updateLetter()}
+  const cb=$('clearAllBtn');if(cb){cb.disabled=!pins.length;
+    cb.textContent=pins.length?('🗑 Clear all '+pins.length+' pins — start fresh'):'🗑 Clear all pins — start fresh';
+    const cn=$('clearAllNote');if(cn)cn.textContent=pins.length?('One tap deletes all '+pins.length+' pins below — no scrolling. UNDO brings them all back.'): 'No pins to clear yet.'}
   const sel=pins.filter(p=>p.sel).length;
   $('count').textContent=sel?sel+' pin(s) selected · vendor price would be ~$'+(sel*3.50).toFixed(2)+' — yours: paper + postage you choose.':'';
 }
