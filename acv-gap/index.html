@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ACV Gap Calculator — What Would Your Roof Claim Actually Pay?</title>
-<meta name="description" content="Free January-renewal check: enter roof age, replacement cost, your policy's ACV percentage and deductible to see the gap you'd pay out of pocket. Runs in your browser; nothing is sent or stored.">
+<meta name="description" content="Free January-renewal check: enter roof age, replacement cost, your policy's ACV percentage and deductible to see the gap you'd pay out of pocket. Calculator runs in your browser; optional free checklist by email below.">
 <style>
 :root{--ink:#17202a;--mut:#5b6b7a;--line:#d8e0e8;--acc:#0b6e4f;--warn:#9a3412;--bg:#f6f8fa;--card:#fff}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
@@ -20,7 +20,7 @@ button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px
 .small{font-size:.88rem;color:var(--mut)} .err{color:var(--warn);font-weight:600;min-height:1.4em}
 @media print{button{display:none}body{background:#fff}}
 </style></head><body><main>
-<p class="small"><strong>January renewal check · free · private</strong> — runs entirely in your browser. Nothing you type is sent or stored.</p>
+<p class="small"><strong>January renewal check · free · private</strong> — calculator runs entirely in your browser — the numbers you enter are not sent or stored. The optional email form below is separate.</p>
 <h1>ACV Gap Calculator: what would your roof claim actually pay?</h1>
 <p class="sub">Many renewals quietly move older roofs from replacement cost (RCV) to actual cash value (ACV) — a percentage of replacement cost based on roof age — while the wind/hail deductible is a percentage of your home's insured value. Example numbers are prefilled so you can see it work — replace them with yours and see the gap you'd cover yourself.</p>
 
@@ -67,6 +67,25 @@ button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px
 </section>
 
 <p class="small"><strong>Honest disclaimer:</strong> This is an educational estimate using only the numbers you enter. It is not insurance, legal, or financial advice, and it does not predict whether any claim will be approved or what any insurer will pay. Real claims depend on your full policy wording, endorsements, depreciation schedules, code-upgrade coverage, prior payments, and the adjuster's scope. If your deductible is a flat dollar amount, set the deductible % so that % × dwelling value equals it, or ask your agent. Verify every figure on your declarations page before making renewal decisions.</p>
+
+<div class="card"><h2 style="margin-top:0">Email me the free storm checklist</h2>
+<p>Reading up before you sign? Get the free checklist and next steps by email. No checkout, no payment.</p>
+<form id="fc-form"><label>Email<br><input type="email" name="email" required placeholder="you@example.com" style="width:100%;padding:14px;border-radius:10px;border:1px solid #d8e0e8;font-size:17px;margin:8px 0"></label>
+<button type="submit" style="width:100%;border:0;cursor:pointer;font-size:17px;padding:14px;border-radius:10px;background:#0b6e4f;color:#fff;font-weight:700">Send my free checklist</button>
+<p id="fc-msg" aria-live="polite"></p></form></div>
+<script>
+document.getElementById('fc-form').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
+ msg.textContent='Sending\u2026';
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+  headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({email:email,source:'tool-acv-gap',note:'Free storm checklist request from ACV gap calculator Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+ .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
+});
+</script>
+<script src="/approvemyroof-site/analytics.js"></script>
 </main>
 <script>
 "use strict";
