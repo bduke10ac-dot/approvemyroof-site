@@ -431,6 +431,13 @@ select{background:var(--glass2);border:1px solid var(--line);border-radius:12px;
     <div class="stat"><div class="v" id="statSongs">0</div><div class="k">Previews played</div></div>
     <div class="stat"><div class="v" id="statStars">0 / 36</div><div class="k">Stars earned</div></div>
   </div>
+  <div class="card tool" id="proCard">
+    <h3>Encore Pro</h3>
+    <p id="proStatus">All 12 levels unlocked, double game XP, Pro badge. $4.99/month, cancel anytime.</p>
+    <a class="btn primary wide" id="proBuyBtn" href="https://approvemyroof.gumroad.com/l/dcwevp" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Get Encore Pro — $4.99/mo</a>
+    <button class="btn ghost wide" id="proUnlockBtn" style="margin-top:10px">I already paid — Unlock Pro</button>
+    <p class="sub center">Checkout is handled securely by Gumroad. Keep your receipt email.</p>
+  </div>
   <h2>Achievements</h2>
   <div id="achList"></div>
   <h2>Settings</h2>
@@ -446,7 +453,7 @@ select{background:var(--glass2);border:1px solid var(--line);border-radius:12px;
     <div><div class="t danger">Reset progress</div><div class="d">XP, coins, stars and stats on this device</div></div>
     <button class="btn ghost small danger" id="resetBtn">Reset</button>
   </div>
-  <p class="sub center mt">Encore v4.1 · Progress lives on this device only. No account, no leaderboard, no checkout.</p>
+  <p class="sub center mt">Encore v4.2 · Progress lives on this device only. Pro checkout by Gumroad.</p>
 </section>
 </div>
 
@@ -507,7 +514,7 @@ var S = loadState();
 function defaultState(){
   return {xp:0,coins:0,streak:0,lastDay:"",stars:{},unlocked:1,bestScore:0,
     songsPlayed:0,recordings:0,bestInKey:0,rangeLow:null,rangeHigh:null,
-    dailyDone:"",sound:true,haptics:true,pmLocks:0,rangeXpDay:""};
+    dailyDone:"",sound:true,haptics:true,pmLocks:0,rangeXpDay:"",pro:false};
 }
 function loadState(){
   try{
@@ -516,7 +523,7 @@ function loadState(){
       for(var k in d) if(!(k in o)) o[k]=d[k];
       ["xp","coins","streak","bestScore","songsPlayed","recordings","bestInKey","pmLocks"].forEach(function(k){
         o[k]=Math.max(0,Math.floor(Number(o[k])||0)); });
-      o.unlocked=Math.min(12,Math.max(1,Math.floor(Number(o.unlocked)||1)));
+      o.unlocked=Math.min(12,Math.max(1,Math.floor(Number(o.unlocked)||1))); o.pro=o.pro===true; if(o.pro)o.unlocked=12;
       if(!o.stars||typeof o.stars!=="object") o.stars={};
       return o; }
   }catch(e){}
@@ -886,7 +893,7 @@ function finishLevel(){
   if(G.isDaily && stars>=1 && S.dailyDone!==todayStr()){
     dailyBonus=50; S.dailyDone=todayStr();
   }
-  S.xp+=xp+dailyBonus; S.coins+=coins;
+  S.xp+=(S.pro?xp*2:xp)+dailyBonus; S.coins+=coins;
   if(G.score>S.bestScore) S.bestScore=G.score;
   if(stars>(S.stars[G.idx]||0)) S.stars[G.idx]=stars;
   if(stars>=1 && G.idx===S.unlocked-1) S.unlocked=Math.min(LEVELS.length,G.idx+2);
@@ -1549,6 +1556,10 @@ function renderProfile(){
       '<div><div class="t">'+esc(a.t)+'</div><div class="d">'+esc(a.d)+'</div></div>'+
       '<div class="state">'+(a.got?"EARNED":"LOCKED")+'</div></div>';
   }).join("");
+  $("proStatus").textContent=S.pro?"PRO ACTIVE on this device — all 12 levels unlocked, double game XP.":"All 12 levels unlocked, double game XP, Pro badge. $4.99/month, cancel anytime.";
+  $("proBuyBtn").style.display=S.pro?"none":"block";
+  $("proUnlockBtn").style.display=S.pro?"none":"block";
+  $("profileLevel").textContent=(S.pro?"PRO · ":"")+$("profileLevel").textContent;
   $("setSound").checked=!!S.sound;
   $("setHaptics").checked=!!S.haptics;
 }
@@ -1568,6 +1579,11 @@ $("resetBtn").addEventListener("click",function(){
   this.textContent="Reset";
   renderProfile(); renderPlay();
   toast("Progress reset. Fresh stage.");
+});
+$("proUnlockBtn").addEventListener("click",function(){
+  if(!confirm("Only tap OK if you completed Encore Pro checkout and have your Gumroad receipt. Unlock Pro on this device?")) return;
+  S.pro=true; S.unlocked=12; save(); renderProfile(); renderPlay(); successArp(); confettiBurst();
+  toast("Encore Pro active — all 12 levels unlocked");
 });
 /* ================= init ================= */
 keyOptions($("scaleRoot"),0);
