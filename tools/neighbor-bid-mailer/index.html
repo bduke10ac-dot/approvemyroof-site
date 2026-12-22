@@ -811,9 +811,22 @@ footer b{color:#c9d5df}
 <small>Estimates only — final price after inspection. Edit per-square to your real pricing.</small>
 </section>
 
-<section class="card"><div class="stephead"><div class="stepnum">2</div><div><small>Step Two</small><h2>Tap Houses to Pin Them</h2></div><div class="rule"></div></div>
+<section class="card"><div class="stephead"><div class="stepnum">2</div><div><small>Step Two</small><h2>Tap Houses — or Draw the Storm Area</h2></div><div class="rule"></div></div>
 <p id="status">Search the job address, pinch-zoom to rooftops, then tap a house.</p>
 <div id="map"></div>
+<div id="drawPanel" style="margin-top:14px;border:2px solid #c9a45c;border-radius:14px;padding:14px;background:#fffaf0">
+<b style="font-size:17px">Draw a storm area — collect every address inside</b>
+<p style="margin:6px 0">Storm hit one neighborhood, not the whole ZIP? Tap <b>Draw storm area</b>, then tap corners on the map around just that neighborhood. Finish, then collect — every parcel address + owner inside the highlighted area comes back as a list you can pin, copy, or export for targeted mail.</p>
+<div class="chips">
+<button class="big" id="drawBtn" onclick="toggleDraw()" style="width:auto">Draw storm area</button>
+<button class="ghost" onclick="undoDrawPoint()">Undo corner</button>
+<button class="ghost" onclick="finishDraw()">Finish area</button>
+<button class="ghost" onclick="clearDraw()">Clear area</button>
+</div>
+<button class="big" id="collectBtn" onclick="collectInside()" disabled style="opacity:.45">Collect addresses inside area</button>
+<p id="drawStatus" style="margin:8px 0 0"><small>No area drawn yet.</small></p>
+<div id="collectedBox"></div>
+</div>
 <div class="legend">
 <span><i style="background:#c9a45c"></i>Job house</span>
 <span><i style="background:#102a42"></i>Neighbor pin</span>
@@ -912,8 +925,148 @@ map.on('mousedown touchstart',e=>{downAt=Date.now();downPt=e.latlng});
 map.on('click',e=>{
   if(downPt && map.distance(downPt,e.latlng)>25) return;           /* it was a drag */
   if(downAt && Date.now()-downAt>600) return;                        /* long-press, not tap */
+  if(drawMode){drawPts.push([e.latlng.lat,e.latlng.lng]);redrawArea();return}
   addPin(e.latlng.lat,e.latlng.lng);
 });
+
+/* ---------- draw storm area + collect addresses inside ---------- */
+let drawMode=false, drawPts=[], drawLayer=null, drawVerts=[], collected=[];
+try{const d=JSON.parse(localStorage.getItem('nbm-draw')||'{}');drawPts=d.pts||[];collected=d.collected||[]}catch(e){}
+function saveDraw(){try{localStorage.setItem('nbm-draw',JSON.stringify({pts:drawPts,collected}))}catch(e){}}
+function drawStatus(t){const el=$('drawStatus');if(el)el.innerHTML='<small>'+esc(t)+'</small>'}
+function redrawArea(){
+  if(drawLayer){drawLayer.remove();drawLayer=null}
+  drawVerts.forEach(m=>m.remove());drawVerts=[];
+  drawPts.forEach((pt,i)=>{drawVerts.push(L.circleMarker(pt,{radius:7,color:'#102a42',weight:2,fillColor:'#c9a45c',fillOpacity:1}).addTo(map).bindTooltip('Corner '+(i+1)))});
+  if(drawPts.length>=2)drawLayer=L.polygon(drawPts,{color:'#b8860b',weight:3,fillColor:'#f2c94c',fillOpacity:.28}).addTo(map);
+  const btn=$('collectBtn');const ok=drawPts.length>=3;
+  if(btn){btn.disabled=!ok;btn.style.opacity=ok?1:.45}
+  const db=$('drawBtn');if(db)db.textContent=drawMode?'Drawing… tap corners (tap to stop)':'Draw storm area';
+  if(drawPts.length)drawStatus(drawPts.length+' corner(s)'+(ok?' — area ready. Tap Collect addresses inside area.':' — tap at least '+(3-drawPts.length)+' more corner(s).'));
+  saveDraw();renderCollected();
+}
+function toggleDraw(){drawMode=!drawMode;if(drawMode&&drawPts.length&&collected.length){/* keep area, allow adding corners */}
+  status(drawMode?'Drawing storm area: tap each corner around the neighborhood. Drag still moves the map.':'Drawing off — taps drop pins again.');redrawArea()}
+function undoDrawPoint(){drawPts.pop();redrawArea()}
+function finishDraw(){if(drawPts.length<3){alert('Tap at least 3 corners around the neighborhood first.');return}
+  drawMode=false;redrawArea();status('Storm area finished ('+drawPts.length+' corners). Now tap Collect addresses inside area.')}
+function clearDraw(){drawMode=false;drawPts=[];collected=[];redrawArea();drawStatus('Area cleared.')}
+function ptInPoly(lat,lng,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const xi=poly[i][1],yi=poly[i][0],xj=poly[j][1],yj=poly[j][0];
+  if(((yi>lat)!==(yj>lat))&&(lng<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside}return inside}
+function titleCase(t){return String(t||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).trim()}
+function normParcelAddr(a){ /* TN parcel ADDRESS is "STREET NAME 213" */
+  a=String(a||'').trim();const m=a.match(/^(.*?)\s+(\d+[A-Za-z]?)$/);
+  if(!m)return titleCase(a);if(m[2]==='0')return '';return m[2]+' '+titleCase(m[1])}
+function ringCentroid(ring){let x=0,y=0,n=0;ring.forEach(pt=>{x+=pt[0];y+=pt[1];n++});return n?[y/n,x/n]:null}
+async function collectInside(){
+  if(drawPts.length<3){alert('Draw the storm area first (at least 3 corners).');return}
+  drawMode=false;redrawArea();
+  const lats=drawPts.map(p=>p[0]),lngs=drawPts.map(p=>p[1]);
+  const diag=map.distance([Math.min(...lats),Math.min(...lngs)],[Math.max(...lats),Math.max(...lngs)]);
+  if(diag>8000){alert('That area is over 5 miles across — draw a smaller neighborhood so the address list stays usable.');return}
+  drawStatus('Collecting every address inside the highlighted area…');
+  const found=new Map();let parcelCount=0,osmCount=0;
+  /* city/ZIP from area center (one lookup) */
+  let city='',zip='';
+  try{const cLat=lats.reduce((a,b)=>a+b,0)/lats.length,cLng=lngs.reduce((a,b)=>a+b,0)/lngs.length;
+    const d=await nom(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${cLat}&lon=${cLng}&zoom=14&addressdetails=1`);
+    const a=d.address||{};city=a.city||a.town||a.village||'';zip=a.postcode||'';}catch(e){}
+  /* 1) TN parcel layer: every parcel intersecting the polygon */
+  try{
+    const ring=drawPts.map(p=>[p[1],p[0]]);ring.push(ring[0]);
+    const geom={rings:[ring],spatialReference:{wkid:4326}};
+    const u='https://services1.arcgis.com/YuVBSS7Y1of2Qud1/arcgis/rest/services/Tennessee_Property_Boundaries_Public_Use/FeatureServer/0/query?'+
+      new URLSearchParams({geometry:JSON.stringify(geom),geometryType:'esriGeometryPolygon',inSR:4326,
+        spatialRel:'esriSpatialRelIntersects',outFields:'ADDRESS,OWNER,OWNER2,SUBDIV,PARCELID,COUNTY_NAME,LINK_TPAD',
+        returnGeometry:'true',outSR:4326,resultRecordCount:2000,f:'json'});
+    const d=await (await fetch(u)).json();
+    for(const f of d.features||[]){
+      const a=f.attributes||{};const addr=normParcelAddr(a.ADDRESS);if(!addr)continue;
+      const rings=(f.geometry&&f.geometry.rings)||[];if(!rings.length)continue;
+      const c=ringCentroid(rings[0]);if(!c||!ptInPoly(c[0],c[1],drawPts))continue; /* center must be inside highlighted area */
+      const key=addr.toLowerCase();
+      if(!found.has(key)){found.set(key,{addr,city,zip,lat:c[0],lng:c[1],
+        owner:[a.OWNER,a.OWNER2].filter(Boolean).join(' · '),parcel:a.PARCELID||'',subdiv:(a.SUBDIV||'').trim(),
+        county:a.COUNTY_NAME||'',src:'TN parcel'});parcelCount++}
+    }
+  }catch(e){/* fall through to OSM */}
+  /* 2) OpenStreetMap buildings/address points inside polygon (fills gaps / non-TN) */
+  try{
+    const poly=drawPts.map(p=>p[0].toFixed(6)+' '+p[1].toFixed(6)).join(' ');
+    const q=`[out:json][timeout:60];(way["building"](poly:"${poly}");node["addr:housenumber"](poly:"${poly}");way["addr:housenumber"](poly:"${poly}"););out center tags;`;
+    let els=null;
+    for(const host of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter']){
+      try{const r=await fetch(host,{method:'POST',body:new URLSearchParams({data:q})});
+        if(!r.ok)continue;els=(await r.json()).elements||[];break}catch(e){}}
+    const skip=new Set(['church','school','commercial','retail','industrial','warehouse','garage','shed','roof','greenhouse','barn','hospital','office','hotel','public','civic','fire_station','government','transportation','parking','construction']);
+    const needAddr=[];
+    for(const e of els||[]){
+      const t=e.tags||{};if(t.building&&skip.has(t.building))continue;
+      const lat=e.center?e.center.lat:e.lat,lng=e.center?e.center.lon:e.lon;
+      if(lat==null||!ptInPoly(lat,lng,drawPts))continue;
+      if(t['addr:housenumber']&&t['addr:street']){
+        const addr=t['addr:housenumber']+' '+t['addr:street'];const key=addr.toLowerCase();
+        if(!found.has(key)){found.set(key,{addr,city:t['addr:city']||city,zip:t['addr:postcode']||zip,lat,lng,owner:'',parcel:'',subdiv:'',county:'',src:'OpenStreetMap'});osmCount++}
+      }else if(t.building&&parcelCount===0)needAddr.push({lat,lng});
+    }
+    /* no parcel coverage: reverse-geocode building centers (throttled, capped) */
+    let done=0;
+    for(const b of needAddr.slice(0,150)){
+      done++;drawStatus('No parcel coverage here — looking up house '+done+' of '+Math.min(needAddr.length,150)+'…');
+      try{const d=await nom(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${b.lat}&lon=${b.lng}&zoom=18&addressdetails=1`);
+        const a=d.address||{};const addr=[a.house_number,a.road].filter(Boolean).join(' ');
+        if(addr&&!found.has(addr.toLowerCase())){found.set(addr.toLowerCase(),{addr,city:a.city||a.town||city,zip:a.postcode||zip,lat:b.lat,lng:b.lng,owner:'',parcel:'',subdiv:'',county:'',src:'OpenStreetMap building'});osmCount++}
+      }catch(e){}
+    }
+  }catch(e){}
+  collected=[...found.values()].sort((a,b)=>a.addr.localeCompare(b.addr,undefined,{numeric:true}));
+  saveDraw();renderCollected();
+  drawStatus(collected.length?('Collected '+collected.length+' address(es) inside the area ('+parcelCount+' TN parcel, '+osmCount+' OpenStreetMap). Pin them, copy the list, or export CSV below.')
+    :'No addresses found inside that area — parcel/OSM coverage may be missing there. Try a slightly larger area or pin houses by hand.');
+  status(collected.length+' address(es) collected inside the storm area.');
+}
+function renderCollected(){
+  const box=$('collectedBox');if(!box)return;
+  if(!collected.length){box.innerHTML='';return}
+  box.innerHTML='<p style="margin:12px 0 6px"><b>'+collected.length+' address(es) inside the highlighted area</b> — verify before mailing; city/ZIP from area center.</p>'+
+   '<div style="max-height:260px;overflow:auto;border:1px solid #e3d5ae;border-radius:10px;padding:10px;background:#fff">'+
+   collected.map((c,i)=>'<div style="padding:5px 0;border-bottom:1px solid #f0e6cc"><b>'+(i+1)+'. '+esc(c.addr)+'</b>'+(c.city?', '+esc(c.city):'')+(c.zip?' '+esc(c.zip):'')+
+     (c.owner?'<br><small>Owner: '+esc(c.owner)+'</small>':'')+' <small>· '+esc(c.src)+'</small></div>').join('')+'</div>'+
+   '<div class="chips"><button class="ghost" onclick="pinCollected()">Pin all '+collected.length+' houses</button>'+
+   '<button class="ghost" onclick="copyCollected()">Copy address list</button>'+
+   '<button class="ghost" onclick="exportCollectedCSV()">Export collected CSV</button></div>'+
+   '<small>CSV imports straight into the EDDM Planner targeted list. Nothing is mailed by this tool.</small>';
+}
+function pinCollected(){
+  let added=0;
+  for(const c of collected){
+    if(pins.some(p=>Math.abs(p.lat-c.lat)<0.00005&&Math.abs(p.lng-c.lng)<0.00005))continue;
+    pins.push({id:Date.now()+Math.random()+added,lat:c.lat,lng:c.lng,addr:c.addr,city:c.city||'',zip:c.zip||'',sel:true,
+      squares:+( (+$('sq').value||24)*(+$('pitch').value) ).toFixed(1),pitch:+$('pitch').value,
+      footprint:'',footprintSrc:'Storm-area collect — tap Data card / re-pin for footprint',owner:c.owner||'',parcel:c.parcel||'',
+      subdiv:c.subdiv||'',tpad:'',yearBuilt:'',livingSqft:'',hail:'',hailMax:'',hailLatest:'',hailCount:'',
+      status:'not mailed',notes:'Collected inside drawn storm area',wear:[],letterCode:'',
+      pinnedAt:new Date().toISOString(),dataAt:''});added++;
+  }
+  save();render();status(added+' house(s) pinned from the storm area ('+(collected.length-added)+' already pinned).');
+  document.getElementById('list').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function copyCollected(){
+  const txt=collected.map(c=>[c.addr,c.city,c.zip].filter(Boolean).join(', ')).join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>status('Address list copied — paste it into the EDDM Planner targeted list.'),()=>fallbackCopy(txt));
+  else fallbackCopy(txt);
+}
+function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');status('Address list copied.')}catch(e){alert(txt)}ta.remove()}
+function exportCollectedCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv='Address,City,ZIP,Owner,Parcel,Subdivision,County,Latitude,Longitude,Source\n'+
+    collected.map(c=>[c.addr,c.city,c.zip,c.owner,c.parcel,c.subdiv,c.county,c.lat,c.lng,c.src].map(q).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='storm-area-addresses.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  status('Exported '+collected.length+' collected address(es) to storm-area-addresses.csv');
+}
 function pinIcon(p,i){return L.divIcon({className:'',html:`<div class="pinico ${p.status!=='not mailed'?p.status:''}"><span>${i+1}</span></div>`,iconSize:[30,30],iconAnchor:[15,28]})}
 function drawJob(){
   if(jobMarker)jobMarker.remove();
@@ -1265,6 +1418,6 @@ function paintQRs(root){root.querySelectorAll('canvas[data-qr]').forEach(cv=>{
 ['pps','spread','job'].forEach(id=>$(id).addEventListener('input',()=>{save();render()}));
 if(jobLoc)map.setView([jobLoc.lat,jobLoc.lng],18);
 setTimeout(()=>map.invalidateSize(),300);window.addEventListener('resize',()=>map.invalidateSize());
-syncWearBox();render();
+syncWearBox();render();redrawArea();
 if(pins.length)status(pins.length+' saved pin(s) restored. Tap houses to add more.');
 </script></body></html>
