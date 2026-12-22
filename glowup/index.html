@@ -1,256 +1,1687 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GlowUp — Photo Enhancer</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<title>GlowUp — Photo Editor</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f0a1f;color:#fff;text-align:center;padding:22px 16px 40px}
-h1{font-size:42px;margin:8px}.hl{background:linear-gradient(90deg,#ff2e88,#00c2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-p{color:#cfc8e8;line-height:1.45}.pick{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px auto 6px;max-width:560px}
-label.btn{flex:1 1 220px;border:0;border-radius:18px;padding:18px 16px;font-weight:900;font-size:19px;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
-label.btn:active{transform:scale(.98)}label.btn small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:4px}
-label.btn.gallery{background:#262040;border:2px solid #7c3aed}
-.file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
-button{border:0;border-radius:999px;padding:14px 20px;font-weight:900;font-size:16px;background:linear-gradient(90deg,#ff2e88,#7c3aed);color:#fff;cursor:pointer;margin:6px;touch-action:manipulation}
-button.alt{background:#262040}canvas{max-width:100%;height:auto;border-radius:20px;margin:14px 0;box-shadow:0 16px 40px #0008}
-.presets button{background:#262040}.presets button.on{background:#ffc107;color:#111}
-input[type=range]{width:min(520px,90%);height:36px}#status{min-height:24px;font-weight:700;color:#ffd166}
-</style></head>
-<body>
-<h1>✨ <span class="hl">GlowUp</span></h1>
-<p>One tap. Better photo. Share it.<br>Free · no signup · photo never leaves your phone</p>
-
-<div class="pick">
-  <label class="btn" for="cameraFile">📸 Take a photo<small>Opens your camera</small></label>
-  <label class="btn gallery" for="galleryFile">🖼️ Choose a photo<small>Opens your gallery / files</small></label>
-</div>
-<!-- Android Chrome: inputs must NOT be display:none/hidden or the picker can fail to open. Keep them focusable-but-invisible, triggered by the labels above. -->
-<input class="file-input" id="cameraFile" type="file" accept="image/*,.heic,.heif" capture="environment">
-<input class="file-input" id="galleryFile" type="file" accept="image/*,.heic,.heif">
-<p id="status" role="status" aria-live="polite">Tap Take a photo or Choose a photo to start.</p>
-
-<div class="presets" id="presets"></div>
-<canvas id="cv" width="900" height="900"></canvas><br>
-<label style="display:block;font-weight:900">🎚️ Filter strength <span id="intVal">70%</span><br><input id="intensity" type="range" min="0" max="100" value="70"></label>
-<label style="display:block;font-weight:900">Before ⟷ After<br><input id="split" type="range" min="0" max="100" value="100"></label>
-<button class="alt" id="sweep" type="button">▶️ Play before → after</button>
-<div style="max-width:560px;margin:10px auto;text-align:left">
-<label style="display:block;font-weight:900">🔍 Sharpen / focus <span id="sharpVal">35%</span><br><input id="sharpen" type="range" min="0" max="100" value="35" style="width:100%"></label>
-<label style="display:block;font-weight:900">💎 Clarity <span id="clarVal">25%</span><br><input id="clarity" type="range" min="0" max="100" value="25" style="width:100%"></label>
-<label style="display:block;font-weight:900">🧹 Denoise / clear up <span id="denVal">20%</span><br><input id="denoise" type="range" min="0" max="100" value="20" style="width:100%"></label>
-<button id="autoEnhance" type="button">✨ Auto clear-up</button><button class="alt" id="resetEnhance" type="button">Reset enhance</button>
-</div>
-<div><button id="share" type="button">📤 Share glow-up</button><button class="alt" id="dl" type="button">⬇ Save</button><button class="alt" id="challenge" type="button">👯 Challenge a friend</button></div>
-<p>Pro planned $4.99/mo: HD export, batch glow-up, no watermark. Nothing to buy in this build — no fake checkout.</p>
-<script>
-const cv=document.getElementById('cv'),x=cv.getContext('2d'),statusEl=document.getElementById('status');
-let img=null,preset='glow',split=1,objectUrl=null,intensity=.7;
-// b=brightness c=contrast s=saturate sep=sepia g=gray h=hue-rotate(deg) tint=[r,g,b,a]
-const NEUTRAL={b:1,c:1,s:1,sep:0,g:0,h:0,tint:[0,0,0,0]};
-const P={
-glow:{b:1.12,c:1.15,s:1.35,sep:0,g:0,h:0,tint:[255,180,80,.06]},
-vivid:{b:1.03,c:1.25,s:1.75,sep:0,g:0,h:0,tint:[0,0,0,0]},
-soft:{b:1.18,c:.92,s:1.15,sep:.18,g:0,h:0,tint:[255,220,200,.10]},
-mono:{b:1.05,c:1.25,s:1,sep:0,g:1,h:0,tint:[0,0,0,0]},
-golden:{b:1.08,c:1.1,s:1.5,sep:.45,g:0,h:0,tint:[255,160,40,.12]},
-sunset:{b:1.1,c:1.12,s:1.55,sep:.35,g:0,h:-12,tint:[255,90,40,.14]},
-ocean:{b:1.06,c:1.12,s:1.4,sep:0,g:0,h:18,tint:[0,140,255,.12]},
-forest:{b:1.04,c:1.18,s:1.45,sep:.08,g:0,h:22,tint:[30,160,70,.08]},
-rose:{b:1.14,c:1.02,s:1.3,sep:.22,g:0,h:-18,tint:[255,90,160,.12]},
-peach:{b:1.16,c:.98,s:1.25,sep:.28,g:0,h:-8,tint:[255,180,130,.12]},
-vintage:{b:1.05,c:.95,s:.85,sep:.55,g:0,h:0,tint:[180,130,60,.14]},
-film:{b:1.02,c:1.08,s:.92,sep:.18,g:0,h:0,tint:[40,60,90,.08]},
-noir:{b:.96,c:1.45,s:1,sep:0,g:1,h:0,tint:[0,0,0,.10]},
-silver:{b:1.12,c:1.05,s:1,sep:0,g:1,h:0,tint:[180,200,255,.06]},
-neon:{b:1.08,c:1.3,s:2.0,sep:0,g:0,h:28,tint:[160,0,255,.10]},
-dream:{b:1.22,c:.88,s:1.2,sep:.12,g:0,h:-10,tint:[200,170,255,.14]},
-crisp:{b:1.05,c:1.35,s:1.2,sep:0,g:0,h:0,tint:[0,0,0,0]},
-warm:{b:1.1,c:1.05,s:1.3,sep:.3,g:0,h:-6,tint:[255,170,90,.10]},
-cool:{b:1.06,c:1.1,s:1.15,sep:0,g:0,h:12,tint:[90,170,255,.10]},
-original:{...NEUTRAL,tint:[0,0,0,0]}};
-const names={glow:'✨ Glow',vivid:'🌈 Vivid',soft:'☁️ Soft',mono:'🎞️ Mono',golden:'🌅 Golden',sunset:'🌇 Sunset',ocean:'🌊 Ocean',forest:'🌲 Forest',rose:'🌹 Rose',peach:'🍑 Peach',vintage:'📻 Vintage',film:'🎬 Film',noir:'🖤 Noir',silver:'🥈 Silver',neon:'💜 Neon',dream:'💭 Dream',crisp:'🔎 Crisp',warm:'🔥 Warm',cool:'❄️ Cool',original:'Original'};
-let cur={...NEUTRAL,tint:[0,0,0,0]},anim=null;
-function lerp(a,b,t){return a+(b-a)*t}
-function mixParams(from,to,t){const o={};for(const k of['b','c','s','sep','g','h'])o[k]=lerp(from[k],to[k],t);o.tint=from.tint.map((v,i)=>lerp(v,to.tint[i],t));return o}
-function targetParams(){return mixParams(NEUTRAL,P[preset],intensity)}
-function cssFilter(q){return `brightness(${q.b}) contrast(${q.c}) saturate(${q.s}) sepia(${q.sep}) grayscale(${q.g}) hue-rotate(${q.h}deg)`}
-let enhance={sharpen:.35,clarity:.25,denoise:.20};
-const work=document.createElement('canvas'),wx=work.getContext('2d',{willReadFrequently:true});
-function processEnhance(w,h){
- work.width=w;work.height=h;wx.filter=cssFilter(cur);wx.drawImage(img,0,0,w,h);wx.filter='none';
- if(cur.tint[3]>0.003){wx.fillStyle=`rgba(${cur.tint[0]|0},${cur.tint[1]|0},${cur.tint[2]|0},${cur.tint[3]})`;wx.fillRect(0,0,w,h)}
- const dn=enhance.denoise,sh=enhance.sharpen,cl=enhance.clarity;
- if(dn>0.01){ // blend a lightly blurred copy to smooth grain/noise
-  const bc=document.createElement('canvas');bc.width=w;bc.height=h;const bx=bc.getContext('2d');
-  bx.filter=`blur(${Math.max(1,dn*3)}px)`;bx.drawImage(work,0,0);
-  wx.save();wx.globalAlpha=Math.min(.75,dn*.8);wx.drawImage(bc,0,0);wx.restore();}
- const amt=sh*1.4+cl*0.9;
- if(amt>0.01&&w>2&&h>2){ // unsharp convolution: sharpen + clarity (mid-tone local contrast approx)
-  try{
-   const src=wx.getImageData(0,0,w,h),out=wx.createImageData(w,h),d=src.data,o=out.data;
-   const cAmt=cl*18; // clarity contrast around mid-grey
-   for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){
-    const i=(y*w+xx)*4;
-    const xm=Math.max(xx-1,0),xp=Math.min(xx+1,w-1),ym=Math.max(y-1,0),yp=Math.min(y+1,h-1);
-    for(let ch=0;ch<3;ch++){
-     const center=d[i+ch];
-     const blur=(d[(y*w+xm)*4+ch]+d[(y*w+xp)*4+ch]+d[(ym*w+xx)*4+ch]+d[(yp*w+xx)*4+ch])/4;
-     let v=center+(center-blur)*amt;
-     v=v+(v-128)*cAmt/255;
-     o[i+ch]=v<0?0:v>255?255:v;
-    }
-    o[i+3]=255;
-   }
-   wx.putImageData(out,0,0);
-  }catch(e){}
- }
- return work;
+:root{
+  --bg:#0a0a0c; --surface:#141417; --surface2:#1c1c20; --line:#26262b;
+  --text:#f5f5f4; --muted:#9c9ca3; --faint:#5c5c63;
+  --accent:#c9a86a; --accent-dim:rgba(201,168,106,.16);
+  --radius:14px;
+  --ease:cubic-bezier(.32,.72,.24,1);
 }
-function transitionTo(){const from=cur,to=targetParams(),t0=performance.now(),dur=650;
- if(anim)cancelAnimationFrame(anim);
- const step=now=>{const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);cur=mixParams(from,to,e);draw();if(t<1)anim=requestAnimationFrame(step);else anim=null};
- anim=requestAnimationFrame(step)}
-for(const k in P){const b=document.createElement('button');b.type='button';b.textContent=names[k];b.className=k===preset?'on':'';b.onclick=()=>{preset=k;document.querySelectorAll('#presets button').forEach(e=>e.classList.remove('on'));b.classList.add('on');transitionTo()};document.getElementById('presets').appendChild(b)}
-function demo(){cv.width=900;cv.height=900;const g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,'#7c3aed');g.addColorStop(1,'#00c2ff');x.fillStyle=g;x.fillRect(0,0,900,900);x.fillStyle='#fff';x.textAlign='center';x.font='900 90px system-ui';x.fillText('✨',450,420);x.font='800 54px system-ui';x.fillText('Pick a photo',450,540);x.font='600 36px system-ui';x.fillText('to see your glow-up',450,610)}
-function draw(){if(!img){demo();return}const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const s=Math.min(1200/w,1200/h,1);cv.width=Math.max(1,Math.round(w*s));cv.height=Math.max(1,Math.round(h*s));
- x.filter='none';x.drawImage(img,0,0,cv.width,cv.height);
- x.save();x.beginPath();x.rect(0,0,cv.width*split,cv.height);x.clip();x.filter='none';x.drawImage(processEnhance(cv.width,cv.height),0,0);x.restore();
- if(split<1&&split>0){x.fillStyle='#fff';x.fillRect(cv.width*split-2,0,4,cv.height)}
- x.filter='none';const bw=Math.min(250,cv.width);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(cv.width-bw,cv.height-58,bw,58);x.fillStyle='#fff';x.font='800 30px system-ui';x.textAlign='center';x.fillText('✨ GlowUp',cv.width-bw/2,cv.height-20)}
-const MAX_DIM=1600;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;padding:0}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.28;pointer-events:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg{display:block}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:960px;margin:0 auto}
+
+/* ---------- Top bar ---------- */
+header{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom:1px solid var(--line);
+}
+.wordmark{font-size:15px;font-weight:700;letter-spacing:.34em;margin-right:auto;padding-left:2px}
+.wordmark span{color:var(--accent)}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--muted);
+  transition:background .18s var(--ease),color .18s var(--ease),transform .12s var(--ease);
+}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.icon-btn svg{width:19px;height:19px}
+label.icon-btn{cursor:pointer}
+#exportBtn{
+  margin-left:8px;background:var(--text);color:#0a0a0c;font-weight:600;font-size:14px;
+  padding:9px 20px;border-radius:999px;letter-spacing:.02em;
+  transition:transform .12s var(--ease),opacity .18s var(--ease);
+}
+body:not(.has-photo) #exportBtn{opacity:.28;pointer-events:none}
+body:not(.has-photo) .needs-photo{opacity:.28;pointer-events:none}
+
+/* ---------- Stage ---------- */
+#stage{
+  flex:1 1 auto;position:relative;display:grid;place-items:center;
+  padding:18px;min-height:0;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#121215 0%,var(--bg) 70%);
+}
+#stageWrap{position:relative;display:none;box-shadow:0 24px 70px rgba(0,0,0,.65),0 4px 18px rgba(0,0,0,.5);border-radius:4px;overflow:hidden;background:#000}
+body.has-photo #stageWrap{display:block}
+#stageWrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#origCanvas{clip-path:inset(0 100% 0 0);transition:clip-path .12s linear}
+#stageWrap.holding #origCanvas{clip-path:inset(0 0 0 0)!important;transition:none}
+#splitHandle{
+  position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.92);
+  box-shadow:0 0 12px rgba(0,0,0,.55);display:none;z-index:3;touch-action:none;cursor:ew-resize;
+}
+#splitHandle::after{
+  content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;border-radius:50%;
+  transform:translate(-50%,-50%);background:rgba(10,10,12,.72);border:1.5px solid rgba(255,255,255,.92);
+  backdrop-filter:blur(4px);
+}
+#splitHandle .grip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;color:#fff}
+#splitHandle .grip svg{width:16px;height:16px}
+#stageWrap.comparing #splitHandle{display:block}
+.tag{
+  position:absolute;top:12px;z-index:2;font-size:10px;font-weight:700;letter-spacing:.22em;
+  padding:5px 9px;border-radius:4px;background:rgba(10,10,12,.58);color:#fff;backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .2s var(--ease);pointer-events:none;
+}
+#beforeTag{left:12px}#afterTag{right:12px}
+#stageWrap.comparing .tag,#stageWrap.holding #beforeTag{opacity:1}
+.stage-tools{
+  position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;
+  display:none;justify-content:space-between;padding:0 16px;pointer-events:none;
+}
+body.has-photo .stage-tools{display:flex}
+.chip-btn{
+  pointer-events:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:.04em;
+  color:var(--text);background:rgba(20,20,23,.78);border:1px solid var(--line);
+  padding:9px 15px;border-radius:999px;backdrop-filter:blur(10px);
+  transition:background .18s var(--ease),border-color .18s var(--ease),transform .12s var(--ease);
+}
+.chip-btn svg{width:15px;height:15px}
+.chip-btn.on{border-color:var(--accent);color:var(--accent)}
+.chip-btn:active{transform:scale(.95)}
+
+/* ---------- Empty state ---------- */
+#emptyState{
+  max-width:420px;width:100%;text-align:center;padding:8px 6px;
+  animation:rise .55s var(--ease) both;
+}
+body.has-photo #emptyState{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#heroCanvas{
+  width:min(300px,72vw);aspect-ratio:4/3;height:auto;border-radius:10px;display:block;margin:0 auto 26px;
+  box-shadow:0 26px 60px rgba(0,0,0,.6);border:1px solid var(--line);
+}
+#emptyState h1{font-size:30px;font-weight:650;letter-spacing:-.015em;margin:0 0 8px;line-height:1.15}
+#emptyState p{color:var(--muted);font-size:14.5px;line-height:1.55;margin:0 auto 28px;max-width:330px}
+.empty-actions{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto}
+.btn-primary,.btn-outline{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  font-size:15px;font-weight:600;padding:15px 20px;border-radius:12px;cursor:pointer;
+  transition:transform .12s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
+  touch-action:manipulation;
+}
+.btn-primary svg,.btn-outline svg{width:18px;height:18px}
+.btn-primary{background:var(--text);color:#0a0a0c}
+.btn-primary:active{transform:scale(.98)}
+.btn-outline{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.btn-outline:active{transform:scale(.98);background:var(--surface2)}
+#sampleBtn{
+  margin-top:6px;color:var(--accent);font-size:14px;font-weight:600;padding:10px;
+  display:inline-flex;align-items:center;gap:7px;transition:transform .12s var(--ease),opacity .18s;
+}
+#sampleBtn svg{width:15px;height:15px}
+.privacy{margin-top:22px;font-size:12px;color:var(--faint);letter-spacing:.03em}
+
+/* Android Chrome: inputs must NOT be display:none/hidden or the picker can
+   fail to open. Keep them focusable-but-invisible, triggered by labels. */
+.file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+
+/* ---------- Dock ---------- */
+#dock{
+  flex:0 0 auto;border-top:1px solid var(--line);background:rgba(16,16,19,.92);
+  backdrop-filter:blur(16px);padding-bottom:env(safe-area-inset-bottom);
+  display:none;
+}
+body.has-photo #dock{display:block;animation:rise .4s var(--ease) both}
+.panel{display:none;height:196px;padding:14px 18px 6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.panel.active{display:block;animation:panelIn .28s var(--ease) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#panel-filters{overflow:hidden;display:none;flex-direction:column}
+#panel-filters.active{display:flex}
+#filterStrip{
+  display:flex;gap:14px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;flex:0 0 auto;
+}
+#filterStrip::-webkit-scrollbar{display:none}
+.filter-item{flex:0 0 auto;text-align:center;transition:transform .12s var(--ease)}
+.filter-item:active{transform:scale(.94)}
+.filter-item canvas{
+  width:68px;height:68px;border-radius:10px;display:block;background:var(--surface2);
+  border:2px solid transparent;transition:border-color .18s var(--ease);
+}
+.filter-item .fname{
+  display:block;margin-top:6px;font-size:11px;font-weight:550;letter-spacing:.05em;color:var(--muted);
+  transition:color .18s var(--ease);
+}
+.filter-item.selected canvas{border-color:var(--accent)}
+.filter-item.selected .fname{color:var(--text)}
+.slider-row{padding:5px 0 9px}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.slider-head label{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.slider-val{font-size:13px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;touch-action:pan-y;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:2px;border-radius:1px;
+  background:linear-gradient(90deg,var(--accent) var(--p,50%),#333338 var(--p,50%));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-10px;
+  box-shadow:0 2px 8px rgba(0,0,0,.55),0 0 0 .5px rgba(0,0,0,.2);
+  transition:transform .12s var(--ease);
+}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+input[type=range]::-moz-range-track{height:2px;border-radius:1px;background:#333338}
+input[type=range]::-moz-range-progress{height:2px;border-radius:1px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.55);
+}
+.slider-grid{display:grid;grid-template-columns:1fr;gap:0 28px}
+@media(min-width:640px){.slider-grid{grid-template-columns:1fr 1fr}}
+.panel-actions{display:flex;gap:10px;padding:8px 0 12px}
+.action-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:14px;font-weight:600;padding:13px;border-radius:11px;
+  background:var(--surface2);border:1px solid var(--line);
+  transition:transform .12s var(--ease),background .18s var(--ease);
+}
+.action-btn svg{width:16px;height:16px}
+.action-btn.primary{background:var(--accent-dim);border-color:rgba(201,168,106,.45);color:var(--accent)}
+.action-btn:active{transform:scale(.97)}
+.mini-reset{font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 4px;letter-spacing:.04em}
+.mini-reset:active{color:var(--text)}
+.panel-top{display:flex;justify-content:flex-end;margin:-6px 0 0}
+.crop-ratios{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.crop-ratios::-webkit-scrollbar{display:none}
+.ratio-item{flex:0 0 auto;text-align:center;transition:transform .12s var(--ease)}
+.ratio-item:active{transform:scale(.94)}
+.ratio-box{
+  height:46px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:8px;
+  background:var(--surface);padding:0 10px;transition:border-color .18s var(--ease),background .18s var(--ease);
+}
+.ratio-box i{display:block;border:1.5px solid var(--muted);border-radius:2px;transition:border-color .18s var(--ease)}
+.ratio-item .rname{display:block;margin-top:6px;font-size:11px;font-weight:550;letter-spacing:.05em;color:var(--muted)}
+.ratio-item.selected .ratio-box{border-color:var(--accent);background:var(--accent-dim)}
+.ratio-item.selected .ratio-box i{border-color:var(--accent)}
+.ratio-item.selected .rname{color:var(--text)}
+#tabs{display:flex;border-top:1px solid var(--line)}
+.tab-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 12px;
+  font-size:10.5px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
+  position:relative;transition:color .18s var(--ease);
+}
+.tab-btn svg{width:20px;height:20px}
+.tab-btn::after{
+  content:"";position:absolute;top:-1px;left:50%;width:0;height:2px;background:var(--accent);
+  transform:translateX(-50%);transition:width .25s var(--ease);border-radius:1px;
+}
+.tab-btn.active{color:var(--text)}
+.tab-btn.active::after{width:34px}
+.tab-btn:active{transform:none}
+
+/* ---------- Export sheet ---------- */
+#sheetBackdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:20;
+  opacity:0;pointer-events:none;transition:opacity .28s var(--ease);
+}
+#sheetBackdrop.open{opacity:1;pointer-events:auto}
+#exportSheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;margin:0 auto;
+  background:#17171b;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+  padding:12px 22px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .38s var(--ease);
+  box-shadow:0 -18px 60px rgba(0,0,0,.6);
+}
+#exportSheet.open{transform:none}
+.sheet-grip{width:38px;height:4px;border-radius:2px;background:#35353c;margin:0 auto 16px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sheet-head h2{font-size:18px;font-weight:650;margin:0;letter-spacing:-.01em}
+#exportMeta{color:var(--muted);font-size:13px;margin:0 0 18px;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:6px}
+.seg button{
+  flex:1;padding:10px;font-size:14px;font-weight:600;border-radius:8px;color:var(--muted);
+  transition:background .2s var(--ease),color .2s var(--ease);
+}
+.seg button.on{background:#2c2c32;color:var(--text)}
+.seg button:active{transform:none}
+.sheet-row{
+  display:flex;align-items:center;justify-content:space-between;padding:14px 0;
+  border-top:1px solid var(--line);
+}
+.sheet-row .row-label{font-size:14.5px;font-weight:550}
+.sheet-row .row-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.switch{
+  width:50px;height:30px;border-radius:999px;background:#333338;position:relative;flex:0 0 auto;
+  transition:background .22s var(--ease);
+}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+  transition:transform .22s var(--ease);box-shadow:0 2px 6px rgba(0,0,0,.4);
+}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(20px)}
+.sheet-actions{display:flex;gap:10px;margin-top:18px}
+.sheet-actions .action-btn{padding:15px;font-size:15px}
+.sheet-actions .action-btn.solid{background:var(--text);color:#0a0a0c;border-color:var(--text)}
+
+/* ---------- Toast / loading ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:30;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:rgba(28,28,33,.94);border:1px solid var(--line);color:var(--text);
+  font-size:13.5px;font-weight:550;padding:11px 18px;border-radius:999px;
+  box-shadow:0 12px 36px rgba(0,0,0,.55);backdrop-filter:blur(10px);
+  transition:opacity .28s var(--ease),transform .28s var(--ease);
+  max-width:calc(100vw - 40px);text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+body.has-photo #toast{bottom:calc(268px + env(safe-area-inset-bottom))}
+#loadingOverlay{
+  position:fixed;inset:0;z-index:40;background:rgba(10,10,12,.72);backdrop-filter:blur(4px);
+  display:none;place-items:center;
+}
+#loadingOverlay.show{display:grid}
+.loading-box{text-align:center}
+.spinner{
+  width:42px;height:42px;margin:0 auto 16px;border-radius:50%;
+  border:2.5px solid #2c2c32;border-top-color:var(--accent);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box p{margin:0;color:var(--muted);font-size:14px;font-weight:550;letter-spacing:.03em}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="wordmark">GLOW<span>UP</span></div>
+    <button class="icon-btn needs-photo" id="undoBtn" type="button" aria-label="Undo" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <button class="icon-btn needs-photo" id="redoBtn" type="button" aria-label="Redo" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+    </button>
+    <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound"></button>
+    <label class="icon-btn needs-photo" id="newPhotoLabel" for="galleryFile" aria-label="Open another photo" role="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+    </label>
+    <button id="exportBtn" type="button">Export</button>
+  </header>
+
+  <main id="stage">
+    <div id="emptyState">
+      <canvas id="heroCanvas" width="800" height="600" aria-hidden="true"></canvas>
+      <h1>Your photos, finished.</h1>
+      <p>Studio-grade filters, precise adjustments and clean export. Everything happens on your phone.</p>
+      <div class="empty-actions">
+        <label class="btn-primary" for="cameraFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Take photo
+        </label>
+        <label class="btn-outline" for="galleryFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+          Choose photo
+        </label>
+        <button id="sampleBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+          Try a sample photo
+        </button>
+      </div>
+      <div class="privacy">No account. No upload. Your photo never leaves this device.</div>
+    </div>
+
+    <div id="stageWrap">
+      <canvas id="procCanvas"></canvas>
+      <canvas id="origCanvas"></canvas>
+      <div class="tag" id="beforeTag">BEFORE</div>
+      <div class="tag" id="afterTag">AFTER</div>
+      <div id="splitHandle">
+        <span class="grip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-4 6 4 6M15 6l4 6-4 6"/></svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="stage-tools">
+      <button class="chip-btn" id="holdBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        Hold for original
+      </button>
+      <button class="chip-btn" id="compareBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+        Compare
+      </button>
+    </div>
+  </main>
+
+  <!-- Android Chrome: inputs must NOT be display:none/hidden or the picker can fail to open. -->
+  <input class="file-input" id="cameraFile" type="file" accept="image/*,.heic,.heif" capture="environment">
+  <input class="file-input" id="galleryFile" type="file" accept="image/*,.heic,.heif">
+
+  <section id="dock">
+    <div class="panel active" id="panel-filters">
+      <div id="filterStrip" role="listbox" aria-label="Filters"></div>
+      <div class="slider-row">
+        <div class="slider-head"><label for="intensityRange">Intensity</label><span class="slider-val" id="intensityVal">70</span></div>
+        <input id="intensityRange" type="range" min="0" max="100" step="1" value="70">
+      </div>
+    </div>
+
+    <div class="panel" id="panel-adjust">
+      <div class="panel-top"><button class="mini-reset" id="adjustResetBtn" type="button">Reset adjustments</button></div>
+      <div class="slider-grid" id="adjustSliders"></div>
+    </div>
+
+    <div class="panel" id="panel-enhance">
+      <div class="slider-grid" id="enhanceSliders"></div>
+      <div class="panel-actions">
+        <button class="action-btn primary" id="autoBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 10V8M11.5 6.5h-2M20.5 6.5h-2M17.8 3.7l1.4-1.4M17.8 9.3l1.4 1.4M12.2 3.7 10.8 2.3"/><path d="m14 13-8.5 8.5a2.1 2.1 0 1 1-3-3L11 10"/></svg>
+          Auto enhance
+        </button>
+        <button class="action-btn" id="enhanceResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-crop">
+      <div class="crop-ratios" id="cropRatios"></div>
+      <div class="panel-actions">
+        <button class="action-btn" id="rotateBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+          Rotate 90&deg;
+        </button>
+        <button class="action-btn" id="flipBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="3 3"/><path d="M8 7 4 12l4 5V7zM16 7l4 5-4 5V7z"/></svg>
+          Flip horizontal
+        </button>
+      </div>
+    </div>
+
+    <nav id="tabs" aria-label="Editor tools">
+      <button class="tab-btn active" type="button" data-tab="filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="5.5"/><circle cx="15.5" cy="15.5" r="5.5"/></svg>
+        Filters
+      </button>
+      <button class="tab-btn" type="button" data-tab="adjust">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>
+        Adjust
+      </button>
+      <button class="tab-btn" type="button" data-tab="enhance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
+        Enhance
+      </button>
+      <button class="tab-btn" type="button" data-tab="crop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+        Crop
+      </button>
+    </nav>
+  </section>
+</div>
+
+<div id="sheetBackdrop"></div>
+<div id="exportSheet" role="dialog" aria-modal="true" aria-label="Export photo">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <h2>Export</h2>
+    <button class="icon-btn" id="closeSheetBtn" type="button" aria-label="Close export">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <p id="exportMeta"></p>
+  <div class="seg" role="group" aria-label="Format">
+    <button id="fmtJpegBtn" type="button" class="on">JPEG</button>
+    <button id="fmtPngBtn" type="button">PNG</button>
+  </div>
+  <div class="slider-row" id="qualityRow">
+    <div class="slider-head"><label for="qualityRange">Quality</label><span class="slider-val" id="qualityVal">90</span></div>
+    <input id="qualityRange" type="range" min="50" max="100" step="1" value="90">
+  </div>
+  <div class="sheet-row">
+    <div>
+      <div class="row-label">Watermark</div>
+      <div class="row-sub">Small GlowUp mark, bottom right</div>
+    </div>
+    <button class="switch on" id="watermarkToggle" type="button" role="switch" aria-checked="true" aria-label="Watermark"></button>
+  </div>
+  <div class="sheet-actions">
+    <button class="action-btn" id="saveBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+      Save
+    </button>
+    <button class="action-btn solid" id="shareBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8 12 3.5 16.5 8"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      Share
+    </button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="loadingOverlay"><div class="loading-box"><div class="spinner"></div><p id="loadingText">Loading photo</p></div></div>
+
+<script>
+"use strict";
+/* ================================================================
+   GlowUp premium editor
+   Pipeline: source (<=1600) -> rotate/flip/crop -> filter+adjust
+   -> denoise -> sharpen/clarity convolution -> vignette/grain.
+   Preview renders at <=1200px; export at full res up to 2048px.
+   ================================================================ */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const lerp = (a,b,t) => a+(b-a)*t;
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ---------------- Filters ---------------- */
+/* b=brightness c=contrast s=saturate sep=sepia g=grayscale h=hue tint=[r,g,b,a] */
+const NEUTRAL = {b:1,c:1,s:1,sep:0,g:0,h:0,tint:[0,0,0,0]};
+const FILTERS = [
+  {id:"original", name:"Original", p:{...NEUTRAL,tint:[0,0,0,0]}},
+  {id:"glow",     name:"Glow",     p:{b:1.12,c:1.15,s:1.35,sep:0,  g:0,h:0,  tint:[255,180,80,.06]}},
+  {id:"vivid",    name:"Vivid",    p:{b:1.03,c:1.25,s:1.75,sep:0,  g:0,h:0,  tint:[0,0,0,0]}},
+  {id:"soft",     name:"Soft",     p:{b:1.18,c:.92, s:1.15,sep:.18,g:0,h:0,  tint:[255,220,200,.10]}},
+  {id:"mono",     name:"Mono",     p:{b:1.05,c:1.25,s:1,   sep:0,  g:1,h:0,  tint:[0,0,0,0]}},
+  {id:"golden",   name:"Golden",   p:{b:1.08,c:1.10,s:1.50,sep:.45,g:0,h:0,  tint:[255,160,40,.12]}},
+  {id:"sunset",   name:"Sunset",   p:{b:1.10,c:1.12,s:1.55,sep:.35,g:0,h:-12,tint:[255,90,40,.14]}},
+  {id:"ocean",    name:"Ocean",    p:{b:1.06,c:1.12,s:1.40,sep:0,  g:0,h:18, tint:[0,140,255,.12]}},
+  {id:"forest",   name:"Forest",   p:{b:1.04,c:1.18,s:1.45,sep:.08,g:0,h:22, tint:[30,160,70,.08]}},
+  {id:"rose",     name:"Rose",     p:{b:1.14,c:1.02,s:1.30,sep:.22,g:0,h:-18,tint:[255,90,160,.12]}},
+  {id:"peach",    name:"Peach",    p:{b:1.16,c:.98, s:1.25,sep:.28,g:0,h:-8, tint:[255,180,130,.12]}},
+  {id:"vintage",  name:"Vintage",  p:{b:1.05,c:.95, s:.85, sep:.55,g:0,h:0,  tint:[180,130,60,.14]}},
+  {id:"film",     name:"Film",     p:{b:1.02,c:1.08,s:.92, sep:.18,g:0,h:0,  tint:[40,60,90,.08]}},
+  {id:"noir",     name:"Noir",     p:{b:.96, c:1.45,s:1,   sep:0,  g:1,h:0,  tint:[0,0,0,.10]}},
+  {id:"silver",   name:"Silver",   p:{b:1.12,c:1.05,s:1,   sep:0,  g:1,h:0,  tint:[180,200,255,.06]}},
+  {id:"neon",     name:"Neon",     p:{b:1.08,c:1.30,s:2.0, sep:0,  g:0,h:28, tint:[160,0,255,.10]}},
+  {id:"dream",    name:"Dream",    p:{b:1.22,c:.88, s:1.20,sep:.12,g:0,h:-10,tint:[200,170,255,.14]}},
+  {id:"crisp",    name:"Crisp",    p:{b:1.05,c:1.35,s:1.20,sep:0,  g:0,h:0,  tint:[0,0,0,0]}},
+  {id:"warm",     name:"Warm",     p:{b:1.10,c:1.05,s:1.30,sep:.30,g:0,h:-6, tint:[255,170,90,.10]}},
+  {id:"cool",     name:"Cool",     p:{b:1.06,c:1.10,s:1.15,sep:0,  g:0,h:12, tint:[90,170,255,.10]}}
+];
+const filterById = id => FILTERS.find(f=>f.id===id) || FILTERS[0];
+
+const RATIOS = [
+  {id:"free", name:"Free", r:null,  bw:26,bh:18},
+  {id:"1:1",  name:"1:1",  r:1,     bw:20,bh:20},
+  {id:"4:5",  name:"4:5",  r:4/5,   bw:18,bh:23},
+  {id:"3:4",  name:"3:4",  r:3/4,   bw:17,bh:23},
+  {id:"16:9", name:"16:9", r:16/9,  bw:30,bh:17},
+  {id:"9:16", name:"9:16", r:9/16,  bw:14,bh:25}
+];
+const ratioById = id => RATIOS.find(r=>r.id===id) || RATIOS[0];
+
+/* ---------------- State ---------------- */
+const DEFAULT_STATE = {
+  filter:"glow", intensity:70,
+  adjust:{brightness:0,contrast:0,saturation:0,warmth:0,fade:0,vignette:0,grain:0},
+  enhance:{sharpen:35,clarity:25,denoise:20},
+  crop:{ratio:"free",rotation:0,flipH:false}
+};
+const DEFAULT_PREFS = {sound:true, format:"jpeg", quality:90, watermark:true};
+let state = clone(DEFAULT_STATE);
+let prefs = clone(DEFAULT_PREFS);
+
+const LS_KEY = "glowup-settings-v1";
+function loadSettings(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const saved = JSON.parse(raw);
+    if(saved.state){
+      state = {
+        filter: filterById(saved.state.filter).id,
+        intensity: clamp(+saved.state.intensity||0,0,100),
+        adjust:{...DEFAULT_STATE.adjust, ...(saved.state.adjust||{})},
+        enhance:{...DEFAULT_STATE.enhance, ...(saved.state.enhance||{})},
+        crop:{...DEFAULT_STATE.crop, ...(saved.state.crop||{})}
+      };
+      state.crop.ratio = ratioById(state.crop.ratio).id;
+      state.crop.rotation = ((+state.crop.rotation||0)%360+360)%360;
+      state.crop.flipH = !!state.crop.flipH;
+    }
+    if(saved.prefs) prefs = {...DEFAULT_PREFS, ...saved.prefs};
+  }catch(e){ /* storage unavailable: run with defaults */ }
+}
+function saveSettings(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify({state,prefs})); }catch(e){}
+}
+
+/* ---------------- Feedback: haptics, sound, toast ---------------- */
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||10); }catch(e){} }
+let audioCtx = null;
+function ensureAudio(){
+  if(audioCtx || !prefs.sound) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }catch(e){}
+}
+function tick(freq){
+  if(!prefs.sound) return;
+  ensureAudio();
+  if(!audioCtx) return;
+  try{
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = freq || 1560;
+    gain.gain.setValueAtTime(0.028, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.06);
+  }catch(e){}
+}
+function tap(freq){ buzz(10); tick(freq); }
+
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+function showLoading(text){
+  $("loadingText").textContent = text || "Loading photo";
+  $("loadingOverlay").classList.add("show");
+}
+function hideLoading(){ $("loadingOverlay").classList.remove("show"); }
+
+/* ---------------- Procedural sample scene ---------------- */
+function seededRng(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function ridge(ctx,w,baseY,amp,rng,color){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, baseY);
+  const steps = 26;
+  let y = baseY - rng()*amp;
+  for(let i=0;i<=steps;i++){
+    const x = w*i/steps;
+    y = clamp(y + (rng()-0.5)*amp*0.9, baseY-amp, baseY+amp*0.25);
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w, ctx.canvas.height);
+  ctx.lineTo(0, ctx.canvas.height);
+  ctx.closePath(); ctx.fill();
+}
+function pine(ctx,x,y,s,color){
+  ctx.fillStyle = color;
+  ctx.fillRect(x-s*0.05, y-s*0.32, s*0.1, s*0.32);
+  for(let i=0;i<3;i++){
+    const tw = s*(0.62-i*0.16), ty = y - s*0.28 - i*s*0.3;
+    ctx.beginPath();
+    ctx.moveTo(x-tw/2, ty); ctx.lineTo(x+tw/2, ty); ctx.lineTo(x, ty-s*0.52);
+    ctx.closePath(); ctx.fill();
+  }
+}
+function drawScene(canvas){
+  const w = canvas.width, h = canvas.height;
+  const ctx = canvas.getContext("2d");
+  const rng = seededRng(20261222);
+  const horizon = h*0.62;
+  /* sky */
+  const sky = ctx.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,"#141b3d"); sky.addColorStop(0.38,"#3b2a63");
+  sky.addColorStop(0.68,"#9c4a6e"); sky.addColorStop(0.9,"#e8815a");
+  sky.addColorStop(1,"#f6b26b");
+  ctx.fillStyle = sky; ctx.fillRect(0,0,w,horizon+1);
+  /* stars */
+  for(let i=0;i<190;i++){
+    const sx=rng()*w, sy=rng()*horizon*0.55, sr=rng()*1.6+0.4;
+    ctx.globalAlpha = (1-sy/(horizon*0.6))* (0.35+rng()*0.65);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  /* sun + glow */
+  const sunX=w*0.62, sunY=horizon-h*0.055, sunR=h*0.052;
+  const glow = ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,h*0.42);
+  glow.addColorStop(0,"rgba(255,196,110,.85)");
+  glow.addColorStop(0.25,"rgba(255,150,90,.34)");
+  glow.addColorStop(1,"rgba(255,140,80,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0,0,w,horizon);
+  ctx.fillStyle = "#ffd9a0";
+  ctx.beginPath(); ctx.arc(sunX,sunY,sunR,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#fff3d6";
+  ctx.beginPath(); ctx.arc(sunX,sunY,sunR*0.78,0,Math.PI*2); ctx.fill();
+  /* mountain layers */
+  ridge(ctx,w,horizon-h*0.10,h*0.17,rng,"#4a3568");
+  ridge(ctx,w,horizon-h*0.045,h*0.13,rng,"#33264f");
+  ridge(ctx,w,horizon+h*0.005,h*0.085,rng,"#1f1a36");
+  /* lake */
+  const lake = ctx.createLinearGradient(0,horizon,0,h);
+  lake.addColorStop(0,"#e08a5e"); lake.addColorStop(0.22,"#8c4a68");
+  lake.addColorStop(0.55,"#3d2c5c"); lake.addColorStop(1,"#171233");
+  ctx.fillStyle = lake; ctx.fillRect(0,horizon,w,h-horizon);
+  /* sun reflection streak */
+  for(let i=0;i<70;i++){
+    const t = i/70, ry = horizon + t*(h-horizon)*0.92;
+    const rw = sunR*(0.7+t*2.6)*(0.5+rng()*0.9);
+    ctx.globalAlpha = 0.5*(1-t)+0.06;
+    ctx.fillStyle = "#ffcf96";
+    ctx.fillRect(sunX-rw/2+(rng()-0.5)*w*0.012, ry, rw, Math.max(1.5,h*0.0035));
+  }
+  ctx.globalAlpha = 1;
+  /* water sparkle */
+  for(let i=0;i<130;i++){
+    const sx=rng()*w, sy=horizon+rng()*(h-horizon);
+    ctx.globalAlpha = 0.05+rng()*0.16;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx, sy, 4+rng()*22, 1.4);
+  }
+  ctx.globalAlpha = 1;
+  /* foreground shores + pines */
+  ctx.fillStyle = "#100d22";
+  ctx.beginPath();
+  ctx.moveTo(0,h); ctx.lineTo(0,h*0.80);
+  ctx.quadraticCurveTo(w*0.16,h*0.86,w*0.30,h);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(w,h); ctx.lineTo(w,h*0.84);
+  ctx.quadraticCurveTo(w*0.86,h*0.88,w*0.74,h);
+  ctx.closePath(); ctx.fill();
+  for(let i=0;i<16;i++){
+    const left = i<9;
+    const px = left ? rng()*w*0.17 : w-rng()*w*0.15;
+    const py = h*0.86 + rng()*h*0.13;
+    pine(ctx, px, py, h*(0.10+rng()*0.13), "#0b0919");
+  }
+  /* cabin with lit window, left shore */
+  const cx=w*0.085, cy=h*0.845, cw=w*0.075, ch=h*0.052;
+  ctx.fillStyle = "#0b0919";
+  ctx.fillRect(cx,cy-ch,cw,ch);
+  ctx.beginPath();
+  ctx.moveTo(cx-cw*0.12,cy-ch); ctx.lineTo(cx+cw/2,cy-ch*1.72); ctx.lineTo(cx+cw*1.12,cy-ch);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#ffca7a";
+  ctx.fillRect(cx+cw*0.34, cy-ch*0.72, cw*0.3, ch*0.42);
+  ctx.globalAlpha = 0.35;
+  const wg = ctx.createRadialGradient(cx+cw/2,cy-ch/2,0,cx+cw/2,cy-ch/2,cw*0.9);
+  wg.addColorStop(0,"rgba(255,190,100,.9)"); wg.addColorStop(1,"rgba(255,190,100,0)");
+  ctx.fillStyle = wg;
+  ctx.fillRect(cx-cw*0.6,cy-ch*1.6,cw*2.2,ch*2.2);
+  ctx.globalAlpha = 1;
+  return canvas;
+}
+function makeSampleSource(){
+  const c = document.createElement("canvas");
+  c.width = 1600; c.height = 1200;
+  return drawScene(c);
+}
+
+/* ---------------- Photo decoding (preserved logic) ----------------
+   - HEIC detected by magic bytes only, never by extension.
+   - heic2any lazy-loaded from the relative 'heic2any.min.js' next to
+     this page, so conversion happens on-device and works offline.
+   - <img> + objectURL first (most reliable on Samsung Chrome for
+     large camera JPEGs + EXIF rotation), then createImageBitmap,
+     then FileReader data-URL.
+   - Source downscaled to max 1600px. Inputs are never display:none
+     and are reset only after loading finishes. */
+const MAX_DIM = 1600;
+let sourceImg = null;      /* canvas | img | bitmap, <=1600px */
+let sourceVersion = 0;
+let objectUrl = null;
+
 function downscale(src){
- const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
- if(!w||!h)throw new Error('empty image');
- const scale=Math.min(1,MAX_DIM/Math.max(w,h));
- if(scale===1)return src;
- const c=document.createElement('canvas');
- c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
- c.getContext('2d').drawImage(src,0,0,c.width,c.height);
- if(src.close)try{src.close()}catch(e){}
- return c;
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+  if(!w || !h) throw new Error("empty image");
+  const scale = Math.min(1, MAX_DIM/Math.max(w,h));
+  if(scale === 1){
+    /* Normalize to a canvas so later stages have one shape to handle. */
+    if(src instanceof HTMLCanvasElement) return src;
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").drawImage(src,0,0);
+    if(src.close) try{ src.close(); }catch(e){}
+    return c;
+  }
+  const c = document.createElement("canvas");
+  c.width = Math.max(1,Math.round(w*scale));
+  c.height = Math.max(1,Math.round(h*scale));
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  if(src.close) try{ src.close(); }catch(e){}
+  return c;
 }
 function decodeWithImage(blob){
- return new Promise((resolve,reject)=>{
-  const url=URL.createObjectURL(blob),im=new Image();
-  const timer=setTimeout(()=>{URL.revokeObjectURL(url);reject(new Error('image decode timeout'))},20000);
-  im.onload=async()=>{clearTimeout(timer);
-   try{if(im.decode)await im.decode()}catch(e){}
-   if(im.naturalWidth>0)resolve({src:im,url});else{URL.revokeObjectURL(url);reject(new Error('image has no pixels'))}};
-  im.onerror=()=>{clearTimeout(timer);URL.revokeObjectURL(url);reject(new Error('image decode failed'))};
-  im.src=url;
- });
+  return new Promise((resolve,reject)=>{
+    const url = URL.createObjectURL(blob), im = new Image();
+    const timer = setTimeout(()=>{ URL.revokeObjectURL(url); reject(new Error("image decode timeout")); }, 20000);
+    im.onload = async ()=>{
+      clearTimeout(timer);
+      try{ if(im.decode) await im.decode(); }catch(e){}
+      if(im.naturalWidth > 0) resolve({src:im,url});
+      else { URL.revokeObjectURL(url); reject(new Error("image has no pixels")); }
+    };
+    im.onerror = ()=>{ clearTimeout(timer); URL.revokeObjectURL(url); reject(new Error("image decode failed")); };
+    im.src = url;
+  });
 }
 async function decodeNative(blob){
- // 1) <img>+objectURL first: Samsung Chrome's native decoder handles large
- //    camera JPEGs (and EXIF rotation) more reliably than createImageBitmap,
- //    which can fail/OOM on 50MP+ photos.
- try{const r=await decodeWithImage(blob);return r}catch(e){}
- // 2) createImageBitmap, asking the decoder itself to downscale.
- if(window.createImageBitmap){
-  for(const opts of [{imageOrientation:'from-image',resizeWidth:MAX_DIM,resizeQuality:'high'},{imageOrientation:'from-image'},undefined]){
-   try{const bmp=opts?await createImageBitmap(blob,opts):await createImageBitmap(blob);
-    if(bmp.width>0)return{src:bmp,url:null}}catch(e){}
+  /* 1) <img>+objectURL first: Samsung Chrome's native decoder handles
+        large camera JPEGs (and EXIF rotation) more reliably than
+        createImageBitmap, which can fail/OOM on 50MP+ photos. */
+  try{ return await decodeWithImage(blob); }catch(e){}
+  /* 2) createImageBitmap, asking the decoder itself to downscale. */
+  if(window.createImageBitmap){
+    for(const opts of [{imageOrientation:"from-image",resizeWidth:MAX_DIM,resizeQuality:"high"},
+                       {imageOrientation:"from-image"}, undefined]){
+      try{
+        const bmp = opts ? await createImageBitmap(blob,opts) : await createImageBitmap(blob);
+        if(bmp.width > 0) return {src:bmp,url:null};
+      }catch(e){}
+    }
   }
- }
- // 3) FileReader data-URL (some Android pickers hand over blobs that
- //    objectURLs cannot read).
- const dataUrl=await new Promise((resolve,reject)=>{
-  const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(new Error('read failed'));fr.readAsDataURL(blob)});
- const im=new Image();
- await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=dataUrl});
- if(!(im.naturalWidth>0))throw new Error('no pixels');
- return{src:im,url:null};
+  /* 3) FileReader data-URL (some Android pickers hand over blobs that
+        objectURLs cannot read). */
+  const dataUrl = await new Promise((resolve,reject)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>resolve(fr.result);
+    fr.onerror = ()=>reject(new Error("read failed"));
+    fr.readAsDataURL(blob);
+  });
+  const im = new Image();
+  await new Promise((resolve,reject)=>{ im.onload=resolve; im.onerror=reject; im.src=dataUrl; });
+  if(!(im.naturalWidth > 0)) throw new Error("no pixels");
+  return {src:im,url:null};
 }
 async function sniffHeic(blob){
- try{
-  const head=new Uint8Array(await blob.slice(0,32).arrayBuffer());
-  const txt=String.fromCharCode.apply(null,head);
-  // ISO-BMFF: bytes 4-8 = 'ftyp', then major brand. Only trust magic bytes,
-  // never the extension (plenty of ".heic" files are really JPEGs).
-  if(txt.slice(4,8)==='ftyp'){
-   const brands=txt.slice(8,32);
-   return /(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|mif2|msf1|heim)/.test(brands);
-  }
- }catch(e){}
- return false;
+  try{
+    const head = new Uint8Array(await blob.slice(0,32).arrayBuffer());
+    const txt = String.fromCharCode.apply(null, head);
+    /* ISO-BMFF: bytes 4-8 = 'ftyp', then major brand. Only trust magic
+       bytes, never the extension (plenty of ".heic" files are JPEGs). */
+    if(txt.slice(4,8) === "ftyp"){
+      const brands = txt.slice(8,32);
+      return /(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|mif2|msf1)/.test(brands);
+    }
+  }catch(e){}
+  return false;
 }
-let heicLibPromise=null;
+let heicLibPromise = null;
 function loadHeicLib(){
- if(window.heic2any)return Promise.resolve(window.heic2any);
- if(heicLibPromise)return heicLibPromise;
- // Self-hosted next to this page (heic2any 0.0.4, MIT) so conversion works
- // on-device with no CDN and the photo never leaves the phone. CDN fallback.
- const sources=['heic2any.min.js',
-  'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js'];
- heicLibPromise=(async()=>{
-  for(const src of sources){
-   try{
-    await new Promise((resolve,reject)=>{
-     const sc=document.createElement('script');sc.src=src;
-     sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});
-    if(window.heic2any)return window.heic2any;
-   }catch(e){}
-  }
-  throw new Error('HEIC converter could not load');
- })();
- return heicLibPromise;
+  if(window.heic2any) return Promise.resolve(window.heic2any);
+  if(heicLibPromise) return heicLibPromise;
+  /* Self-hosted next to this page (heic2any 0.0.4, MIT) so conversion
+     works on-device with no CDN and the photo never leaves the phone. */
+  heicLibPromise = new Promise((resolve,reject)=>{
+    const sc = document.createElement("script");
+    sc.src = "heic2any.min.js";
+    sc.onload = ()=> window.heic2any ? resolve(window.heic2any)
+                                     : reject(new Error("HEIC converter unavailable"));
+    sc.onerror = ()=>{ heicLibPromise = null; reject(new Error("HEIC converter could not load")); };
+    document.head.appendChild(sc);
+  });
+  return heicLibPromise;
 }
 async function decodeHeic(blob){
- statusEl.textContent='HEIC photo — converting on your phone…';
- const heic2any=await loadHeicLib();
- let out=await heic2any({blob,toType:'image/jpeg',quality:0.85});
- if(Array.isArray(out))out=out[0];
- if(!out)throw new Error('HEIC conversion produced nothing');
- return decodeNative(out);
+  showLoading("Converting HEIC photo on your phone");
+  const heic2any = await loadHeicLib();
+  let out = await heic2any({blob, toType:"image/jpeg", quality:0.85});
+  if(Array.isArray(out)) out = out[0];
+  if(!out) throw new Error("HEIC conversion produced nothing");
+  return decodeNative(out);
 }
-async function loadFile(f,source){
- if(!f)return false;
- statusEl.textContent='Loading your photo…';
- try{
-  const isHeic=await sniffHeic(f);
-  let decoded;
-  if(isHeic){
-   decoded=await decodeHeic(f);
-  }else{
-   try{decoded=await decodeNative(f)}
-   catch(e){
-    // Unknown container the native decoder rejected: last resort, try the
-    // HEIC converter before giving up.
-    decoded=await decodeHeic(f);
-   }
+async function loadFile(file, sourceName){
+  if(!file) return false;
+  showLoading("Loading photo");
+  try{
+    const isHeic = await sniffHeic(file);
+    let decoded;
+    if(isHeic){
+      decoded = await decodeHeic(file);
+    }else{
+      try{ decoded = await decodeNative(file); }
+      catch(e){
+        /* Unknown container the native decoder rejected: last resort,
+           try the HEIC converter before giving up. */
+        decoded = await decodeHeic(file);
+      }
+    }
+    setSource(downscale(decoded.src));
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = decoded.url;
+    hideLoading();
+    toast("Photo loaded from " + sourceName);
+    tap(1180);
+    return true;
+  }catch(err){
+    hideLoading();
+    toast("Could not open that photo. Try a different one.");
+    buzz(40);
+    return false;
   }
-  img=downscale(decoded.src);
-  if(objectUrl)URL.revokeObjectURL(objectUrl);
-  objectUrl=decoded.url;
-  split=1;document.getElementById('split').value=100;cur={...NEUTRAL,tint:[0,0,0,0]};draw();transitionTo();
-  statusEl.textContent='✅ Photo loaded from '+source+'. Pick a look below, then Share or Save.';
-  return true;
- }catch(err){
-  statusEl.textContent='Could not open that photo. Try Take a photo, or pick a different photo from your gallery.';
-  return false;
- }
 }
-function wire(id,source){const el=document.getElementById(id);el.addEventListener('change',async e=>{
- const f=e.target.files&&e.target.files[0];
- // Reset only AFTER loading: clearing the input mid-read can invalidate the
- // picker's file handle on some Android builds.
- await loadFile(f,source);e.target.value='';});}
-wire('cameraFile','camera');wire('galleryFile','gallery');
-document.getElementById('split').oninput=e=>{split=e.target.value/100;draw()};
-document.getElementById('intensity').oninput=e=>{intensity=e.target.value/100;document.getElementById('intVal').textContent=e.target.value+'%';cur=targetParams();draw()};
-let drawQueued=false;function queueDraw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}
-function bindEnhance(id,key,label){document.getElementById(id).oninput=e=>{enhance[key]=e.target.value/100;document.getElementById(label).textContent=e.target.value+'%';queueDraw()}}
-bindEnhance('sharpen','sharpen','sharpVal');bindEnhance('clarity','clarity','clarVal');bindEnhance('denoise','denoise','denVal');
-function setEnhance(sh,cl,dn){enhance={sharpen:sh,clarity:cl,denoise:dn};
- for(const[id,v]of[['sharpen',sh],['clarity',cl],['denoise',dn]])document.getElementById(id).value=Math.round(v*100);
- document.getElementById('sharpVal').textContent=Math.round(sh*100)+'%';document.getElementById('clarVal').textContent=Math.round(cl*100)+'%';document.getElementById('denVal').textContent=Math.round(dn*100)+'%';draw()}
-document.getElementById('autoEnhance').onclick=()=>{setEnhance(.55,.4,.35);statusEl.textContent='✨ Auto clear-up on — drag sliders to fine-tune.'};
-document.getElementById('resetEnhance').onclick=()=>setEnhance(0,0,0);
-document.getElementById('sweep').onclick=()=>{if(!img){statusEl.textContent='Pick a photo first.';return}const t0=performance.now(),dur=1600;const step=now=>{const t=Math.min(1,(now-t0)/dur);split=t<.5?1-t*2:(t-.5)*2;document.getElementById('split').value=Math.round(split*100);draw();if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
-async function share(){if(!img){statusEl.textContent='Pick a photo first, then Share.';return}cv.toBlob(async b=>{if(!b)return;const file=new File([b],'glowup.png',{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My GlowUp',text:'✨ GlowUp — one tap, better photo'})}catch(e){}}
- else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='glowup.png';document.body.appendChild(a);a.click();a.remove()}},'image/png')}
-document.getElementById('share').onclick=share;document.getElementById('dl').onclick=share;
-document.getElementById('challenge').onclick=async()=>{const t='✨ GlowUp challenge: pick your worst photo, one tap, post the glow-up. https://bduke10ac-dot.github.io/approvemyroof-site/glowup/';
- if(navigator.share){try{await navigator.share({title:'GlowUp Challenge',text:t})}catch(e){}}else{await navigator.clipboard.writeText(t);alert('Challenge copied 📋')}};
-demo();
-</script></body></html>
+function wireInput(id, sourceName){
+  const el = $(id);
+  el.addEventListener("change", async e=>{
+    const f = e.target.files && e.target.files[0];
+    /* Reset only AFTER loading: clearing the input mid-read can
+       invalidate the picker's file handle on some Android builds. */
+    await loadFile(f, sourceName);
+    e.target.value = "";
+  });
+}
+
+/* ---------------- Render pipeline ---------------- */
+function mixParams(from,to,t){
+  const o = {};
+  for(const k of ["b","c","s","sep","g","h"]) o[k] = lerp(from[k],to[k],t);
+  o.tint = from.tint.map((v,i)=>lerp(v,to.tint[i],t));
+  return o;
+}
+function targetParams(){
+  return mixParams(NEUTRAL, filterById(state.filter).p, state.intensity/100);
+}
+let curParams = targetParams();   /* animated toward target on filter switch */
+
+function effectiveFilterString(p){
+  const a = state.adjust;
+  const fadeK = a.fade/100;
+  const b = p.b * (1 + a.brightness/125) * (1 + fadeK*0.10);
+  const c = p.c * (1 + a.contrast/125) * (1 - fadeK*0.22);
+  const s = Math.max(0, p.s * (1 + a.saturation/100) * (1 - fadeK*0.18));
+  const sep = clamp(p.sep + Math.max(0,a.warmth)/100*0.55, 0, 1);
+  const h = p.h + (a.warmth < 0 ? a.warmth*0.18 : 0);
+  return "brightness("+b.toFixed(4)+") contrast("+c.toFixed(4)+") saturate("+s.toFixed(4)+
+         ") sepia("+sep.toFixed(4)+") grayscale("+p.g.toFixed(4)+") hue-rotate("+h.toFixed(2)+"deg)";
+}
+
+/* Rotate/flip/center-crop the source into a canvas capped at maxDim. */
+function buildTransformed(maxDim){
+  const sw = sourceImg.width, sh = sourceImg.height;
+  const rot = state.crop.rotation;
+  const swapped = (rot === 90 || rot === 270);
+  const scale = Math.min(1, maxDim/Math.max(sw,sh));
+  const rw = Math.max(1,Math.round((swapped?sh:sw)*scale));
+  const rh = Math.max(1,Math.round((swapped?sw:sh)*scale));
+  const rotCanvas = document.createElement("canvas");
+  rotCanvas.width = rw; rotCanvas.height = rh;
+  const rx = rotCanvas.getContext("2d");
+  rx.translate(rw/2, rh/2);
+  rx.rotate(rot*Math.PI/180);
+  if(state.crop.flipH) rx.scale(-1,1);
+  rx.drawImage(sourceImg, -sw*scale/2, -sh*scale/2, sw*scale, sh*scale);
+  const ratio = ratioById(state.crop.ratio).r;
+  if(!ratio) return rotCanvas;
+  let cw = rw, ch = Math.round(rw/ratio);
+  if(ch > rh){ ch = rh; cw = Math.round(rh*ratio); }
+  cw = Math.max(1,cw); ch = Math.max(1,ch);
+  const out = document.createElement("canvas");
+  out.width = cw; out.height = ch;
+  out.getContext("2d").drawImage(rotCanvas, (rw-cw)/2, (rh-ch)/2, cw, ch, 0, 0, cw, ch);
+  return out;
+}
+
+let previewBase = null;       /* transformed source at preview res */
+let previewKey = "";
+let thumbsDirty = true;
+function ensurePreviewBase(){
+  const key = [sourceVersion,state.crop.ratio,state.crop.rotation,state.crop.flipH].join("|");
+  if(key === previewKey && previewBase) return false;
+  previewKey = key;
+  previewBase = buildTransformed(1200);
+  thumbsDirty = true;
+  const orig = $("origCanvas");
+  orig.width = previewBase.width; orig.height = previewBase.height;
+  orig.getContext("2d").drawImage(previewBase,0,0);
+  return true;
+}
+
+/* Pre-generated grain tile so grain does not flicker between renders. */
+const grainTile = (()=> {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  const imgData = ctx.createImageData(256,256);
+  const rng = seededRng(987654);
+  for(let i=0;i<imgData.data.length;i+=4){
+    const v = (rng()*255)|0;
+    imgData.data[i] = imgData.data[i+1] = imgData.data[i+2] = v;
+    imgData.data[i+3] = 255;
+  }
+  ctx.putImageData(imgData,0,0);
+  return c;
+})();
+
+const blurCanvas = document.createElement("canvas");
+function processInto(input, out, params, opts){
+  opts = opts || {};
+  const w = input.width, h = input.height;
+  out.width = w; out.height = h;
+  const ctx = out.getContext("2d",{willReadFrequently:true});
+  ctx.filter = effectiveFilterString(params);
+  ctx.drawImage(input,0,0);
+  ctx.filter = "none";
+  const a = state.adjust, e = state.enhance;
+  /* filter tint */
+  if(params.tint[3] > 0.003){
+    ctx.fillStyle = "rgba("+(params.tint[0]|0)+","+(params.tint[1]|0)+","+(params.tint[2]|0)+","+params.tint[3].toFixed(3)+")";
+    ctx.fillRect(0,0,w,h);
+  }
+  /* warmth / cool overlay */
+  if(a.warmth !== 0){
+    const alpha = Math.abs(a.warmth)/50*0.16;
+    ctx.fillStyle = a.warmth > 0 ? "rgba(255,150,60,"+alpha.toFixed(3)+")"
+                                 : "rgba(80,140,255,"+alpha.toFixed(3)+")";
+    ctx.fillRect(0,0,w,h);
+  }
+  /* fade: lift toward a soft grey */
+  if(a.fade > 0){
+    ctx.fillStyle = "rgba(232,230,226,"+(a.fade/100*0.20).toFixed(3)+")";
+    ctx.fillRect(0,0,w,h);
+  }
+  /* denoise: blend a lightly blurred copy */
+  const dn = e.denoise/100;
+  if(dn > 0.01){
+    blurCanvas.width = w; blurCanvas.height = h;
+    const bx = blurCanvas.getContext("2d");
+    bx.filter = "blur("+Math.max(1,dn*3).toFixed(2)+"px)";
+    bx.drawImage(out,0,0);
+    bx.filter = "none";
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.75, dn*0.8);
+    ctx.drawImage(blurCanvas,0,0);
+    ctx.restore();
+  }
+  /* sharpen + clarity convolution, only when either is above zero */
+  const sh = e.sharpen/100, cl = e.clarity/100;
+  const amt = sh*1.4 + cl*0.9;
+  if(!opts.skipConvolution && amt > 0.01 && w > 2 && h > 2){
+    try{
+      const src = ctx.getImageData(0,0,w,h);
+      const dst = ctx.createImageData(w,h);
+      const d = src.data, o = dst.data;
+      const cAmt = cl*18;
+      for(let y=0;y<h;y++){
+        const ym = y>0 ? y-1 : 0, yp = y<h-1 ? y+1 : h-1;
+        const rowM = ym*w, row = y*w, rowP = yp*w;
+        for(let x=0;x<w;x++){
+          const xm = x>0 ? x-1 : 0, xp = x<w-1 ? x+1 : w-1;
+          const i = (row+x)*4;
+          const iL = (row+xm)*4, iR = (row+xp)*4, iU = (rowM+x)*4, iD = (rowP+x)*4;
+          for(let ch=0;ch<3;ch++){
+            const center = d[i+ch];
+            const blur = (d[iL+ch]+d[iR+ch]+d[iU+ch]+d[iD+ch])*0.25;
+            let v = center + (center-blur)*amt;
+            v = v + (v-128)*cAmt/255;
+            o[i+ch] = v<0 ? 0 : v>255 ? 255 : v;
+          }
+          o[i+3] = 255;
+        }
+      }
+      ctx.putImageData(dst,0,0);
+    }catch(err){ /* tainted or OOM: keep the unsharpened render */ }
+  }
+  /* vignette */
+  if(a.vignette > 0){
+    const r = Math.sqrt(w*w+h*h)/2;
+    const grad = ctx.createRadialGradient(w/2,h/2,r*0.42,w/2,h/2,r);
+    grad.addColorStop(0,"rgba(0,0,0,0)");
+    grad.addColorStop(1,"rgba(0,0,0,"+(a.vignette/100*0.68).toFixed(3)+")");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,w,h);
+  }
+  /* grain */
+  if(a.grain > 0){
+    ctx.save();
+    ctx.globalAlpha = a.grain/100*0.34;
+    try{ ctx.globalCompositeOperation = "overlay"; }catch(err){}
+    const pattern = ctx.createPattern(grainTile,"repeat");
+    if(pattern){ ctx.fillStyle = pattern; ctx.fillRect(0,0,w,h); }
+    ctx.restore();
+  }
+  /* watermark */
+  if(opts.watermark){
+    const fs = Math.max(13, Math.round(w*0.021));
+    ctx.save();
+    ctx.font = "600 "+fs+"px -apple-system,'Segoe UI',Roboto,sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+    try{ ctx.letterSpacing = Math.round(fs*0.32)+"px"; }catch(err){}
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
+    ctx.fillStyle = "rgba(255,255,255,.82)";
+    ctx.fillText("GLOWUP", w-fs*0.9, h-fs*0.75);
+    ctx.restore();
+  }
+  return out;
+}
+
+let renderQueued = false;
+function queueRender(){
+  if(renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(()=>{ renderQueued = false; render(); });
+}
+function render(skipConvolution){
+  if(!sourceImg) return;
+  ensurePreviewBase();
+  processInto(previewBase, $("procCanvas"), curParams,
+              {watermark:prefs.watermark, skipConvolution:!!skipConvolution});
+  fitStage();
+  if(thumbsDirty){ thumbsDirty = false; renderThumbs(); }
+}
+function fitStage(){
+  if(!previewBase) return;
+  const stage = $("stage"), wrap = $("stageWrap");
+  const availW = stage.clientWidth - 36, availH = stage.clientHeight - 36;
+  if(availW < 40 || availH < 40) return;
+  const aspect = previewBase.width/previewBase.height;
+  let dw = availW, dh = dw/aspect;
+  if(dh > availH){ dh = availH; dw = dh*aspect; }
+  wrap.style.width = Math.round(dw)+"px";
+  wrap.style.height = Math.round(dh)+"px";
+}
+
+/* Filter crossfade */
+let filterAnim = null;
+function animateFilterTo(){
+  const from = curParams, to = targetParams();
+  const t0 = performance.now(), dur = 420;
+  if(filterAnim) cancelAnimationFrame(filterAnim);
+  const step = now=>{
+    const t = Math.min(1,(now-t0)/dur);
+    const e = 1-Math.pow(1-t,3);
+    curParams = mixParams(from,to,e);
+    render(t < 1);   /* skip convolution mid-flight, full render on land */
+    if(t < 1) filterAnim = requestAnimationFrame(step);
+    else filterAnim = null;
+  };
+  filterAnim = requestAnimationFrame(step);
+}
+
+/* ---------------- Filter strip with live thumbnails ---------------- */
+const thumbCanvases = {};
+function buildFilterStrip(){
+  const strip = $("filterStrip");
+  strip.innerHTML = "";
+  for(const f of FILTERS){
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "filter-item" + (f.id===state.filter ? " selected" : "");
+    btn.dataset.filter = f.id;
+    btn.setAttribute("role","option");
+    btn.setAttribute("aria-label", f.name + " filter");
+    const c = document.createElement("canvas");
+    c.width = 136; c.height = 136;
+    thumbCanvases[f.id] = c;
+    const label = document.createElement("span");
+    label.className = "fname";
+    label.textContent = f.name;
+    btn.appendChild(c); btn.appendChild(label);
+    btn.addEventListener("click", ()=>{
+      if(state.filter === f.id) return;
+      state.filter = f.id;
+      syncFilterSelection();
+      animateFilterTo();
+      commit();
+      tap(1760);
+    });
+    strip.appendChild(btn);
+  }
+}
+function syncFilterSelection(){
+  document.querySelectorAll(".filter-item").forEach(el=>{
+    el.classList.toggle("selected", el.dataset.filter === state.filter);
+  });
+}
+function renderThumbs(){
+  if(!previewBase) return;
+  const base = previewBase;
+  const side = Math.min(base.width, base.height);
+  const sx = (base.width-side)/2, sy = (base.height-side)/2;
+  for(const f of FILTERS){
+    const c = thumbCanvases[f.id];
+    if(!c) continue;
+    const ctx = c.getContext("2d");
+    const p = mixParams(NEUTRAL, f.p, state.intensity/100);
+    /* Thumbnails show the filter itself, not the user's adjust stack. */
+    ctx.filter = "brightness("+p.b+") contrast("+p.c+") saturate("+p.s+") sepia("+p.sep+
+                 ") grayscale("+p.g+") hue-rotate("+p.h+"deg)";
+    ctx.drawImage(base, sx, sy, side, side, 0, 0, c.width, c.height);
+    ctx.filter = "none";
+    if(p.tint[3] > 0.003){
+      ctx.fillStyle = "rgba("+(p.tint[0]|0)+","+(p.tint[1]|0)+","+(p.tint[2]|0)+","+p.tint[3]+")";
+      ctx.fillRect(0,0,c.width,c.height);
+    }
+  }
+}
+let thumbTimer = null;
+function queueThumbs(){
+  clearTimeout(thumbTimer);
+  thumbTimer = setTimeout(renderThumbs, 140);
+}
+
+/* ---------------- Sliders ---------------- */
+const ADJUST_DEFS = [
+  {key:"brightness", label:"Brightness", min:-50, max:50, signed:true},
+  {key:"contrast",   label:"Contrast",   min:-50, max:50, signed:true},
+  {key:"saturation", label:"Saturation", min:-100,max:100,signed:true},
+  {key:"warmth",     label:"Warmth",     min:-50, max:50, signed:true},
+  {key:"fade",       label:"Fade",       min:0,   max:100},
+  {key:"vignette",   label:"Vignette",   min:0,   max:100},
+  {key:"grain",      label:"Grain",      min:0,   max:100}
+];
+const ENHANCE_DEFS = [
+  {key:"sharpen", label:"Sharpen", min:0, max:100},
+  {key:"clarity", label:"Clarity", min:0, max:100},
+  {key:"denoise", label:"Denoise", min:0, max:100}
+];
+const sliderEls = {};   /* "adjust.brightness" -> {input,val,def,group} */
+function formatVal(def,v){
+  if(def.signed) return (v>0?"+":"") + v;
+  return String(v);
+}
+function paintRange(input){
+  const min = +input.min, max = +input.max, v = +input.value;
+  input.style.setProperty("--p", ((v-min)/(max-min)*100).toFixed(1)+"%");
+}
+function buildSliders(containerId, defs, group){
+  const box = $(containerId);
+  box.innerHTML = "";
+  for(const def of defs){
+    const row = document.createElement("div");
+    row.className = "slider-row";
+    const head = document.createElement("div");
+    head.className = "slider-head";
+    const label = document.createElement("label");
+    label.textContent = def.label;
+    const inputId = "slider-" + group + "-" + def.key;
+    label.htmlFor = inputId;
+    const val = document.createElement("span");
+    val.className = "slider-val";
+    head.appendChild(label); head.appendChild(val);
+    const input = document.createElement("input");
+    input.type = "range"; input.id = inputId;
+    input.min = def.min; input.max = def.max; input.step = 1;
+    input.value = state[group][def.key];
+    val.textContent = formatVal(def, +input.value);
+    paintRange(input);
+    input.addEventListener("input", ()=>{
+      state[group][def.key] = +input.value;
+      val.textContent = formatVal(def, +input.value);
+      paintRange(input);
+      queueRender();
+    });
+    input.addEventListener("change", ()=>{ commit(); tap(1320); });
+    row.appendChild(head); row.appendChild(input);
+    box.appendChild(row);
+    sliderEls[group+"."+def.key] = {input, val, def, group};
+  }
+}
+function syncSliders(){
+  for(const k in sliderEls){
+    const s = sliderEls[k];
+    s.input.value = state[s.group][s.def.key];
+    s.val.textContent = formatVal(s.def, +s.input.value);
+    paintRange(s.input);
+  }
+  const ir = $("intensityRange");
+  ir.value = state.intensity;
+  $("intensityVal").textContent = state.intensity;
+  paintRange(ir);
+}
+
+/* ---------------- Crop controls ---------------- */
+function buildCropRatios(){
+  const box = $("cropRatios");
+  box.innerHTML = "";
+  for(const r of RATIOS){
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ratio-item" + (r.id===state.crop.ratio ? " selected" : "");
+    btn.dataset.ratio = r.id;
+    btn.setAttribute("aria-label", "Crop " + r.name);
+    const boxEl = document.createElement("span");
+    boxEl.className = "ratio-box";
+    const inner = document.createElement("i");
+    inner.style.width = r.bw+"px"; inner.style.height = r.bh+"px";
+    boxEl.appendChild(inner);
+    const name = document.createElement("span");
+    name.className = "rname"; name.textContent = r.name;
+    btn.appendChild(boxEl); btn.appendChild(name);
+    btn.addEventListener("click", ()=>{
+      if(state.crop.ratio === r.id) return;
+      state.crop.ratio = r.id;
+      syncCropSelection();
+      render();
+      commit();
+      tap(1560);
+    });
+    box.appendChild(btn);
+  }
+}
+function syncCropSelection(){
+  document.querySelectorAll(".ratio-item").forEach(el=>{
+    el.classList.toggle("selected", el.dataset.ratio === state.crop.ratio);
+  });
+}
+
+/* ---------------- History (undo / redo) ---------------- */
+let history = [], historyIndex = -1;
+function resetHistory(){
+  history = [clone(state)];
+  historyIndex = 0;
+  syncUndoButtons();
+}
+function commit(){
+  history = history.slice(0, historyIndex+1);
+  history.push(clone(state));
+  if(history.length > 60) history.shift();
+  historyIndex = history.length-1;
+  syncUndoButtons();
+  saveSettings();
+}
+function syncUndoButtons(){
+  $("undoBtn").disabled = historyIndex <= 0;
+  $("redoBtn").disabled = historyIndex >= history.length-1;
+}
+function applyHistory(){
+  state = clone(history[historyIndex]);
+  curParams = targetParams();
+  syncFilterSelection();
+  syncCropSelection();
+  syncSliders();
+  render();
+  queueThumbs();
+  syncUndoButtons();
+  saveSettings();
+}
+
+/* ---------------- Source / sample ---------------- */
+function setSource(canvas){
+  sourceImg = canvas;
+  sourceVersion++;
+  previewKey = "";
+  document.body.classList.add("has-photo");
+  curParams = targetParams();
+  resetHistory();
+  render();
+  /* Bring the selected filter into view in the strip. */
+  const sel = document.querySelector(".filter-item.selected");
+  if(sel) sel.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+}
+
+/* ---------------- Auto enhance ---------------- */
+function autoEnhance(){
+  if(!sourceImg) return;
+  /* Measure average luminance + colourfulness on a tiny copy, then set
+     adjustments from the measurement instead of blind presets. */
+  ensurePreviewBase();
+  const probe = document.createElement("canvas");
+  probe.width = 64; probe.height = Math.max(1,Math.round(64*previewBase.height/previewBase.width));
+  const px = probe.getContext("2d",{willReadFrequently:true});
+  px.drawImage(previewBase,0,0,probe.width,probe.height);
+  let lum = 0, sat = 0, n = 0;
+  try{
+    const d = px.getImageData(0,0,probe.width,probe.height).data;
+    for(let i=0;i<d.length;i+=16){
+      const r=d[i], g=d[i+1], b=d[i+2];
+      lum += 0.2126*r + 0.7152*g + 0.0722*b;
+      sat += Math.max(r,g,b) - Math.min(r,g,b);
+      n++;
+    }
+  }catch(e){}
+  if(n > 0){ lum /= n; sat /= n; } else { lum = 128; sat = 60; }
+  state.adjust.brightness = Math.round(clamp((128-lum)/3.2, -18, 26));
+  state.adjust.contrast   = Math.round(clamp(14 - Math.abs(128-lum)/14, 6, 18));
+  state.adjust.saturation = Math.round(clamp((72-sat)/2.4, 0, 26));
+  state.adjust.fade = 0;
+  state.enhance.sharpen = 55;
+  state.enhance.clarity = 38;
+  state.enhance.denoise = 30;
+  syncSliders();
+  render();
+  commit();
+  tap(1960);
+  toast("Auto enhance applied");
+}
+
+/* ---------------- Export ---------------- */
+let cachedExportDims = null;
+function exportDimensions(){
+  if(!sourceImg) return {w:0,h:0};
+  if(cachedExportDims && cachedExportDims.key ===
+     [sourceVersion,state.crop.ratio,state.crop.rotation,state.crop.flipH].join("|"))
+    return cachedExportDims;
+  const c = buildTransformed(2048);
+  cachedExportDims = {w:c.width, h:c.height,
+    key:[sourceVersion,state.crop.ratio,state.crop.rotation,state.crop.flipH].join("|")};
+  return cachedExportDims;
+}
+function syncExportSheet(){
+  $("fmtJpegBtn").classList.toggle("on", prefs.format==="jpeg");
+  $("fmtPngBtn").classList.toggle("on", prefs.format==="png");
+  const qr = $("qualityRange");
+  qr.value = prefs.quality;
+  $("qualityVal").textContent = prefs.quality;
+  paintRange(qr);
+  $("qualityRow").style.opacity = prefs.format==="png" ? "0.35" : "1";
+  qr.disabled = prefs.format==="png";
+  const wt = $("watermarkToggle");
+  wt.classList.toggle("on", prefs.watermark);
+  wt.setAttribute("aria-checked", String(prefs.watermark));
+  if(sourceImg){
+    const dims = exportDimensions();
+    $("exportMeta").textContent =
+      dims.w + " x " + dims.h + " px  ·  " +
+      (prefs.format==="png" ? "PNG" : "JPEG quality " + prefs.quality);
+  }
+}
+function openSheet(){
+  if(!sourceImg){ toast("Add a photo first"); return; }
+  syncExportSheet();
+  $("sheetBackdrop").classList.add("open");
+  $("exportSheet").classList.add("open");
+  tap(1180);
+}
+function closeSheet(){
+  $("sheetBackdrop").classList.remove("open");
+  $("exportSheet").classList.remove("open");
+}
+function renderExportBlob(){
+  return new Promise((resolve,reject)=>{
+    if(!sourceImg){ reject(new Error("no photo")); return; }
+    const base = buildTransformed(2048);
+    const out = document.createElement("canvas");
+    processInto(base, out, targetParams(), {watermark:prefs.watermark});
+    const type = prefs.format==="png" ? "image/png" : "image/jpeg";
+    out.toBlob(blob=>{
+      if(blob) resolve({blob, type});
+      else reject(new Error("export failed"));
+    }, type, prefs.format==="png" ? undefined : prefs.quality/100);
+  });
+}
+function exportFilename(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  return "glowup-" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) +
+         "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) +
+         (prefs.format==="png" ? ".png" : ".jpg");
+}
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+async function saveExport(){
+  try{
+    showLoading("Preparing export");
+    const {blob} = await renderExportBlob();
+    hideLoading();
+    downloadBlob(blob, exportFilename());
+    closeSheet();
+    tap(1760);
+    toast("Saved " + exportFilename());
+  }catch(e){
+    hideLoading();
+    toast("Export failed. Please try again.");
+  }
+}
+async function shareExport(){
+  try{
+    showLoading("Preparing export");
+    const {blob, type} = await renderExportBlob();
+    hideLoading();
+    const file = new File([blob], exportFilename(), {type});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file], title:"GlowUp"});
+        closeSheet();
+        tap(1760);
+        return;
+      }catch(e){
+        if(e && e.name === "AbortError") return;  /* user cancelled */
+      }
+    }
+    /* Web Share with files unavailable: fall back to a download. */
+    downloadBlob(blob, exportFilename());
+    closeSheet();
+    toast("Sharing is not available here, so the photo was saved instead");
+  }catch(e){
+    hideLoading();
+    toast("Export failed. Please try again.");
+  }
+}
+
+/* ---------------- Compare / hold original ---------------- */
+let comparing = false, splitPos = 0.5;
+function paintSplit(){
+  const wrap = $("stageWrap");
+  $("origCanvas").style.clipPath = comparing
+    ? "inset(0 " + ((1-splitPos)*100).toFixed(2) + "% 0 0)"
+    : "inset(0 100% 0 0)";
+  $("splitHandle").style.left = (splitPos*100).toFixed(2) + "%";
+  wrap.classList.toggle("comparing", comparing);
+  const btn = $("compareBtn");
+  btn.classList.toggle("on", comparing);
+  btn.setAttribute("aria-pressed", String(comparing));
+}
+function setSplitFromEvent(ev){
+  const rect = $("stageWrap").getBoundingClientRect();
+  if(rect.width === 0) return;
+  splitPos = clamp((ev.clientX-rect.left)/rect.width, 0.02, 0.98);
+  paintSplit();
+}
+
+/* ---------------- Sound toggle ---------------- */
+const SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+const SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
+function syncSoundBtn(){
+  $("soundBtn").innerHTML = prefs.sound ? SOUND_ON : SOUND_OFF;
+  $("soundBtn").setAttribute("aria-label", prefs.sound ? "Mute sounds" : "Unmute sounds");
+}
+
+/* ---------------- Wiring ---------------- */
+function init(){
+  loadSettings();
+  curParams = targetParams();
+
+  drawScene($("heroCanvas"));
+  buildFilterStrip();
+  buildSliders("adjustSliders", ADJUST_DEFS, "adjust");
+  buildSliders("enhanceSliders", ENHANCE_DEFS, "enhance");
+  buildCropRatios();
+  syncSliders();
+  syncSoundBtn();
+  syncUndoButtons();
+  paintSplit();
+
+  wireInput("cameraFile", "camera");
+  wireInput("galleryFile", "gallery");
+
+  $("sampleBtn").addEventListener("click", ()=>{
+    tap(1560);
+    setSource(makeSampleSource());
+    toast("Sample photo loaded. Try the filters.");
+  });
+
+  /* Tabs */
+  document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b===btn));
+      document.querySelectorAll(".panel").forEach(p=>
+        p.classList.toggle("active", p.id === "panel-" + btn.dataset.tab));
+      tap(1320);
+    });
+  });
+
+  /* Intensity */
+  const ir = $("intensityRange");
+  ir.addEventListener("input", ()=>{
+    state.intensity = +ir.value;
+    $("intensityVal").textContent = ir.value;
+    paintRange(ir);
+    curParams = targetParams();
+    queueRender();
+    queueThumbs();
+  });
+  ir.addEventListener("change", ()=>{ commit(); tap(1320); });
+
+  /* Adjust / enhance actions */
+  $("adjustResetBtn").addEventListener("click", ()=>{
+    state.adjust = clone(DEFAULT_STATE.adjust);
+    syncSliders(); render(); commit(); tap(1180);
+    toast("Adjustments reset");
+  });
+  $("autoBtn").addEventListener("click", autoEnhance);
+  $("enhanceResetBtn").addEventListener("click", ()=>{
+    state.enhance = {sharpen:0,clarity:0,denoise:0};
+    syncSliders(); render(); commit(); tap(1180);
+    toast("Enhance reset");
+  });
+
+  /* Crop actions */
+  $("rotateBtn").addEventListener("click", ()=>{
+    state.crop.rotation = (state.crop.rotation + 90) % 360;
+    render(); commit(); tap(1560);
+  });
+  $("flipBtn").addEventListener("click", ()=>{
+    state.crop.flipH = !state.crop.flipH;
+    render(); commit(); tap(1560);
+    toast(state.crop.flipH ? "Flipped horizontally" : "Flip removed");
+  });
+
+  /* Undo / redo */
+  $("undoBtn").addEventListener("click", ()=>{
+    if(historyIndex <= 0) return;
+    historyIndex--; applyHistory(); tap(1180);
+  });
+  $("redoBtn").addEventListener("click", ()=>{
+    if(historyIndex >= history.length-1) return;
+    historyIndex++; applyHistory(); tap(1180);
+  });
+  document.addEventListener("keydown", e=>{
+    const mod = e.metaKey || e.ctrlKey;
+    if(mod && e.key.toLowerCase() === "z"){
+      e.preventDefault();
+      if(e.shiftKey){ if(historyIndex < history.length-1){ historyIndex++; applyHistory(); } }
+      else if(historyIndex > 0){ historyIndex--; applyHistory(); }
+    }else if(mod && e.key.toLowerCase() === "y"){
+      e.preventDefault();
+      if(historyIndex < history.length-1){ historyIndex++; applyHistory(); }
+    }else if(e.key === "Escape"){
+      closeSheet();
+    }
+  });
+
+  /* Sound */
+  $("soundBtn").addEventListener("click", ()=>{
+    prefs.sound = !prefs.sound;
+    syncSoundBtn();
+    saveSettings();
+    if(prefs.sound) tap(1560); else buzz(10);
+    toast(prefs.sound ? "Sounds on" : "Sounds off");
+  });
+  /* Audio may only start after a user gesture. */
+  document.addEventListener("pointerdown", ensureAudio, {once:true});
+
+  /* Compare + hold */
+  $("compareBtn").addEventListener("click", ()=>{
+    comparing = !comparing;
+    if(comparing) splitPos = 0.5;
+    paintSplit();
+    tap(1320);
+  });
+  const wrap = $("stageWrap");
+  let draggingSplit = false;
+  wrap.addEventListener("pointerdown", e=>{
+    if(!comparing) return;
+    draggingSplit = true;
+    wrap.setPointerCapture(e.pointerId);
+    setSplitFromEvent(e);
+  });
+  wrap.addEventListener("pointermove", e=>{
+    if(draggingSplit) setSplitFromEvent(e);
+  });
+  const endDrag = ()=>{ draggingSplit = false; };
+  wrap.addEventListener("pointerup", endDrag);
+  wrap.addEventListener("pointercancel", endDrag);
+
+  const holdBtn = $("holdBtn");
+  const holdOn = e=>{ e.preventDefault(); wrap.classList.add("holding"); buzz(10); };
+  const holdOff = ()=>wrap.classList.remove("holding");
+  holdBtn.addEventListener("pointerdown", holdOn);
+  holdBtn.addEventListener("pointerup", holdOff);
+  holdBtn.addEventListener("pointerleave", holdOff);
+  holdBtn.addEventListener("pointercancel", holdOff);
+  holdBtn.addEventListener("contextmenu", e=>e.preventDefault());
+
+  /* Export sheet */
+  $("exportBtn").addEventListener("click", openSheet);
+  $("closeSheetBtn").addEventListener("click", ()=>{ closeSheet(); tap(1180); });
+  $("sheetBackdrop").addEventListener("click", closeSheet);
+  $("fmtJpegBtn").addEventListener("click", ()=>{
+    prefs.format = "jpeg"; syncExportSheet(); saveSettings(); tap(1320);
+  });
+  $("fmtPngBtn").addEventListener("click", ()=>{
+    prefs.format = "png"; syncExportSheet(); saveSettings(); tap(1320);
+  });
+  const qr = $("qualityRange");
+  qr.addEventListener("input", ()=>{
+    prefs.quality = +qr.value;
+    $("qualityVal").textContent = qr.value;
+    paintRange(qr);
+    if(sourceImg){
+      const dims = exportDimensions();
+      $("exportMeta").textContent = dims.w + " x " + dims.h + " px  ·  JPEG quality " + prefs.quality;
+    }
+  });
+  qr.addEventListener("change", ()=>{ saveSettings(); tap(1320); });
+  $("watermarkToggle").addEventListener("click", ()=>{
+    prefs.watermark = !prefs.watermark;
+    syncExportSheet(); saveSettings(); render(); tap(1320);
+  });
+  $("saveBtn").addEventListener("click", saveExport);
+  $("shareBtn").addEventListener("click", shareExport);
+
+  /* Drag and drop + paste (desktop convenience) */
+  const stage = $("stage");
+  stage.addEventListener("dragover", e=>e.preventDefault());
+  stage.addEventListener("drop", e=>{
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadFile(f, "drop");
+  });
+  document.addEventListener("paste", e=>{
+    const items = e.clipboardData && e.clipboardData.items;
+    if(!items) return;
+    for(const item of items){
+      if(item.type && item.type.indexOf("image/") === 0){
+        const f = item.getAsFile();
+        if(f){ loadFile(f, "paste"); break; }
+      }
+    }
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", ()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fitStage, 60);
+  });
+  window.addEventListener("orientationchange", ()=>setTimeout(fitStage, 120));
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
