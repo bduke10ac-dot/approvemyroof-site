@@ -1,122 +1,277 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDDM Planner — ApproveMyRoof / Quality Exteriors</title>
-<meta name="description" content="Plan Every Door Direct Mail: routes, USPS postage, cost per home, hail targeting, print-ready postcard.">
+<title>Direct Mail Planner — ApproveMyRoof / Quality Exteriors</title>
+<meta name="description" content="Every Door Direct Mail and targeted-address mail planning: routes, pins, postage, cost per home, print-ready postcard.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1220;color:#e8eef7}
-header{padding:22px 18px;background:linear-gradient(135deg,#0f2a4a,#123c2e)}h1{margin:0;font-size:28px}header p{color:#bcd;margin:6px 0 0}
-main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:16px}
-.card{background:#121c2e;border:1px solid #23334d;border-radius:16px;padding:16px}h2{margin:0 0 12px;font-size:19px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-label{font-size:12px;color:#9fb3cc;display:block;margin-bottom:4px}
-input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #2b3d5c;background:#0d1626;color:#fff;font-size:15px}
-button{padding:12px 16px;border:0;border-radius:12px;background:#f59e0b;color:#111;font-weight:800;cursor:pointer;font-size:15px}
-button.alt{background:#1e3a5f;color:#fff}button.ghost{background:transparent;color:#fbbf24;border:1px solid #f59e0b}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #23334d;text-align:left}td input{padding:7px}
-.big{font-size:30px;font-weight:900;color:#fbbf24}.muted{color:#9fb3cc;font-size:13px;line-height:1.5}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:#0d1626;border-radius:12px;padding:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:8px 12px;border-radius:999px;background:#1e3a5f;cursor:pointer;font-size:13px}.chip:hover{background:#f59e0b;color:#111}
-#cardPreview{aspect-ratio:6.5/9;max-width:520px;margin:auto;background:linear-gradient(160deg,#fff7ed,#fff);color:#111;border-radius:8px;padding:22px;position:relative;overflow:hidden;box-shadow:0 10px 40px #0008}
-#cardPreview .brand{font-weight:900;letter-spacing:.5px;color:#0f2a4a}#cardPreview h3{font-size:34px;line-height:1.05;margin:14px 0}
-#cardPreview .offer{background:#f59e0b;display:inline-block;padding:8px 12px;border-radius:8px;font-weight:900}
-#cardPreview img{width:110px;height:110px;position:absolute;right:18px;bottom:18px;background:#fff}
-#cardPreview .phone{position:absolute;left:22px;bottom:22px;font-size:22px;font-weight:900;color:#0f2a4a}
-#cardBack{aspect-ratio:6.5/9;max-width:520px;margin:12px auto;background:#fff;color:#111;border-radius:8px;padding:22px;position:relative}
-.indicia{position:absolute;top:16px;right:16px;border:2px solid #111;padding:8px;font-size:11px;text-align:center}
-@media print{body>*{display:none}#printArea{display:block!important;color:#000}#printArea #cardPreview,#printArea #cardBack{box-shadow:none;page-break-after:always;width:6.5in;height:9in;max-width:none}}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f4f6f9;color:#16233a;-webkit-font-smoothing:antialiased}
+.top{background:#0e2438;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase}.brand span{color:#c9a45c}
+.top nav a{color:#cbd8e6;text-decoration:none;font-size:13px;margin-left:18px;font-weight:600}.top nav a:hover{color:#fff}
+.hero{background:linear-gradient(180deg,#122f4a,#0e2438);color:#fff;padding:44px 20px 38px}
+.hero .wrap,main{max-width:1120px;margin:auto}.eyebrow{color:#c9a45c;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:10px 0 12px;font-weight:800;letter-spacing:-.02em}
+.hero p{color:#c4d3e4;max-width:720px;line-height:1.65;margin:0;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:#ffffff22;border:1px solid #ffffff22;margin-top:30px}
+.stat{background:#102a42;padding:16px 18px}.stat b{display:block;font-size:24px}.stat span{color:#9fb4ca;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+main{padding:28px 16px 60px;display:grid;gap:22px}
+section{background:#fff;border:1px solid #dde4ee;border-radius:6px;padding:26px;box-shadow:0 1px 3px #16233a0d}
+h2{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}h2 i{font-style:normal;color:#c9a45c;margin-right:10px}
+.sub{color:#5b6b82;font-size:14px;line-height:1.6;margin:0 0 18px;max-width:820px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#64748f;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e3;border-radius:4px;background:#fff;color:#16233a;font-size:15px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #c9a45c33;border-color:#c9a45c}
+textarea{min-height:120px;line-height:1.55;resize:vertical}
+button{padding:12px 20px;border:0;border-radius:4px;background:#0e2438;color:#fff;font-weight:700;cursor:pointer;font-size:14px;letter-spacing:.02em}
+button:hover{background:#1a3c5c}button.gold{background:#c9a45c;color:#14100a}button.gold:hover{background:#b8934d}
+button.line{background:#fff;color:#0e2438;border:1px solid #b9c6d8}button.small{padding:7px 12px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.chip{padding:8px 13px;border:1px solid #cbd5e3;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;color:#33465f;background:#fff}
+.chip:hover{border-color:#c9a45c;color:#0e2438}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#64748f;text-align:left;padding:10px 8px;border-bottom:2px solid #e3e9f2}
+td{padding:9px 8px;border-bottom:1px solid #edf1f7;vertical-align:middle}td input{padding:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:18px}
+.kpi{border-top:3px solid #c9a45c;background:#f8fafc;padding:16px}.kpi span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#64748f;font-weight:700}
+.kpi b{display:block;font-size:28px;margin-top:6px;letter-spacing:-.02em}
+.note{color:#5b6b82;font-size:13px;line-height:1.65}.note a{color:#0e5a8a;font-weight:600}
+.flag{border-left:3px solid #c9a45c;background:#fbf7ee;padding:12px 16px;font-size:14px;line-height:1.6;margin-top:14px}
+.pinlink{color:#0e5a8a;font-weight:700;text-decoration:none;white-space:nowrap}.pinlink:hover{text-decoration:underline}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef3f9;font-size:12px;font-weight:700;color:#33465f}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:6px}
+.mode a{display:block;text-decoration:none;color:inherit;border:1px solid #dde4ee;border-radius:6px;padding:20px;background:#fbfcfe}
+.mode a:hover{border-color:#c9a45c}.mode b{font-size:16px}.mode p{color:#5b6b82;font-size:14px;line-height:1.6;margin:8px 0 0}
+.mode .go{color:#a07f3a;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+/* Postcard — realistic print piece */
+.pcwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:20px}
+.pclabel{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#64748f;margin-bottom:8px}
+.postcard{aspect-ratio:6.5/4.25;background:#fff;border:1px solid #d5dde8;box-shadow:0 14px 34px #16233a26;position:relative;overflow:hidden;display:flex}
+.pc-photo{flex:1.15;background:linear-gradient(180deg,#87a8c4 0%,#b9cbdc 46%,#6f7f63 47%,#55634c 100%);position:relative}
+.pc-photo svg{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:78%}
+.pc-body{flex:1;padding:7% 7% 6%;display:flex;flex-direction:column}
+.pc-brand{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#0e2438}.pc-brand span{color:#a07f3a}
+.pc-body h3{font-size:clamp(19px,2.6vw,27px);line-height:1.14;margin:10px 0 8px;letter-spacing:-.015em;color:#10233a}
+.pc-body p{color:#4c5d74;font-size:13px;line-height:1.55;margin:0}
+.pc-offer{margin-top:auto;border-top:2px solid #c9a45c;padding-top:10px;font-weight:800;font-size:14px;color:#0e2438}
+.pc-phone{font-size:19px;font-weight:800;letter-spacing:.01em;margin-top:3px}
+.pc-back{aspect-ratio:6.5/4.25;background:#fff;border:1px solid #d5dde8;box-shadow:0 14px 34px #16233a26;position:relative;padding:6% 7%;color:#26364d}
+.indicia{position:absolute;top:6%;right:6%;border:1.5px solid #26364d;padding:7px 10px;font-size:9.5px;line-height:1.5;text-align:center;letter-spacing:.06em}
+.pc-back .addr{margin-top:26%;font-size:15px;line-height:1.6}
+.pc-back .msg{font-size:13px;line-height:1.65;color:#4c5d74;max-width:58%}
+.pc-back img{position:absolute;left:7%;bottom:8%;width:64px;height:64px}
+.pc-back .scan{position:absolute;left:calc(7% + 74px);bottom:11%;font-size:12px;font-weight:700;color:#0e2438}
+ol.steps{color:#33465f;font-size:14.5px;line-height:1.9;margin:0;padding-left:20px}
+footer{color:#7c8ba1;font-size:12.5px;text-align:center;padding:0 16px 40px;line-height:1.7}
 #printArea{display:none}
-a{color:#fbbf24}
+@media print{body>*{display:none}#printArea{display:block}#printArea .postcard,#printArea .pc-back{box-shadow:none;width:6.5in;height:4.25in;page-break-after:always}}
+@media(max-width:640px){section{padding:20px 16px}.top nav{display:none}td,th{padding:8px 5px}}
 </style></head><body>
-<header><h1>📬 EDDM Planner</h1><p>Our own Every Door Direct Mail — no Allegra markup. Routes · postage · cost/home · hail targeting · print-ready postcard.</p></header>
+<div class="top"><div class="brand">Approve<span>My</span>Roof &nbsp;·&nbsp; Direct Mail</div>
+<nav><a href="#targeted">Targeted addresses</a><a href="#eddm">Every Door</a><a href="#postcard">Postcard</a><a href="../neighbor-bid-mailer/">House Pin Tracker</a></nav></div>
+
+<header class="hero"><div class="wrap">
+<div class="eyebrow">Direct Mail Planner</div>
+<h1>Mail the right houses.<br>Know the cost before you print.</h1>
+<p>Two ways to mail: Every Door Direct Mail by carrier route, or a targeted list of specific addresses you pin house by house. Real USPS postage, print cost, and break-even — no agency markup.</p>
+<div class="stats">
+<div class="stat"><b>$0.260</b><span>EDDM Retail / piece</span></div>
+<div class="stat"><b id="sPieces">0</b><span>Pieces planned</span></div>
+<div class="stat"><b id="sTotal">$0</b><span>Total campaign cost</span></div>
+<div class="stat"><b id="sPerHome">$0</b><span>Cost per home</span></div>
+</div></div></header>
+
 <main>
-<section class="card"><h2>1 · Pick ZIP / town (Middle TN)</h2>
+<section><h2>Choose how you mail</h2>
+<p class="sub">Pin houses first, then decide: mail every door on the route, or only the addresses on your list.</p>
+<div class="mode">
+<a href="../neighbor-bid-mailer/"><span class="go">House Pin Tracker</span><br><b>Pin each house on the map</b>
+<p>Satellite/streets map, tap a house to pin it — address, parcel owner where available, roof estimate, hail history, status and notes. Export the list and paste it below.</p></a>
+<a href="#targeted"><span class="go">Targeted Mail</span><br><b>Mail only specific addresses</b>
+<p>Paste your address list, pin-check each one, and mail only those homes. Best for storm streets, neighbors of a job, and worn roofs you spotted.</p></a>
+<a href="#eddm"><span class="go">Every Door</span><br><b>Mail whole carrier routes</b>
+<p>USPS EDDM: every home on the route, no mailing list needed. Lowest postage per piece, best for blanket coverage after a storm.</p></a>
+</div></section>
+
+<section id="targeted"><h2><i>01</i>Targeted addresses — mail only these</h2>
+<p class="sub">One address per line. Paste from the House Pin Tracker export, a spreadsheet, or type them in. Duplicates are removed automatically. Each address gets a pin link to verify it on the map before you spend a dollar.</p>
+<textarea id="addrList" placeholder="103 Bay Dr, Hendersonville, TN 37075&#10;105 Bay Dr, Hendersonville, TN 37075&#10;107 Bay Dr, Hendersonville, TN 37075"></textarea>
+<div class="row">
+<button class="gold" onclick="buildList()">Build mailing list</button>
+<button class="line" onclick="document.getElementById('addrFile').click()">Import CSV / text file</button>
+<input type="file" id="addrFile" accept=".csv,.txt" style="display:none">
+<button class="line" onclick="exportTargeted()">Export mailing list CSV</button>
+<span class="pill" id="addrCount">0 addresses</span>
+</div>
+<div style="overflow-x:auto;margin-top:16px"><table id="addrTable" style="display:none">
+<thead><tr><th>#</th><th>Address</th><th>Pin</th><th>Status</th><th></th></tr></thead><tbody id="addrBody"></tbody></table></div>
+
+<div class="grid" style="margin-top:20px">
+<div><label>Targeted postage / piece $</label><input id="tPostage" type="number" step="0.01" value="0.61"></div>
+<div><label>Print cost / piece $</label><input id="tPrint" type="number" step="0.01" value="0.18"></div>
+<div><label>Addressing / labels $ total</label><input id="tAddr" type="number" step="1" value="0"></div>
+<div><label>Avg job profit $</label><input id="tProfit" type="number" value="3000"></div>
+</div>
+<div class="kpis">
+<div class="kpi"><span>Homes mailed</span><b id="tPieces">0</b></div>
+<div class="kpi"><span>Total cost</span><b id="tTotal">$0</b></div>
+<div class="kpi"><span>Cost per home</span><b id="tPerHome">$0</b></div>
+<div class="kpi"><span>Jobs to break even</span><b id="tBE">—</b></div>
+</div>
+<p class="note" id="tResp" style="margin-top:14px"></p>
+<p class="note">Targeted mail is addressed mail (not EDDM), so postage is higher per piece — the default above is an editable estimate; confirm current USPS First-Class postcard / Marketing Mail rates before mailing. You save by mailing 40 right houses instead of 600 wrong ones.</p>
+</section>
+
+<section id="eddm"><h2><i>02</i>Every Door Direct Mail — carrier routes</h2>
+<p class="sub">Pick the ZIP, pull exact homes-per-route counts from the free USPS tool (only USPS has them), and enter them here. No invented counts.</p>
 <div class="chips" id="zips"></div>
-<p class="muted">Exact homes-per-route counts come from the free USPS tool (only USPS has them): <a href="https://eddm.usps.com/eddm/customer/routeSearch.action" target="_blank" rel="noopener">eddm.usps.com route search</a> → enter ZIP → copy route + residential count below. No fake counts here.</p>
-<div class="grid"><div><label>ZIP</label><input id="zip" value="37075"></div><div><label>Town</label><input id="town" value="Hendersonville"></div>
-<div><label>Hail size last 12 mo (in)</label><input id="hail" type="number" step="0.25" placeholder="e.g. 1.0"></div>
-<div><label>Wind mph last 24 mo</label><input id="wind" type="number" placeholder="e.g. 80"></div></div>
-<p id="hailScore" class="muted"></p></section>
-
-<section class="card"><h2>2 · Carrier routes</h2>
-<table><thead><tr><th>Route</th><th>Homes</th><th>Businesses</th><th>Include biz?</th><th></th></tr></thead><tbody id="routes"></tbody></table>
-<p><button class="alt" onclick="addRoute()">+ Add route</button></p>
-<p class="muted">EDDM Retail: 200–5,000 pieces/day/ZIP, no permit, drop at the delivering Post Office.</p></section>
-
-<section class="card"><h2>3 · Cost — postage + print</h2>
 <div class="grid">
-<div><label>Postage type</label><select id="postage">
+<div><label>ZIP</label><input id="zip" value="37075"></div>
+<div><label>Town</label><input id="town" value="Hendersonville"></div>
+<div><label>Hail size, last 12 mo (in)</label><input id="hail" type="number" step="0.25" placeholder="e.g. 1.0"></div>
+<div><label>Wind, last 24 mo (mph)</label><input id="wind" type="number" placeholder="e.g. 80"></div>
+</div>
+<div id="hailScore"></div>
+<p class="note" style="margin-top:14px">Route counts: <a href="https://eddm.usps.com/eddm/customer/routeSearch.action" target="_blank" rel="noopener">USPS EDDM route search</a> — enter ZIP, copy each route and its residential count below. EDDM Retail: 200–5,000 pieces per day per ZIP, no permit required, drop at the delivering Post Office.</p>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Route</th><th>Homes</th><th>Businesses</th><th>Include businesses</th><th></th></tr></thead>
+<tbody id="routes"></tbody></table></div>
+<div class="row"><button class="line" onclick="addRoute()">Add route</button></div>
+
+<div class="grid" style="margin-top:20px">
+<div><label>Postage</label><select id="postage">
 <option value="0.260">EDDM Retail — $0.260/pc (no permit)</option>
 <option value="0.259">BMEU delivery unit — $0.259/pc (permit)</option>
 <option value="0.268">BMEU regional plant — $0.268/pc</option>
 <option value="0.309">BMEU origin — $0.309/pc</option></select></div>
-<div><label>Print cost / piece $ (get quote)</label><input id="printCost" type="number" step="0.01" value="0.18"></div>
+<div><label>Print cost / piece $</label><input id="printCost" type="number" step="0.01" value="0.18"></div>
 <div><label>Design / setup $</label><input id="setup" type="number" value="0"></div>
 <div><label>Bundling / drop-off $</label><input id="bundle" type="number" value="0"></div>
 <div><label>Avg job profit $</label><input id="profit" type="number" value="3000"></div>
 </div>
-<div class="kpis" style="margin-top:12px">
-<div class="kpi">Pieces<div class="big" id="kPieces">0</div></div>
-<div class="kpi">Total cost<div class="big" id="kTotal">$0</div></div>
-<div class="kpi">Cost / home<div class="big" id="kPerHome">$0</div></div>
-<div class="kpi">Jobs to break even<div class="big" id="kBE">—</div></div>
+<div class="kpis">
+<div class="kpi"><span>Pieces</span><b id="kPieces">0</b></div>
+<div class="kpi"><span>Total cost</span><b id="kTotal">$0</b></div>
+<div class="kpi"><span>Cost per home</span><b id="kPerHome">$0</b></div>
+<div class="kpi"><span>Jobs to break even</span><b id="kBE">—</b></div>
 </div>
-<p class="muted" id="resp"></p>
-<p class="muted">Postage: USPS Notice 123 effective Oct 4, 2026 (Retail flats ≤3.3 oz $0.260). Recheck before mailing after Jan/Jul price changes. Print default is an editable placeholder — replace with your printer quote.</p></section>
+<p class="note" id="resp" style="margin-top:14px"></p>
+<p class="note">Postage: USPS Notice 123, effective Oct 4, 2026 (Retail flats up to 3.3 oz, $0.260). Recheck after January/July price changes. Print default is an editable placeholder — replace it with your printer's quote.</p>
+</section>
 
-<section class="card"><h2>4 · Postcard designer</h2>
+<section id="postcard"><h2><i>03</i>Postcard</h2>
+<p class="sub">Edit the copy and the piece updates live. Print-ready front and back at 6.5 × 9 in.</p>
 <div class="grid">
 <div><label>Brand</label><select id="brand"><option>ApproveMyRoof.com</option><option>Quality Exteriors</option></select></div>
 <div><label>Headline</label><input id="headline" value="Hail hit your street. Is your roof approved?"></div>
-<div><label>Offer</label><input id="offer" value="FREE roof inspection + claim checklist"></div>
+<div><label>Offer</label><input id="offer" value="Free roof inspection + claim checklist"></div>
 <div><label>Phone</label><input id="phone" value="615-979-7404"></div>
 <div><label>QR link</label><input id="qrurl" value="https://bduke10ac-dot.github.io/approvemyroof-site/free-checklist/"></div>
 <div><label>Size</label><select id="size"><option>6.5 × 9 in</option><option>6.5 × 12 in</option><option>8.5 × 11 in</option></select></div>
 </div>
-<div style="margin-top:14px"><div id="cardPreview"></div><div id="cardBack"></div></div>
-<p><button onclick="printCard()">🖨️ Print-ready PDF (front + back)</button>
-<button class="ghost" onclick="exportCSV()">Export plan CSV</button></p>
-<p class="muted">Print dialog → Save as PDF. Add 0.125" bleed with your printer; keep text 0.25" from edges. Back shows required “Postal Customer” + indicia area — USPS Retail: pay online, no permit imprint needed; confirm at drop-off.</p></section>
+<div class="pcwrap">
+<div><div class="pclabel">Front</div><div id="cardPreview"></div></div>
+<div><div class="pclabel">Back</div><div id="cardBack"></div></div>
+</div>
+<div class="row">
+<button class="gold" onclick="printCard()">Print-ready PDF (front + back)</button>
+<button class="line" onclick="exportCSV()">Export route plan CSV</button>
+</div>
+<p class="note">Print dialog → Save as PDF. Add 0.125 in bleed with your printer and keep text 0.25 in from the edges. For targeted mail, the back carries each home's address from your list; for EDDM it reads “Postal Customer.” Confirm indicia wording at drop-off.</p>
+</section>
 
-<section class="card"><h2>5 · Mail it (checklist)</h2><ol class="muted" style="font-size:14px;line-height:1.8">
-<li>USPS EDDM tool: pick routes, pay postage online, print facing slips.</li>
-<li>Print postcards, bundle by route (facing slip on top of each bundle).</li>
-<li>Drop bundles at the Post Office that delivers that ZIP.</li>
-<li>Track: QR scans / calls per ZIP — repeat only ZIPs that produce inspections.</li></ol></section>
+<section><h2><i>04</i>Mail it</h2>
+<ol class="steps">
+<li><b>Targeted:</b> verify each pin, export the list, print addressed postcards, drop at any Post Office or mailbox.</li>
+<li><b>Every Door:</b> in the USPS EDDM tool, select routes, pay postage online, print facing slips.</li>
+<li>Bundle by route with the facing slip on top; drop at the Post Office that delivers that ZIP.</li>
+<li>Track QR scans and calls by ZIP or street. Repeat only what produces inspections.</li>
+</ol></section>
 </main>
+<footer>ApproveMyRoof.com · Quality Exteriors — Middle Tennessee &amp; Nashville<br>Planning tool only. Postage and print figures are estimates until confirmed with USPS and your printer. Nothing is mailed from this page.</footer>
 <div id="printArea"></div>
 <script>
+const $=id=>document.getElementById(id), money=n=>"$"+n.toLocaleString(undefined,{maximumFractionDigits:2});
 const Z=[["37075","Hendersonville"],["37066","Gallatin"],["37214","Nashville (Donelson)"],["37122","Mt. Juliet"],["37087","Lebanon"],["37129","Murfreesboro"],["37064","Franklin"],["37027","Brentwood"],["37167","Smyrna"],["37115","Madison"],["37072","Goodlettsville"],["37188","White House"],["37148","Portland"],["37172","Springfield"]];
-zips.innerHTML=Z.map(z=>`<span class="chip" onclick="zip.value='${z[0]}';town.value='${z[1]}';calc()">${z[1]} ${z[0]}</span>`).join('');
+$('zips').innerHTML=Z.map(z=>`<span class="chip" onclick="$('zip').value='${z[0]}';$('town').value='${z[1]}';calc()">${z[1]} ${z[0]}</span>`).join('');
 let routes=[{r:"C001",h:"",b:"",inc:false},{r:"C002",h:"",b:"",inc:false}];
-try{const s=JSON.parse(localStorage.eddm||"null");if(s){routes=s.routes||routes;}}catch(e){}
-function addRoute(){routes.push({r:"C00"+(routes.length+1),h:"",b:"",inc:false});render()}
-function render(){document.getElementById('routes').innerHTML=routes.map((x,i)=>`<tr>
+let addresses=[];
+try{const s=JSON.parse(localStorage.eddm2||"null");if(s){routes=s.routes||routes;addresses=s.addresses||[];$('addrList').value=addresses.map(a=>a.addr).join("\n");}}catch(e){}
+function addRoute(){routes.push({r:"C00"+(routes.length+1),h:"",b:"",inc:false});renderRoutes()}
+function renderRoutes(){$('routes').innerHTML=routes.map((x,i)=>`<tr>
 <td><input value="${x.r}" oninput="routes[${i}].r=this.value;calc()"></td>
 <td><input type="number" placeholder="from USPS" value="${x.h}" oninput="routes[${i}].h=this.value;calc()"></td>
 <td><input type="number" value="${x.b}" oninput="routes[${i}].b=this.value;calc()"></td>
-<td><input type="checkbox" ${x.inc?'checked':''} onchange="routes[${i}].inc=this.checked;calc()"></td>
-<td><button class="alt" onclick="routes.splice(${i},1);render()">✕</button></td></tr>`).join('');calc()}
-const $=id=>document.getElementById(id), money=n=>"$"+n.toLocaleString(undefined,{maximumFractionDigits:2});
+<td><input type="checkbox" style="width:auto" ${x.inc?'checked':''} onchange="routes[${i}].inc=this.checked;calc()"></td>
+<td><button class="line small" onclick="routes.splice(${i},1);renderRoutes()">Remove</button></td></tr>`).join('');calc()}
+function buildList(){
+ const seen=new Set();
+ addresses=$('addrList').value.split(/\n|;/).map(s=>s.trim().replace(/\s+/g," ")).filter(s=>{
+   if(!s)return false;const k=s.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;
+ }).map(addr=>({addr,status:"Pinned — verify"}));
+ renderAddrs();
+}
+function renderAddrs(){
+ $('addrCount').textContent=addresses.length+" address"+(addresses.length===1?"":"es");
+ $('addrTable').style.display=addresses.length?"":"none";
+ $('addrBody').innerHTML=addresses.map((a,i)=>`<tr><td>${i+1}</td><td><b>${a.addr}</b></td>
+ <td><a class="pinlink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.addr)}">View pin</a>
+ &nbsp;·&nbsp;<a class="pinlink" href="../neighbor-bid-mailer/">Tracker</a></td>
+ <td><select onchange="addresses[${i}].status=this.value;save()">
+ ${["Pinned — verify","Verified","Mail it","Hold","Do not mail"].map(s=>`<option ${a.status===s?"selected":""}>${s}</option>`).join('')}</select></td>
+ <td><button class="line small" onclick="addresses.splice(${i},1);$('addrList').value=addresses.map(x=>x.addr).join('\\n');renderAddrs()">Remove</button></td></tr>`).join('');
+ calc();
+}
+$('addrFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
+ const lines=t.split(/\r?\n/).map(l=>l.replace(/^"|"$/g,"").split(/","|,/).slice(0,3).join(", ").trim())
+ .filter(l=>/\d/.test(l)&&l.length>8&&!/address|street|city/i.test(l.slice(0,12)));
+ $('addrList').value=lines.join("\n");buildList();});});
+function mailCount(){return addresses.filter(a=>a.status!=="Do not mail"&&a.status!=="Hold").length}
+function respLine(pieces,total){
+ if(!pieces)return"Enter your numbers to see cost per home and cost per call.";
+ return [0.005,0.01,0.02].map(r=>`At ${(r*100)}% response: <b>${(pieces*r).toFixed(1)} calls</b> (${money(total/(pieces*r))} per call)`).join(" &nbsp;·&nbsp; ")+". Response rates are planning estimates, not a promise.";
+}
 function calc(){
  const pieces=routes.reduce((s,x)=>s+(+x.h||0)+(x.inc?(+x.b||0):0),0);
  const total=pieces*(+$('postage').value+ +$('printCost').value)+ +$('setup').value+ +$('bundle').value;
  $('kPieces').textContent=pieces.toLocaleString();$('kTotal').textContent=money(total);
  $('kPerHome').textContent=pieces?money(total/pieces):"$0";
  $('kBE').textContent=pieces&&+$('profit').value?Math.ceil(total/+$('profit').value):"—";
- $('resp').innerHTML=pieces?`If 0.5% call = <b>${(pieces*.005).toFixed(1)} calls</b> (${money(total/(pieces*.005))}/call) · 1% = <b>${(pieces*.01).toFixed(1)}</b> (${money(total/(pieces*.01))}/call) · 2% = <b>${(pieces*.02).toFixed(1)}</b> (${money(total/(pieces*.02))}/call). Response is an estimate, not a promise.`:"Enter homes per route from the USPS tool to see cost/home.";
+ $('resp').innerHTML=respLine(pieces,total);
  const h=+$('hail').value||0,w=+$('wind').value||0;
- $('hailScore').innerHTML=(h||w)?((h>0.75||w>75)?`🎯 <b>Target ZIP</b> — meets criteria (hail &gt;0.75" / wind &gt;75 mph). Mail this first.`:`Below criteria (hail &gt;0.75" last 12 mo or wind &gt;75 mph last 24 mo) — mail only after target ZIPs.`):"Hail targeting: enter hail/wind for this ZIP (HailTrace criteria: hail >0.75\" in 12 mo or wind >75 mph in 24 mo).";
- draw();localStorage.eddm=JSON.stringify({routes});
+ $('hailScore').innerHTML=(h||w)?`<div class="flag">${(h>0.75||w>75)?"<b>Target ZIP.</b> Meets the canvassing criteria (hail over 0.75 in within 12 months, or wind over 75 mph within 24 months). Mail this area first.":"<b>Below criteria</b> (hail over 0.75 in / 12 mo, or wind over 75 mph / 24 mo). Mail only after target ZIPs."}</div>`:"";
+ const tp=mailCount(), tt=tp*(+$('tPostage').value+ +$('tPrint').value)+ +$('tAddr').value;
+ $('tPieces').textContent=tp.toLocaleString();$('tTotal').textContent=money(tt);
+ $('tPerHome').textContent=tp?money(tt/tp):"$0";
+ $('tBE').textContent=tp&&+$('tProfit').value?Math.ceil(tt/+$('tProfit').value):"—";
+ $('tResp').innerHTML=tp?respLine(tp,tt):"Build your address list above to see targeted-mail cost.";
+ const allP=pieces+tp, allT=total+tt;
+ $('sPieces').textContent=allP.toLocaleString();$('sTotal').textContent=money(allT);
+ $('sPerHome').textContent=allP?money(allT/allP):"$0";
+ draw();save();
 }
+function save(){try{localStorage.eddm2=JSON.stringify({routes,addresses})}catch(e){}}
 function draw(){
- const qr="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent($('qrurl').value);
- $('cardPreview').innerHTML=`<div class="brand">${$('brand').value}</div><h3>${$('headline').value}</h3><span class="offer">${$('offer').value}</span><p>Proof first, pressure never.<br>Scan for the free checklist →</p><div class="phone">📞 ${$('phone').value}</div><img alt="QR" src="${qr}">`;
- $('cardBack').innerHTML=`<div class="indicia">PRSRT STD<br>ECRWSS<br>U.S. POSTAGE<br>PAID<br>EDDM RETAIL</div><p><b>Postal Customer</b><br>${$('town').value}, TN ${$('zip').value}</p><p style="margin-top:60px">Free inspection · Photos you keep · Plain-English claim help<br><b>${$('brand').value}</b> · ${$('phone').value}</p><img alt="QR" style="width:90px" src="${qr}">`;
+ const qr="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data="+encodeURIComponent($('qrurl').value);
+ const house=`<svg viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg"><polygon points="150,8 292,92 268,92 268,162 32,162 32,92 8,92" fill="#2c3540"/><polygon points="150,8 292,92 8,92" fill="#1d242e"/><rect x="128" y="108" width="44" height="54" fill="#e8e2d4"/><rect x="56" y="104" width="38" height="34" fill="#f4ecd8"/><rect x="206" y="104" width="38" height="34" fill="#f4ecd8"/><rect x="222" y="30" width="20" height="40" fill="#3a434f"/></svg>`;
+ $('cardPreview').innerHTML=`<div class="postcard"><div class="pc-photo">${house}</div><div class="pc-body">
+ <div class="pc-brand">${$('brand').value.replace("My","<span>My</span>")}</div>
+ <h3>${$('headline').value}</h3><p>Photo-documented inspection. Plain-English claim help. Proof first, pressure never.</p>
+ <div class="pc-offer">${$('offer').value}<div class="pc-phone">${$('phone').value}</div></div></div></div>`;
+ const first=addresses.find(a=>a.status!=="Do not mail");
+ $('cardBack').innerHTML=`<div class="pc-back">
+ <div class="indicia">PRSRT STD<br>ECRWSS<br>U.S. POSTAGE<br>PAID<br>EDDM RETAIL</div>
+ <p class="msg">Your neighbors are getting their roofs documented after the storm. Yours takes 20 minutes — and the photos are yours to keep, whatever you decide.</p>
+ <img alt="QR code" src="${qr}"><div class="scan">Scan for the free<br>storm checklist</div>
+ <p class="addr">${first?first.addr.replace(/,/g,"<br>"):"Postal Customer<br>"+$('town').value+", TN "+$('zip').value}</p></div>`;
 }
-function printCard(){$('printArea').innerHTML=$('cardPreview').outerHTML+$('cardBack').outerHTML;window.print()}
+function printCard(){$('printArea').innerHTML=$('cardPreview').innerHTML+$('cardBack').outerHTML;window.print()}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;a.click()}
 function exportCSV(){
  const pieces=routes.reduce((s,x)=>s+(+x.h||0)+(x.inc?(+x.b||0):0),0);
- let csv="ZIP,Town,Route,Homes,Businesses,IncludeBiz\n"+routes.map(x=>[zip.value,town.value,x.r,x.h,x.b,x.inc].join(",")).join("\n")+`\nPieces,${pieces}\nPostagePerPiece,${$('postage').value}\nPrintPerPiece,${$('printCost').value}\n`;
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="eddm-plan-"+zip.value+".csv";a.click();
+ download("eddm-plan-"+$('zip').value+".csv","ZIP,Town,Route,Homes,Businesses,IncludeBiz\n"+routes.map(x=>[$('zip').value,$('town').value,x.r,x.h,x.b,x.inc].join(",")).join("\n")+`\nPieces,${pieces}\nPostagePerPiece,${$('postage').value}\nPrintPerPiece,${$('printCost').value}\n`);
 }
-document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));render();
+function exportTargeted(){
+ if(!addresses.length){alert("Build your address list first.");return}
+ download("targeted-mailing-list.csv","Address,Status,Pin\n"+addresses.map(a=>`"${a.addr}","${a.status}","https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.addr)}"`).join("\n"));
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
+renderRoutes();renderAddrs();
 </script></body></html>
