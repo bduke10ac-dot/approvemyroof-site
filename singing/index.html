@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Singing App">
-<title>Singing App — 15s Challenge</title>
+<title>Singing Quest — Music Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -1923,6 +1923,67 @@ renderScale(-1,0);
   x.font='800 54px system-ui';x.fillText(song.title.slice(0,28),540,850);x.font='600 44px system-ui';x.fillText(song.artist.slice(0,32),540,920);
   x.font='900 52px system-ui';x.fillText('Can you beat me? 🎤',540,1120);x.font='600 36px system-ui';x.fillText('Singing App · free',540,1210);
   c.toBlob(async b=>{await shareFile(new File([b],'singing-score.png',{type:'image/png'}),'I scored '+score+' — beat me!')},'image/png')};
+})();
+</script>
+
+<style id="gameCss">
+#gameHud{position:sticky;top:0;z-index:60;background:linear-gradient(90deg,#1a1033,#4c1d95,#db2777);color:#fff;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:14px;box-shadow:0 4px 18px #0008}
+#gameHud span{background:#ffffff22;border:1px solid #ffffff44;padding:5px 10px;border-radius:999px}
+#gameMap{margin:14px auto;max-width:860px;background:linear-gradient(180deg,#241047,#120826);color:#fff;border-radius:24px;padding:18px;border:2px solid #fbbf24}
+#gameMap h2{margin:0 0 4px;font-size:28px}#gameMap p{color:#ddd6fe;margin:4px 0 12px}
+.gpath{display:flex;flex-direction:column;align-items:center;gap:10px}
+.gnode{width:74px;height:74px;border-radius:50%;border:4px solid #fff3;background:#374151;color:#fff;font-size:24px;font-weight:900;cursor:pointer;position:relative}
+.gnode.open{background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 60%,#b45309);color:#451a03;box-shadow:0 6px 0 #92400e}
+.gnode.done{background:radial-gradient(circle at 35% 30%,#86efac,#16a34a);box-shadow:0 6px 0 #14532d}
+.gnode small{display:block;font-size:11px}.gnode:nth-child(odd){transform:translateX(-70px)}.gnode:nth-child(even){transform:translateX(70px)}
+.grow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.gcard{flex:1;min-width:150px;background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:12px}
+.gbtn{background:#fbbf24;color:#451a03;border:0;border-radius:999px;padding:10px 14px;font-weight:900;cursor:pointer}
+#gToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#111827;color:#fff;border:2px solid #fbbf24;padding:14px 18px;border-radius:18px;z-index:99;font-weight:900;transition:.3s;max-width:92vw;text-align:center}
+#gToast.on{transform:translateX(-50%)}
+.confetti{position:fixed;top:-10px;width:10px;height:16px;z-index:98;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+</style>
+<div id="gameHud"><span>🎮 Lv <b id="gLv">1</b></span><span>⭐ <b id="gStars">0</b></span><span>🪙 <b id="gCoins">0</b></span><span>🔥 <b id="gStreak">0</b> day</span><span>⚡ <b id="gEnergy">5</b>/5</span><span>🏆 <b id="gBest">—</b></span></div>
+<section id="gameMap"><h2>🎮 Singing Quest</h2><p id="gDaily"></p><div class="gpath" id="gPath"></div>
+<div class="grow"><div class="gcard"><b>🎯 Daily Quest</b><p id="gQuest"></p><button class="gbtn" id="gClaim">Claim reward</button></div>
+<div class="gcard"><b>🏆 Local Leaderboard</b><ol id="gBoard" style="margin:8px 0;padding-left:20px"></ol><small>Your scores on this phone only — no fake players.</small></div>
+<div class="gcard"><b>🎁 Unlocks</b><p id="gUnlocks"></p><button class="gbtn" id="gSpin">🎡 Free daily spin</button></div></div>
+<p><small>Energy refills free over time and never blocks practice. Coins/stars are game rewards only — nothing to buy.</small></p></section>
+<div id="gToast"></div>
+<script id="gameJs">
+(function(){
+const $=id=>document.getElementById(id);
+const today=new Date().toDateString();
+let G=JSON.parse(localStorage.getItem('singQuest')||'{}');
+G=Object.assign({xp:0,coins:50,stars:{},best:0,energy:5,lastEnergy:Date.now(),streak:0,lastDay:'',scores:[],claimed:'',spun:'',unlocks:[]},G);
+if(G.lastDay!==today){const y=new Date(Date.now()-864e5).toDateString();G.streak=(G.lastDay===y?G.streak+1:1);G.lastDay=today}
+const refill=Math.floor((Date.now()-G.lastEnergy)/1800000); if(refill>0){G.energy=Math.min(5,G.energy+refill);G.lastEnergy=Date.now()}
+const levels=[['Warm-Up',40],['First Hook',50],['Radio Rookie',55],['Hook Hero',60],['Duet Ready',65],['Stage Lights',70],['Crowd Favorite',75],['Viral Voice',80],['Superstar',85],['Legend',90]];
+const packs=[[3,'🌟 Bronze Mic'],[9,'🎤 Silver Stage'],[18,'👑 Gold Crown'],[27,'💎 Diamond Voice']];
+function save(){localStorage.setItem('singQuest',JSON.stringify(G));render()}
+function toast(m){$('gToast').textContent=m;$('gToast').classList.add('on');setTimeout(()=>$('gToast').classList.remove('on'),3200)}
+function confetti(){for(let i=0;i<36;i++){let d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=['#fbbf24','#ec4899','#22c55e','#38bdf8'][i%4];document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}}
+function totalStars(){return Object.values(G.stars).reduce((a,b)=>a+b,0)}
+function render(){
+ $('gLv').textContent=Math.floor(G.xp/100)+1;$('gStars').textContent=totalStars();$('gCoins').textContent=G.coins;$('gStreak').textContent=G.streak;$('gEnergy').textContent=G.energy;$('gBest').textContent=G.best||'—';
+ $('gDaily').textContent='📅 Daily Challenge: beat '+(55+(new Date().getDate()%30))+' today • Level '+(Math.floor(G.xp/100)+1)+' • '+(100-G.xp%100)+' XP to next level';
+ $('gPath').innerHTML=levels.map((l,i)=>{const st=G.stars[i]||0,open=i===0||(G.stars[i-1]||0)>0;return `<button class="gnode ${st?'done':open?'open':''}" data-lv="${i}" ${open?'':'disabled'}>${open?i+1:'🔒'}<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small></button><small>${l[0]} • score ${l[1]}+</small>`}).join('');
+ document.querySelectorAll('.gnode').forEach(b=>b.onclick=()=>{if(G.energy<=0){toast('⚡ Energy refilling free — practice songs still open below!');return}G.energy--;save();toast('🎤 Level '+(+b.dataset.lv+1)+': record the 15s challenge, score '+levels[b.dataset.lv][1]+'+');document.getElementById('viralChallenge')?.scrollIntoView({behavior:'smooth'});setTimeout(()=>document.getElementById('vcRecord')?.click(),600)});
+ $('gQuest').textContent=G.claimed===today?'✅ Claimed — come back tomorrow!':'Sing once today → +30 coins +20 XP';
+ $('gBoard').innerHTML=(G.scores.length?G.scores.slice(0,5).map(s=>`<li>${s.score} — ${s.date}</li>`).join(''):'<li>No scores yet — be first!</li>');
+ $('gUnlocks').innerHTML=packs.map(p=>`${totalStars()>=p[0]?'✅':'🔒 '+p[0]+'★'} ${p[1]}`).join('<br>');
+}
+$('gClaim').onclick=()=>{if(G.claimed===today){toast('Already claimed today');return}if(!G.scores.some(s=>s.date===today)){toast('Sing one challenge first 🎤');return}G.claimed=today;G.coins+=30;G.xp+=20;confetti();toast('🎁 +30 coins +20 XP');save()};
+$('gSpin').onclick=()=>{if(G.spun===today){toast('Free spin used — tomorrow!');return}G.spun=today;const w=[10,20,30,50,15,25][Math.floor(Math.random()*6)];G.coins+=w;confetti();toast('🎡 You won '+w+' coins!');save()};
+let lastScore='';
+new MutationObserver(()=>{const el=$('vcScore'),res=$('vcResult');if(!el||!res||res.style.display==='none')return;const sc=parseInt(el.textContent);if(!sc||lastScore===sc+'-'+G.scores.length)return;lastScore=sc+'-'+G.scores.length;
+ const stars=sc>=85?3:sc>=65?2:sc>=45?1:0;let lv=levels.findIndex((l,i)=>!(G.stars[i]>0));if(lv<0)lv=levels.length-1;
+ if(sc>=levels[lv][1])G.stars[lv]=Math.max(G.stars[lv]||0,stars);
+ G.best=Math.max(G.best,sc);G.xp+=Math.round(sc/2);G.coins+=stars*15+5;G.scores.unshift({score:sc,date:today});G.scores=G.scores.slice(0,10);
+ confetti();toast(`⭐ ${stars} stars • +${stars*15+5} coins • +${Math.round(sc/2)} XP`);save();
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true});
+const map=$('gameMap'),vc=$('viralChallenge');if(vc&&map)vc.parentNode.insertBefore(map,vc);
+save();
 })();
 </script>
 </body>
