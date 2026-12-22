@@ -41,4 +41,28 @@ document.addEventListener('DOMContentLoaded',function(){
  }
 });
 </script>
-<p style="text-align:center;padding:16px"><a href="/approvemyroof-site/guides/hail-or-wind-claim-what-to-file/">Hail or wind claim — what to file and when</a></p><p style="text-align:center;padding:16px;line-height:1.9"><a href="/approvemyroof-site/guides/why-two-story-roof-costs-more/">Why a Two-Story Roof Costs More Than a One-Story</a> · <a href="/approvemyroof-site/guides/hip-vs-gable-roof-cost/">Hip vs. Gable Roof Cost — Why Shape Changes the Price</a> · <a href="/approvemyroof-site/guides/steep-roof-charge-explained/">Steep Roof Charge Explained — Pitch, Safety, and Time</a> · <a href="/approvemyroof-site/guides/roof-valley-cost-explained/">Roof Valley Cost Explained — Where Two Slopes Meet</a> · <a href="/approvemyroof-site/guides/tear-off-vs-layover-roof/">Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs</a> · <a href="/approvemyroof-site/guides/soffit-ice-dam-middle-tennessee/">Soffits, Ventilation, and Ice Dams in Middle Tennessee</a></p></body></html>
+<p style="text-align:center;padding:16px"><a href="/approvemyroof-site/guides/hail-or-wind-claim-what-to-file/">Hail or wind claim — what to file and when</a></p><p style="text-align:center;padding:16px;line-height:1.9"><a href="/approvemyroof-site/guides/why-two-story-roof-costs-more/">Why a Two-Story Roof Costs More Than a One-Story</a> · <a href="/approvemyroof-site/guides/hip-vs-gable-roof-cost/">Hip vs. Gable Roof Cost — Why Shape Changes the Price</a> · <a href="/approvemyroof-site/guides/steep-roof-charge-explained/">Steep Roof Charge Explained — Pitch, Safety, and Time</a> · <a href="/approvemyroof-site/guides/roof-valley-cost-explained/">Roof Valley Cost Explained — Where Two Slopes Meet</a> · <a href="/approvemyroof-site/guides/tear-off-vs-layover-roof/">Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs</a> · <a href="/approvemyroof-site/guides/soffit-ice-dam-middle-tennessee/">Soffits, Ventilation, and Ice Dams in Middle Tennessee</a></p><section style="background:#0f1f38;color:#fff;padding:28px 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><div style="max-width:680px;margin:0 auto;background:#16294a;border-radius:16px;padding:20px">
+<h2 style="margin:0 0 8px;font-size:24px">Storm damage? Get the free checklist by email</h2>
+<p style="color:#dbe6f5;line-height:1.55;margin:0 0 12px">No checkout, no payment. Leave your email for the checklist and next steps &mdash; or <a style="color:#f5b921" href="/approvemyroof-site/free-checklist/">open the 6 steps right now</a>, no waiting. New free tool: <a style="color:#f5b921" href="/approvemyroof-site/acv-gap/">ACV Gap Calculator</a> &mdash; what a roof claim would actually pay.</p>
+<form id="fc-form"><label>Email<br><input type="email" name="email" required placeholder="you@example.com" style="width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:0;font-size:17px;margin:8px 0"></label>
+<button type="submit" style="width:100%;background:#f5b921;color:#0f1f38;font-weight:800;padding:16px;border-radius:14px;border:0;cursor:pointer;font-size:17px">Send my free checklist</button>
+<p id="fc-msg" aria-live="polite" style="color:#dbe6f5"></p></form></div></section>
+
+<script>
+document.getElementById('fc-form').addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
+ msg.textContent='Sending\u2026';
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+  headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({email:email,source:'homepage',note:'Free storm checklist request Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it \u2014 you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through \u2014 try again, or open the free checklist page.';if(r.ok){ev.target.reset();if(window.gtag)gtag('event','generate_lead',{source:'homepage'});}})
+ .catch(function(){msg.textContent='That did not go through \u2014 try again, or open the free checklist page.';});
+});
+</script>
+<div id="amr-sticky" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#0f1f38;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+<a href="/approvemyroof-site/free-checklist/?src=home-sticky" style="flex:1;background:#f5b921;color:#0f1f38;font-weight:800;text-align:center;padding:14px 8px;border-radius:12px;text-decoration:none">Free checklist</a>
+<a href="/approvemyroof-site/start/?src=home-sticky" style="flex:1;background:#fff;color:#0f1f38;font-weight:800;text-align:center;padding:14px 8px;border-radius:12px;text-decoration:none">Book free inspection</a>
+<button id="amr-sticky-x" aria-label="Close" style="background:transparent;color:#fff;border:0;font-size:20px;padding:0 4px;cursor:pointer">&times;</button></div>
+<script>(function(){var b=document.getElementById('amr-sticky');function show(){if(window.innerWidth<760&&!sessionStorage.getItem('amr-sticky-x')){b.style.display='flex';document.body.style.paddingBottom='76px';}else{b.style.display='none';document.body.style.paddingBottom='';}}show();window.addEventListener('resize',show);document.getElementById('amr-sticky-x').addEventListener('click',function(){sessionStorage.setItem('amr-sticky-x','1');show();});})();</script>
+</body></html>

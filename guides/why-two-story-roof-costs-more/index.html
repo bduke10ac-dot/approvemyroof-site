@@ -37,7 +37,7 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
   body:JSON.stringify({email:email,source:'guide-why-two-story-roof-costs-more',note:'Free storm checklist request from why-two-story-roof-costs-more Dec 2026'})})
- .then(function(r){msg.textContent=r.ok?'Got it — check your inbox.':'That did not go through — try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+ .then(function(r){msg.textContent=r.ok?'Got it — you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through — try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through — try again, or use the free checklist page.';});
 });
 </script>
