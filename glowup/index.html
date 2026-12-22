@@ -29,20 +29,91 @@ input[type=range]{width:min(520px,90%);height:36px}#status{min-height:24px;font-
 
 <div class="presets" id="presets"></div>
 <canvas id="cv" width="900" height="900"></canvas><br>
-<label>Before ⟷ After<br><input id="split" type="range" min="0" max="100" value="100"></label>
+<label style="display:block;font-weight:900">🎚️ Filter strength <span id="intVal">70%</span><br><input id="intensity" type="range" min="0" max="100" value="70"></label>
+<label style="display:block;font-weight:900">Before ⟷ After<br><input id="split" type="range" min="0" max="100" value="100"></label>
+<button class="alt" id="sweep" type="button">▶️ Play before → after</button>
+<div style="max-width:560px;margin:10px auto;text-align:left">
+<label style="display:block;font-weight:900">🔍 Sharpen / focus <span id="sharpVal">35%</span><br><input id="sharpen" type="range" min="0" max="100" value="35" style="width:100%"></label>
+<label style="display:block;font-weight:900">💎 Clarity <span id="clarVal">25%</span><br><input id="clarity" type="range" min="0" max="100" value="25" style="width:100%"></label>
+<label style="display:block;font-weight:900">🧹 Denoise / clear up <span id="denVal">20%</span><br><input id="denoise" type="range" min="0" max="100" value="20" style="width:100%"></label>
+<button id="autoEnhance" type="button">✨ Auto clear-up</button><button class="alt" id="resetEnhance" type="button">Reset enhance</button>
+</div>
 <div><button id="share" type="button">📤 Share glow-up</button><button class="alt" id="dl" type="button">⬇ Save</button><button class="alt" id="challenge" type="button">👯 Challenge a friend</button></div>
 <p>Pro planned $4.99/mo: HD export, batch glow-up, no watermark. Nothing to buy in this build — no fake checkout.</p>
 <script>
 const cv=document.getElementById('cv'),x=cv.getContext('2d'),statusEl=document.getElementById('status');
-let img=null,preset='glow',split=1,objectUrl=null;
-const P={glow:'brightness(1.12) contrast(1.15) saturate(1.35)',vivid:'contrast(1.25) saturate(1.7)',soft:'brightness(1.18) contrast(.92) saturate(1.15) sepia(.18)',mono:'grayscale(1) contrast(1.25)',golden:'sepia(.45) saturate(1.5) brightness(1.08) contrast(1.1)',original:'none'};
-const names={glow:'✨ Glow',vivid:'🌈 Vivid',soft:'☁️ Soft',mono:'🎞️ Mono',golden:'🌅 Golden',original:'Original'};
-for(const k in P){const b=document.createElement('button');b.type='button';b.textContent=names[k];b.className=k===preset?'on':'';b.onclick=()=>{preset=k;document.querySelectorAll('#presets button').forEach(e=>e.classList.remove('on'));b.classList.add('on');draw()};document.getElementById('presets').appendChild(b)}
+let img=null,preset='glow',split=1,objectUrl=null,intensity=.7;
+// b=brightness c=contrast s=saturate sep=sepia g=gray h=hue-rotate(deg) tint=[r,g,b,a]
+const NEUTRAL={b:1,c:1,s:1,sep:0,g:0,h:0,tint:[0,0,0,0]};
+const P={
+glow:{b:1.12,c:1.15,s:1.35,sep:0,g:0,h:0,tint:[255,180,80,.06]},
+vivid:{b:1.03,c:1.25,s:1.75,sep:0,g:0,h:0,tint:[0,0,0,0]},
+soft:{b:1.18,c:.92,s:1.15,sep:.18,g:0,h:0,tint:[255,220,200,.10]},
+mono:{b:1.05,c:1.25,s:1,sep:0,g:1,h:0,tint:[0,0,0,0]},
+golden:{b:1.08,c:1.1,s:1.5,sep:.45,g:0,h:0,tint:[255,160,40,.12]},
+sunset:{b:1.1,c:1.12,s:1.55,sep:.35,g:0,h:-12,tint:[255,90,40,.14]},
+ocean:{b:1.06,c:1.12,s:1.4,sep:0,g:0,h:18,tint:[0,140,255,.12]},
+forest:{b:1.04,c:1.18,s:1.45,sep:.08,g:0,h:22,tint:[30,160,70,.08]},
+rose:{b:1.14,c:1.02,s:1.3,sep:.22,g:0,h:-18,tint:[255,90,160,.12]},
+peach:{b:1.16,c:.98,s:1.25,sep:.28,g:0,h:-8,tint:[255,180,130,.12]},
+vintage:{b:1.05,c:.95,s:.85,sep:.55,g:0,h:0,tint:[180,130,60,.14]},
+film:{b:1.02,c:1.08,s:.92,sep:.18,g:0,h:0,tint:[40,60,90,.08]},
+noir:{b:.96,c:1.45,s:1,sep:0,g:1,h:0,tint:[0,0,0,.10]},
+silver:{b:1.12,c:1.05,s:1,sep:0,g:1,h:0,tint:[180,200,255,.06]},
+neon:{b:1.08,c:1.3,s:2.0,sep:0,g:0,h:28,tint:[160,0,255,.10]},
+dream:{b:1.22,c:.88,s:1.2,sep:.12,g:0,h:-10,tint:[200,170,255,.14]},
+crisp:{b:1.05,c:1.35,s:1.2,sep:0,g:0,h:0,tint:[0,0,0,0]},
+warm:{b:1.1,c:1.05,s:1.3,sep:.3,g:0,h:-6,tint:[255,170,90,.10]},
+cool:{b:1.06,c:1.1,s:1.15,sep:0,g:0,h:12,tint:[90,170,255,.10]},
+original:{...NEUTRAL,tint:[0,0,0,0]}};
+const names={glow:'✨ Glow',vivid:'🌈 Vivid',soft:'☁️ Soft',mono:'🎞️ Mono',golden:'🌅 Golden',sunset:'🌇 Sunset',ocean:'🌊 Ocean',forest:'🌲 Forest',rose:'🌹 Rose',peach:'🍑 Peach',vintage:'📻 Vintage',film:'🎬 Film',noir:'🖤 Noir',silver:'🥈 Silver',neon:'💜 Neon',dream:'💭 Dream',crisp:'🔎 Crisp',warm:'🔥 Warm',cool:'❄️ Cool',original:'Original'};
+let cur={...NEUTRAL,tint:[0,0,0,0]},anim=null;
+function lerp(a,b,t){return a+(b-a)*t}
+function mixParams(from,to,t){const o={};for(const k of['b','c','s','sep','g','h'])o[k]=lerp(from[k],to[k],t);o.tint=from.tint.map((v,i)=>lerp(v,to.tint[i],t));return o}
+function targetParams(){return mixParams(NEUTRAL,P[preset],intensity)}
+function cssFilter(q){return `brightness(${q.b}) contrast(${q.c}) saturate(${q.s}) sepia(${q.sep}) grayscale(${q.g}) hue-rotate(${q.h}deg)`}
+let enhance={sharpen:.35,clarity:.25,denoise:.20};
+const work=document.createElement('canvas'),wx=work.getContext('2d',{willReadFrequently:true});
+function processEnhance(w,h){
+ work.width=w;work.height=h;wx.filter=cssFilter(cur);wx.drawImage(img,0,0,w,h);wx.filter='none';
+ if(cur.tint[3]>0.003){wx.fillStyle=`rgba(${cur.tint[0]|0},${cur.tint[1]|0},${cur.tint[2]|0},${cur.tint[3]})`;wx.fillRect(0,0,w,h)}
+ const dn=enhance.denoise,sh=enhance.sharpen,cl=enhance.clarity;
+ if(dn>0.01){ // blend a lightly blurred copy to smooth grain/noise
+  const bc=document.createElement('canvas');bc.width=w;bc.height=h;const bx=bc.getContext('2d');
+  bx.filter=`blur(${Math.max(1,dn*3)}px)`;bx.drawImage(work,0,0);
+  wx.save();wx.globalAlpha=Math.min(.75,dn*.8);wx.drawImage(bc,0,0);wx.restore();}
+ const amt=sh*1.4+cl*0.9;
+ if(amt>0.01&&w>2&&h>2){ // unsharp convolution: sharpen + clarity (mid-tone local contrast approx)
+  try{
+   const src=wx.getImageData(0,0,w,h),out=wx.createImageData(w,h),d=src.data,o=out.data;
+   const cAmt=cl*18; // clarity contrast around mid-grey
+   for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){
+    const i=(y*w+xx)*4;
+    const xm=Math.max(xx-1,0),xp=Math.min(xx+1,w-1),ym=Math.max(y-1,0),yp=Math.min(y+1,h-1);
+    for(let ch=0;ch<3;ch++){
+     const center=d[i+ch];
+     const blur=(d[(y*w+xm)*4+ch]+d[(y*w+xp)*4+ch]+d[(ym*w+xx)*4+ch]+d[(yp*w+xx)*4+ch])/4;
+     let v=center+(center-blur)*amt;
+     v=v+(v-128)*cAmt/255;
+     o[i+ch]=v<0?0:v>255?255:v;
+    }
+    o[i+3]=255;
+   }
+   wx.putImageData(out,0,0);
+  }catch(e){}
+ }
+ return work;
+}
+function transitionTo(){const from=cur,to=targetParams(),t0=performance.now(),dur=650;
+ if(anim)cancelAnimationFrame(anim);
+ const step=now=>{const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);cur=mixParams(from,to,e);draw();if(t<1)anim=requestAnimationFrame(step);else anim=null};
+ anim=requestAnimationFrame(step)}
+for(const k in P){const b=document.createElement('button');b.type='button';b.textContent=names[k];b.className=k===preset?'on':'';b.onclick=()=>{preset=k;document.querySelectorAll('#presets button').forEach(e=>e.classList.remove('on'));b.classList.add('on');transitionTo()};document.getElementById('presets').appendChild(b)}
 function demo(){cv.width=900;cv.height=900;const g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,'#7c3aed');g.addColorStop(1,'#00c2ff');x.fillStyle=g;x.fillRect(0,0,900,900);x.fillStyle='#fff';x.textAlign='center';x.font='900 90px system-ui';x.fillText('✨',450,420);x.font='800 54px system-ui';x.fillText('Pick a photo',450,540);x.font='600 36px system-ui';x.fillText('to see your glow-up',450,610)}
 function draw(){if(!img){demo();return}const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const s=Math.min(1200/w,1200/h,1);cv.width=Math.max(1,Math.round(w*s));cv.height=Math.max(1,Math.round(h*s));
  x.filter='none';x.drawImage(img,0,0,cv.width,cv.height);
- x.save();x.beginPath();x.rect(0,0,cv.width*split,cv.height);x.clip();x.filter=P[preset];x.drawImage(img,0,0,cv.width,cv.height);x.restore();
- if(split<1){x.fillStyle='#fff';x.fillRect(cv.width*split-2,0,4,cv.height)}
+ x.save();x.beginPath();x.rect(0,0,cv.width*split,cv.height);x.clip();x.filter='none';x.drawImage(processEnhance(cv.width,cv.height),0,0);x.restore();
+ if(split<1&&split>0){x.fillStyle='#fff';x.fillRect(cv.width*split-2,0,4,cv.height)}
  x.filter='none';const bw=Math.min(250,cv.width);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(cv.width-bw,cv.height-58,bw,58);x.fillStyle='#fff';x.font='800 30px system-ui';x.textAlign='center';x.fillText('✨ GlowUp',cv.width-bw/2,cv.height-20)}
 const MAX_DIM=1600;
 function downscale(src){
@@ -150,8 +221,7 @@ async function loadFile(f,source){
   img=downscale(decoded.src);
   if(objectUrl)URL.revokeObjectURL(objectUrl);
   objectUrl=decoded.url;
-  split=1;document.getElementById('split').value=100;
-  draw();
+  split=1;document.getElementById('split').value=100;cur={...NEUTRAL,tint:[0,0,0,0]};draw();transitionTo();
   statusEl.textContent='✅ Photo loaded from '+source+'. Pick a look below, then Share or Save.';
   return true;
  }catch(err){
@@ -166,6 +236,16 @@ function wire(id,source){const el=document.getElementById(id);el.addEventListene
  await loadFile(f,source);e.target.value='';});}
 wire('cameraFile','camera');wire('galleryFile','gallery');
 document.getElementById('split').oninput=e=>{split=e.target.value/100;draw()};
+document.getElementById('intensity').oninput=e=>{intensity=e.target.value/100;document.getElementById('intVal').textContent=e.target.value+'%';cur=targetParams();draw()};
+let drawQueued=false;function queueDraw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}
+function bindEnhance(id,key,label){document.getElementById(id).oninput=e=>{enhance[key]=e.target.value/100;document.getElementById(label).textContent=e.target.value+'%';queueDraw()}}
+bindEnhance('sharpen','sharpen','sharpVal');bindEnhance('clarity','clarity','clarVal');bindEnhance('denoise','denoise','denVal');
+function setEnhance(sh,cl,dn){enhance={sharpen:sh,clarity:cl,denoise:dn};
+ for(const[id,v]of[['sharpen',sh],['clarity',cl],['denoise',dn]])document.getElementById(id).value=Math.round(v*100);
+ document.getElementById('sharpVal').textContent=Math.round(sh*100)+'%';document.getElementById('clarVal').textContent=Math.round(cl*100)+'%';document.getElementById('denVal').textContent=Math.round(dn*100)+'%';draw()}
+document.getElementById('autoEnhance').onclick=()=>{setEnhance(.55,.4,.35);statusEl.textContent='✨ Auto clear-up on — drag sliders to fine-tune.'};
+document.getElementById('resetEnhance').onclick=()=>setEnhance(0,0,0);
+document.getElementById('sweep').onclick=()=>{if(!img){statusEl.textContent='Pick a photo first.';return}const t0=performance.now(),dur=1600;const step=now=>{const t=Math.min(1,(now-t0)/dur);split=t<.5?1-t*2:(t-.5)*2;document.getElementById('split').value=Math.round(split*100);draw();if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 async function share(){if(!img){statusEl.textContent='Pick a photo first, then Share.';return}cv.toBlob(async b=>{if(!b)return;const file=new File([b],'glowup.png',{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My GlowUp',text:'✨ GlowUp — one tap, better photo'})}catch(e){}}
  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='glowup.png';document.body.appendChild(a);a.click();a.remove()}},'image/png')}
