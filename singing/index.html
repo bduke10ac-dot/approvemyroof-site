@@ -446,7 +446,7 @@ select{background:var(--glass2);border:1px solid var(--line);border-radius:12px;
     <div><div class="t danger">Reset progress</div><div class="d">XP, coins, stars and stats on this device</div></div>
     <button class="btn ghost small danger" id="resetBtn">Reset</button>
   </div>
-  <p class="sub center mt">Progress lives on this device only. No account, no leaderboard, no checkout.</p>
+  <p class="sub center mt">Encore v4.1 · Progress lives on this device only. No account, no leaderboard, no checkout.</p>
 </section>
 </div>
 
@@ -507,13 +507,17 @@ var S = loadState();
 function defaultState(){
   return {xp:0,coins:0,streak:0,lastDay:"",stars:{},unlocked:1,bestScore:0,
     songsPlayed:0,recordings:0,bestInKey:0,rangeLow:null,rangeHigh:null,
-    dailyDone:"",sound:true,haptics:true,pmLocks:0};
+    dailyDone:"",sound:true,haptics:true,pmLocks:0,rangeXpDay:""};
 }
 function loadState(){
   try{
     var raw = localStorage.getItem(LS_KEY);
     if(raw){ var o=JSON.parse(raw), d=defaultState();
       for(var k in d) if(!(k in o)) o[k]=d[k];
+      ["xp","coins","streak","bestScore","songsPlayed","recordings","bestInKey","pmLocks"].forEach(function(k){
+        o[k]=Math.max(0,Math.floor(Number(o[k])||0)); });
+      o.unlocked=Math.min(12,Math.max(1,Math.floor(Number(o.unlocked)||1)));
+      if(!o.stars||typeof o.stars!=="object") o.stars={};
       return o; }
   }catch(e){}
   return defaultState();
@@ -562,14 +566,18 @@ function successArp(){ if(!S.sound) return;
   [60,64,67,72].forEach(function(m,i){ tone(midiToFreq(m),0.5,"triangle",0.14,i*0.11); }); }
 function softFail(){ if(S.sound) tone(midiToFreq(50),0.35,"sine",0.10); }
 /* ================= microphone + pitch ================= */
-var Mic={stream:null,analyser:null,buf:null,subs:[],raf:0,history:[],
+var Mic={stream:null,analyser:null,buf:null,subs:[],raf:0,history:[],gen:0,lastAt:0,
   supported:function(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
+  live:function(){ return !!(this.stream && this.stream.getAudioTracks().some(function(t){return t.readyState==="live";})); },
   start:function(){
     var self=this;
-    if(self.stream) return Promise.resolve(true);
+    if(self.live()){ var c0=audioCtx(); if(c0&&c0.state==="suspended") c0.resume(); return Promise.resolve(true); }
+    if(self.stream) self.stop();
     if(!self.supported()) return Promise.resolve(false);
+    var gen=++self.gen;
     return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
       .then(function(stream){
+        if(gen!==self.gen){ stream.getTracks().forEach(function(t){t.stop();}); return false; }
         self.stream=stream;
         var ctx=audioCtx(); if(!ctx) return false;
         var src=ctx.createMediaStreamSource(stream);
@@ -582,16 +590,20 @@ var Mic={stream:null,analyser:null,buf:null,subs:[],raf:0,history:[],
       }).catch(function(){ return false; });
   },
   stop:function(){
+    this.gen++;
     if(this.stream){ this.stream.getTracks().forEach(function(t){ t.stop(); }); }
-    this.stream=null; this.analyser=null; this.history=[];
+    this.stream=null; this.analyser=null; this.history=[]; this.subs=[];
     if(this.raf) cancelAnimationFrame(this.raf);
   },
+  maybeStop:function(){ if(!this.subs.length && !(typeof R!=="undefined"&&R.active)) this.stop(); },
   on:function(fn){ if(this.subs.indexOf(fn)===-1) this.subs.push(fn); },
   off:function(fn){ var i=this.subs.indexOf(fn); if(i>-1) this.subs.splice(i,1); },
   loop:function(){
     var self=this;
-    var tick=function(){
+    var tick=function(now){
       if(!self.analyser) return;
+      if(now && now-self.lastAt<33){ self.raf=requestAnimationFrame(tick); return; }
+      self.lastAt=now||0;
       self.analyser.getFloatTimeDomainData(self.buf);
       var f=autoCorrelate(self.buf,audioCtx().sampleRate);
       var midi=null;
@@ -619,11 +631,14 @@ function autoCorrelate(buf,sampleRate){
   for(i=1;i<size/2;i++) if(Math.abs(buf[size-i])<th){ r2=size-i; break; }
   var b=buf.slice(r1,r2), n=b.length;
   if(n<64) return -1;
-  var c=new Array(n).fill(0), j;
-  for(i=0;i<n;i++) for(j=0;j<n-i;j++) c[i]+=b[j]*b[j+i];
-  var d=0; while(d<n-1 && c[d]>c[d+1]) d++;
+  var minLag=Math.max(2,Math.floor(sampleRate/1250));
+  var maxLag=Math.min(n-2,Math.ceil(sampleRate/60));
+  if(maxLag<=minLag) return -1;
+  var c=new Array(maxLag+2).fill(0), j;
+  for(i=minLag;i<=maxLag;i++){ var sum=0; for(j=0;j<n-i;j++) sum+=b[j]*b[j+i]; c[i]=sum; }
+  var d=minLag; while(d<maxLag && c[d]>c[d+1]) d++;
   var maxV=-1,maxP=-1;
-  for(i=d;i<n;i++) if(c[i]>maxV){ maxV=c[i]; maxP=i; }
+  for(i=d;i<=maxLag;i++) if(c[i]>maxV){ maxV=c[i]; maxP=i; }
   if(maxP<=0) return -1;
   var t0=maxP, x1=c[t0-1]||c[t0], x2=c[t0], x3=c[t0+1]||c[t0];
   var a=(x1+x3-2*x2)/2, bb=(x3-x1)/2;
@@ -637,12 +652,17 @@ function show(id){
   $(id).classList.add("active");
   window.scrollTo(0,0);
 }
-function goTab(tab){
-  currentTab=tab; uiClick();
+function setTabHighlight(tab){
   document.querySelectorAll(".tab").forEach(function(t){
     t.classList.toggle("active",t.getAttribute("data-tab")===tab); });
-  if(SA.open && !player.paused) player.pause();
-  stopSingAlong(false); stopRange(); stopPitchMatch(); stopBreathing();
+}
+function goTab(tab){
+  currentTab=tab; uiClick();
+  setTabHighlight(tab);
+  if(!player.paused) player.pause();
+  stopGame(); R.discard=true; stopRecording(false);
+  stopSingAlong(false); stopRange(); stopPitchMatch(); stopBreathing(); stopScale();
+  Mic.maybeStop();
   if(tab==="play"){ renderPlay(); show("scr-play"); }
   if(tab==="songs"){ show("scr-songs"); }
   if(tab==="train"){ renderRangeSaved(); show("scr-train"); }
@@ -659,7 +679,7 @@ function refreshHeader(){
 }
 function dailyIndex(){
   var d=new Date(), seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
-  return seed % LEVELS.length;
+  return seed % Math.max(1,Math.min(LEVELS.length,S.unlocked));
 }
 function starStr(n){
   var s=""; for(var i=0;i<3;i++) s+= i<n ? "★" : '<span class="off">★</span>';
@@ -699,9 +719,11 @@ $("openRecordBtn").addEventListener("click",function(){ uiClick(); openRecord();
 /* ================= level gameplay ================= */
 var G={idx:0,isDaily:false,notes:[],phase:"idle",startAt:0,raf:0,trail:[],
   hitFrames:0,totalFrames:0,combo:0,bestCombo:0,score:0,mode:null,guideTimers:[],
-  practiceMidi:60,holding:false,lastNoteIdx:-1,guideIdx:-1};
+  practiceMidi:60,holding:false,lastNoteIdx:-1,guideIdx:-1,gen:0,countTimer:0};
 function openLevel(idx,isDaily){
-  stopGame();
+  stopGame(); stopSingAlong(false); stopRange(); stopPitchMatch();
+  if(!player.paused) player.pause();
+  setTabHighlight("play"); currentTab="play";
   G.idx=idx; G.isDaily=!!isDaily;
   var lv=LEVELS[idx]; G.notes=levelNotes(lv);
   $("gameEyebrow").textContent="Level "+(idx+1)+(isDaily?" · Daily challenge":"");
@@ -724,14 +746,21 @@ function resetGameHud(){
   $("singBtn").disabled=false;
 }
 function stopGame(){
+  G.gen++;
   if(G.raf) cancelAnimationFrame(G.raf);
+  if(G.countTimer){ clearInterval(G.countTimer); G.countTimer=0; }
   G.guideTimers.forEach(clearTimeout); G.guideTimers=[];
-  Mic.off(gameMicFrame);
-  if(G.phase==="singing"||G.phase==="countdown") G.phase="idle";
+  Mic.off(gameMicFrame); G.holding=false;
+  if(G.phase==="singing"||G.phase==="countdown"||G.phase==="guide") G.phase="idle";
 }
 $("gameBackBtn").addEventListener("click",function(){ stopGame(); goTab("play"); });
 $("guideBtn").addEventListener("click",function(){ if(G.phase!=="singing"&&G.phase!=="countdown") playGuide(); });
 function playGuide(){
+  var ctx=audioCtx();
+  if(ctx&&ctx.state==="suspended"){ var g0=G.gen; ctx.resume().then(function(){ if(g0===G.gen) playGuideNow(); }); return; }
+  playGuideNow();
+}
+function playGuideNow(){
   var lv=LEVELS[G.idx];
   G.guideTimers.forEach(clearTimeout); G.guideTimers=[];
   G.phase="guide";
@@ -754,16 +783,21 @@ $("singBtn").addEventListener("click",function(){
   audioCtx();
   if(G.mode==="practice"){ beginSinging(); return; }
   $("gameStatus").textContent="Opening microphone…";
+  var gen=G.gen;
   Mic.start().then(function(ok){
-    if(ok){ G.mode="mic"; $("practiceBox").style.display="none"; beginSinging(); }
+    if(gen!==G.gen) return;
+    if(ok){ G.mode="mic"; $("micNotice").innerHTML=""; $("practiceBox").style.display="none"; beginSinging(); }
     else{
       G.mode="practice";
       $("micNotice").innerHTML='<div class="notice">Microphone is unavailable or permission was denied, so pitch cannot be measured. '+
         'You can still play in <b>practice mode</b>: move the pitch slider and hold the button to "sing" that pitch. '+
-        'Practice completions earn reduced XP and are labelled as practice.</div>';
+        'Practice completions earn reduced XP and are labelled as practice. '+
+        '<button class="btn ghost small" id="retryMicBtn" style="margin-top:10px">Try microphone again</button></div>';
+      var rb=$("retryMicBtn"); if(rb) rb.addEventListener("click",function(){
+        G.mode=null; $("micNotice").innerHTML=""; $("practiceBox").style.display="none"; $("singBtn").click(); });
       $("practiceBox").style.display="block";
-      $("gameStatus").textContent="Practice mode ready — tap Start singing.";
       buzz(30);
+      beginSinging();
     }
   });
 });
@@ -789,12 +823,14 @@ function beginSinging(){
   var count=3;
   $("gameStatus").textContent="Get ready… "+count;
   if(S.sound) tone(660,0.12,"triangle",0.10);
-  var iv=setInterval(function(){
+  var gen=G.gen;
+  G.countTimer=setInterval(function(){
+    if(gen!==G.gen){ clearInterval(G.countTimer); G.countTimer=0; return; }
     count--;
     if(count>0){ $("gameStatus").textContent="Get ready… "+count;
       if(S.sound) tone(660,0.12,"triangle",0.10); }
     else{
-      clearInterval(iv);
+      clearInterval(G.countTimer); G.countTimer=0;
       if(S.sound) tone(990,0.18,"triangle",0.12);
       G.phase="singing"; G.startAt=performance.now();
       if(G.mode==="mic") Mic.on(gameMicFrame);
@@ -814,8 +850,6 @@ function gameLoop(){
   var target=G.notes[idx];
   if(idx!==G.lastNoteIdx){
     G.lastNoteIdx=idx; $("hudNote").textContent=midiName(target);
-    /* soft reference tick at each note change, quiet enough to sing over */
-    tone(midiToFreq(target),0.35,"sine",0.045);
   }
   var voice=null;
   if(G.mode==="mic") voice=gameLiveMidi;
@@ -842,7 +876,7 @@ function gameLoop(){
   G.raf=requestAnimationFrame(gameLoop);
 }
 function finishLevel(){
-  G.phase="done"; Mic.off(gameMicFrame);
+  G.phase="done"; Mic.off(gameMicFrame); Mic.maybeStop();
   var pct=G.totalFrames?G.hitFrames/G.totalFrames:0;
   var stars=starsFor(pct);
   var practice=G.mode==="practice";
@@ -865,7 +899,7 @@ function finishLevel(){
     (stars===0?" · reach 45% on pitch for 1 star":"");
   $("resultXp").textContent="+"+(xp+dailyBonus)+" XP"+(dailyBonus?" (incl. daily bonus)":"");
   $("resultCoins").textContent="+"+coins+" coins";
-  $("nextBtn").textContent = G.idx+1<LEVELS.length ? "Next level" : "Back to map";
+  $("nextBtn").textContent = G.idx+1<LEVELS.length ? (stars>=1?"Next level":"Earn 1 star to unlock") : "Back to map";
   $("nextBtn").disabled = stars<1 && G.idx+1<LEVELS.length;
   $("resultCard").classList.add("on");
   $("gameStatus").textContent = stars>=3 ? "Three stars. That was a performance." :
@@ -960,7 +994,7 @@ function confettiBurst(){
 }
 /* ================= 15-second record challenge ================= */
 var R={recorder:null,chunks:[],blob:null,url:null,timer:0,startedAt:0,
-  frames:0,inKey:0,voiced:0,active:false};
+  frames:0,inKey:0,voiced:0,active:false,gen:0,starting:false,duration:0,discard:false};
 function keyOptions(sel,selectedPc){
   var html="";
   NOTE_NAMES.forEach(function(n,pc){
@@ -969,6 +1003,9 @@ function keyOptions(sel,selectedPc){
   sel.innerHTML=html;
 }
 function openRecord(){
+  stopGame(); stopSingAlong(false); stopRange(); stopPitchMatch();
+  if(!player.paused) player.pause();
+  setTabHighlight("play"); currentTab="play";
   keyOptions($("recKey"),0);
   $("recKeyHint").textContent="Sing in this key for the score.";
   show("scr-record");
@@ -977,6 +1014,8 @@ $("recBackBtn").addEventListener("click",function(){ R.discard=true; stopRecordi
 function recMicFrame(midi){
   if(!R.active) return;
   R.frames++;
+  if(midi===null && R.frames%30===0)
+    $("recStatus").innerHTML="Recording… <span class=\"dim\">sing louder or closer to the mic</span>";
   if(midi!==null){
     R.voiced++;
     if(inKeyPc(midi,parseInt($("recKey").value,10),false)) R.inKey++;
@@ -985,6 +1024,7 @@ function recMicFrame(midi){
   }
 }
 $("recStartBtn").addEventListener("click",function(){
+  if(R.active||R.starting) return;
   audioCtx();
   $("recNotice").innerHTML="";
   if(!Mic.supported() || typeof MediaRecorder==="undefined"){
@@ -994,8 +1034,13 @@ $("recStartBtn").addEventListener("click",function(){
     return;
   }
   $("recStatus").textContent="Opening microphone…";
+  R.starting=true; $("recStartBtn").disabled=true;
+  var gen=++R.gen;
   Mic.start().then(function(ok){
+    R.starting=false;
+    if(gen!==R.gen){ $("recStartBtn").disabled=false; return; }
     if(!ok){
+      $("recStartBtn").disabled=false;
       $("recNotice").innerHTML='<div class="notice">Microphone permission was denied, so nothing was recorded. '+
         'Allow mic access and try again — your score only ever comes from your real voice.</div>';
       $("recStatus").textContent="Ready when you are.";
@@ -1011,7 +1056,8 @@ $("recStartBtn").addEventListener("click",function(){
       $("recNotice").innerHTML='<div class="notice">This device refused to start a recorder ('+esc(e.message)+'). No clip was captured.</div>';
       return;
     }
-    R.chunks=[]; R.frames=0; R.inKey=0; R.voiced=0; R.active=true; R.discard=false;
+    R.chunks=[]; R.frames=0; R.inKey=0; R.voiced=0; R.active=true; R.discard=false; R.duration=0;
+    $("recStatus").innerHTML="Recording… <span class=\"dim\">sing!</span>";
     R.recorder.ondataavailable=function(e){ if(e.data && e.data.size) R.chunks.push(e.data); };
     R.recorder.onstop=finishRecording;
     R.recorder.start(250);
@@ -1029,13 +1075,16 @@ $("recStartBtn").addEventListener("click",function(){
   });
 });
 function stopRecording(auto){
+  R.gen++;
   if(R.timer){ clearInterval(R.timer); R.timer=0; }
-  if(R.recorder && R.recorder.state!=="inactive") R.recorder.stop();
-  R.active=false;
+  if(R.startedAt) R.duration=(performance.now()-R.startedAt)/1000;
+  if(R.recorder && R.recorder.state!=="inactive"){ try{ R.recorder.stop(); }catch(e){} }
+  else if(R.active||R.starting){ Mic.off(recMicFrame); }
+  R.active=false; R.starting=false;
 }
 $("recStopBtn").addEventListener("click",function(){ stopRecording(false); });
 function finishRecording(){
-  Mic.off(recMicFrame);
+  Mic.off(recMicFrame); Mic.maybeStop();
   if(R.discard){ R.discard=false; $("recDot").classList.remove("live");
     $("recStartBtn").disabled=false; $("recStopBtn").disabled=true; return; }
   $("recDot").classList.remove("live");
@@ -1059,17 +1108,28 @@ function finishRecording(){
     if(pct>S.bestInKey) S.bestInKey=pct;
     if(pct>=80){ successArp(); confettiBurst(); }
   }
-  S.recordings++; S.xp+=10; touchDay(); save(); refreshHeader();
+  if(R.duration>=3){ S.recordings++; S.xp+=10; } touchDay(); save(); refreshHeader();
   $("recResult").style.display="block";
   buzz([25,50,25]);
 }
 $("recAgainBtn").addEventListener("click",function(){
   $("recResult").style.display="none";
   $("recStatus").textContent="Ready when you are.";
+  $("recTime").textContent="15.0"; $("recScore").textContent="—";
+  R.blob=null; if(R.url){ URL.revokeObjectURL(R.url); R.url=null; }
+  $("recAudio").removeAttribute("src");
 });
 $("recShareBtn").addEventListener("click",function(){
   if(!R.blob){ toast("Record a clip first"); return; }
   var ext=R.blob.type.indexOf("mp4")>-1?"m4a":R.blob.type.indexOf("ogg")>-1?"ogg":"webm";
+  if(window.EncoreAndroid && EncoreAndroid.shareClip){
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{ EncoreAndroid.shareClip(String(reader.result).split(",")[1]||"","encore-clip."+ext,R.blob.type); }
+      catch(e){ toast("Share failed — clip is still here to play"); }
+    };
+    reader.readAsDataURL(R.blob); return;
+  }
   var file=null;
   try{ file=new File([R.blob],"encore-clip."+ext,{type:R.blob.type}); }catch(e){}
   if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
@@ -1084,7 +1144,7 @@ $("recShareBtn").addEventListener("click",function(){
 });
 /* ================= songs ================= */
 var player=new Audio(); player.preload="none";
-var playingIdx=-1;
+var playingIdx=-1,countedIdx=-1;
 function renderSongs(filter){
   var q=(filter||"").toLowerCase();
   var html="", lastGroup="";
@@ -1126,10 +1186,12 @@ function refreshSongButtons(){
 function togglePreview(i){
   audioCtx();
   if(playingIdx===i && !player.paused){ player.pause(); refreshSongButtons(); return; }
-  if(playingIdx!==i){ player.src=HITS[i].preview; playingIdx=i; }
+  if(playingIdx!==i){ player.src=HITS[i].preview; playingIdx=i; countedIdx=-1; }
+  else if(player.ended){ player.currentTime=0; countedIdx=-1; }
   player.play().then(function(){
-    S.songsPlayed++; save(); refreshSongButtons();
-  }).catch(function(){ toast("Preview could not play — check connection"); });
+    if(countedIdx!==i){ countedIdx=i; S.songsPlayed++; save(); }
+    refreshSongButtons();
+  }).catch(function(){ toast("Preview could not play — check connection"); refreshSongButtons(); });
   refreshSongButtons();
 }
 player.addEventListener("timeupdate",function(){
@@ -1139,12 +1201,15 @@ player.addEventListener("timeupdate",function(){
   if(SA.open && SA.idx===playingIdx) updateSaPlayBtn();
 });
 player.addEventListener("ended",function(){ refreshSongButtons(); updateSaPlayBtn(); });
+player.addEventListener("error",function(){ if(playingIdx>=0) toast("Preview failed to load — check connection"); refreshSongButtons(); updateSaPlayBtn(); });
 player.addEventListener("pause",function(){ refreshSongButtons(); updateSaPlayBtn(); });
 $("songSearch").addEventListener("input",function(){ renderSongs(this.value); });
 /* ================= sing along ================= */
-var SA={open:false,idx:-1,micOn:false,trail:[],voiced:0,inKey:0,t0:0};
+var SA={open:false,idx:-1,micOn:false,trail:[],voiced:0,inKey:0,t0:0,gen:0};
 function openSingAlong(i){
-  SA.open=true; SA.idx=i; SA.trail=[]; SA.voiced=0; SA.inKey=0;
+  stopGame(); R.discard=true; stopRecording(false); stopRange(); stopPitchMatch();
+  setTabHighlight("songs"); currentTab="songs";
+  SA.gen++; SA.open=true; SA.idx=i; SA.trail=[]; SA.voiced=0; SA.inKey=0;
   var h=HITS[i];
   $("saTitle").textContent=h.title;
   $("saArtist").textContent=h.artist+(h.key?" · "+h.key:" · key not on file");
@@ -1166,7 +1231,9 @@ $("saPlayBtn").addEventListener("click",function(){ togglePreview(SA.idx); updat
 $("saMicBtn").addEventListener("click",function(){
   if(SA.micOn){ stopSingAlong(true); return; }
   audioCtx();
+  var gen=SA.gen;
   Mic.start().then(function(ok){
+    if(gen!==SA.gen||!SA.open){ Mic.maybeStop(); return; }
     if(!ok){
       $("saNotice").innerHTML='<div class="notice">Microphone is unavailable or permission was denied, '+
         'so your pitch cannot be shown or scored. The preview still plays — sing along unplugged.</div>';
@@ -1234,7 +1301,8 @@ function drawSaLane(){
   }
 }
 function stopSingAlong(keepScreen){
-  if(SA.micOn){ Mic.off(saMicFrame); SA.micOn=false; }
+  SA.gen++;
+  if(SA.micOn){ Mic.off(saMicFrame); SA.micOn=false; Mic.maybeStop(); }
   var b=$("saMicBtn"); if(b) b.innerHTML='<svg class="ic"><use href="#i-mic"/></svg>Mic on';
   if(!keepScreen) SA.open=false;
 }
@@ -1262,13 +1330,14 @@ function rangeFrame(midi){
 }
 function stopRange(){
   if(rangeOn){
-    Mic.off(rangeFrame); rangeOn=false;
+    Mic.off(rangeFrame); rangeOn=false; Mic.maybeStop();
     $("rangeBtn").textContent="Start listening";
     if(rangeLo!==null&&rangeHi!==null&&rangeHi>rangeLo){
       if(S.rangeLow===null||rangeLo<S.rangeLow) S.rangeLow=rangeLo;
       if(S.rangeHigh===null||rangeHi>S.rangeHigh) S.rangeHigh=rangeHi;
-      S.xp+=5; touchDay(); save(); refreshHeader();
-      toast("Range saved: "+midiName(S.rangeLow)+" – "+midiName(S.rangeHigh)+" (+5 XP)");
+      var award=S.rangeXpDay!==todayStr(); if(award){ S.xp+=5; S.rangeXpDay=todayStr(); }
+      touchDay(); save(); refreshHeader();
+      toast("Range saved: "+midiName(S.rangeLow)+" – "+midiName(S.rangeHigh)+(award?" (+5 XP)":""));
     }
     rangeLo=null; rangeHi=null; renderRangeSaved();
   }
@@ -1277,6 +1346,7 @@ $("rangeBtn").addEventListener("click",function(){
   if(rangeOn){ stopRange(); return; }
   audioCtx(); $("rangeNotice").innerHTML="";
   Mic.start().then(function(ok){
+    if(!$("scr-train").classList.contains("active")){ Mic.maybeStop(); return; }
     if(!ok){
       $("rangeNotice").innerHTML='<div class="notice">Microphone is unavailable or permission was denied, '+
         'so your range cannot be measured. Nothing was saved.</div>';
@@ -1334,7 +1404,7 @@ function pmFrame(midi){
 var pmPracticeTimer=0;
 function stopPitchMatch(){
   if(PM.on){
-    Mic.off(pmFrame); PM.on=false;
+    Mic.off(pmFrame); PM.on=false; Mic.maybeStop();
     if(pmPracticeTimer) clearInterval(pmPracticeTimer);
     $("pmStartBtn").innerHTML='<svg class="ic"><use href="#i-mic"/></svg>Sing it';
   }
@@ -1351,11 +1421,18 @@ $("pmStartBtn").addEventListener("click",function(){
     return;
   }
   Mic.start().then(function(ok){
+    if(!$("scr-train").classList.contains("active")){ Mic.maybeStop(); return; }
     if(!ok){
       PM.mode="practice";
       $("pmNotice").innerHTML='<div class="notice">Microphone is unavailable or permission was denied. '+
-        'Practice mode is on: slide to the target pitch and hold the button to lock it (still +5 XP, labelled practice).</div>';
+        'Practice mode is on: slide to the target pitch and hold the button to lock it (still +5 XP, labelled practice). '+
+        '<button class="btn ghost small" id="pmRetryMicBtn" style="margin-top:10px">Try microphone again</button></div>';
+      var pb=$("pmRetryMicBtn"); if(pb) pb.addEventListener("click",function(){
+        PM.mode=null; $("pmNotice").innerHTML=""; $("pmPracticeBox").style.display="none"; $("pmStartBtn").click(); });
       $("pmPracticeBox").style.display="block";
+      PM.on=true;
+      pmPracticeTimer=setInterval(function(){ pmFrame(null); },60);
+      $("pmStartBtn").textContent="Stop";
       return;
     }
     PM.mode="mic"; PM.on=true; Mic.on(pmFrame);
@@ -1405,6 +1482,11 @@ function stopBreathing(){
 }
 /* ================= train: scale warm-up ================= */
 var scaleTimers=[];
+function stopScale(){
+  scaleTimers.forEach(clearTimeout); scaleTimers=[];
+  var b=$("scaleBtn"); if(b) b.disabled=false;
+  var n=$("scaleNotes"); if(n) n.querySelectorAll("span").forEach(function(sp){sp.classList.remove("hit");});
+}
 function renderScaleNotes(){
   var pc=parseInt($("scaleRoot").value||"0",10);
   var names=MAJOR.concat([12]).map(function(s){ return NOTE_NAMES[(pc+s)%12]; });
@@ -1498,8 +1580,21 @@ window.addEventListener("resize",function(){
   if(SA.open) drawSaLane();
 });
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden && !player.paused) player.pause();
+  if(!document.hidden) return;
+  if(!player.paused) player.pause();
+  if(G.phase==="singing"||G.phase==="countdown"){
+    stopGame(); Mic.maybeStop();
+    $("gameStatus").textContent="Paused — tap Start singing when you are back.";
+  }
+  if(R.active) stopRecording(false);
 });
+window.__encoreBack=function(){
+  if($("scr-game").classList.contains("active")){ $("gameBackBtn").click(); return true; }
+  if($("scr-record").classList.contains("active")){ $("recBackBtn").click(); return true; }
+  if($("scr-singalong").classList.contains("active")){ $("saBackBtn").click(); return true; }
+  if(currentTab!=="play"){ goTab("play"); return true; }
+  return false;
+};
 </script>
 </body>
 </html>
