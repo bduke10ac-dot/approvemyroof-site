@@ -728,6 +728,13 @@ summary{font-weight:700;color:var(--navy);cursor:pointer;font-size:15px}
 /* ---------- pins list / detail ---------- */
 .neighbor{background:#fff;border:1px solid var(--line);border-left:4px solid #d8d2c2;border-radius:16px;padding:15px 16px;margin:11px 0}
 .neighbor.active{border-left-color:var(--brass);box-shadow:0 8px 22px rgba(16,42,66,.12)}
+.trashbtn{width:52px!important;height:52px;min-width:52px;padding:0!important;margin:0!important;border-radius:14px;background:#b42318!important;color:#fff!important;font-size:24px;line-height:1;box-shadow:0 6px 16px rgba(180,35,24,.35)}
+.trashbtn:active{background:#7a271a!important}
+.pinrow{display:flex;gap:12px;align-items:flex-start}.pinrow label{flex:1}
+.deletebig{background:#b42318!important;color:#fff!important;font-size:18px;padding:18px}
+#undoToast{position:fixed;left:14px;right:14px;bottom:18px;z-index:9999;background:#102a42;color:#fff;border-radius:16px;padding:14px 16px;display:none;align-items:center;gap:12px;box-shadow:0 14px 36px rgba(0,0,0,.45);font-weight:700}
+#undoToast button{width:auto;margin:0;padding:13px 20px;background:#c9a45c;color:#171106;border-radius:12px;font-size:16px}
+.leaflet-popup-content{font:inherit;min-width:210px}.leaflet-popup-content button{margin:6px 0}
 .neighbor label{margin:0;display:flex;gap:11px;align-items:flex-start;cursor:pointer}
 .neighbor input[type=checkbox]{width:24px;height:24px;flex:0 0 auto;margin-top:1px;accent-color:var(--navy)}
 .neighbor b{font-size:16.5px;color:var(--navy)}
@@ -840,7 +847,7 @@ footer b{color:#c9d5df}
 <button class="ghost" onclick="selectAll(true)">Select all</button>
 <button class="ghost" onclick="selectAll(false)">Clear</button>
 </div>
-<small style="display:block;margin-top:12px">Tap a pin for its data card. Drag to move the map — a tap that doesn't drag drops a pin. Satellite © Esri; streets © OpenStreetMap contributors.</small>
+<small style="display:block;margin-top:12px">Tap a pin for Delete / Data card. Long-press a pin to delete it instantly (Undo appears). Drag to move the map — a tap that doesn't drag drops a pin. Satellite © Esri; streets © OpenStreetMap contributors.</small>
 <details><summary>Or paste neighbor addresses</summary>
 <textarea id="addrs" rows="4" placeholder="121 Maple St, Hendersonville, TN&#10;125 Maple St, Hendersonville, TN"></textarea>
 <button class="alt" onclick="addByAddress()">Add + pin these</button>
@@ -1031,8 +1038,9 @@ function renderCollected(){
   if(!collected.length){box.innerHTML='';return}
   box.innerHTML='<p style="margin:12px 0 6px"><b>'+collected.length+' address(es) inside the highlighted area</b> — verify before mailing; city/ZIP from area center.</p>'+
    '<div style="max-height:260px;overflow:auto;border:1px solid #e3d5ae;border-radius:10px;padding:10px;background:#fff">'+
-   collected.map((c,i)=>'<div style="padding:5px 0;border-bottom:1px solid #f0e6cc"><b>'+(i+1)+'. '+esc(c.addr)+'</b>'+(c.city?', '+esc(c.city):'')+(c.zip?' '+esc(c.zip):'')+
-     (c.owner?'<br><small>Owner: '+esc(c.owner)+'</small>':'')+' <small>· '+esc(c.src)+'</small></div>').join('')+'</div>'+
+   collected.map((c,i)=>'<div style="display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #f0e6cc"><div style="flex:1"><b>'+(i+1)+'. '+esc(c.addr)+'</b>'+(c.city?', '+esc(c.city):'')+(c.zip?' '+esc(c.zip):'')+
+     (c.owner?'<br><small>Owner: '+esc(c.owner)+'</small>':'')+' <small>· '+esc(c.src)+'</small></div>'+
+     '<button class="trashbtn" style="width:44px!important;height:44px;min-width:44px;font-size:20px" title="Remove this address" aria-label="Remove address '+(i+1)+'" onclick="deleteCollected('+i+')">🗑</button></div>').join('')+'</div>'+
    '<div class="chips"><button class="ghost" onclick="pinCollected()">Pin all '+collected.length+' houses</button>'+
    '<button class="ghost" onclick="copyCollected()">Copy address list</button>'+
    '<button class="ghost" onclick="exportCollectedCSV()">Export collected CSV</button></div>'+
@@ -1175,21 +1183,40 @@ function distFt(p){if(!jobLoc)return null;return Math.round(map.distance([jobLoc
 function selectRadius(ft){if(!jobLoc){alert('Zoom to the job first (Step 1).');return}
   pins.forEach(p=>p.sel=distFt(p)<=ft);save();render();status('Selected pins within '+ft+' ft of the job.')}
 function selectAll(v){pins.forEach(p=>p.sel=v);save();render()}
-function removePin(id){pins=pins.filter(p=>p.id!==id);if(activeId===id){activeId=null;$('detail').style.display='none'}save();render()}
+let lastDeleted=null,undoTimer=null;
+function removePin(id){const i=pins.findIndex(p=>p.id===id);if(i<0)return;const pin=pins[i];
+  lastDeleted={pin,index:i,wasActive:activeId===id};pins.splice(i,1);
+  if(activeId===id){activeId=null;$('detail').style.display='none'}
+  save();render();map.closePopup();
+  const t=$('undoToast');if(t){$('undoMsg').textContent='Deleted pin: '+(pin.addr||'house');t.style.display='flex';
+    clearTimeout(undoTimer);undoTimer=setTimeout(()=>{t.style.display='none';lastDeleted=null},10000)}
+  status('Pin deleted: '+(pin.addr||'')+' — tap UNDO below if that was wrong.')}
+function undoDelete(){if(!lastDeleted)return;const{pin,index,wasActive}=lastDeleted;
+  pins.splice(Math.min(index,pins.length),0,pin);lastDeleted=null;
+  const t=$('undoToast');if(t)t.style.display='none';clearTimeout(undoTimer);
+  save();render();if(wasActive){activeId=pin.id;render();showDetail(pin)}
+  status('Pin restored: '+(pin.addr||'house'))}
+function deleteCollected(i){const c=collected[i];if(!c)return;collected.splice(i,1);saveDraw();renderCollected();
+  status('Removed from collected list: '+c.addr)}
 
 /* ---------- render list + detail ---------- */
 function render(){
   Object.values(markers).forEach(m=>m.remove());markers={};
   pins.forEach((p,i)=>{
     const m=L.marker([p.lat,p.lng],{icon:pinIcon(p,i)}).addTo(map);
-    m.on('click',()=>{activeId=p.id;render();showDetail(p);$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})});
+    m.bindPopup(`<b>${i+1}. ${esc(p.addr)}${p.city?', '+esc(p.city):''}</b><br><small>Wrong house? Delete it:</small>
+      <button class="deletebig" onclick="removePin(${p.id})">🗑 Delete this pin</button>
+      <button class="alt" onclick="focusPin(${p.id})">Data card</button>`,{closeButton:true});
+    m.on('click',()=>{activeId=p.id;render();showDetail(p)});
+    m.on('contextmenu',e=>{if(e.originalEvent)e.originalEvent.preventDefault();removePin(p.id)});
     markers[p.id]=m;
   });
   drawJob();
   $('list').innerHTML=pins.length?pins.map((p,i)=>{const e=est(p),d=distFt(p);return `
   <div class="neighbor ${p.id===activeId?'active':''}">
-    <label style="margin:0"><input type="checkbox" style="width:26px;height:26px" ${p.sel?'checked':''} onchange="toggleSel(${p.id},this.checked)">
+    <div class="pinrow"><label style="margin:0"><input type="checkbox" style="width:26px;height:26px" ${p.sel?'checked':''} onchange="toggleSel(${p.id},this.checked)">
     <b>${i+1}. ${esc(p.addr)}${p.city?', '+esc(p.city):''}</b></label>
+    <button class="trashbtn" title="Delete this pin" aria-label="Delete pin ${i+1}" onclick="removePin(${p.id})">🗑</button></div>
     <div class="data">
       <span class="est">Est. ${money(e.lo)} – ${money(e.hi)}</span> (${p.squares} sq, estimate only)${d!=null?' · '+d+' ft from job':''}<br>
       ${p.owner?'<span class="tag">Owner · '+esc(p.owner)+'</span>':''}
@@ -1198,7 +1225,7 @@ function render(){
       <span class="tag">${esc(p.status)}</span>
       <div class="chips"><button class="ghost" onclick="focusPin(${p.id})">Data card</button>
       <button class="ghost" onclick="usePinForLetter(${p.id})">Worn-roof letter</button>
-      <button class="ghost" onclick="removePin(${p.id})">Remove pin</button></div>
+      <button class="deletebig" onclick="removePin(${p.id})">🗑 Delete pin</button></div>
     </div></div>`}).join('')
   :'<small>No pins yet — tap houses on the map.</small>';
   const lp=$('letterPin');if(lp){const cur=lp.value;lp.innerHTML='<option value="">Manual address (no pin)</option>'+pins.map((p,i)=>`<option value="${p.id}">${i+1}. ${esc(p.addr)}${p.city?', '+esc(p.city):''}</option>`).join('');if([...lp.options].some(o=>o.value===cur))lp.value=cur;syncWearBox();updateLetter()}
@@ -1214,7 +1241,8 @@ function upd(id,field,val){const p=pins.find(x=>x.id===id);if(!p)return;p[field]
 function showDetail(p){
   const e=est(p),d=distFt(p);$('detail').style.display='block';
   $('detailBody').innerHTML=`
-  <b class="detail-addr">${esc(p.addr)}${p.city?', '+esc(p.city):''} ${esc(p.zip||'')}</b>
+  <div class="pinrow"><b class="detail-addr" style="flex:1">${esc(p.addr)}${p.city?', '+esc(p.city):''} ${esc(p.zip||'')}</b>
+  <button class="trashbtn" title="Delete this pin" aria-label="Delete this pin" onclick="removePin(${p.id})">🗑</button></div>
   <div class="data">
   <b>Estimate:</b> <span class="est">${money(e.lo)} – ${money(e.hi)}</span> (${p.squares} squares × $${esc($('pps').value)}/sq, estimate only)<br>
   <b>Owner (TN parcel):</b> ${esc(p.owner||'collecting…')}${p.parcelAddr?' · parcel address '+esc(p.parcelAddr):''}${p.subdiv?' · '+esc(p.subdiv):''}${p.parcel?' · parcel '+esc(p.parcel):''}
@@ -1236,7 +1264,7 @@ function showDetail(p){
   </div>
   <label>Address (edit if reverse-geocode missed)</label><input value="${esc(p.addr)}" onchange="upd(${p.id},'addr',this.value)">
   <label>Notes</label><textarea rows="2" onchange="upd(${p.id},'notes',this.value)">${esc(p.notes||'')}</textarea>
-  <button class="ghost" onclick="removePin(${p.id})">Remove this pin</button>`;
+  <button class="deletebig" onclick="removePin(${p.id})">🗑 Delete this pin (Undo appears)</button>`;
 }
 
 /* ---------- print + CSV ---------- */
@@ -1424,4 +1452,5 @@ if(jobLoc)map.setView([jobLoc.lat,jobLoc.lng],18);
 setTimeout(()=>map.invalidateSize(),300);window.addEventListener('resize',()=>map.invalidateSize());
 syncWearBox();render();redrawArea();
 if(pins.length)status(pins.length+' saved pin(s) restored. Tap houses to add more.');
-</script></body></html>
+</script><div id="undoToast" role="status"><span id="undoMsg" style="flex:1"></span><button onclick="undoDelete()">UNDO</button></div>
+</body></html>
