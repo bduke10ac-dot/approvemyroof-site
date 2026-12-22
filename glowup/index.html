@@ -23,8 +23,8 @@ input[type=range]{width:min(520px,90%);height:36px}#status{min-height:24px;font-
   <label class="btn gallery" for="galleryFile">🖼️ Choose a photo<small>Opens your gallery / files</small></label>
 </div>
 <!-- Android Chrome: inputs must NOT be display:none/hidden or the picker can fail to open. Keep them focusable-but-invisible, triggered by the labels above. -->
-<input class="file-input" id="cameraFile" type="file" accept="image/*" capture="environment">
-<input class="file-input" id="galleryFile" type="file" accept="image/*">
+<input class="file-input" id="cameraFile" type="file" accept="image/*,.heic,.heif" capture="environment">
+<input class="file-input" id="galleryFile" type="file" accept="image/*,.heic,.heif">
 <p id="status" role="status" aria-live="polite">Tap Take a photo or Choose a photo to start.</p>
 
 <div class="presets" id="presets"></div>
@@ -44,23 +44,126 @@ function draw(){if(!img){demo();return}const w=img.naturalWidth||img.width,h=img
  x.save();x.beginPath();x.rect(0,0,cv.width*split,cv.height);x.clip();x.filter=P[preset];x.drawImage(img,0,0,cv.width,cv.height);x.restore();
  if(split<1){x.fillStyle='#fff';x.fillRect(cv.width*split-2,0,4,cv.height)}
  x.filter='none';const bw=Math.min(250,cv.width);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(cv.width-bw,cv.height-58,bw,58);x.fillStyle='#fff';x.font='800 30px system-ui';x.textAlign='center';x.fillText('✨ GlowUp',cv.width-bw/2,cv.height-20)}
+const MAX_DIM=1600;
+function downscale(src){
+ const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
+ if(!w||!h)throw new Error('empty image');
+ const scale=Math.min(1,MAX_DIM/Math.max(w,h));
+ if(scale===1)return src;
+ const c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+ c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+ if(src.close)try{src.close()}catch(e){}
+ return c;
+}
+function decodeWithImage(blob){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(blob),im=new Image();
+  const timer=setTimeout(()=>{URL.revokeObjectURL(url);reject(new Error('image decode timeout'))},20000);
+  im.onload=async()=>{clearTimeout(timer);
+   try{if(im.decode)await im.decode()}catch(e){}
+   if(im.naturalWidth>0)resolve({src:im,url});else{URL.revokeObjectURL(url);reject(new Error('image has no pixels'))}};
+  im.onerror=()=>{clearTimeout(timer);URL.revokeObjectURL(url);reject(new Error('image decode failed'))};
+  im.src=url;
+ });
+}
+async function decodeNative(blob){
+ // 1) <img>+objectURL first: Samsung Chrome's native decoder handles large
+ //    camera JPEGs (and EXIF rotation) more reliably than createImageBitmap,
+ //    which can fail/OOM on 50MP+ photos.
+ try{const r=await decodeWithImage(blob);return r}catch(e){}
+ // 2) createImageBitmap, asking the decoder itself to downscale.
+ if(window.createImageBitmap){
+  for(const opts of [{imageOrientation:'from-image',resizeWidth:MAX_DIM,resizeQuality:'high'},{imageOrientation:'from-image'},undefined]){
+   try{const bmp=opts?await createImageBitmap(blob,opts):await createImageBitmap(blob);
+    if(bmp.width>0)return{src:bmp,url:null}}catch(e){}
+  }
+ }
+ // 3) FileReader data-URL (some Android pickers hand over blobs that
+ //    objectURLs cannot read).
+ const dataUrl=await new Promise((resolve,reject)=>{
+  const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(new Error('read failed'));fr.readAsDataURL(blob)});
+ const im=new Image();
+ await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=dataUrl});
+ if(!(im.naturalWidth>0))throw new Error('no pixels');
+ return{src:im,url:null};
+}
+async function sniffHeic(blob){
+ try{
+  const head=new Uint8Array(await blob.slice(0,32).arrayBuffer());
+  const txt=String.fromCharCode.apply(null,head);
+  // ISO-BMFF: bytes 4-8 = 'ftyp', then major brand. Only trust magic bytes,
+  // never the extension (plenty of ".heic" files are really JPEGs).
+  if(txt.slice(4,8)==='ftyp'){
+   const brands=txt.slice(8,32);
+   return /(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|mif2|msf1|heim)/.test(brands);
+  }
+ }catch(e){}
+ return false;
+}
+let heicLibPromise=null;
+function loadHeicLib(){
+ if(window.heic2any)return Promise.resolve(window.heic2any);
+ if(heicLibPromise)return heicLibPromise;
+ // Self-hosted next to this page (heic2any 0.0.4, MIT) so conversion works
+ // on-device with no CDN and the photo never leaves the phone. CDN fallback.
+ const sources=['heic2any.min.js',
+  'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js'];
+ heicLibPromise=(async()=>{
+  for(const src of sources){
+   try{
+    await new Promise((resolve,reject)=>{
+     const sc=document.createElement('script');sc.src=src;
+     sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});
+    if(window.heic2any)return window.heic2any;
+   }catch(e){}
+  }
+  throw new Error('HEIC converter could not load');
+ })();
+ return heicLibPromise;
+}
+async function decodeHeic(blob){
+ statusEl.textContent='HEIC photo — converting on your phone…';
+ const heic2any=await loadHeicLib();
+ let out=await heic2any({blob,toType:'image/jpeg',quality:0.85});
+ if(Array.isArray(out))out=out[0];
+ if(!out)throw new Error('HEIC conversion produced nothing');
+ return decodeNative(out);
+}
 async function loadFile(f,source){
- if(!f)return;
- if(f.type&&!f.type.startsWith('image/')){statusEl.textContent='That file is not a photo. Try Take a photo or Choose a photo again.';return}
+ if(!f)return false;
  statusEl.textContent='Loading your photo…';
  try{
-   let bmp=null;
-   if(window.createImageBitmap){try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{bmp=await createImageBitmap(f)}catch(e2){}}}
-   if(bmp){img=bmp;draw();statusEl.textContent='✅ Photo loaded from '+source+'. Pick a look below, then Share or Save.';return}
-   if(objectUrl)URL.revokeObjectURL(objectUrl);
-   objectUrl=URL.createObjectURL(f);
-   const next=new Image();
-   next.onload=()=>{img=next;draw();statusEl.textContent='✅ Photo loaded from '+source+'. Pick a look below, then Share or Save.'};
-   next.onerror=()=>{statusEl.textContent='Could not open that photo (some HEIC files need converting). Try a JPG/PNG from your gallery.'};
-   next.src=objectUrl;
- }catch(err){statusEl.textContent='Could not open that photo. Try again or pick a JPG/PNG.'}
+  const isHeic=await sniffHeic(f);
+  let decoded;
+  if(isHeic){
+   decoded=await decodeHeic(f);
+  }else{
+   try{decoded=await decodeNative(f)}
+   catch(e){
+    // Unknown container the native decoder rejected: last resort, try the
+    // HEIC converter before giving up.
+    decoded=await decodeHeic(f);
+   }
+  }
+  img=downscale(decoded.src);
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=decoded.url;
+  split=1;document.getElementById('split').value=100;
+  draw();
+  statusEl.textContent='✅ Photo loaded from '+source+'. Pick a look below, then Share or Save.';
+  return true;
+ }catch(err){
+  statusEl.textContent='Could not open that photo. Try Take a photo, or pick a different photo from your gallery.';
+  return false;
+ }
 }
-function wire(id,source){const el=document.getElementById(id);el.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadFile(f,source);e.target.value='';});}
+function wire(id,source){const el=document.getElementById(id);el.addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];
+ // Reset only AFTER loading: clearing the input mid-read can invalidate the
+ // picker's file handle on some Android builds.
+ await loadFile(f,source);e.target.value='';});}
 wire('cameraFile','camera');wire('galleryFile','gallery');
 document.getElementById('split').oninput=e=>{split=e.target.value/100;draw()};
 async function share(){if(!img){statusEl.textContent='Pick a photo first, then Share.';return}cv.toBlob(async b=>{if(!b)return;const file=new File([b],'glowup.png',{type:'image/png'});
