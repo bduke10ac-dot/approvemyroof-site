@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACV Gap Calculator — What Would Your Roof Claim Actually Pay?</title>
+<meta name="description" content="Free January-renewal check: enter roof age, replacement cost, your policy's ACV percentage and deductible to see the gap you'd pay out of pocket. Runs in your browser; nothing is sent or stored.">
+<style>
+:root{--ink:#17202a;--mut:#5b6b7a;--line:#d8e0e8;--acc:#0b6e4f;--warn:#9a3412;--bg:#f6f8fa;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:.4em 0}.sub{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:600;margin:14px 0 4px}label:first-child{margin-top:0}
+.hint{font-weight:400;color:var(--mut);font-size:.9rem}
+input{width:100%;font-size:1.15rem;padding:12px;border:1.5px solid var(--line);border-radius:10px}
+input:focus{outline:3px solid #bfe3d4;border-color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.big{font-size:2.2rem;font-weight:800;color:var(--warn);margin:.1em 0}
+table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:8px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px 18px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;margin-top:14px}
+.small{font-size:.88rem;color:var(--mut)} .err{color:var(--warn);font-weight:600;min-height:1.4em}
+@media print{button{display:none}body{background:#fff}}
+</style></head><body><main>
+<p class="small"><strong>January renewal check · free · private</strong> — runs entirely in your browser. Nothing you type is sent or stored.</p>
+<h1>ACV Gap Calculator: what would your roof claim actually pay?</h1>
+<p class="sub">Many renewals quietly move older roofs from replacement cost (RCV) to actual cash value (ACV) — a percentage of replacement cost based on roof age — while the wind/hail deductible is a percentage of your home's insured value. Example numbers are prefilled so you can see it work — replace them with yours and see the gap you'd cover yourself.</p>
+
+<section class="card" aria-label="Calculator">
+<label for="age">1. Roof age (years) <span class="hint">— used for the renewal warning below; your policy's ACV % already reflects age</span></label>
+<input id="age" type="number" inputmode="decimal" min="0" max="60" step="1" value="15">
+<label for="rcv">2. Full roof replacement cost ($) <span class="hint">— from a recent quote or your policy paperwork; leave blank if unknown and use an estimate you trust</span></label>
+<input id="rcv" type="number" inputmode="decimal" min="0" step="100" value="18000">
+<div class="row">
+<div><label for="acv">3. ACV percentage (%) <span class="hint">— from your policy's roof schedule for your roof's age; 100 = full replacement cost</span></label>
+<input id="acv" type="number" inputmode="decimal" min="0" max="100" step="1" value="55"></div>
+<div><label for="ded">4. Wind/hail deductible (%) <span class="hint">— % of dwelling value on your declarations page (often 1–2%); use 0 and see note if yours is a flat $ amount</span></label>
+<input id="ded" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="1"></div>
+</div>
+<label for="dwelling">Your home's insured (dwelling) value ($) <span class="hint">— needed because a % deductible is a % of this, not of the roof</span></label>
+<input id="dwelling" type="number" inputmode="decimal" min="0" step="1000" value="350000">
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<section class="card" aria-label="Result" aria-live="polite">
+<p class="small" style="margin:0">If the roof had to be replaced and the claim was approved in full, your estimated out-of-pocket gap:</p>
+<p class="big" id="gap">—</p>
+<table>
+<tr><td>Replacement cost (RCV)</td><td id="r-rcv">—</td></tr>
+<tr><td>ACV amount before deductible (<span id="r-acvpct"></span> of RCV)</td><td id="r-acv">—</td></tr>
+<tr><td>Depreciation / schedule reduction you absorb</td><td id="r-dep">—</td></tr>
+<tr><td>Deductible (<span id="r-dedpct"></span> of dwelling value)</td><td id="r-ded">—</td></tr>
+<tr><td>Estimated insurer check (ACV − deductible, never below $0)</td><td id="r-check">—</td></tr>
+<tr><td><strong>Your gap to finish the roof (RCV − check)</strong></td><td id="r-gap">—</td></tr>
+</table>
+<p id="warn" class="small"></p>
+<button id="copy" type="button">Copy my result summary</button>
+<p class="small" id="copied"></p>
+</section>
+
+<section class="card">
+<h2 style="margin-top:0">Before your January renewal, check three lines</h2>
+<ol>
+<li><strong>Roof settlement:</strong> does it say replacement cost, or actual cash value / a roof payment schedule? At what roof age does it change?</li>
+<li><strong>Wind/hail deductible:</strong> flat dollars, or a percentage of dwelling value? Convert it to dollars with the calculator above.</li>
+<li><strong>Roof age on file:</strong> if the insurer's age is older than your roof really is, correcting it can change the ACV percentage.</li>
+</ol>
+<p class="small">Bring the copied summary to your agent and ask them to confirm each number against your declarations page.</p>
+</section>
+
+<p class="small"><strong>Honest disclaimer:</strong> This is an educational estimate using only the numbers you enter. It is not insurance, legal, or financial advice, and it does not predict whether any claim will be approved or what any insurer will pay. Real claims depend on your full policy wording, endorsements, depreciation schedules, code-upgrade coverage, prior payments, and the adjuster's scope. If your deductible is a flat dollar amount, set the deductible % so that % × dwelling value equals it, or ask your agent. Verify every figure on your declarations page before making renewal decisions.</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function calc(age,rcv,acvPct,dedPct,dwelling){
+  const acv=rcv*acvPct/100, dep=rcv-acv, ded=dwelling*dedPct/100;
+  const check=Math.max(0,acv-ded), gap=rcv-check;
+  return {acv,dep,ded,check,gap};
+}
+function run(){
+  const age=parseFloat($("age").value),rcv=parseFloat($("rcv").value),
+        acvPct=parseFloat($("acv").value),dedPct=parseFloat($("ded").value),
+        dwelling=parseFloat($("dwelling").value);
+  const bad=[age,rcv,acvPct,dedPct,dwelling].some(v=>!isFinite(v)||v<0)||acvPct>100||rcv===0;
+  $("err").textContent=bad?"Please enter numbers in every field (ACV % between 0 and 100, replacement cost above $0).":"";
+  if(bad)return;
+  const r=calc(age,rcv,acvPct,dedPct,dwelling);
+  $("gap").textContent=money(r.gap);
+  $("r-rcv").textContent=money(rcv);$("r-acv").textContent=money(r.acv);
+  $("r-dep").textContent=money(r.dep);$("r-ded").textContent=money(r.ded);
+  $("r-check").textContent=money(r.check);$("r-gap").textContent=money(r.gap);
+  $("r-acvpct").textContent=acvPct+"%";$("r-dedpct").textContent=dedPct+"%";
+  $("warn").textContent=(age>=10&&acvPct>=100)
+    ?"Heads-up: at a "+age+"-year-old roof, many renewals no longer offer 100% replacement cost. Confirm the roof settlement line on your renewal before relying on 100%."
+    :(r.check===0?"Note: the deductible meets or exceeds the ACV amount, so this estimate shows a $0 check — filing would need a hard look at whether it helps at all.":"");
+  window._summary="ACV gap estimate: roof age "+age+" yrs, replacement "+money(rcv)+", ACV "+acvPct+"% = "+money(r.acv)+", deductible "+dedPct+"% of "+money(dwelling)+" = "+money(r.ded)+", estimated check "+money(r.check)+", my gap "+money(r.gap)+". Estimate only — verify on declarations page.";
+}
+["age","rcv","acv","ded","dwelling"].forEach(id=>$(id).addEventListener("input",run));
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(window._summary||"");$("copied").textContent="Copied — paste it into a note or message to your agent.";}catch(e){$("copied").textContent=window._summary||"";}});
+run();
+if(typeof module!=="undefined")module.exports={calc};
+</script></body></html>
