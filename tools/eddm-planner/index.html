@@ -94,9 +94,12 @@ td input,td select{padding:9px 10px}
 .pc-back .msg{font-size:13px;line-height:1.65;color:#43566c;max-width:54%;margin:14px 0 0}
 .pc-back .divider{position:absolute;left:56%;top:6%;bottom:8%;width:1px;background:#d9dee6}
 .pc-back .addr{position:absolute;left:61%;top:42%;font-size:15px;line-height:1.65;font-weight:650;color:#16233a;max-width:34%}
-.pc-back .qr{position:absolute;left:6.5%;bottom:7%;display:flex;gap:12px;align-items:center}
-.pc-back .qr img{width:62px;height:62px;display:block}
-.pc-back .scan{font-size:12px;font-weight:800;color:var(--ink);line-height:1.45}
+.pc-qrfront{position:absolute;z-index:3;right:5%;bottom:6%;background:#fff;color:#102a42;border-radius:14px;padding:10px 12px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.4);transform:rotate(-2deg)}
+.pc-qrfront img{width:clamp(74px,11vw,118px);height:clamp(74px,11vw,118px);display:block;margin:auto}
+.pc-qrfront b{display:block;font-size:11px;letter-spacing:.14em;margin-top:6px}
+.pc-qrfront span{display:block;font-size:10px;color:#5c6b7a;font-weight:700;margin-top:2px}
+.pc-kicker{color:#f2c94c;font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin-top:14px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.pc-body h3{margin-top:6px}
 ol.steps{color:#33465f;font-size:15px;line-height:1.75;margin:0;padding-left:22px}
 ol.steps li{margin-bottom:8px}
 footer{color:#7c8ba1;font-size:12.5px;text-align:center;padding:0 16px 44px;line-height:1.75;max-width:900px;margin:auto}
@@ -219,8 +222,8 @@ footer a{color:#7c8ba1}
 <div style="height:20px"></div>
 <div class="grid">
 <div><label>Brand</label><select id="brand"><option>ApproveMyRoof.com</option><option>Quality Exteriors</option></select></div>
-<div><label>Headline</label><input id="headline" value="Hail hit your street. Is your roof approved?"></div>
-<div><label>Offer</label><input id="offer" value="Free roof inspection + claim checklist"></div>
+<div><label>Headline</label><input id="headline" value="The next knock on your door could cost you thousands."></div>
+<div><label>Offer</label><input id="offer" value="Free 60-second storm checklist — before you sign anything"></div>
 <div><label>Phone</label><input id="phone" value="615-979-7404"></div>
 <div><label>QR link</label><input id="qrurl" value="https://bduke10ac-dot.github.io/approvemyroof-site/free-checklist/"></div>
 <div><label>Size</label><select id="size"><option>6.5 × 9 in</option><option>6.5 × 12 in</option><option>8.5 × 11 in</option></select></div>
@@ -322,18 +325,18 @@ function draw(){
  <img class="pc-img" src="${PHOTO_FRONT}" alt="Photograph of a suburban house with a shingled roof, lawn and driveway">
  <div class="pc-body">
  <div class="pc-brand">${esc($('brand').value).replace("My","<span>My</span>")}</div>
- <h3>${esc($('headline').value)}</h3><p>Photo-documented inspection. Plain-English claim help. Proof first, pressure never.</p>
- <div class="pc-offer">${esc($('offer').value)}<div class="pc-phone">${esc($('phone').value)}</div></div></div></div>`;
+ <h3>${esc($('headline').value)}</h3><div class="pc-kicker">Before the next door knocker…</div><p>Storm chasers count on you <b>not knowing</b> what your roof claim should look like. Scan first. Know the number, the traps, and the questions — <b>before</b> anyone talks you into signing. No knock. No pressure. Proof first.</p>
+ <div class="pc-offer">${esc($('offer').value)}<div class="pc-phone">${esc($('phone').value)}</div></div></div><div class="pc-qrfront"><img alt="ApproveMyRoof QR code" src="${qr}"><b>SCAN BEFORE YOU SIGN</b><span>ApproveMyRoof.com · Free</span></div></div>`;
  const first=addresses.find(a=>a.status!=="Do not mail");
  $('cardBack').innerHTML=`<div class="pc-back" style="aspect-ratio:${sz[0]}">
  <div class="strip"><img src="${PHOTO_BACK}" alt="Photograph of roofers working on a brick home's shingled roof"><b>${esc($('brand').value)}</b></div>
  <div class="inner">
  <div class="return"><b>${esc($('brand').value)}</b><br>Middle Tennessee &amp; Nashville<br>${esc($('phone').value)}</div>
  <div class="indicia">PRSRT STD<br>ECRWSS<br>U.S. POSTAGE<br>PAID<br>EDDM RETAIL</div>
- <p class="msg">Your neighbors are getting their roofs documented after the storm. Yours takes 20 minutes — and the photos are yours to keep, whatever you decide.</p>
+ <p class="msg"><b>3 things a door knocker hopes you never check:</b><br>1. What your claim is actually worth<br>2. Whether the damage is storm or wear<br>3. What you are really signing<br><br>Scan the front. 60 seconds. Then decide — with proof, not pressure.</p>
  <div class="divider"></div>
  <p class="addr">${first?esc(first.addr).replace(/,/g,"<br>"):"Postal Customer<br>"+esc($('town').value)+", TN "+esc($('zip').value)}</p>
- <div class="qr"><img alt="QR code" src="${qr}"><div class="scan">Scan for the free<br>storm checklist</div></div>
+ <p class="msg" style="font-weight:800;color:#102a42">Flip it over — scan the front before the next knock.</p>
  </div></div>`;
 }
 function printCard(){$('printArea').innerHTML=$('cardPreview').innerHTML+$('cardBack').innerHTML;window.print()}

@@ -1248,16 +1248,20 @@ function printCards(){
   $('cards').innerHTML=s.map(p=>{const e=est(p);
     const hailLine=(+p.hailMax>=1)?`<p style="font-size:15px">NOAA records show hail up to <b>${p.hailMax}"</b> reported near your street (latest ${esc(p.hailLatest)}). Worth a free look before small damage becomes a leak.</p>`:'';
     return `
-  <div class="pc"><div style="font-size:13px;font-weight:900;letter-spacing:2px">CUSTOM ROOF ESTIMATE ENCLOSED</div>
-  <h2>Your neighbor just<br>got a new roof.</h2>
-  <p style="font-size:17px">${esc(msg)}</p>${hailLine}
-  <div class="foot">Near ${esc(job)} · Free checklist: ${QR} · Call/text Brian ${BRIAN_PHONE}</div></div>
-  <div class="pc"><canvas class="qr" data-qr="${esc(qrUrlFor(p))}" width="220" height="220" role="img" aria-label="QR to free checklist"></canvas>
+  <div class="pc"><div style="font-size:13px;font-weight:900;letter-spacing:2px;color:#a9863f">BEFORE THE NEXT DOOR KNOCKER…</div>
+  <h2>The next knock on<br>your door could<br>cost you thousands.</h2>
+  <p style="font-size:16px;max-width:3.6in">Storm chasers count on you <b>not knowing</b> what your roof claim should look like. <b>Scan before you sign anything</b> — know the number, the traps, and the questions first. Free. 60 seconds. Nobody comes to your door.</p>${hailLine}
+  <div style="position:absolute;right:22px;bottom:44px;text-align:center;background:#fff;border:2px solid #102a42;border-radius:12px;padding:8px;transform:rotate(-2deg)">
+  <canvas class="qr" data-qr="${esc(qrUrlFor(p))}" width="220" height="220" style="width:118px;height:118px;display:block" role="img" aria-label="ApproveMyRoof QR code"></canvas>
+  <div style="font-family:-apple-system,sans-serif;font-size:11px;font-weight:900;letter-spacing:1px">SCAN BEFORE YOU SIGN</div>
+  <div style="font-family:-apple-system,sans-serif;font-size:10px;color:#555">ApproveMyRoof.com · Free</div></div>
+  <div class="foot">Near ${esc(job)} · Your neighbor just got a new roof · Call/text Brian ${BRIAN_PHONE}</div></div>
+  <div class="pc">
   <div style="font-size:13px;font-weight:900;letter-spacing:2px">FOR: ${esc((p.addr+(p.city?', '+p.city:'')).toUpperCase())}</div>
   <h2>Your roof estimate</h2>
   <div class="price">${money(e.lo)} – ${money(e.hi)}</div>
   <p style="font-size:16px">Based on ~${p.squares} squares${p.footprint?' ('+Number(p.footprint).toLocaleString()+' sq ft footprint)':''}. <b>Estimate only</b> — final price after a free inspection. Storm damage? Insurance may help — get the free checklist first.</p>
-  <p style="font-size:16px"><b>Scan for your free storm-damage checklist</b><br>${esc(qrUrlFor(p))}<br><b>Call/text Brian: ${BRIAN_PHONE}</b> · code ${esc(letterCodeFor(p))}</p>
+  <p style="font-size:16px"><b>Scan the front for your free storm-damage checklist</b><br>${esc(qrUrlFor(p))}<br><b>Call/text Brian: ${BRIAN_PHONE}</b> · code ${esc(letterCodeFor(p))}</p>
   <div class="foot">Estimate range, not a contract or guaranteed price. No obligation.</div></div>`}).join('');
   paintQRs($('cards'));setTimeout(()=>window.print(),350);
 }
