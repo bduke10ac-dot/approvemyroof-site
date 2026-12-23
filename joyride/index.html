@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07142e">
-<title>JoyRide Nav — Fun GPS + Driver Reports</title>
-<meta name="description" content="Seasonal fun navigation: Santa sleigh GPS, turn-by-turn, driver reports for police, crashes, hazards and traffic.">
+<title>JoyRide — Fun GPS, Driver Reports + My Car</title>
+<meta name="description" content="All-in-one driving app: seasonal fun GPS, turn-by-turn, driver reports, car maintenance passport with smart reminders, GPS tax-mile log.">
 <link rel="stylesheet" href="assets/hatch-maps.css">
 <style>
 *{box-sizing:border-box}html,body{margin:0;padding:0;background:#07142e;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -48,16 +48,25 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
 .bottomBar{position:fixed;left:0;right:0;bottom:0;background:#050f24ee;backdrop-filter:blur(10px);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px;justify-content:center;z-index:50}
 .bottomBar button{flex:1;max-width:230px;border:0;border-radius:15px;padding:15px;font-weight:1000;font-size:16px}
 #driveBtn{background:#22c55e;color:#04150a}#reportFab{background:#ef4444;color:#fff}#voiceBtn{background:#2f7bff;color:#fff}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formGrid label{color:#a9c2f5;font-size:13px;font-weight:800;display:block}
+.formGrid input,.formGrid select{width:100%;margin-top:5px;border:2px solid #ffffff33;background:#07142e;color:#fff;border-radius:12px;padding:13px;font-size:16px}
+.carH{margin:22px 0 8px;font-size:17px}
+.navPills{display:flex;gap:8px;margin-top:14px}
+.navPills a{flex:1;text-align:center;background:#0d2149;border:1px solid #ffffff2b;color:#fff;text-decoration:none;font-weight:1000;border-radius:15px;padding:14px 4px;font-size:15px}
+#carFab{background:#7c3aed;color:#fff}
+@media(max-width:520px){.formGrid{grid-template-columns:1fr}.bottomBar button{font-size:13px;padding:14px 2px}}
 @media(max-width:520px){h1{font-size:36px}#map{height:380px}.reports{grid-template-columns:repeat(4,1fr)}.reportBtn{font-size:11px}}
 </style></head><body>
 <div class="wrap">
   <section class="hero">
     <div class="kicker">🎄 Christmas mode is on</div>
-    <h1>JoyRide <span>Nav</span></h1>
-    <p class="sub">Waze-style driver reports + Google-style directions, with a ride that changes with the season. Right now you're driving Santa's sleigh. Hands on the wheel: say <b class="gold">“Hey JoyRide”</b> to report by voice.</p>
+    <h1>JoyRide <span>All-in-One</span></h1>
+    <p class="sub">Fun GPS + driver reports + <b class="gold">My Car</b> maintenance passport + tax miles, with a ride that changes with the season. Right now you're driving Santa's sleigh. Hands on the wheel: say <b class="gold">“Hey JoyRide”</b> to report by voice.</p>
     <button id="startBtn">START HERE — USE MY GPS</button>
     <div id="gpsStatus">Tap START HERE. Location is only used when you tap — never tracked in the background by this page.</div>
   </section>
+  <nav class="navPills"><a href="#map">🚗 Drive</a><a href="#myCar">🔧 My Car</a><a href="#taxMiles">🧾 Tax Miles</a></nav>
 
   <div id="alert" role="alert"></div>
   <div id="map" aria-label="Map"></div>
@@ -108,6 +117,90 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
     </div>
   </section>
 
+  <section class="card" id="myCar">
+    <h2>🔧 My Car — your car's passport</h2>
+    <p class="note" style="font-size:15px;color:#dbe7ff">Every oil change, tire, filter, wiper, tint job and lift — DIY or shop — documented in one place, with smart reminders before things are due. Sell the car one day? Hand the buyer the full report.</p>
+    <div id="carAlert"></div>
+    <div class="stats" style="margin:12px 0">
+      <div class="stat"><b id="carOdo">—</b><span>Odometer</span></div>
+      <div class="stat"><b id="carAvg">—</b><span>Miles / week</span></div>
+      <div class="stat"><b id="carHealth">—</b><span>Next due</span></div>
+    </div>
+    <div id="checkinBox"></div>
+    <h3 class="carH">🚙 Your vehicle</h3>
+    <div class="formGrid">
+      <label>Nickname<input id="vNick" placeholder="e.g. Big Blue"></label>
+      <label>Year / Make / Model<input id="vYmm" placeholder="e.g. 2021 Ford F-150"></label>
+      <label>VIN (17 characters)<input id="vVin" maxlength="17" autocapitalize="characters" placeholder="1FTFW1E5…"></label>
+      <label>Current odometer (miles)<input id="vOdo" type="number" inputmode="numeric" placeholder="e.g. 68450"></label>
+    </div>
+    <div class="altRow">
+      <button class="btn" id="vSave">Save vehicle</button>
+      <button class="btn ghost" id="vDecode">Decode VIN</button>
+    </div>
+    <p class="note" id="vStatus">Saved on this phone only. VIN decode uses the free NHTSA database.</p>
+
+    <h3 class="carH">⏰ Coming due — your smart oil-change light</h3>
+    <div id="dueList"><p class="note">Add your vehicle + last oil change below and JoyRide starts predicting due dates from how much you actually drive.</p></div>
+
+    <h3 class="carH">🧰 Log work done (DIY counts!)</h3>
+    <div class="formGrid">
+      <label>What was done<select id="mType"></select></label>
+      <label>Date<input id="mDate" type="date"></label>
+      <label>Mileage at the time<input id="mMiles" type="number" inputmode="numeric"></label>
+      <label>Cost $<input id="mCost" type="number" inputmode="decimal" placeholder="0 if DIY labor"></label>
+      <label>Who did it<select id="mWho"><option value="DIY">I did it myself 🔧</option><option value="Shop">Shop / dealer</option><option value="Friend">Friend / family</option></select></label>
+      <label>Notes<input id="mNotes" placeholder="Brand, part #, tint %, lift size…"></label>
+    </div>
+    <button class="btn" id="mAdd" style="width:100%;padding:16px;margin-top:10px">➕ Add to my car's record</button>
+    <p class="note">🎤 Hands-free too: say <b class="gold">“Hey JoyRide, I changed my oil”</b> and it logs at today's odometer.</p>
+    <div id="maintList"></div>
+    <div class="altRow">
+      <button class="btn blue" id="reportShare">📋 Share / print resale report</button>
+      <button class="btn ghost" id="reportCsv">⬇ CSV export</button>
+    </div>
+  </section>
+
+  <section class="card" id="taxMiles">
+    <h2>🧾 Tax miles &amp; fuel</h2>
+    <p class="note" style="font-size:15px;color:#dbe7ff">Drive mode auto-logs every trip's miles by GPS and adds them to your odometer. Tag trips business and JoyRide keeps your write-off tally all year.</p>
+    <div class="formGrid">
+      <label>Trip purpose (for Drive mode + manual trips)
+        <select id="tripPurpose">
+          <option value="business">💼 Business</option>
+          <option value="personal">🏠 Personal</option>
+          <option value="commute">🏢 Commute</option>
+          <option value="medical">🏥 Medical</option>
+          <option value="charity">❤️ Charity</option>
+        </select></label>
+      <label>IRS standard rate (¢ / mile, editable)<input id="taxRate" type="number" inputmode="decimal"></label>
+    </div>
+    <div class="stats" style="margin:12px 0">
+      <div class="stat"><b id="taxBiz">0</b><span>Business mi (yr)</span></div>
+      <div class="stat"><b id="taxDeduct">$0</b><span>Est. deduction</span></div>
+      <div class="stat"><b id="taxTotal">0</b><span>All mi (yr)</span></div>
+    </div>
+    <h3 class="carH">➕ Add a trip by hand</h3>
+    <div class="formGrid">
+      <label>Date<input id="tDate" type="date"></label>
+      <label>Miles<input id="tMiles" type="number" inputmode="decimal"></label>
+      <label>Where / why<input id="tNote" placeholder="e.g. Client estimate — Gallatin"></label>
+    </div>
+    <button class="btn" id="tAdd" style="width:100%;padding:15px;margin-top:10px">Add trip</button>
+    <div id="tripList"></div>
+    <h3 class="carH">⛽ Fuel log</h3>
+    <div class="formGrid">
+      <label>Date<input id="fDate" type="date"></label>
+      <label>Gallons<input id="fGal" type="number" inputmode="decimal"></label>
+      <label>Price / gallon $<input id="fPrice" type="number" inputmode="decimal"></label>
+      <label>Odometer<input id="fOdo" type="number" inputmode="numeric"></label>
+    </div>
+    <button class="btn" id="fAdd" style="width:100%;padding:15px;margin-top:10px">Add fuel stop</button>
+    <p class="note" id="fuelSummary"></p>
+    <div id="fuelList"></div>
+    <p class="note">⚠️ Estimate only, not tax advice. The IRS lets you deduct business miles at the standard rate <i>or</i> actual expenses (fuel, repairs) — not both for the same car. Check the current year's rate and keep your trip log; JoyRide's export is your record.</p>
+  </section>
+
   <section class="card">
     <h2>How this beats the boring apps</h2>
     <p class="note" style="font-size:15px;color:#dbe7ff">
@@ -116,6 +209,8 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
       ✅ One-tap reports: police, jam, crash, hazard, construction, closure, camera, pothole, gas<br>
       ✅ Real turn-by-turn + alternate routes + voice directions<br>
       ✅ Points &amp; badges for helping other drivers<br>
+      ✅ 🔧 My Car passport — DIY + shop records, smart due predictions, resale report<br>
+      ✅ 🧾 GPS tax-mile log — Drive mode auto-logs business miles + fuel<br>
       ⚠️ Live traffic ETA is <b>not</b> in v0.1 — that needs our own driver crowd (or a paid traffic feed). ETA below is road-speed based, labeled honestly.
     </p>
     <p class="note">Data: OpenStreetMap contributors · search by Photon (komoot) · routing by OSRM · weather by Open-Meteo · basemap by Meta. Don't type while driving — use voice or let a passenger tap.</p>
@@ -125,6 +220,7 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
 <div class="bottomBar">
   <button id="voiceBtn">🔊 Voice</button>
   <button id="reportFab">🚨 Report</button>
+  <button id="carFab">🔧 My Car</button>
   <button id="driveBtn">▶ Drive</button>
 </div>
 
@@ -230,6 +326,7 @@ function onFix(pos){
  if(c.heading!=null&&!isNaN(c.heading))state.heading=c.heading;
  if(c.speed!=null&&!isNaN(c.speed))$("speed").textContent=Math.max(0,Math.round(c.speed*2.23694));
  $("gpsStatus").textContent="GPS locked ✓  "+c.latitude.toFixed(4)+", "+c.longitude.toFixed(4)+"  (±"+Math.round(c.accuracy||0)+"m) — you're the "+ride().name+".";
+ if(window.__jrTripFix)__jrTripFix(c.latitude,c.longitude,c.accuracy);
  checkAlerts();drawMap(false);
  if(state.driving)updateDrive();
 }
@@ -397,14 +494,17 @@ function updateDrive(){
  }
 }
 function stopDrive(){
+ var wasDriving=state.driving;
  state.driving=false;$("driveBtn").textContent="▶ Drive";
  if(state.watchId!=null&&navigator.geolocation)navigator.geolocation.clearWatch(state.watchId);
  state.watchId=null;
+ if(wasDriving&&window.__jrTripStop)__jrTripStop();
 }
 $("driveBtn").addEventListener("click",function(){
  if(state.driving){stopDrive();return}
  if(!navigator.geolocation){gpsError(null);return}
  state.driving=true;$("driveBtn").textContent="■ Stop";
+ if(window.__jrTripStart)__jrTripStart();
  speak("Drive mode on. You're the "+ride().name+".");
  state.watchId=navigator.geolocation.watchPosition(onFix,gpsError,
   {enableHighAccuracy:true,timeout:20000,maximumAge:3000});
@@ -450,6 +550,7 @@ function wakeBtnLabel(){
 }
 function handleVoiceCommand(text){
  wakeArmed=false;
+ if(window.__jrVoiceMaint&&__jrVoiceMaint(text))return;
  var hit=parseVoiceReport(text);
  if(hit&&addReport(hit.type,hit.note)){
   wakeStatus("✅ Reported by voice: <b>“"+esc(hit.note)+"”</b><br>Still listening — say “Hey JoyRide” for the next one.");
@@ -517,6 +618,324 @@ $("wakeBtn").addEventListener("click",function(){
   wakeOn=false;wakeBtnLabel();
  }
 });
+/* ---------- My Car + Tax Miles (all-in-one) ---------- */
+var MAINT_TYPES=[
+ {id:"oil",emo:"🛢️",name:"Oil change",mi:5000,mo:6},
+ {id:"rotation",emo:"🔄",name:"Tire rotation",mi:7500,mo:6},
+ {id:"tires",emo:"🛞",name:"New tires",mi:50000,mo:72},
+ {id:"airfilter",emo:"🌬️",name:"Engine air filter",mi:30000,mo:36},
+ {id:"cabinfilter",emo:"🍃",name:"Cabin air filter",mi:20000,mo:24},
+ {id:"wipers",emo:"🌧️",name:"Wiper blades",mi:0,mo:12},
+ {id:"brakes",emo:"🛑",name:"Brakes",mi:40000,mo:48},
+ {id:"battery",emo:"🔋",name:"Battery",mi:0,mo:48},
+ {id:"coolant",emo:"❄️",name:"Coolant flush",mi:60000,mo:60},
+ {id:"transmission",emo:"⚙️",name:"Transmission service",mi:60000,mo:60},
+ {id:"inspection",emo:"📋",name:"Inspection / registration",mi:0,mo:12},
+ {id:"tint",emo:"🕶️",name:"Window tint (mod)",mi:0,mo:0},
+ {id:"lift",emo:"⬆️",name:"Lift / suspension (mod)",mi:0,mo:0},
+ {id:"mod",emo:"✨",name:"Other upgrade / mod",mi:0,mo:0},
+ {id:"repair",emo:"🔧",name:"Repair",mi:0,mo:0},
+ {id:"other",emo:"🧰",name:"Other maintenance",mi:0,mo:0}
+];
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function fmtNum(n){return Math.round(n).toLocaleString("en-US")}
+function vehicle(){return lsGet("jr_vehicle",null)}
+function maintLog(){return lsGet("jr_maint",[])}
+function tripLog(){return lsGet("jr_trips",[])}
+function fuelLog(){return lsGet("jr_fuel",[])}
+function checkins(){return lsGet("jr_checkins",[])}
+function avgMilesPerWeek(){
+ var c=checkins().slice().sort(function(a,b){return a.at-b.at});
+ if(c.length>=2){
+  var days=(c[c.length-1].at-c[0].at)/86400000, mi=c[c.length-1].odo-c[0].odo;
+  if(days>=3&&mi>0)return mi/days*7;
+ }
+ var cutoff=Date.now()-28*86400000;
+ var recent=tripLog().filter(function(t){return t.at>=cutoff});
+ if(recent.length){
+  var sum=recent.reduce(function(s,t){return s+t.miles},0);
+  var span=Math.max(7,(Date.now()-Math.min.apply(null,recent.map(function(t){return t.at})))/86400000);
+  if(sum>0)return sum/span*7;
+ }
+ return null;
+}
+function dueItems(){
+ var v=vehicle(); if(!v||!v.odo)return [];
+ var log=maintLog(), avg=avgMilesPerWeek(), out=[];
+ MAINT_TYPES.forEach(function(t){
+  if(!t.mi&&!t.mo)return;
+  var last=null;
+  log.forEach(function(e){if(e.type===t.id&&(!last||e.at>last.at))last=e});
+  if(!last){out.push({type:t,unknown:true});return}
+  var dueOdo=t.mi?last.miles+t.mi:null;
+  var dueDate=t.mo?new Date(last.at).setMonth(new Date(last.at).getMonth()+t.mo):null;
+  var miLeft=dueOdo!=null?dueOdo-v.odo:null;
+  var predDate=null;
+  if(miLeft!=null&&avg)predDate=Date.now()+(miLeft/(avg/7))*86400000;
+  var when=Math.min(predDate||Infinity,dueDate||Infinity);
+  var status="ok";
+  if((miLeft!=null&&miLeft<=0)||(dueDate&&dueDate<Date.now()))status="overdue";
+  else if((miLeft!=null&&miLeft<=500)||(when!==Infinity&&when<Date.now()+30*86400000))status="soon";
+  out.push({type:t,last:last,dueOdo:dueOdo,dueDate:dueDate,miLeft:miLeft,predDate:predDate,when:when,status:status});
+ });
+ return out.sort(function(a,b){
+  var rank={overdue:0,soon:1,ok:2};
+  if(a.unknown&&b.unknown)return 0; if(a.unknown)return 1; if(b.unknown)return -1;
+  return rank[a.status]-rank[b.status]||a.when-b.when;
+ });
+}
+function dueLine(d){
+ var t=d.type;
+ if(d.unknown)return t.emo+" <b>"+t.name+"</b> — no record yet. Log the last one below and I'll start the countdown.";
+ var bits=[];
+ if(d.miLeft!=null)bits.push(d.miLeft<=0?("<b>"+fmtNum(-d.miLeft)+" mi overdue</b>"):("<b>"+fmtNum(d.miLeft)+" mi left</b>"));
+ var when=d.when!==Infinity?new Date(d.when):null;
+ if(when)bits.push((d.status==="overdue"?"was due ":"due ~")+when.toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}));
+ bits.push("last: "+new Date(d.last.at).toLocaleDateString([],{month:"short",day:"numeric"})+" at "+fmtNum(d.last.miles)+" mi ("+esc(d.last.who)+")");
+ return t.emo+" <b>"+t.name+"</b> — "+bits.join(" · ");
+}
+function renderCar(){
+ var v=vehicle(), avg=avgMilesPerWeek();
+ if(v){
+  if(document.activeElement!==$("vNick"))$("vNick").value=v.nick||"";
+  if(document.activeElement!==$("vYmm"))$("vYmm").value=v.ymm||"";
+  if(document.activeElement!==$("vVin"))$("vVin").value=v.vin||"";
+  if(document.activeElement!==$("vOdo"))$("vOdo").value=v.odo||"";
+ }
+ $("carOdo").textContent=v&&v.odo?fmtNum(v.odo):"—";
+ $("carAvg").textContent=avg?fmtNum(avg):"—";
+ var dues=dueItems(), known=dues.filter(function(d){return !d.unknown});
+ $("carHealth").textContent=known.length?(known[0].type.emo+" "+(known[0].status==="overdue"?"OVERDUE":known[0].miLeft!=null?fmtNum(Math.max(0,known[0].miLeft))+" mi":"soon")):"—";
+ var urgent=known.filter(function(d){return d.status!=="ok"});
+ $("carAlert").innerHTML=urgent.length?('<div style="background:'+(urgent[0].status==="overdue"?"#7f1d1d":"#713f12")+';border:2px solid '+(urgent[0].status==="overdue"?"#fca5a5":"#fcd34d")+';border-radius:16px;padding:14px;margin:10px 0;font-weight:900">'+
+   (urgent[0].status==="overdue"?"🔴 ":"🟡 ")+dueLine(urgent[0])+
+   (avg?("<br><span style='font-weight:700'>At your ~"+fmtNum(avg)+" mi/week, plan it "+(urgent[0].status==="overdue"?"now":"this week")+".</span>"):"")+"</div>"):"";
+ /* weekly check-in */
+ var c=checkins(), lastC=c.length?Math.max.apply(null,c.map(function(x){return x.at})):0;
+ if(v&&v.odo&&Date.now()-lastC>7*86400000){
+  $("checkinBox").innerHTML='<div class="listItem"><div>👋 <b>Weekly check-in</b><small>'+(lastC?("It's been "+Math.floor((Date.now()-lastC)/86400000)+" days. "):"")+'How many miles on the dash now? This teaches JoyRide your real driving pace.</small></div>'+
+   '<div style="display:flex;gap:6px"><input id="checkinOdo" type="number" inputmode="numeric" placeholder="Odometer" style="width:120px;border:2px solid #ffffff33;background:#07142e;color:#fff;border-radius:10px;padding:10px">'+
+   '<button class="mini" id="checkinBtn">Save</button></div></div>';
+  $("checkinBtn").addEventListener("click",function(){
+   var odo=+$("checkinOdo").value; if(!odo||odo<v.odo){alert("Enter an odometer reading at or above "+fmtNum(v.odo)+".");return}
+   var arr=checkins();arr.push({at:Date.now(),odo:odo});lsSet("jr_checkins",arr);
+   v.odo=odo;lsSet("jr_vehicle",v);renderCar();
+   speak("Check-in saved. Odometer "+fmtNum(odo)+".");
+  });
+ }else $("checkinBox").innerHTML="";
+ $("dueList").innerHTML=v&&v.odo?dues.map(function(d){
+   return '<div class="listItem"><div>'+dueLine(d)+'</div><span>'+(d.unknown?"⚪":d.status==="overdue"?"🔴":d.status==="soon"?"🟡":"🟢")+'</span></div>'}).join("")
+  :'<p class="note">Add your vehicle + odometer above, log your last oil change below, and JoyRide starts predicting due dates from how much you actually drive.</p>';
+ var log=maintLog().slice().sort(function(a,b){return b.at-a.at});
+ var total=log.reduce(function(s,e){return s+(+e.cost||0)},0);
+ var diy=log.filter(function(e){return e.who==="DIY"}).length;
+ $("maintList").innerHTML=log.length?('<p class="note" style="margin-top:12px"><b>'+log.length+' records</b> · '+diy+' DIY · $'+total.toLocaleString("en-US",{maximumFractionDigits:0})+' documented spend</p>'+
+  log.map(function(e){
+   var t=MAINT_TYPES.find(function(x){return x.id===e.type})||MAINT_TYPES[15];
+   return '<div class="listItem"><div>'+t.emo+' <b>'+t.name+'</b><small>'+new Date(e.at).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"})+' · '+fmtNum(e.miles)+' mi · '+esc(e.who)+(+e.cost?" · $"+(+e.cost).toLocaleString():"")+(e.notes?" · "+esc(e.notes):"")+'</small></div>'+
+    '<button class="mini" data-del-maint="'+e.id+'">✕</button></div>'}).join(""))
+  :'<p class="note">No records yet — your first entry starts the passport.</p>';
+ renderTax();
+}
+function renderTax(){
+ var year=new Date().getFullYear();
+ var trips=tripLog().filter(function(t){return new Date(t.at).getFullYear()===year});
+ var biz=trips.filter(function(t){return t.purpose==="business"}).reduce(function(s,t){return s+t.miles},0);
+ var all=trips.reduce(function(s,t){return s+t.miles},0);
+ var rate=+(localStorage.getItem("jr_taxrate")||70);
+ if(document.activeElement!==$("taxRate"))$("taxRate").value=rate;
+ $("taxBiz").textContent=fmtNum(biz);
+ $("taxTotal").textContent=fmtNum(all);
+ $("taxDeduct").textContent="$"+fmtNum(biz*rate/100);
+ var list=tripLog().slice().sort(function(a,b){return b.at-a.at}).slice(0,12);
+ var purposeEmo={business:"💼",personal:"🏠",commute:"🏢",medical:"🏥",charity:"❤️"};
+ $("tripList").innerHTML=list.length?list.map(function(t){
+   return '<div class="listItem"><div>'+(purposeEmo[t.purpose]||"🚗")+' <b>'+t.miles.toFixed(1)+' mi</b> · '+esc(t.purpose)+'<small>'+new Date(t.at).toLocaleDateString([],{month:"short",day:"numeric"})+(t.note?" · "+esc(t.note):"")+(t.gps?" · 📍 GPS":"")+'</small></div>'+
+    '<button class="mini" data-del-trip="'+t.id+'">✕</button></div>'}).join("")
+  :'<p class="note">No trips yet. Turn on Drive mode and JoyRide logs them by GPS automatically.</p>';
+ var fuel=fuelLog().slice().sort(function(a,b){return b.at-a.at});
+ var fTotal=fuel.reduce(function(s,f){return s+f.gallons*f.price},0);
+ var mpgNote="";
+ var withOdo=fuel.filter(function(f){return f.odo}).sort(function(a,b){return a.odo-b.odo});
+ if(withOdo.length>=2){
+  var gal=withOdo.slice(1).reduce(function(s,f){return s+f.gallons},0);
+  var mi=withOdo[withOdo.length-1].odo-withOdo[0].odo;
+  if(gal>0&&mi>0)mpgNote=" · ⛽ "+(mi/gal).toFixed(1)+" MPG average";
+ }
+ $("fuelSummary").innerHTML=fuel.length?("<b>"+fuel.length+" fuel stops</b> · $"+fTotal.toLocaleString("en-US",{maximumFractionDigits:0})+" total"+mpgNote):"";
+ $("fuelList").innerHTML=fuel.slice(0,8).map(function(f){
+   return '<div class="listItem"><div>⛽ <b>'+f.gallons+' gal</b> · $'+(f.gallons*f.price).toFixed(2)+'<small>'+new Date(f.at).toLocaleDateString([],{month:"short",day:"numeric"})+' · $'+f.price.toFixed(2)+'/gal'+(f.odo?" · "+fmtNum(f.odo)+" mi":"")+'</small></div>'+
+    '<button class="mini" data-del-fuel="'+f.id+'">✕</button></div>'}).join("");
+}
+function addMaint(typeId,opts){
+ opts=opts||{};
+ var v=vehicle();
+ var entry={id:"m"+Date.now()+Math.floor(Math.random()*999),type:typeId,
+  at:opts.at||Date.now(),miles:opts.miles||(v&&v.odo)||0,
+  cost:opts.cost||0,who:opts.who||"DIY",notes:(opts.notes||"").slice(0,140)};
+ var log=maintLog();log.push(entry);lsSet("jr_maint",log);
+ if(v&&entry.miles>v.odo){v.odo=entry.miles;lsSet("jr_vehicle",v)}
+ renderCar();
+ return entry;
+}
+function addTrip(miles,purpose,note,gps,at){
+ var t={id:"t"+Date.now()+Math.floor(Math.random()*999),at:at||Date.now(),
+  miles:Math.round(miles*10)/10,purpose:purpose||"personal",note:(note||"").slice(0,120),gps:!!gps};
+ var arr=tripLog();arr.push(t);lsSet("jr_trips",arr);
+ var v=vehicle();
+ if(v&&v.odo&&Date.now()-t.at<86400000){v.odo=Math.round(v.odo+miles);lsSet("jr_vehicle",v)}
+ renderCar();
+ return t;
+}
+/* GPS trip auto-logging, hooked from Drive mode */
+var jrTrip=null;
+window.__jrTripStart=function(){jrTrip={miles:0,last:null,started:Date.now()}};
+window.__jrTripFix=function(lat,lng,accuracy){
+ if(!jrTrip)return;
+ var p={lat:lat,lng:lng};
+ if(jrTrip.last&&(accuracy==null||accuracy<80)){
+  var d=distMi(jrTrip.last,p);
+  if(d>0.005&&d<1)jrTrip.miles+=d;
+ }
+ jrTrip.last=p;
+};
+window.__jrTripStop=function(){
+ if(!jrTrip)return;
+ var miles=jrTrip.miles;jrTrip=null;
+ if(miles<0.1)return;
+ var purpose=$("tripPurpose").value||"personal";
+ var dest=state.dest?("To "+state.dest.label):"Drive";
+ addTrip(miles,purpose,dest,true);
+ var urgent=dueItems().filter(function(d){return !d.unknown&&d.status!=="ok"})[0];
+ speak("Trip logged: "+miles.toFixed(1)+" "+purpose+" miles."+(urgent?(" Heads up: "+urgent.type.name.toLowerCase()+" is "+(urgent.status==="overdue"?"overdue":"coming due")+"."):""));
+};
+/* Voice maintenance: "Hey JoyRide, I changed my oil" */
+var VOICE_MAINT=[
+ [/changed (my |the )?oil|oil change (is )?done|did (an |the )?oil change/i,"oil"],
+ [/rotated (my |the )?tires|tire rotation/i,"rotation"],
+ [/new tires|changed (my |the )?tires|put (on )?new tires/i,"tires"],
+ [/air filter/i,"airfilter"],
+ [/cabin filter/i,"cabinfilter"],
+ [/wiper/i,"wipers"],
+ [/brakes|brake pads/i,"brakes"],
+ [/new battery|changed (my |the )?battery/i,"battery"],
+ [/coolant/i,"coolant"],
+ [/tinted|window tint/i,"tint"]
+];
+window.__jrVoiceMaint=function(text){
+ for(var i=0;i<VOICE_MAINT.length;i++){
+  if(VOICE_MAINT[i][0].test(text)){
+   var t=MAINT_TYPES.find(function(x){return x.id===VOICE_MAINT[i][1]});
+   var v=vehicle();
+   if(!v||!v.odo){speak("Add your car and odometer in My Car first, then I can log that.");return true}
+   addMaint(t.id,{who:"DIY",notes:"Logged by voice"});
+   var next=dueItems().find(function(d){return d.type.id===t.id});
+   speak(t.name+" logged at "+fmtNum(v.odo)+" miles."+(next&&next.miLeft!=null?(" Next one in about "+fmtNum(next.miLeft)+" miles."):""));
+   wakeStatus("✅ Logged by voice: <b>"+t.emo+" "+t.name+"</b> at "+fmtNum(v.odo)+" mi. Still listening — say “Hey JoyRide” for the next one.");
+   return true;
+  }
+ }
+ return false;
+};
+/* Car form wiring */
+$("mType").innerHTML=MAINT_TYPES.map(function(t){return '<option value="'+t.id+'">'+t.emo+" "+t.name+(t.mi||t.mo?(" (every "+(t.mi?fmtNum(t.mi)+" mi":"")+(t.mi&&t.mo?" / ":"")+(t.mo?t.mo+" mo":"")+")"):"")+'</option>'}).join("");
+$("mDate").value=todayStr();$("tDate").value=todayStr();$("fDate").value=todayStr();
+$("tripPurpose").value=localStorage.getItem("jr_purpose")||"business";
+$("tripPurpose").addEventListener("change",function(){localStorage.setItem("jr_purpose",$("tripPurpose").value)});
+$("taxRate").addEventListener("change",function(){localStorage.setItem("jr_taxrate",+$("taxRate").value||70);renderTax()});
+$("vSave").addEventListener("click",function(){
+ var vin=$("vVin").value.trim().toUpperCase(), odo=+$("vOdo").value||0;
+ var v={nick:$("vNick").value.trim(),ymm:$("vYmm").value.trim(),vin:vin,odo:odo};
+ lsSet("jr_vehicle",v);
+ if(odo){var c=checkins();if(!c.length||c[c.length-1].odo!==odo){c.push({at:Date.now(),odo:odo});lsSet("jr_checkins",c)}}
+ $("vStatus").innerHTML="✅ Saved"+(v.nick?(" — <b>"+esc(v.nick)+"</b>"):"")+(vin&&vin.length!==17?" · ⚠️ VIN is "+vin.length+" characters, a real VIN is 17":"")+". Weekly check-ins + GPS trips keep the odometer current.";
+ if(!$("mMiles").value&&odo)$("mMiles").value=odo;
+ renderCar();
+});
+$("vDecode").addEventListener("click",function(){
+ var vin=$("vVin").value.trim().toUpperCase();
+ if(vin.length!==17){$("vStatus").textContent="Enter the full 17-character VIN first (it's on your registration / driver-side dash).";return}
+ $("vStatus").textContent="Decoding VIN with NHTSA…";
+ fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/"+encodeURIComponent(vin)+"?format=json")
+ .then(function(r){return r.json()}).then(function(j){
+  var r=(j.Results||[])[0]||{};
+  var ymm=[r.ModelYear,r.Make,r.Model,r.Trim].filter(Boolean).join(" ");
+  if(ymm){$("vYmm").value=ymm;$("vStatus").innerHTML="✅ NHTSA says: <b>"+esc(ymm)+"</b>"+(r.BodyClass?" · "+esc(r.BodyClass):"")+(r.EngineCylinders?" · "+esc(r.EngineCylinders)+"-cyl":"")+". Tap Save vehicle."}
+  else $("vStatus").textContent="NHTSA couldn't decode that VIN — double-check the characters (no I, O, or Q in VINs).";
+ }).catch(function(){$("vStatus").textContent="VIN decode feed hiccup — check connection and retry."});
+});
+$("mAdd").addEventListener("click",function(){
+ var miles=+$("mMiles").value||(vehicle()&&vehicle().odo)||0;
+ if(!miles){alert("Enter the mileage when this was done (or save your vehicle odometer first).");return}
+ var at=$("mDate").value?new Date($("mDate").value+"T12:00:00").getTime():Date.now();
+ var e=addMaint($("mType").value,{at:at,miles:miles,cost:+$("mCost").value||0,who:$("mWho").value,notes:$("mNotes").value.trim()});
+ var t=MAINT_TYPES.find(function(x){return x.id===e.type});
+ $("mNotes").value="";$("mCost").value="";
+ speak(t.name+" added to your car's record.");
+});
+$("tAdd").addEventListener("click",function(){
+ var miles=+$("tMiles").value; if(!miles||miles<=0){alert("Enter trip miles.");return}
+ var at=$("tDate").value?new Date($("tDate").value+"T12:00:00").getTime():Date.now();
+ addTrip(miles,$("tripPurpose").value,$("tNote").value.trim(),false,at);
+ $("tMiles").value="";$("tNote").value="";
+});
+$("fAdd").addEventListener("click",function(){
+ var gal=+$("fGal").value,price=+$("fPrice").value;
+ if(!gal||!price){alert("Enter gallons and price per gallon.");return}
+ var arr=fuelLog();
+ arr.push({id:"f"+Date.now(),at:$("fDate").value?new Date($("fDate").value+"T12:00:00").getTime():Date.now(),
+  gallons:gal,price:price,odo:+$("fOdo").value||0});
+ lsSet("jr_fuel",arr);renderCar();
+ $("fGal").value="";$("fPrice").value="";$("fOdo").value="";
+});
+document.addEventListener("click",function(e){
+ var dm=e.target.closest("[data-del-maint]"),dt=e.target.closest("[data-del-trip]"),df=e.target.closest("[data-del-fuel]");
+ if(dm){lsSet("jr_maint",maintLog().filter(function(x){return x.id!==dm.dataset.delMaint}));renderCar()}
+ if(dt){lsSet("jr_trips",tripLog().filter(function(x){return x.id!==dt.dataset.delTrip}));renderCar()}
+ if(df){lsSet("jr_fuel",fuelLog().filter(function(x){return x.id!==df.dataset.delFuel}));renderCar()}
+});
+function resaleReport(){
+ var v=vehicle()||{},log=maintLog().slice().sort(function(a,b){return a.at-b.at});
+ var lines=["🚙 JOYRIDE CAR PASSPORT — maintenance report",
+  (v.nick?v.nick+" · ":"")+(v.ymm||"Vehicle not named"),
+  "VIN: "+(v.vin||"not recorded")+" · Odometer: "+(v.odo?fmtNum(v.odo)+" mi":"—"),
+  "Generated "+new Date().toLocaleDateString()+" · "+log.length+" documented records",""];
+ log.forEach(function(e){
+  var t=MAINT_TYPES.find(function(x){return x.id===e.type})||{};
+  lines.push(new Date(e.at).toLocaleDateString()+" · "+fmtNum(e.miles)+" mi · "+t.name+" · "+e.who+(+e.cost?" · $"+(+e.cost).toLocaleString():"")+(e.notes?" · "+e.notes:""));
+ });
+ var total=log.reduce(function(s,e){return s+(+e.cost||0)},0);
+ lines.push("","Documented spend: $"+total.toLocaleString()+" · DIY jobs: "+log.filter(function(e){return e.who==="DIY"}).length+" of "+log.length);
+ lines.push("Owner-kept record from JoyRide — verify against receipts for a sale.");
+ return lines.join("\n");
+}
+$("reportShare").addEventListener("click",function(){
+ var text=resaleReport();
+ if(navigator.share){navigator.share({title:"My Car Passport",text:text}).catch(function(){})}
+ else{
+  var blob=new Blob([text],{type:"text/plain"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="joyride-car-passport.txt";a.click();
+ }
+});
+$("reportCsv").addEventListener("click",function(){
+ var rows=[["date","mileage","type","who","cost","notes"]];
+ maintLog().slice().sort(function(a,b){return a.at-b.at}).forEach(function(e){
+  var t=MAINT_TYPES.find(function(x){return x.id===e.type})||{};
+  rows.push([new Date(e.at).toISOString().slice(0,10),e.miles,t.name,e.who,e.cost||0,(e.notes||"").replace(/,/g,";")]);
+ });
+ rows.push([]);rows.push(["date","trip_miles","purpose","note","gps"]);
+ tripLog().slice().sort(function(a,b){return a.at-b.at}).forEach(function(t){
+  rows.push([new Date(t.at).toISOString().slice(0,10),t.miles,t.purpose,(t.note||"").replace(/,/g,";"),t.gps?"yes":"no"]);
+ });
+ var blob=new Blob([rows.map(function(r){return r.join(",")}).join("\n")],{type:"text/csv"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="joyride-car-and-tax-miles.csv";a.click();
+});
+$("carFab").addEventListener("click",function(){
+ document.querySelector("#myCar").scrollIntoView({behavior:"smooth",block:"start"})});
+renderCar();
+
 renderGarage();renderReports();
 setInterval(function(){renderReports();checkAlerts()},60000);
 </script></body></html>
