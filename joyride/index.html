@@ -45,7 +45,7 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
 .listItem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#07142e;border-radius:14px;padding:11px;margin-top:8px}
 .listItem small{color:#a9c2f5;display:block}.mini{border:0;border-radius:10px;padding:8px 10px;font-weight:900;background:#ffffff22;color:#fff}
 .note{color:#a9c2f5;font-size:13px;line-height:1.45}.gold{color:#ffd66e}
-.bottomBar{position:fixed;left:0;right:0;bottom:0;background:#050f24ee;backdrop-filter:blur(10px);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px;justify-content:center;z-index:50}
+.bottomBar{display:none;position:fixed;left:0;right:0;bottom:0;background:#050f24ee;backdrop-filter:blur(10px);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px;justify-content:center;z-index:50}
 .bottomBar button{flex:1;max-width:230px;border:0;border-radius:15px;padding:15px;font-weight:1000;font-size:16px}
 #driveBtn{background:#22c55e;color:#04150a}#reportFab{background:#ef4444;color:#fff}#voiceBtn{background:#2f7bff;color:#fff}
 .formGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -57,7 +57,74 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
 #carFab{background:#7c3aed;color:#fff}
 @media(max-width:520px){.formGrid{grid-template-columns:1fr}.bottomBar button{font-size:13px;padding:14px 2px}}
 @media(max-width:520px){h1{font-size:36px}#map{height:380px}.reports{grid-template-columns:repeat(4,1fr)}.reportBtn{font-size:11px}}
+
+/* ---- Fullscreen Google-style drive view (1.1) ---- */
+#mapStage{position:relative;height:100dvh;min-height:560px;overflow:hidden;background:#102a57}
+#mapRot{position:absolute;inset:-22%;transition:transform .6s ease;will-change:transform}
+#map{position:absolute;inset:0;height:auto;margin:0;border:0;border-radius:0}
+#vehicleIcon{position:absolute;z-index:30;transform:translate(-50%,-50%);pointer-events:none;font-size:40px;background:#ffd66e;border:3px solid #07142e;border-radius:999px;padding:3px 9px;box-shadow:0 8px 22px #000a;display:none;white-space:nowrap}
+#vehicleIcon .dir{display:block;text-align:center;font-size:15px;line-height:.7;color:#b91c1c;font-weight:1000}
+.topBar{position:absolute;z-index:40;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:center}
+.topBar .searchPill{flex:1;display:flex;background:#fff;border-radius:999px;box-shadow:0 6px 20px #0007;overflow:hidden}
+.topBar .searchPill input{flex:1;min-width:0;border:0;padding:15px 16px;font-size:17px;color:#111;background:#fff}
+.topBar .searchPill button{border:0;background:#ffc107;padding:0 18px;font-weight:1000;color:#231300}
+.roundBtn{width:52px;height:52px;flex:0 0 52px;border:0;border-radius:999px;background:#fff;color:#111;font-size:23px;font-weight:1000;box-shadow:0 6px 20px #0007;display:flex;align-items:center;justify-content:center}
+#results{position:absolute;z-index:41;top:calc(74px + env(safe-area-inset-top));left:10px;right:10px;margin:0}
+#results .result{background:#fff;color:#111;border:0;box-shadow:0 6px 20px #0006}
+#results .result span{color:#555}
+.sideBar{position:absolute;z-index:40;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px}
+.sideBar button{width:52px;height:52px;border:0;border-radius:16px;background:#fffffff2;color:#111;font-size:22px;font-weight:1000;box-shadow:0 6px 18px #0007}
+.sideBar button.on{background:#ffc107}
+#compassBtn{border-radius:999px;font-size:13px;line-height:1.05}
+#compassNeedle{display:block;font-size:20px;transition:transform .4s ease}
+#startFab{position:absolute;z-index:40;left:12px;right:76px;bottom:calc(86px + env(safe-area-inset-bottom));border:0;border-radius:18px;padding:19px;background:linear-gradient(90deg,#ffc107,#ff8a00);color:#231300;font-size:21px;font-weight:1000;box-shadow:0 10px 26px #0008}
+#gpsChip{position:absolute;z-index:39;left:12px;bottom:calc(158px + env(safe-area-inset-bottom));max-width:72%;background:#07142ee8;border-radius:14px;padding:9px 12px;font-size:13px;color:#dbe7ff}
+#speedPill{position:absolute;z-index:40;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:#fff;color:#111;border-radius:999px;padding:10px 16px;font-weight:1000;box-shadow:0 6px 18px #0007}
+#driveFab{position:absolute;z-index:40;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:16px 26px;background:#22c55e;color:#04150a;font-size:18px;font-weight:1000;box-shadow:0 8px 22px #0008}
+#turnBanner{position:absolute;z-index:39;top:calc(74px + env(safe-area-inset-top));left:10px;right:74px;background:#14532df2;border-radius:16px;padding:13px 15px;font-size:18px;font-weight:900;display:none;box-shadow:0 6px 20px #0007}
+#drawer{position:absolute;z-index:60;top:0;left:0;bottom:0;width:min(320px,86vw);background:#07142ef7;backdrop-filter:blur(10px);transform:translateX(-105%);transition:transform .3s ease;padding:calc(16px + env(safe-area-inset-top)) 16px 20px;overflow-y:auto}
+#drawer.open{transform:none;box-shadow:20px 0 50px #000a}
+#drawer h2{margin:4px 0 12px}
+#drawer button{display:block;width:100%;text-align:left;border:1px solid #ffffff2b;background:#0d2149;color:#fff;border-radius:14px;padding:15px;margin-top:9px;font-weight:900;font-size:16px}
+#mapNote{position:absolute;z-index:38;left:12px;bottom:calc(64px + env(safe-area-inset-bottom));margin:0;background:#07142ecc;border-radius:10px;padding:6px 10px;max-width:70%}
+@media(max-width:520px){#vehicleIcon{font-size:34px}.sideBar button{width:48px;height:48px}}
 </style></head><body>
+
+<section id="mapStage" aria-label="JoyRide live map">
+  <div id="mapRot"><div id="map"></div></div><div id="mapPlaceholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;pointer-events:none">🗺️🎅🛷</div>
+  <div id="vehicleIcon"><span class="dir">▲</span><span id="vehicleEmoji">🎅🛷</span></div>
+  <div class="topBar">
+    <button class="roundBtn" id="menuBtn" aria-label="Menu">⋮</button>
+    <div class="searchPill"><input id="destTop" type="search" placeholder="Where to?" autocomplete="off" enterkeyhint="search"><button id="searchTopBtn">Go</button></div>
+    <button class="roundBtn" id="fsBtn" aria-label="Fullscreen">⛶</button>
+  </div>
+  <div id="turnBanner"></div>
+  <div class="sideBar">
+    <button id="compassBtn" title="Heading-up / North-up"><span id="compassNeedle">🧭</span><span id="compassMode">N↑</span></button>
+    <button id="recenterBtn" title="Recenter on me">◎</button>
+    <button id="zoomInBtn" title="Zoom in">＋</button>
+    <button id="zoomOutBtn" title="Zoom out">－</button>
+    <button id="wakeFab" title="Hey JoyRide voice">🎤</button>
+    <button id="reportSideBtn" title="Report">🚨</button>
+  </div>
+  <div id="gpsChip">Tap START HERE — live map follows you. Location only while JoyRide is open.</div>
+  <button id="startFab">START HERE — USE MY GPS</button>
+  <p class="note" id="mapNote">Live map loads after GPS or a destination search.</p>
+  <div id="speedPill"><span id="speedTop">0</span> MPH</div>
+  <button id="driveFab">▶ Drive</button>
+  <nav id="drawer" aria-label="JoyRide options">
+    <h2>🎅 JoyRide options</h2>
+    <button data-go="#routeCard">🧭 Directions &amp; route</button>
+    <button data-go="#voiceCard">🎤 Hey JoyRide voice reports</button>
+    <button data-go="#voiceCard">🚨 Tap-to-report (police, crash…)</button>
+    <button data-go="#garageCard">🎠 Pick your ride</button>
+    <button data-go="#myCar">🔧 My Car passport</button>
+    <button data-go="#taxMiles">🧾 Tax miles &amp; fuel</button>
+    <button id="drawerVoice">🔊 Voice directions on/off</button>
+    <button id="drawerClose">✕ Close menu</button>
+    <p class="note">Compass button: tap to switch heading-up (map turns with you, like Google Drive mode) ↔ north-up (map stays north, your ride icon turns).</p>
+  </nav>
+</section>
 <div class="wrap">
   <section class="hero">
     <div class="kicker">🎄 Christmas mode is on</div>
@@ -69,10 +136,8 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
   <nav class="navPills"><a href="#map">🚗 Drive</a><a href="#myCar">🔧 My Car</a><a href="#taxMiles">🧾 Tax Miles</a></nav>
 
   <div id="alert" role="alert"></div>
-  <div id="map" aria-label="Map"></div>
-  <p class="note" id="mapNote">Map loads after GPS or a destination search.</p>
 
-  <section class="card">
+  <section class="card" id="routeCard">
     <h2>Where to?</h2>
     <div class="searchRow">
       <input id="dest" type="search" placeholder="Address, place, or city…" autocomplete="off" enterkeyhint="search">
@@ -92,7 +157,7 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="voiceCard">
     <h2>🎤 Touchless voice reports</h2>
     <button id="wakeBtn" class="btn blue" style="width:100%;padding:18px;font-size:19px">🎤 Turn on “Hey JoyRide”</button>
     <p class="note" id="wakeStatus" style="font-size:15px;color:#dbe7ff">Mic is <b>off</b>. Turn it on, then just talk — no buttons while driving:<br>
@@ -106,7 +171,7 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
     <div id="reportList"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="garageCard">
     <h2>🎠 Pick your ride</h2>
     <div class="garage" id="garage"></div>
     <p class="note" id="seasonNote"></p>
@@ -229,7 +294,7 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var state={me:null,dest:null,routes:[],routeIdx:0,driving:false,watchId:null,heading:0,lastMapAt:0,mapHandle:null,voice:true,points:+(localStorage.getItem("jr_points")||0)};
+var state={me:null,dest:null,routes:[],routeIdx:0,driving:false,watchId:null,heading:0,lastMapAt:0,mapHandle:null,voice:true,points:+(localStorage.getItem("jr_points")||0),mapCenter:null,zoom:15,headingUp:localStorage.getItem("jr_headingUp")!=="0",follow:true,disp:null,lastFix:null,speedMps:0,lastCenterAt:0};
 var RIDES=[
  {id:"sleigh",emo:"🎅🛷",name:"Santa Sleigh"},
  {id:"rocket",emo:"🚀",name:"New Year Rocket"},
@@ -289,45 +354,97 @@ $("garage").addEventListener("click",function(e){
 
 /* ---------- Map (Meta basemap) ---------- */
 function drawMap(force){
- var now=Date.now(); if(!force&&now-state.lastMapAt<4000)return; state.lastMapAt=now;
+ var now=Date.now(); if(!force&&now-state.lastMapAt<6000)return; state.lastMapAt=now;
  var places=[];
- if(state.me)places.push({label:"You",lat:state.me.lat,lng:state.me.lng,kind:"vehicle"});
  if(state.dest)places.push({label:state.dest.label,lat:state.dest.lat,lng:state.dest.lng,kind:"dest"});
  liveReports().forEach(function(r){places.push({label:r.name,lat:r.lat,lng:r.lng,kind:"report",emo:r.emo})});
- if(!places.length)return;
- var center=state.me||state.dest;
+ var center=state.mapCenter||state.me||state.dest;
+ if(!center)return;
+ state.mapCenter=center;
  var overlays=[];
  var route=state.routes[state.routeIdx];
  if(route&&route.geometry&&route.geometry.coordinates){
    overlays.push({id:"route",data:{type:"Feature",geometry:route.geometry,properties:{}},
     layers:[{id:"route-line",type:"line",source:"route",
-     paint:{"line-color":"#ff8a00","line-width":6,"line-opacity":.92},
+     paint:{"line-color":"#ff8a00","line-width":7,"line-opacity":.95},
      layout:{"line-cap":"round","line-join":"round"}}]});
  }
  try{
   if(state.mapHandle&&state.mapHandle.destroy)state.mapHandle.destroy();
   $("map").innerHTML="";
+  var ph=$("mapPlaceholder");if(ph)ph.style.display="none";
   state.mapHandle=MapHelpers.mountMap($("map"),{
-   places:places,baseStyle:"light",center:center,zoom:state.driving?15:12,overlays:overlays,
+   places:places,baseStyle:"light",center:center,zoom:state.zoom,overlays:overlays,
    marker:function(p){
-     if(p.kind==="vehicle")return '<div class="pin vehicle" style="transform:rotate('+Math.round(state.heading||0)+'deg)">'+ride().emo+'</div>';
      if(p.kind==="report")return '<div class="pin report">'+p.emo+'</div>';
      return '<div class="pin">🏁 '+esc(p.label.slice(0,26))+'</div>';
    }
   },function(){$("mapNote").textContent="Map couldn't load here — directions below still work."});
-  $("mapNote").textContent=state.me?("You're the "+ride().name+". Orange line = your route."):"Destination pinned. Tap START HERE for GPS routing.";
+  $("mapNote").textContent=state.me?("You're the "+ride().name+" — live. Orange line = route."):"Destination pinned. Tap START HERE for GPS routing.";
  }catch(e){$("mapNote").textContent="Map couldn't load here — directions below still work."}
 }
+/* Live icon: smooth interpolation + dead-reckoning between GPS fixes.
+   Map itself only recenters when you near the edge (no remount lag). */
+function bearingDeg(a,b){var y=Math.sin((b.lng-a.lng)*Math.PI/180)*Math.cos(b.lat*Math.PI/180);
+ var x=Math.cos(a.lat*Math.PI/180)*Math.sin(b.lat*Math.PI/180)-Math.sin(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.cos((b.lng-a.lng)*Math.PI/180);
+ return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function projectIcon(){
+ var el=$("vehicleIcon"); if(!state.disp||!state.mapCenter){el.style.display="none";return}
+ var stage=$("mapStage"),W=stage.clientWidth,H=stage.clientHeight;
+ var mpp=156543.03392*Math.cos(state.mapCenter.lat*Math.PI/180)/Math.pow(2,state.zoom);
+ var dx=(state.disp.lng-state.mapCenter.lng)*111320*Math.cos(state.mapCenter.lat*Math.PI/180)/mpp;
+ var dy=-(state.disp.lat-state.mapCenter.lat)*110540/mpp;
+ if(state.headingUp){var r=-state.heading*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
+   var rx=dx*c-dy*sn, ry=dx*sn+dy*c; dx=rx; dy=ry;}
+ el.style.display="block";
+ el.style.left=(W/2+dx)+"px"; el.style.top=(H/2+dy)+"px";
+ el.style.transform="translate(-50%,-50%) rotate("+(state.headingUp?0:state.heading)+"deg)";
+ $("vehicleEmoji").textContent=ride().emo;
+ $("mapRot").style.transform=state.headingUp?("rotate("+(-state.heading)+"deg)"):"";
+ $("compassNeedle").style.transform="rotate("+(state.headingUp?-state.heading:0)+"deg)";
+ $("compassMode").textContent=state.headingUp?"HDG":"N↑";
+ $("compassBtn").classList.toggle("on",state.headingUp);
+ /* recenter ahead of travel when icon nears edge */
+ if(state.follow&&state.me&&(Math.abs(dx)>W*0.34||Math.abs(dy)>H*0.34)&&Date.now()-state.lastCenterAt>5000){
+   state.lastCenterAt=Date.now();
+   var ahead=state.headingUp?220:0, hr=state.heading*Math.PI/180;
+   state.mapCenter={lat:state.me.lat+Math.cos(hr)*ahead/110540,
+                    lng:state.me.lng+Math.sin(hr)*ahead/(111320*Math.cos(state.me.lat*Math.PI/180))};
+   drawMap(true);
+ }
+}
+function iconLoop(){
+ if(state.me){
+   if(!state.disp)state.disp={lat:state.me.lat,lng:state.me.lng};
+   /* dead-reckon target from last fix + speed/heading (max 4s) */
+   var t=state.me;
+   if(state.lastFix&&state.speedMps>1){
+     var dt=Math.min(4,(Date.now()-state.lastFix)/1000),hr=state.heading*Math.PI/180,d=state.speedMps*dt;
+     t={lat:state.me.lat+Math.cos(hr)*d/110540,lng:state.me.lng+Math.sin(hr)*d/(111320*Math.cos(state.me.lat*Math.PI/180))};
+   }
+   state.disp.lat+=(t.lat-state.disp.lat)*0.12;
+   state.disp.lng+=(t.lng-state.disp.lng)*0.12;
+   projectIcon();
+ }
+ requestAnimationFrame(iconLoop);
+}
+requestAnimationFrame(iconLoop);
 
 /* ---------- GPS ---------- */
 function onFix(pos){
- var c=pos.coords;
+ var c=pos.coords,prev=state.me;
  state.me={lat:c.latitude,lng:c.longitude};
- if(c.heading!=null&&!isNaN(c.heading))state.heading=c.heading;
- if(c.speed!=null&&!isNaN(c.speed))$("speed").textContent=Math.max(0,Math.round(c.speed*2.23694));
+ if(c.heading!=null&&!isNaN(c.heading)&&c.speed>0.5)state.heading=c.heading;
+ else if(prev&&distMi(prev,state.me)>0.004)state.heading=bearingDeg(prev,state.me);
+ state.speedMps=(c.speed!=null&&!isNaN(c.speed))?Math.max(0,c.speed):0;
+ state.lastFix=Date.now();
+ var mph=Math.round(state.speedMps*2.23694);
+ $("speed").textContent=mph; $("speedTop").textContent=mph;
  $("gpsStatus").textContent="GPS locked ✓  "+c.latitude.toFixed(4)+", "+c.longitude.toFixed(4)+"  (±"+Math.round(c.accuracy||0)+"m) — you're the "+ride().name+".";
+ $("gpsChip").textContent="GPS live ✓ ±"+Math.round(c.accuracy||0)+"m · "+ride().name+" · "+(state.headingUp?"heading-up":"north-up");
+ if(!state.mapCenter){state.mapCenter=state.me;state.disp={lat:state.me.lat,lng:state.me.lng};drawMap(true)}
  if(window.__jrTripFix)__jrTripFix(c.latitude,c.longitude,c.accuracy);
- checkAlerts();drawMap(false);
+ checkAlerts();
  if(state.driving)updateDrive();
 }
 function gpsError(e){
@@ -335,13 +452,19 @@ function gpsError(e){
   "Location blocked. Allow location for this app, then tap START HERE again. You can still search a destination below.":
   "GPS didn't come through — step outside / turn location on, then tap START HERE again.";
 }
-$("startBtn").addEventListener("click",function(){
+function startGps(){
  if(!navigator.geolocation){gpsError(null);return}
- $("gpsStatus").textContent="Finding you…";
- navigator.geolocation.getCurrentPosition(function(p){onFix(p);drawMap(true);
+ $("gpsStatus").textContent="Finding you…";$("gpsChip").textContent="Finding you…";
+ if(state.watchId==null)state.watchId=navigator.geolocation.watchPosition(onFix,gpsError,
+  {enableHighAccuracy:true,timeout:20000,maximumAge:1000});
+ navigator.geolocation.getCurrentPosition(function(p){onFix(p);
+   state.mapCenter=state.me;state.zoom=16;drawMap(true);
+   $("startFab").style.display="none";
    if(state.dest)routeTo(state.dest);
  },gpsError,{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
-});
+}
+$("startBtn").addEventListener("click",startGps);
+$("startFab").addEventListener("click",startGps);
 
 /* ---------- Search (Photon / OpenStreetMap) ---------- */
 var searchTimer=null;
@@ -370,6 +493,11 @@ function doSearch(){
  }).catch(function(){$("results").innerHTML='<p class="note">Search feed hiccup — check connection and retry.</p>'});
 }
 $("searchBtn").addEventListener("click",doSearch);
+$("searchTopBtn").addEventListener("click",function(){$("dest").value=$("destTop").value;doSearch();
+ document.querySelector("#routeCard").scrollIntoView({behavior:"smooth"})});
+$("destTop").addEventListener("input",function(){$("dest").value=$("destTop").value;
+ clearTimeout(searchTimer);searchTimer=setTimeout(doSearch,450)});
+$("destTop").addEventListener("keydown",function(e){if(e.key==="Enter")$("searchTopBtn").click()});
 $("dest").addEventListener("input",function(){clearTimeout(searchTimer);searchTimer=setTimeout(doSearch,450)});
 $("dest").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch()});
 
@@ -414,7 +542,8 @@ function renderRoute(){
  var steps=(r.legs[0]&&r.legs[0].steps)||[];
  $("steps").innerHTML=steps.map(function(s){
   return "<li>"+esc(stepText(s))+(s.distance>30?' <span class="note">('+(s.distance/1609.34).toFixed(1)+' mi)</span>':"")+"</li>"}).join("");
- if(steps.length)$("nextTurn").textContent="➤ "+stepText(steps[0])+(steps[1]?(" — then "+stepText(steps[1]).toLowerCase()):"");
+ if(steps.length){$("nextTurn").textContent="➤ "+stepText(steps[0])+(steps[1]?(" — then "+stepText(steps[1]).toLowerCase()):"");
+  var tb=$("turnBanner");tb.textContent=$("nextTurn").textContent;tb.style.display=state.driving?"block":"none"}
  weatherAtDest();
 }
 function weatherAtDest(){
@@ -487,6 +616,7 @@ function updateDrive(){
    if(d>0.03&&d<2){
      var txt=stepText(steps[i]);
      $("nextTurn").textContent="➤ In "+d.toFixed(1)+" mi: "+txt;
+     var tb2=$("turnBanner");tb2.textContent=$("nextTurn").textContent;tb2.style.display="block";
      if(d<0.35&&lastSpokenStep!==txt+i){lastSpokenStep=txt+i;speak("In "+Math.round(d*5280)+" feet, "+txt)}
      break;
    }
@@ -495,20 +625,22 @@ function updateDrive(){
 }
 function stopDrive(){
  var wasDriving=state.driving;
- state.driving=false;$("driveBtn").textContent="▶ Drive";
- if(state.watchId!=null&&navigator.geolocation)navigator.geolocation.clearWatch(state.watchId);
- state.watchId=null;
+ state.driving=false;$("driveBtn").textContent="▶ Drive";$("driveFab").textContent="▶ Drive";
+ $("turnBanner").style.display="none";
  if(wasDriving&&window.__jrTripStop)__jrTripStop();
 }
 $("driveBtn").addEventListener("click",function(){
  if(state.driving){stopDrive();return}
  if(!navigator.geolocation){gpsError(null);return}
- state.driving=true;$("driveBtn").textContent="■ Stop";
+ state.driving=true;$("driveBtn").textContent="■ Stop";$("driveFab").textContent="■ Stop";
+ state.follow=true;state.zoom=Math.max(state.zoom,16);
+ if(state.me){state.mapCenter=state.me;drawMap(true)}
  if(window.__jrTripStart)__jrTripStart();
  speak("Drive mode on. You're the "+ride().name+".");
- state.watchId=navigator.geolocation.watchPosition(onFix,gpsError,
-  {enableHighAccuracy:true,timeout:20000,maximumAge:3000});
+ if(state.watchId==null)state.watchId=navigator.geolocation.watchPosition(onFix,gpsError,
+  {enableHighAccuracy:true,timeout:20000,maximumAge:1000});
 });
+$("driveFab").addEventListener("click",function(){$("driveBtn").click()});
 $("reportFab").addEventListener("click",function(){
  document.querySelector("#reportGrid").scrollIntoView({behavior:"smooth",block:"center"})});
 $("voiceBtn").addEventListener("click",function(){
@@ -936,6 +1068,41 @@ $("carFab").addEventListener("click",function(){
  document.querySelector("#myCar").scrollIntoView({behavior:"smooth",block:"start"})});
 renderCar();
 
+document.querySelector("#mapStage").appendChild($("results"));
 renderGarage();renderReports();
 setInterval(function(){renderReports();checkAlerts()},60000);
+
+/* ---- Fullscreen drive-view controls ---- */
+$("menuBtn").addEventListener("click",function(){$("drawer").classList.toggle("open")});
+$("drawerClose").addEventListener("click",function(){$("drawer").classList.remove("open")});
+document.querySelectorAll("#drawer [data-go]").forEach(function(b){
+ b.addEventListener("click",function(){$("drawer").classList.remove("open");
+  var t=document.querySelector(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth"})})});
+$("drawerVoice").addEventListener("click",function(){$("voiceBtn").click()});
+$("compassBtn").addEventListener("click",function(){
+ state.headingUp=!state.headingUp;localStorage.setItem("jr_headingUp",state.headingUp?"1":"0");
+ speak(state.headingUp?"Heading up. Map turns with you.":"North up. Your ride icon turns.");
+ projectIcon();});
+$("recenterBtn").addEventListener("click",function(){
+ state.follow=true;
+ if(state.me){state.mapCenter=state.me;state.disp={lat:state.me.lat,lng:state.me.lng};drawMap(true);projectIcon()}
+ else startGps();});
+$("zoomInBtn").addEventListener("click",function(){state.zoom=Math.min(19,state.zoom+1);if(state.me)state.mapCenter=state.me;drawMap(true)});
+$("zoomOutBtn").addEventListener("click",function(){state.zoom=Math.max(3,state.zoom-1);if(state.me)state.mapCenter=state.me;drawMap(true)});
+$("wakeFab").addEventListener("click",function(){$("wakeBtn").click();
+ $("gpsChip").textContent="🎤 Hey JoyRide voice — see voice card below for status."});
+$("reportSideBtn").addEventListener("click",function(){
+ document.querySelector("#voiceCard").scrollIntoView({behavior:"smooth"})});
+$("fsBtn").addEventListener("click",function(){
+ var el=$("mapStage");
+ if(document.fullscreenElement)document.exitFullscreen();
+ else if(el.requestFullscreen)el.requestFullscreen().catch(function(){});
+ setTimeout(function(){drawMap(true);projectIcon()},450);});
+window.addEventListener("resize",function(){projectIcon()});
+/* stationary compass (phone orientation) when GPS heading unavailable */
+if(window.DeviceOrientationEvent){
+ window.addEventListener("deviceorientationabsolute",function(e){
+  if(state.speedMps<0.5&&e.alpha!=null)state.heading=(360-e.alpha)%360;},true);
+}
+projectIcon();
 </script></body></html>

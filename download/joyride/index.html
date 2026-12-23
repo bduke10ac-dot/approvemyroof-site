@@ -1,27 +1,27 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
-<title>JoyRide 1.0 All-in-One — Android App Download</title>
+<title>JoyRide 1.1 All-in-One — Android App Download</title>
 <style>body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#07142e,#123f8f 60%,#7a1030);color:#fff;margin:0;padding:32px 20px;text-align:center}
 a.btn{display:block;max-width:440px;margin:18px auto;padding:18px;background:#ffc107;color:#231300;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
 a.plain{color:#ffd66e}</style></head>
 <body><div style="font-size:72px">🎅🛷</div>
-<h1>JoyRide 1.0 All-in-One</h1>
-<p>ALL-IN-ONE: fun GPS + Santa sleigh ride · turn-by-turn · touchless voice reports (“Hey JoyRide, cop at mile marker 6”) · 🔧 My Car maintenance passport with smart due reminders · 🧾 GPS tax-mile + fuel log. Installs over 0.2.<br>
-JoyRide-1.0.apk · 662 KB · free prototype.</p>
+<h1>JoyRide 1.1 All-in-One</h1>
+<p>ALL-IN-ONE: fun GPS + Santa sleigh ride · turn-by-turn · touchless voice reports (“Hey JoyRide, cop at mile marker 6”) · 🔧 My Car maintenance passport with smart due reminders · 🧾 GPS tax-mile + fuel log. Installs over 1.0.<br>
+JoyRide-1.1.apk · 662 KB · free prototype. NEW: fullscreen live map, moving sleigh icon, compass heading-up/north-up, sidebar + menu.</p>
 <a class="btn" href="#" id="dl">📱 Install JoyRide</a>
 <p id="st">Download starts automatically. Then open the file → Install. If Chrome warns, tap <b>Download anyway</b>.</p>
-<p><small>Build check: d01703 · SHA-256 d017030b7ad432c4d88ea4d889ef86363b99bb4713ec968b08591015db4556a3</small></p>
+<p><small>Build check: aaa06e · SHA-256 aaa06ef835b3f3a0d5e8241b344cb8e53b5ef334e888560a5e8bf787993d446e</small></p>
 <p>On iPhone instead? <a class="plain" href="../../joyride/">Open JoyRide in Safari → Share → Add to Home Screen</a></p>
 <script>
 const startDl=async e=>{if(e)e.preventDefault();const st=document.getElementById('st');
 try{let b='';for(let i=0;i<5;i++){st.textContent='Preparing '+(i+1)+'/5…';
-const r=await fetch('p-'+i+'.txt?v=1.0',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
+const r=await fetch('p-'+i+'.txt?v=1.1',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
 const bin=atob(b.trim()),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
 const h=await crypto.subtle.digest('SHA-256',bytes),hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(hex!=='d017030b7ad432c4d88ea4d889ef86363b99bb4713ec968b08591015db4556a3')throw new Error('hash');
+if(hex!=='aaa06ef835b3f3a0d5e8241b344cb8e53b5ef334e888560a5e8bf787993d446e')throw new Error('hash');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
-a.download='JoyRide-1.0.apk';a.click();st.textContent='Downloaded + verified — open JoyRide-1.0.apk to install.';}
+a.download='JoyRide-1.1.apk';a.click();st.textContent='Downloaded + verified — open JoyRide-1.1.apk to install.';}
 catch(err){st.textContent='Download failed — tap Install to try again.'}};
 document.getElementById('dl').onclick=startDl;startDl();
 </script></body></html>
