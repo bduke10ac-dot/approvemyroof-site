@@ -1,31 +1,31 @@
-<!doctype html><html lang="en"><head><script>/*pages-base*/(function(){var B="/approvemyroof-site";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+"/")!==0){sr(history.state,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash)}}window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);setTimeout(restore,800)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);window.addEventListener("load",function(){setTimeout(restore,2500)});setTimeout(restore,7000);})();</script><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
-<title>Beyond the Local 1.2 — Android App Download</title>
+<title>Beyond the Local 1.3 — Android App Download</title>
 <meta name="description" content="Free Android app: Beyond the Local, Nashville Christmas Weekend Edition. Self-updates daily, no forced updates.">
 <link rel="icon" href="../../local615/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#072040,#085c6e);color:#fff;margin:0;padding:32px 20px;text-align:center}
 a.btn{display:block;max-width:440px;margin:18px auto;padding:18px;background:#ffc107;color:#072040;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
 a.plain{color:#ffd66e}img{border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.45)}</style></head>
 <body><img src="../../local615/icon.svg" alt="Beyond the Local icon" width="116" height="116">
-<h1>🎄 Beyond the Local 1.2</h1>
-<p>BeyondTheLocal-1.2.apk · 0.26 MB · free · standard skyline + hidden-locals-pin icon, no city number — scales city to city (seasonal themes live inside the app).<br>
-Christmas Weekend Edition inside, self-updates every day — no forced updates, no ads.</p>
+<h1>🎄 Beyond the Local 1.3</h1>
+<p>BeyondTheLocal-1.3.apk · 0.26 MB · free · standard skyline + hidden-locals-pin icon, no city number — scales city to city (seasonal themes live inside the app).<br>
+GPS builds your city, search any city + visit dates, Google-style visual weather. Self-updates every day — no forced updates, no ads.</p>
 <a class="btn" href="#" id="dl2">📱 Install Beyond the Local</a>
 <p><small>Download starts automatically. Then open the file → Install.</small></p>
-<p id="st">Tap install above → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-1.2.apk</b> → <b>Install</b>. Installs over 1.0/1.1 — same app, standard icon, nothing to uninstall.</p><details><summary>Download not starting? Backup download</summary><a class="btn" href="#" id="dl">Backup download</a><p>Tap download → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-1.2.apk</b> → <b>Install</b>. Installs over 1.0/1.1 — same app, standard icon, nothing to uninstall.</p>
-<p><small>Build check: 259e90 · SHA-256 259e9089632696622d7670876b1df59f69b2717584b2d195e82b8a8db871e395</small></p>
+<p id="st">Tap install above → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-1.3.apk</b> → <b>Install</b>. Installs over 1.2 — GPS auto-build city, typed city + dates search, visual weather inside — same app, standard icon, nothing to uninstall.</p><details><summary>Download not starting? Backup download</summary><a class="btn" href="#" id="dl">Backup download</a><p>Tap download → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-1.3.apk</b> → <b>Install</b>. Installs over 1.2 — GPS auto-build city, typed city + dates search, visual weather inside — same app, standard icon, nothing to uninstall.</p>
+<p><small>Build check: 98eee6 · SHA-256 98eee680b130d562950209eb7b363e5f71a8237c102bca67b0c5546659b2fa8e</small></p>
 <p>On iPhone instead? <a class="plain" href="../../local615/">Open Beyond the Local in Safari → Share → Add to Home Screen</a></p>
-<p><a class="plain" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">Just open today's Christmas edition →</a></p>
+<p><a class="plain" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">Just open today's edition →</a></p>
 <script>
 const startDl=async e=>{if(e)e.preventDefault();const st=document.getElementById('st');
-try{let b='';for(let i=0;i<6;i++){st.textContent='Preparing '+(i+1)+/6…';
-const r=await fetch('p-'+i+'.txt?v=1.1',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
+try{let b='';for(let i=0;i<6;i++){st.textContent='Preparing '+(i+1)+'/6…';
+const r=await fetch('p-'+i+'.txt?v=1.3',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
 const bin=atob(b.trim()),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
 const h=await crypto.subtle.digest('SHA-256',bytes),hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(hex!=='259e9089632696622d7670876b1df59f69b2717584b2d195e82b8a8db871e395')throw new Error('hash');
+if(hex!=='98eee680b130d562950209eb7b363e5f71a8237c102bca67b0c5546659b2fa8e')throw new Error('hash');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
-a.download='BeyondTheLocal-1.2.apk';a.click();st.textContent='Downloaded + verified — open BeyondTheLocal-1.2.apk to install.';}
+a.download='BeyondTheLocal-1.3.apk';a.click();st.textContent='Downloaded + verified — open BeyondTheLocal-1.3.apk to install.';}
 catch(err){st.textContent='Download failed — tap Install to try again.'}};
 document.getElementById('dl').onclick=startDl;document.getElementById('dl2').onclick=startDl;startDl();
 </script></details></body></html>
