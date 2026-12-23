@@ -1,0 +1,378 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Garage Passport™ — Your Car's Life Story</title>
+<meta name="description" content="DIY + shop maintenance records, smart reminders, GPS tax mileage and a seller-ready history packet for your car.">
+<meta name="theme-color" content="#0b0f14">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0f14;color:#f4f6f8;padding-bottom:92px}
+a{color:#ffb703}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hero{position:relative;min-height:300px;background:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1400&q=80&auto=format&fit=crop') center/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,12,.25),rgba(11,15,20,.96) 88%)}
+.hero-in{position:relative;z-index:1;max-width:980px;margin:auto;padding:26px 18px 8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.04em}.brand .logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#ffb703,#fb8500);display:grid;place-items:center;font-size:24px;box-shadow:0 10px 30px rgba(251,133,0,.35)}
+.hero h1{font-size:clamp(34px,8vw,62px);line-height:.98;margin:34px 0 10px;max-width:680px}.hero h1 span{color:#ffb703}
+.hero p{color:#dbe4ec;font-size:17px;line-height:1.45;max-width:650px}
+.wrap{max-width:980px;margin:auto;padding:14px 16px 30px}
+.card{background:linear-gradient(160deg,#151d27,#10161f);border:1px solid #263242;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.card h2{margin:0 0 6px;font-size:23px}.card h3{margin:0 0 6px}.muted{color:#9fb0c0;line-height:1.45}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.stat{background:#0d141d;border:1px solid #243244;border-radius:16px;padding:14px}.stat b{display:block;font-size:27px;margin:3px 0}.stat span{color:#9fb0c0;font-size:13px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:850;background:linear-gradient(145deg,#ffb703,#fb8500);color:#211300;width:100%;margin:8px 0}
+.btn2{background:#1c2836;color:#fff;border:1px solid #33465e}.btn3{background:#12352c;color:#7bf1c0;border:1px solid #1d5c4a}.danger{background:#3a1620;color:#ff9db0;border:1px solid #6e2436}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.pill{display:inline-block;padding:5px 10px;border-radius:999px;background:#1c2836;border:1px solid #33465e;font-size:12px;font-weight:750;margin:2px}
+.pill.red{background:#3a1620;color:#ff9db0;border-color:#6e2436}.pill.amber{background:#3a2a08;color:#ffd166;border-color:#6e520f}.pill.green{background:#12352c;color:#7bf1c0;border-color:#1d5c4a}
+label{display:block;font-size:13px;color:#b8c7d6;margin:12px 0 5px;font-weight:700}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #33465e;background:#0d141d;color:#fff}
+textarea{min-height:76px}.hidden{display:none!important}
+.vehicle{display:flex;gap:14px;align-items:center}.vehicle img{width:92px;height:72px;object-fit:cover;border-radius:14px;background:#1c2836}
+.due{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #223144}.due:last-child{border:0}
+.bar{height:10px;background:#223144;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2ec4b6,#ffb703,#ef476f)}
+.timeline{border-left:3px solid #33465e;margin-left:8px;padding-left:18px}.event{position:relative;padding:10px 0}.event:before{content:"";position:absolute;left:-25px;top:16px;width:11px;height:11px;border-radius:50%;background:#ffb703}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(9,13,18,.96);backdrop-filter:blur(14px);border-top:1px solid #263242;display:grid;grid-template-columns:repeat(4,1fr);padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:#9fb0c0;padding:8px 2px;font-weight:800;font-size:13px;border-radius:12px}nav button.on{background:#1c2836;color:#ffb703}nav span{display:block;font-size:21px}
+.toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:30;background:#12352c;color:#dffcf0;border:1px solid #2ec4b6;padding:14px;border-radius:14px;font-weight:750;display:none}
+.bigodo{font-size:42px;font-weight:950;letter-spacing:-.03em}.checkin{border-color:#6e520f;background:linear-gradient(160deg,#241b08,#151d27)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 6px;border-bottom:1px solid #223144;text-align:left}th{color:#9fb0c0}
+@media print{body{background:#fff;color:#111;padding:0}nav,.hero,.noprint,.toast{display:none!important}.card{background:#fff;border-color:#ccc;box-shadow:none;color:#111}.muted,.stat span,label,th{color:#444}.stat{background:#f6f6f6;border-color:#ddd}input,select,textarea{color:#111;background:#fff}}
+</style></head><body>
+<header class="hero"><div class="hero-in">
+<div class="brand"><div class="logo">🛂</div><div>GARAGE PASSPORT™<div class="small" style="color:#dbe4ec;font-weight:600">Your car's life story, kept by you</div></div></div>
+<h1>Every oil change. Every mod. <span>Documented.</span></h1>
+<p>Shop records miss the work you do yourself. Garage Passport keeps DIY + shop maintenance, smart due-date reminders, GPS tax mileage, and a seller-ready history packet — in one place.</p>
+</div></header>
+<main class="wrap">
+<section id="tab-garage"></section>
+<section id="tab-service" class="hidden"></section>
+<section id="tab-trips" class="hidden"></section>
+<section id="tab-seller" class="hidden"></section>
+<p class="muted small">Garage Passport is an independent owner-record tool. It is not affiliated with CARFAX®. Your records complement shop-reported history — they do not replace an official vehicle-history report. Records are stored on this device; export a backup regularly. Tax figures are estimates, not tax advice.</p>
+</main>
+<div class="toast" id="toast"></div>
+<nav>
+<button data-tab="garage" class="on"><span>🚗</span>Garage</button>
+<button data-tab="service"><span>🔧</span>Service</button>
+<button data-tab="trips"><span>🧾</span>Trips & Tax</button>
+<button data-tab="seller"><span>🤝</span>Sell It</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dstr=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+let S; try{S=JSON.parse(localStorage.getItem('gp_v1'))||null}catch(e){S=null}
+if(!S||!Array.isArray(S.vehicles))S={vehicles:[],activeId:null,services:[],miles:[],trips:[],fuel:[]};
+const save=()=>localStorage.setItem('gp_v1',JSON.stringify(S));
+const veh=()=>S.vehicles.find(v=>v.id===S.activeId)||S.vehicles[0]||null;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4200)}
+const TYPES={
+ oil:['🛢️ Oil + filter',5000,6],rotation:['🔄 Tire rotation',6000,6],tires:['🛞 New tires',50000,72],
+ air:['🌬️ Engine air filter',15000,18],cabin:['🍃 Cabin filter',15000,12],wipers:['🌧️ Wiper blades',0,12],
+ brakes:['🛑 Brakes',30000,36],battery:['🔋 Battery',0,42],coolant:['🌡️ Coolant',50000,60],
+ trans:['⚙️ Transmission fluid',60000,60],spark:['⚡ Spark plugs',60000,72],alignment:['🎯 Alignment',15000,18],
+ inspection:['✅ Inspection',0,12],registration:['📄 Registration',0,12],detail:['✨ Wash / detail',0,3],
+ mod:['🏁 Upgrade / mod (lift, tint, wheels…)',0,0],repair:['🛠️ Repair',0,0],other:['📝 Other',0,0]};
+const DUE_KEYS=['oil','rotation','air','cabin','wipers','brakes','battery','coolant','trans','spark','alignment','inspection','registration'];
+function services(vid){return S.services.filter(x=>x.vid===vid).sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo)}
+function lastService(vid,type){return services(vid).find(x=>x.type===type)}
+function avgPerWeek(v){const m=S.miles.filter(x=>x.vid===v.id).sort((a,b)=>a.date.localeCompare(b.date));
+ if(m.length>=2){const days=(new Date(m[m.length-1].date)-new Date(m[0].date))/864e5;const mi=m[m.length-1].odo-m[0].odo;
+  if(days>=3&&mi>0)return mi/days*7}
+ const t=S.trips.filter(x=>x.vid===v.id&&(Date.now()-new Date(x.date))<28*864e5);
+ const tm=t.reduce((a,x)=>a+ +x.miles,0);return tm>0?tm/4:null}
+function dueInfo(v,type){const[,mi,mo]=TYPES[type];const last=lastService(v.id,type);
+ if(!last)return{type,status:'unknown',label:'No record yet'};
+ const dueOdo=mi?last.odo+mi:null;const dueDate=mo?new Date(new Date(last.date+'T12:00:00').setMonth(new Date(last.date+'T12:00:00').getMonth()+mo)):null;
+ const milesLeft=dueOdo!=null?dueOdo-v.odo:null;const daysLeft=dueDate?Math.round((dueDate-Date.now())/864e5):null;
+ let status='ok';if((milesLeft!=null&&milesLeft<=0)||(daysLeft!=null&&daysLeft<0))status='overdue';
+ else if((milesLeft!=null&&milesLeft<=750)||(daysLeft!=null&&daysLeft<=30))status='soon';
+ const avg=avgPerWeek(v);let eta=null;
+ if(milesLeft!=null&&avg)eta=new Date(Date.now()+milesLeft/(avg/7)*864e5);
+ if(dueDate&&(!eta||dueDate<eta))eta=dueDate;
+ return{type,status,last,dueOdo,dueDate,milesLeft,daysLeft,eta}}
+function health(v){let h=100;for(const k of DUE_KEYS){const d=dueInfo(v,k);
+ if(d.status==='overdue')h-=14;else if(d.status==='soon')h-=5;else if(d.status==='unknown')h-=3}return Math.max(5,Math.min(100,h))}
+function brain(v){const out=[];const avg=avgPerWeek(v);const dues=DUE_KEYS.map(k=>dueInfo(v,k));
+ const od=dues.filter(d=>d.status==='overdue'),soon=dues.filter(d=>d.status==='soon'),unk=dues.filter(d=>d.status==='unknown');
+ if(avg)out.push(`You drive about <b>${fmt(Math.round(avg))} miles/week</b> based on your own logs.`);
+ else out.push(`Log your odometer once a week and I'll learn your driving pace, then predict due dates before the light ever comes on.`);
+ for(const d of od.slice(0,3))out.push(`🔴 <b>${TYPES[d.type][0]}</b> is overdue${d.milesLeft!=null&&d.milesLeft<=0?` by ${fmt(-d.milesLeft)} miles`:''}. Plan it this week.`);
+ for(const d of soon.slice(0,3))out.push(`🟡 <b>${TYPES[d.type][0]}</b> is coming up${d.milesLeft!=null&&d.milesLeft>0?` in about ${fmt(d.milesLeft)} miles`:''}${d.eta?` — around <b>${dstr(d.eta.toISOString().slice(0,10))}</b> at your pace`:''}.`);
+ if(unk.length)out.push(`⚪ ${unk.length} items have no record yet (${unk.slice(0,4).map(d=>TYPES[d.type][0].split(' ').slice(1).join(' ')).join(', ')}${unk.length>4?'…':''}). Add the last time each was done — even roughly — and reminders get smart.`);
+ const sv=services(v.id);const spent=sv.reduce((a,x)=>a+ +x.cost||0,0);
+ if(sv.length)out.push(`You've documented <b>${sv.length} service records</b> totaling <b>${money(spent)}</b> — that's seller gold later.`);
+ return out}
+// ---------- GARAGE ----------
+function vehicleOptions(){return S.vehicles.map(v=>`<option value="${v.id}" ${veh()&&v.id===veh().id?'selected':''}>${esc(v.nick||((v.year||'')+' '+v.make+' '+v.model))}${v.demo?' (DEMO)':''}</option>`).join('')}
+function renderGarage(){const el=$('#tab-garage');const v=veh();
+ if(!v){el.innerHTML=`<div class="card"><h2>Start your car's passport 🚗</h2>
+ <p class="muted">Add your vehicle once. Then every oil change, tire, filter, wiper, lift kit and window tint you do — DIY or shop — becomes part of its documented story.</p>
+ ${addVehicleForm()}
+ <button class="btn2 btn" onclick="loadDemo()">👀 Just looking? Load a clearly-labeled demo car</button></div>`;return}
+ const avg=avgPerWeek(v),h=health(v),sv=services(v.id);
+ const spent=sv.reduce((a,x)=>a+(+x.cost||0),0);
+ const lastMile=S.miles.filter(x=>x.vid===v.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ const daysSince=lastMile?Math.floor((Date.now()-new Date(lastMile.date))/864e5):999;
+ const dues=DUE_KEYS.map(k=>dueInfo(v,k)).sort((a,b)=>({overdue:0,soon:1,unknown:2,ok:3}[a.status]-{overdue:0,soon:1,unknown:2,ok:3}[b.status]));
+ el.innerHTML=`
+ <div class="card"><label>Your garage</label><select onchange="S.activeId=this.value;save();renderAll()">${vehicleOptions()}</select>
+ <div class="vehicle" style="margin-top:14px"><img src="${v.photo||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&q=80&auto=format&fit=crop'}" alt="">
+ <div><h2>${esc(v.nick||'My Car')}${v.demo?' <span class="pill amber">DEMO</span>':''}</h2>
+ <div class="muted">${esc([v.year,v.make,v.model,v.trim].filter(Boolean).join(' '))}</div>
+ <div class="small muted">${v.vin?'VIN •••'+esc(v.vin.slice(-6))+' · ':''}${v.plate?'Plate '+esc(v.plate)+' · ':''}${esc(v.fuel||'')}</div></div></div>
+ <div class="grid" style="margin-top:14px">
+  <div class="stat"><span>Odometer</span><b>${fmt(v.odo)}</b><span>miles · ${dstr(v.odoDate)}</span></div>
+  <div class="stat"><span>Passport health</span><b>${h}/100</b><div class="bar"><i style="width:${h}%"></i></div></div>
+  <div class="stat"><span>Driving pace</span><b>${avg?fmt(Math.round(avg)):'—'}</b><span>miles / week ${avg?'(your logs)':'(log weekly)'}</span></div>
+  <div class="stat"><span>Documented care</span><b>${money(spent)}</b><span>${sv.length} records</span></div>
+ </div></div>
+ ${daysSince>=7?`<div class="card checkin"><h2>👋 Weekly check-in</h2>
+ <p class="muted">${lastMile?`It's been ${daysSince} days since your last mileage log.`:'First check-in:'} What's the odometer read today? This one number powers every reminder and prediction.</p>
+ <div class="row"><input id="checkOdo" type="number" inputmode="numeric" placeholder="e.g. ${fmt(v.odo+180)}" value="">
+ <button class="btn" style="flex:0 0 150px" onclick="weeklyCheckin()">Log it ✓</button></div></div>`:''}
+ <div class="card"><h2>🧠 Garage Brain</h2>${brain(v).map(x=>`<p class="muted">• ${x}</p>`).join('')}</div>
+ <div class="card"><h2>⏰ Maintenance radar</h2><p class="muted small">Default intervals shown — your owner's manual wins. Tap + Log when done.</p>
+ ${dues.map(d=>`<div class="due"><div><b>${TYPES[d.type][0]}</b><div class="small muted">
+  ${d.status==='unknown'?'No record — add the last time it was done':`Last ${dstr(d.last.date)} at ${fmt(d.last.odo)} mi${d.dueOdo?` · due ~${fmt(d.dueOdo)} mi`:''}${d.eta&&d.status!=='overdue'?` · around ${dstr(d.eta.toISOString().slice(0,10))}`:''}`}
+  </div></div><div style="text-align:right"><span class="pill ${d.status==='overdue'?'red':d.status==='soon'?'amber':d.status==='ok'?'green':''}">${d.status==='overdue'?'OVERDUE':d.status==='soon'?'DUE SOON':d.status==='ok'?'OK':'NO RECORD'}</span>
+  <div><button class="btn2" style="border-radius:10px;padding:7px 12px;margin-top:6px" onclick="quickLog('${d.type}')">+ Log</button></div></div></div>`).join('')}
+ </div>
+ <div class="card"><h2>➕ Add another vehicle</h2>${addVehicleForm()}
+ ${v.demo?`<button class="btn danger" onclick="if(confirm('Remove demo car and its records?')){purgeVehicle('${v.id}')}">Remove demo car</button>`:''}
+ <button class="btn2 btn" onclick="exportBackup()">⬇️ Export backup (JSON)</button>
+ <label>Restore backup</label><input type="file" accept=".json,application/json" onchange="importBackup(this)">
+ </div>`}
+function addVehicleForm(){return `<label>VIN (optional — we decode year/make/model free via NHTSA)</label>
+ <div class="row"><input id="nvVin" maxlength="17" placeholder="17-character VIN" style="text-transform:uppercase">
+ <button class="btn2" style="flex:0 0 130px;border-radius:14px" onclick="decodeVin()">Decode VIN</button></div>
+ <div id="vinOut" class="small muted"></div>
+ <div class="row"><div><label>Year</label><input id="nvYear" type="number" placeholder="2021"></div>
+ <div><label>Make</label><input id="nvMake" placeholder="Toyota"></div>
+ <div><label>Model</label><input id="nvModel" placeholder="Tacoma"></div></div>
+ <div class="row"><div><label>Trim</label><input id="nvTrim" placeholder="TRD Off-Road"></div>
+ <div><label>Nickname</label><input id="nvNick" placeholder="The Taco 🌮"></div></div>
+ <div class="row"><div><label>Current mileage *</label><input id="nvOdo" type="number" inputmode="numeric" placeholder="84250"></div>
+ <div><label>Fuel</label><select id="nvFuel"><option>Gasoline</option><option>Diesel</option><option>Hybrid</option><option>Electric</option><option>Flex fuel</option></select></div>
+ <div><label>Plate (optional)</label><input id="nvPlate"></div></div>
+ <label>Photo (optional)</label><input id="nvPhoto" type="file" accept="image/*">
+ <button class="btn" onclick="addVehicle()">🚗 Add to my garage</button>`}
+async function decodeVin(){const vin=$('#nvVin').value.trim().toUpperCase();const out=$('#vinOut');
+ if(vin.length<11){out.textContent='Enter at least 11 VIN characters (full 17 is best).';return}
+ out.textContent='Decoding with NHTSA vPIC…';
+ try{const r=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(vin)+'?format=json');
+  const j=await r.json();const x=(j.Results||[])[0]||{};
+  if(x.ModelYear)$('#nvYear').value=x.ModelYear;if(x.Make)$('#nvMake').value=titleCase(x.Make);
+  if(x.Model)$('#nvModel').value=x.Model;if(x.Trim)$('#nvTrim').value=x.Trim;
+  if(/diesel/i.test(x.FuelTypePrimary||''))$('#nvFuel').value='Diesel';
+  if(/electric/i.test(x.FuelTypePrimary||''))$('#nvFuel').value='Electric';
+  out.innerHTML=`✅ ${esc([x.ModelYear,x.Make,x.Model,x.Trim].filter(Boolean).join(' '))}${x.BodyClass?' · '+esc(x.BodyClass):''}${x.EngineCylinders?' · '+esc(x.EngineCylinders)+' cyl':''}${x.DriveType?' · '+esc(x.DriveType):''} <span>(NHTSA vPIC, checked ${dstr(today())})</span>`;
+ }catch(e){out.textContent='VIN decode did not load — type year/make/model manually, everything else still works.'}}
+function titleCase(s){return s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+function readPhoto(input,cb){const f=input&&input.files&&input.files[0];if(!f)return cb('');
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,900/img.width);
+ c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ cb(c.toDataURL('image/jpeg',.78))};img.src=URL.createObjectURL(f)}
+function addVehicle(){const odo=+$('#nvOdo').value;if(!odo){toast('Enter current mileage — it powers every reminder.');return}
+ readPhoto($('#nvPhoto'),photo=>{const v={id:uid(),vin:$('#nvVin').value.trim().toUpperCase(),
+ year:$('#nvYear').value,make:$('#nvMake').value.trim(),model:$('#nvModel').value.trim(),trim:$('#nvTrim').value.trim(),
+ nick:$('#nvNick').value.trim(),odo,odoDate:today(),fuel:$('#nvFuel').value,plate:$('#nvPlate').value.trim(),photo,added:today()};
+ S.vehicles.push(v);S.activeId=v.id;S.miles.push({id:uid(),vid:v.id,date:today(),odo,source:'Added vehicle'});
+ save();renderAll();toast('🚗 '+(v.nick||'Vehicle')+' added. Now log the last oil change in Service.');showTab('service')})}
+function weeklyCheckin(){const v=veh();const odo=+$('#checkOdo').value;
+ if(!odo||odo<v.odo){toast('Odometer should be '+fmt(v.odo)+' or higher.');return}
+ const prev=v.odo;v.odo=odo;v.odoDate=today();
+ S.miles.push({id:uid(),vid:v.id,date:today(),odo,source:'Weekly check-in'});save();renderAll();
+ toast(`✓ Logged ${fmt(odo-prev)} miles since last check. Garage Brain updated.`)}
+function purgeVehicle(id){S.vehicles=S.vehicles.filter(v=>v.id!==id);
+ S.services=S.services.filter(x=>x.vid!==id);S.miles=S.miles.filter(x=>x.vid!==id);
+ S.trips=S.trips.filter(x=>x.vid!==id);S.fuel=S.fuel.filter(x=>x.vid!==id);
+ S.activeId=S.vehicles[0]?.id||null;save();renderAll()}
+function loadDemo(){const id=uid();const odo=84250;
+ S.vehicles.push({id,demo:true,nick:'Demo Taco 🌮',year:2021,make:'Toyota',model:'Tacoma',trim:'TRD Off-Road',vin:'',odo,odoDate:today(),fuel:'Gasoline',plate:'',photo:'',added:today()});
+ S.activeId=id;
+ const daysAgo=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+ S.miles.push({id:uid(),vid:id,date:daysAgo(28),odo:odo-920,source:'Demo'},{id:uid(),vid:id,date:daysAgo(7),odo:odo-230,source:'Demo'},{id:uid(),vid:id,date:today(),odo,source:'Demo'});
+ S.services.push(
+  {id:uid(),vid:id,type:'oil',date:daysAgo(95),odo:odo-4600,cost:64.20,by:'DIY',shop:'Driveway',parts:'Mobil 1 0W-20 + OEM filter',notes:'DEMO record'},
+  {id:uid(),vid:id,type:'rotation',date:daysAgo(95),odo:odo-4600,cost:0,by:'DIY',shop:'Driveway',parts:'',notes:'DEMO record'},
+  {id:uid(),vid:id,type:'mod',date:daysAgo(60),odo:odo-1900,cost:389,by:'DIY',shop:'Driveway',parts:'Window tint 20%',notes:'DEMO record'},
+  {id:uid(),vid:id,type:'wipers',date:daysAgo(200),odo:odo-6100,cost:38,by:'DIY',shop:'',parts:'Bosch Icon',notes:'DEMO record'});
+ S.trips.push({id:uid(),vid:id,date:daysAgo(2),miles:64,cat:'Business',purpose:'DEMO client visit',gps:false});
+ save();renderAll();toast('Demo car loaded — clearly labeled, remove it anytime in Garage.')}
+// ---------- SERVICE ----------
+let presetType='oil';
+function quickLog(type){presetType=type;showTab('service');
+ setTimeout(()=>{const s=$('#svType');if(s)s.value=type;$('#svCost')?.focus()},50)}
+function renderService(){const el=$('#tab-service');const v=veh();
+ if(!v){el.innerHTML='<div class="card"><h2>Add a vehicle first 🚗</h2><p class="muted">Garage tab → add your car, then log service here.</p></div>';return}
+ const sv=services(v.id);
+ el.innerHTML=`<div class="card"><h2>🔧 Log service — ${esc(v.nick||v.make+' '+v.model)}</h2>
+ <p class="muted">DIY counts. Shop counts. The stuff that never makes a history report is exactly what belongs here.</p>
+ <label>What was done?</label><select id="svType">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${k===presetType?'selected':''}>${t[0]}</option>`).join('')}</select>
+ <div class="row"><div><label>Date</label><input id="svDate" type="date" value="${today()}"></div>
+ <div><label>Mileage</label><input id="svOdo" type="number" inputmode="numeric" value="${v.odo}"></div>
+ <div><label>Cost ($)</label><input id="svCost" type="number" inputmode="decimal" step="0.01" placeholder="64.20"></div></div>
+ <div class="row"><div><label>Who did it?</label><select id="svBy"><option>DIY</option><option>Shop</option><option>Dealer</option><option>Mobile mechanic</option></select></div>
+ <div><label>Shop / place</label><input id="svShop" placeholder="Driveway / Quick Lube"></div></div>
+ <label>Parts / products used</label><input id="svParts" placeholder="Mobil 1 0W-20, OEM filter, Bosch Icon 22in…">
+ <label>Notes</label><textarea id="svNotes" placeholder="Torque specs, warranty, next-time reminders, lift height, tint %, tire size…"></textarea>
+ <label>Receipt / photo (optional, stored on this device)</label><input id="svPhoto" type="file" accept="image/*">
+ <button class="btn" onclick="addService()">✅ Save to passport</button></div>
+ <div class="card"><h2>📖 Service story</h2>
+ ${sv.length?`<div class="timeline">${sv.map(x=>`<div class="event"><b>${TYPES[x.type]?TYPES[x.type][0]:esc(x.type)}</b>
+  <span class="pill">${esc(x.by)}</span>${x.cost?`<span class="pill green">${money(x.cost)}</span>`:''}
+  <div class="small muted">${dstr(x.date)} · ${fmt(x.odo)} mi${x.shop?' · '+esc(x.shop):''}</div>
+  ${x.parts?`<div class="small">🧰 ${esc(x.parts)}</div>`:''}${x.notes?`<div class="small muted">${esc(x.notes)}</div>`:''}
+  ${x.photo?`<img src="${x.photo}" style="max-width:220px;border-radius:12px;margin-top:8px">`:''}
+  <div><button class="btn2" style="border-radius:9px;padding:5px 10px;margin-top:6px" onclick="if(confirm('Delete this record?')){S.services=S.services.filter(y=>y.id!=='${x.id}');save();renderAll()}">Delete</button></div>
+  </div>`).join('')}</div>`:'<p class="muted">No records yet. Start with the last oil change — even an approximate date/mileage beats nothing.</p>'}
+ </div>`}
+function addService(){const v=veh();readPhoto($('#svPhoto'),photo=>{
+ const x={id:uid(),vid:v.id,type:$('#svType').value,date:$('#svDate').value||today(),
+ odo:+$('#svOdo').value||v.odo,cost:+$('#svCost').value||0,by:$('#svBy').value,
+ shop:$('#svShop').value.trim(),parts:$('#svParts').value.trim(),notes:$('#svNotes').value.trim(),photo};
+ S.services.push(x);if(x.odo>v.odo){v.odo=x.odo;v.odoDate=x.date}
+ save();renderAll();toast('✅ Saved. Reminder reset for '+TYPES[x.type][0]+'.')})}
+// ---------- TRIPS & TAX ----------
+let gpsWatch=null,gpsMiles=0,gpsLast=null,gpsStart=null;
+function hav(a,b){const R=3958.8,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;
+ const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
+ return 2*R*Math.asin(Math.sqrt(h))}
+function irsRate(date,cat){const h2=date>='2026-07-01';
+ if(cat==='Business')return date<'2026-01-01'?0.70:h2?0.76:0.725;
+ if(cat==='Charity')return 0.14;
+ if(cat==='Medical'||cat==='Moving (military)')return date<'2026-01-01'?0.21:h2?0.235:0.205;
+ return 0}
+function renderTrips(){const el=$('#tab-trips');const v=veh();
+ if(!v){el.innerHTML='<div class="card"><h2>Add a vehicle first 🚗</h2></div>';return}
+ const yr=String(new Date().getFullYear());
+ const trips=S.trips.filter(x=>x.vid===v.id).sort((a,b)=>b.date.localeCompare(a.date));
+ const yrTrips=trips.filter(x=>x.date.startsWith(yr));
+ const byCat={};let deduct=0;
+ for(const t of yrTrips){byCat[t.cat]=(byCat[t.cat]||0)+ +t.miles;deduct+=t.miles*irsRate(t.date,t.cat)}
+ const fuel=S.fuel.filter(x=>x.vid===v.id).sort((a,b)=>b.date.localeCompare(a.date));
+ let mpg=null;if(fuel.length>=2&&fuel[0].odo>fuel[fuel.length-1].odo){
+  const gal=fuel.slice(0,-1).reduce((a,x)=>a+ +x.gal,0);
+  if(gal>0)mpg=(fuel[0].odo-fuel[fuel.length-1].odo)/gal}
+ el.innerHTML=`<div class="card"><h2>📍 GPS trip tracker</h2>
+ <p class="muted">Tap start when you leave, stop when you arrive. Miles count only while tracking — never in the background, never when the app is closed.</p>
+ <div class="bigodo" id="gpsMiles">${gpsMiles.toFixed(1)} mi</div>
+ <div class="row"><div><label>Category</label><select id="tripCat"><option>Business</option><option>Personal</option><option>Charity</option><option>Medical</option><option>Moving (military)</option></select></div>
+ <div><label>Purpose / client</label><input id="tripPurpose" placeholder="Client inspection, Hendersonville"></div></div>
+ <button class="btn ${gpsWatch?'danger':''}" id="gpsBtn" onclick="toggleGps()">${gpsWatch?'⏹️ Stop & save trip':'▶️ Start GPS trip'}</button>
+ <p class="small muted" id="gpsStatus">${gpsWatch?'Tracking… keep the app open while driving.':'GPS starts only on your tap.'}</p></div>
+ <div class="card"><h2>✍️ Log a trip manually</h2>
+ <div class="row"><div><label>Date</label><input id="mtDate" type="date" value="${today()}"></div>
+ <div><label>Miles</label><input id="mtMiles" type="number" inputmode="decimal" step="0.1"></div>
+ <div><label>Category</label><select id="mtCat"><option>Business</option><option>Personal</option><option>Charity</option><option>Medical</option><option>Moving (military)</option></select></div></div>
+ <label>Purpose</label><input id="mtPurpose" placeholder="Where / why (IRS wants this)">
+ <button class="btn2 btn" onclick="addManualTrip()">Save trip</button></div>
+ <div class="card"><h2>🧾 ${yr} tax mileage</h2>
+ <div class="grid">
+ <div class="stat"><span>Business miles</span><b>${fmt(Math.round(byCat.Business||0))}</b></div>
+ <div class="stat"><span>Est. deduction</span><b>${money(deduct)}</b><span>standard mileage</span></div>
+ <div class="stat"><span>Personal miles</span><b>${fmt(Math.round(byCat.Personal||0))}</b></div>
+ <div class="stat"><span>Fuel economy</span><b>${mpg?mpg.toFixed(1):'—'}</b><span>MPG from fuel log</span></div></div>
+ <p class="small muted">2026 IRS standard mileage: business 72.5¢/mi Jan 1–Jun 30, <b>76¢/mi Jul 1–Dec 31</b>; charity 14¢; medical/military moving 20.5¢ then 23.5¢ (IRS Notice 2026-10; Announcement 2026-11, checked Dec 23, 2026). Standard mileage already covers fuel, insurance and wear — don't also deduct the same fuel. Estimate only, not tax advice; confirm with your tax pro.</p>
+ <button class="btn" onclick="exportTrips()">⬇️ Export ${yr} mileage log (CSV for taxes)</button>
+ ${trips.length?`<table><tr><th>Date</th><th>Miles</th><th>Category</th><th>Purpose</th><th>Value</th></tr>
+ ${trips.slice(0,30).map(t=>`<tr><td>${dstr(t.date)}</td><td>${(+t.miles).toFixed(1)}${t.gps?' 📍':''}</td><td>${esc(t.cat)}</td><td>${esc(t.purpose||'')}</td><td>${irsRate(t.date,t.cat)?money(t.miles*irsRate(t.date,t.cat)):'—'}</td></tr>`).join('')}</table>`:'<p class="muted">No trips yet.</p>'}
+ </div>
+ <div class="card"><h2>⛽ Fuel log</h2>
+ <div class="row"><div><label>Date</label><input id="fuDate" type="date" value="${today()}"></div>
+ <div><label>Odometer</label><input id="fuOdo" type="number" value="${v.odo}"></div>
+ <div><label>Gallons</label><input id="fuGal" type="number" step="0.001" inputmode="decimal"></div>
+ <div><label>Price / gal</label><input id="fuPrice" type="number" step="0.01" inputmode="decimal" placeholder="2.89"></div></div>
+ <button class="btn2 btn" onclick="addFuel()">Save fill-up</button>
+ ${fuel.length?`<table><tr><th>Date</th><th>Odo</th><th>Gal</th><th>Total</th></tr>
+ ${fuel.slice(0,15).map(f=>`<tr><td>${dstr(f.date)}</td><td>${fmt(f.odo)}</td><td>${f.gal}</td><td>${money(f.gal*f.price)}</td></tr>`).join('')}</table>`:''}
+ </div>`}
+function toggleGps(){if(gpsWatch){stopGps();return}
+ if(!navigator.geolocation){toast('GPS not available on this device/browser.');return}
+ gpsMiles=0;gpsLast=null;gpsStart=new Date();
+ gpsWatch=navigator.geolocation.watchPosition(p=>{
+  const pt={lat:p.coords.latitude,lng:p.coords.longitude};
+  if(p.coords.accuracy>60)return;
+  if(gpsLast){const d=hav(gpsLast,pt);if(d>0.005&&d<2)gpsMiles+=d}
+  gpsLast=pt;const m=$('#gpsMiles');if(m)m.textContent=gpsMiles.toFixed(1)+' mi';
+  const s=$('#gpsStatus');if(s)s.textContent='📍 Tracking… accuracy ±'+Math.round(p.coords.accuracy)+'m · keep app open.';
+ },e=>{toast('GPS blocked — allow location for this app, or log miles manually.');gpsWatch=null;renderTrips()},
+ {enableHighAccuracy:true,maximumAge:2000,timeout:15000});
+ renderTrips();toast('📍 GPS trip started. Drive safe — no tapping while moving.')}
+function stopGps(){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;const v=veh();
+ const miles=Math.round(gpsMiles*10)/10;
+ if(miles>=0.1){S.trips.push({id:uid(),vid:v.id,date:today(),miles,cat:$('#tripCat')?.value||'Business',
+  purpose:$('#tripPurpose')?.value.trim()||'',gps:true});
+  v.odo=Math.round(v.odo+miles);v.odoDate=today();
+  S.miles.push({id:uid(),vid:v.id,date:today(),odo:v.odo,source:'GPS trip'});
+  toast(`✅ Trip saved: ${miles} miles. Odometer updated.`)}
+ else toast('Trip too short to save (under 0.1 mi).');
+ gpsMiles=0;gpsLast=null;save();renderAll()}
+function addManualTrip(){const v=veh();const miles=+$('#mtMiles').value;
+ if(!miles){toast('Enter trip miles.');return}
+ S.trips.push({id:uid(),vid:v.id,date:$('#mtDate').value||today(),miles,cat:$('#mtCat').value,
+ purpose:$('#mtPurpose').value.trim(),gps:false});save();renderAll();toast('✅ Trip saved.')}
+function addFuel(){const v=veh();const gal=+$('#fuGal').value,price=+$('#fuPrice').value;
+ if(!gal||!price){toast('Enter gallons and price.');return}
+ S.fuel.push({id:uid(),vid:v.id,date:$('#fuDate').value||today(),odo:+$('#fuOdo').value||v.odo,gal,price});
+ save();renderAll();toast('⛽ Fill-up saved: '+money(gal*price))}
+// ---------- SELLER ----------
+function renderSeller(){const el=$('#tab-seller');const v=veh();
+ if(!v){el.innerHTML='<div class="card"><h2>Add a vehicle first 🚗</h2></div>';return}
+ const sv=services(v.id);const spent=sv.reduce((a,x)=>a+(+x.cost||0),0);
+ const mods=sv.filter(x=>x.type==='mod');const diy=sv.filter(x=>x.by==='DIY').length;
+ const h=health(v);
+ el.innerHTML=`<div class="card"><h2>🤝 Seller packet — ${esc([v.year,v.make,v.model,v.trim].filter(Boolean).join(' '))}</h2>
+ <p class="muted">This is the page you show a buyer. Documented care is why your car is worth more than the identical one with no records.</p>
+ <div class="grid">
+ <div class="stat"><span>Odometer</span><b>${fmt(v.odo)}</b><span>miles</span></div>
+ <div class="stat"><span>Passport health</span><b>${h}/100</b></div>
+ <div class="stat"><span>Records</span><b>${sv.length}</b><span>${diy} DIY · ${sv.length-diy} shop</span></div>
+ <div class="stat"><span>Documented care</span><b>${money(spent)}</b></div></div>
+ <p class="small muted">${v.vin?'VIN •••'+esc(v.vin.slice(-6))+' (full VIN shared by seller at sale) · ':''}Records kept by owner in Garage Passport since ${dstr(v.added)}. Owner records complement, and do not replace, an official vehicle-history report.</p>
+ ${mods.length?`<h3>🏁 Upgrades & mods</h3>${mods.map(x=>`<p class="muted">• ${dstr(x.date)} · ${fmt(x.odo)} mi — ${esc(x.parts||x.notes||'Upgrade')}${x.cost?' · '+money(x.cost):''}</p>`).join('')}`:''}
+ <h3>📖 Full service story</h3>
+ ${sv.length?`<table><tr><th>Date</th><th>Mileage</th><th>Service</th><th>By</th><th>Cost</th></tr>
+ ${sv.map(x=>`<tr><td>${dstr(x.date)}</td><td>${fmt(x.odo)}</td><td>${TYPES[x.type]?TYPES[x.type][0]:esc(x.type)}${x.parts?'<div class="small muted">'+esc(x.parts)+'</div>':''}</td><td>${esc(x.by)}</td><td>${x.cost?money(x.cost):'—'}</td></tr>`).join('')}</table>`:'<p class="muted">No records yet — log service and this packet builds itself.</p>'}
+ <div class="noprint"><button class="btn" onclick="window.print()">🖨️ Print / save seller packet (PDF)</button>
+ <button class="btn2 btn" onclick="shareSeller()">📤 Share summary</button>
+ <button class="btn2 btn" onclick="exportServices()">⬇️ Export service history (CSV)</button></div></div>
+ <div class="card noprint"><h2>💡 Why this sells cars</h2>
+ <p class="muted">Buyers pay for proof. A timestamped record of oil, tires, filters, brakes and mods — including the DIY work no shop ever reported — answers the buyer's biggest fear: “was it taken care of?” Keep logging, and the packet gets stronger every month.</p></div>`}
+function shareSeller(){const v=veh();const sv=services(v.id);
+ const text=`${[v.year,v.make,v.model,v.trim].filter(Boolean).join(' ')} — ${fmt(v.odo)} miles\nGarage Passport health ${health(v)}/100 · ${sv.length} documented service records · ${money(sv.reduce((a,x)=>a+(+x.cost||0),0))} in documented care.\nFull service packet available from seller.`;
+ if(navigator.share)navigator.share({title:'Garage Passport seller packet',text}).catch(()=>{});
+ else{navigator.clipboard?.writeText(text);toast('Summary copied — paste it into your listing.')}}
+// ---------- EXPORTS / BACKUP ----------
+function download(name,text,type='text/csv'){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const csvCell=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+function exportTrips(){const v=veh();const rows=[['Date','Vehicle','Miles','Category','Purpose','GPS','IRS rate $/mi','Deduction $']];
+ for(const t of S.trips.filter(x=>x.vid===v.id).sort((a,b)=>a.date.localeCompare(b.date)))
+  rows.push([t.date,[v.year,v.make,v.model].join(' '),t.miles,t.cat,t.purpose||'',t.gps?'yes':'no',
+   irsRate(t.date,t.cat).toFixed(3),(t.miles*irsRate(t.date,t.cat)).toFixed(2)]);
+ download('garage-passport-mileage-'+today()+'.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'));
+ toast('⬇️ Mileage CSV downloaded — hand it to your tax pro.')}
+function exportServices(){const v=veh();const rows=[['Date','Mileage','Service','By','Shop','Parts','Cost','Notes']];
+ for(const x of services(v.id))rows.push([x.date,x.odo,TYPES[x.type]?TYPES[x.type][0]:x.type,x.by,x.shop,x.parts,x.cost,x.notes]);
+ download('garage-passport-service-'+today()+'.csv',rows.map(r=>r.map(csvCell).join(',')).join('\n'))}
+function exportBackup(){download('garage-passport-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');
+ toast('⬇️ Backup downloaded. Keep it somewhere safe.')}
+function importBackup(input){const f=input.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.vehicles))throw 0;
+  S=j;save();renderAll();toast('✅ Backup restored.')}catch(e){toast('That file is not a Garage Passport backup.')}};
+ r.readAsText(f)}
+// ---------- NAV ----------
+function showTab(name){for(const t of['garage','service','trips','seller'])
+ $('#tab-'+t).classList.toggle('hidden',t!==name);
+ $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+ window.scrollTo({top:0,behavior:'smooth'})}
+$$('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderAll(){renderGarage();renderService();renderTrips();renderSeller()}
+renderAll();
+
+</script>
+</body></html>

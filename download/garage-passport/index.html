@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<title>Garage Passport 0.1 — Android App Download</title>
+<style>body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#0b0f14,#16222f 60%,#3a2a08);color:#fff;margin:0;padding:32px 20px;text-align:center}
+a.btn{display:block;max-width:440px;margin:18px auto;padding:18px;background:#ffb703;color:#211300;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
+a.plain{color:#ffd66e}</style></head>
+<body><div style="font-size:72px">🛂🚗</div>
+<h1>Garage Passport 0.1</h1>
+<p>Your car's life story: VIN decode, DIY + shop maintenance records, smart reminders that learn your miles/week, GPS tax-mileage trips, fuel log, and a seller-ready history packet.<br>
+GaragePassport-0.1.apk · 181 KB · free prototype.</p>
+<a class="btn" href="#" id="dl">📱 Install Garage Passport</a>
+<p id="st">Download starts automatically. Then open the file → Install. If Chrome warns, tap <b>Download anyway</b>.</p>
+<p><small>Build check: 661b1c · SHA-256 661b1cdda7b1f69d07fcc4d708acddc69909824473285123bd1df8d158bdbcf5</small></p>
+<p>On iPhone instead? <a class="plain" href="../../garage-passport/">Open Garage Passport in Safari → Share → Add to Home Screen</a></p>
+<script>
+const startDl=async e=>{if(e)e.preventDefault();const st=document.getElementById('st');
+try{let b='';for(let i=0;i<5;i++){st.textContent='Preparing '+(i+1)+'/5…';
+const r=await fetch('p-'+i+'.txt?v=0.1',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
+const bin=atob(b.trim()),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+const h=await crypto.subtle.digest('SHA-256',bytes),hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(hex!=='661b1cdda7b1f69d07fcc4d708acddc69909824473285123bd1df8d158bdbcf5')throw new Error('hash');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+a.download='GaragePassport-0.1.apk';a.click();st.textContent='Downloaded + verified — open GaragePassport-0.1.apk to install.';}
+catch(err){st.textContent='Download failed — tap Install to try again.'}};
+document.getElementById('dl').onclick=startDl;startDl();
+</script></body></html>
