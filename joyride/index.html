@@ -54,7 +54,7 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
   <section class="hero">
     <div class="kicker">🎄 Christmas mode is on</div>
     <h1>JoyRide <span>Nav</span></h1>
-    <p class="sub">Waze-style driver reports + Google-style directions, with a ride that changes with the season. Right now you're driving Santa's sleigh.</p>
+    <p class="sub">Waze-style driver reports + Google-style directions, with a ride that changes with the season. Right now you're driving Santa's sleigh. Hands on the wheel: say <b class="gold">“Hey JoyRide”</b> to report by voice.</p>
     <button id="startBtn">START HERE — USE MY GPS</button>
     <div id="gpsStatus">Tap START HERE. Location is only used when you tap — never tracked in the background by this page.</div>
   </section>
@@ -84,7 +84,14 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
   </section>
 
   <section class="card">
-    <h2>🚨 Report what's ahead</h2>
+    <h2>🎤 Touchless voice reports</h2>
+    <button id="wakeBtn" class="btn blue" style="width:100%;padding:18px;font-size:19px">🎤 Turn on “Hey JoyRide”</button>
+    <p class="note" id="wakeStatus" style="font-size:15px;color:#dbe7ff">Mic is <b>off</b>. Turn it on, then just talk — no buttons while driving:<br>
+    “<b>Hey JoyRide</b>, cop sitting behind the off-ramp at mile marker 6”<br>
+    “<b>Hey JoyRide</b>, trash in the road just after exit 42”<br>
+    Also works: crash · traffic jam · construction · road closed · pothole · camera · hazard.</p>
+    <p class="note">Privacy: the mic only listens after you turn it on, and only while JoyRide is open. Nothing is recorded or saved by JoyRide until you say the wake words — then only the report itself (type + your words + GPS spot) is saved. Speech is turned into text by your phone's voice service.</p>
+    <h2 style="margin-top:18px">🚨 Or tap to report</h2>
     <div class="reports" id="reportGrid"></div>
     <p class="note">One tap drops the report at your GPS spot. <b class="gold">Prototype honesty:</b> reports save on this phone only until the shared driver backend switches on — no fake drivers, no fake police pins.</p>
     <div id="reportList"></div>
@@ -105,7 +112,8 @@ h1{margin:6px 0 4px;font-size:42px;line-height:.95}h1 span{color:#ffd66e}
     <h2>How this beats the boring apps</h2>
     <p class="note" style="font-size:15px;color:#dbe7ff">
       ✅ Seasonal rides — sleigh, New Year rocket, Valentine heart car, pumpkin, fireworks, Maddie Mobile<br>
-      ✅ One-tap reports: police, jam, crash, hazard, closure, camera, pothole, gas<br>
+      ✅ Touchless voice reports — say “Hey JoyRide, cop at mile marker 6”, hands stay on the wheel<br>
+      ✅ One-tap reports: police, jam, crash, hazard, construction, closure, camera, pothole, gas<br>
       ✅ Real turn-by-turn + alternate routes + voice directions<br>
       ✅ Points &amp; badges for helping other drivers<br>
       ⚠️ Live traffic ETA is <b>not</b> in v0.1 — that needs our own driver crowd (or a paid traffic feed). ETA below is road-speed based, labeled honestly.
@@ -151,6 +159,7 @@ var REPORT_TYPES=[
  {id:"jam",emo:"🐢",name:"Traffic Jam",ttl:90},
  {id:"crash",emo:"💥",name:"Crash",ttl:120},
  {id:"hazard",emo:"⚠️",name:"Hazard",ttl:180},
+ {id:"construction",emo:"🏗️",name:"Construction",ttl:720},
  {id:"closed",emo:"🚧",name:"Road Closed",ttl:360},
  {id:"camera",emo:"📷",name:"Camera",ttl:1440},
  {id:"pothole",emo:"🕳️",name:"Pothole",ttl:1440},
@@ -328,20 +337,22 @@ function renderReports(){
  $("reportList").innerHTML=live.length?live.map(function(r){
   var mins=Math.max(1,Math.round((r.expires-Date.now())/60000));
   var d=state.me?distMi(state.me,r).toFixed(1)+" mi away · ":"";
-  return '<div class="listItem"><div>'+r.emo+' <b>'+esc(r.name)+'</b><small>'+d+'expires in '+mins+' min · 👍 '+r.confirms+'</small></div>'+
+  return '<div class="listItem"><div>'+r.emo+' <b>'+esc(r.name)+'</b>'+(r.note?'<small>🎤 “'+esc(r.note)+'”</small>':'')+'<small>'+d+'expires in '+mins+' min · 👍 '+r.confirms+'</small></div>'+
    '<div><button class="mini" data-confirm="'+r.id+'">Still there</button> '+
    '<button class="mini" data-gone="'+r.id+'">Gone</button></div></div>'}).join("")
   :'<p class="note">No reports on this phone yet. See something? Tap it above — you get +10 points.</p>';
 }
-function addReport(typeId){
- var t=REPORT_TYPES.find(function(x){return x.id===typeId});if(!t)return;
- if(!state.me){$("gpsStatus").textContent="Tap START HERE first so the report lands at the right spot.";window.scrollTo({top:0,behavior:"smooth"});return}
+function addReport(typeId,note){
+ var t=REPORT_TYPES.find(function(x){return x.id===typeId});if(!t)return false;
+ if(!state.me){$("gpsStatus").textContent="Tap START HERE first so the report lands at the right spot.";speak("Tap Start Here first so I can place that report.");window.scrollTo({top:0,behavior:"smooth"});return false}
  var r={id:"r"+Date.now(),type:t.id,emo:t.emo,name:t.name,lat:state.me.lat,lng:state.me.lng,
+  note:(note||"").slice(0,120),
   at:Date.now(),expires:Date.now()+t.ttl*60000,confirms:1};
  var all=liveReports();all.push(r);saveReports(all);
  state.points+=10;localStorage.setItem("jr_points",state.points);
  renderGarage();renderReports();drawMap(true);checkAlerts();
  speak(t.name+" reported. Thanks — plus ten points.");
+ return true;
 }
 $("reportGrid").addEventListener("click",function(e){
  var b=e.target.closest("[data-report]");if(b)addReport(b.dataset.report)});
@@ -405,28 +416,107 @@ $("voiceBtn").addEventListener("click",function(){
  $("voiceBtn").textContent=state.voice?"🔊 Voice":"🔇 Muted";
  if(state.voice)speak("Voice on");
 });
-/* Voice report: "police", "crash", "traffic jam", "hazard" */
-if("webkitSpeechRecognition" in window||"SpeechRecognition" in window){
- var recBtn=document.createElement("button");recBtn.className="btn blue";
- recBtn.textContent="🎤 Say it: “police” / “crash” / “jam”";
- recBtn.style.marginTop="10px";
- document.querySelector("#reportGrid").after(recBtn);
- recBtn.addEventListener("click",function(){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var rec=new SR();rec.lang="en-US";rec.interimResults=false;
-  recBtn.textContent="🎤 Listening…";
-  rec.onresult=function(ev){
-   var said=(ev.results[0][0].transcript||"").toLowerCase();
-   var map={police:"police",cop:"police",crash:"crash",accident:"crash",jam:"jam",traffic:"jam",
-    hazard:"hazard",closed:"closed",camera:"camera",pothole:"pothole",gas:"gas"};
-   var hit=Object.keys(map).find(function(k){return said.indexOf(k)>=0});
-   recBtn.textContent="🎤 Say it: “police” / “crash” / “jam”";
-   if(hit)addReport(map[hit]);else speak("Didn't catch a report type. Try police, crash, or jam.");
-  };
-  rec.onerror=function(){recBtn.textContent="🎤 Say it: “police” / “crash” / “jam”"};
-  try{rec.start()}catch(e){}
- });
+/* ---------- Touchless wake-word voice reports: "Hey JoyRide, ..." ----------
+   Android app: native SpeechRecognizer loop via AndroidVoice bridge (mic only
+   after the driver turns it on, only while the app is open; nothing is saved
+   until the wake words, then only the parsed report).
+   Browser: Web Speech API continuous mode where available (Chrome).
+   iPhone Safari has no speech recognition — honest status, tap buttons remain. */
+var wakeOn=false, wakeArmed=false, webRec=null;
+var WAKE_RE=/\b(?:hey|ok|okay)?\s*(?:joy\s?ride|joyride)\b/i;
+var VOICE_TYPES=[
+ [/speed trap|police|cop\b|cops\b|trooper|sheriff|patrol|radar gun/i,"police"],
+ [/red light camera|speed camera|camera/i,"camera"],
+ [/construction|road ?work|work zone|lane closed|cones/i,"construction"],
+ [/road closed|closed road|shut down|blocked off/i,"closed"],
+ [/crash|accident|wreck|pileup|fender/i,"crash"],
+ [/traffic jam|\bjam\b|traffic|\bslow\b|stopped|backed up|standstill/i,"jam"],
+ [/pothole|pot hole/i,"pothole"],
+ [/cheap gas|gas station|gas\b|fuel/i,"gas"],
+ [/debris|trash|object in|tire in|ladder|mattress|hazard|\bfog\b|\bice\b|icy|\bsnow\b|flood|water on|animal|deer/i,"hazard"]
+];
+function parseVoiceReport(text){
+ var clean=String(text||"").replace(WAKE_RE," ").replace(/^[\s,.:;!-]+/,"").trim();
+ for(var i=0;i<VOICE_TYPES.length;i++){
+  if(VOICE_TYPES[i][0].test(clean))return {type:VOICE_TYPES[i][1],note:clean};
+ }
+ return null;
 }
+function wakeStatus(t){$("wakeStatus").innerHTML=t}
+function wakeBtnLabel(){
+ $("wakeBtn").textContent=wakeOn?"🎤 Listening for “Hey JoyRide” — tap to turn off":"🎤 Turn on “Hey JoyRide”";
+ $("wakeBtn").style.background=wakeOn?"#22c55e":"";
+ $("wakeBtn").style.color=wakeOn?"#04150a":"";
+}
+function handleVoiceCommand(text){
+ wakeArmed=false;
+ var hit=parseVoiceReport(text);
+ if(hit&&addReport(hit.type,hit.note)){
+  wakeStatus("✅ Reported by voice: <b>“"+esc(hit.note)+"”</b><br>Still listening — say “Hey JoyRide” for the next one.");
+  return;
+ }
+ if(!hit){
+  speak("I heard you, but not a report type. Say police, crash, jam, construction, or hazard.");
+  wakeStatus("Heard: “"+esc(text)+"” — no report type in that. Say <b>“Hey JoyRide”</b> and try: police, crash, jam, construction, hazard.");
+ }
+}
+window.__jrVoiceEvent=function(kind,text){
+ if(kind==="armed"){wakeArmed=true;wakeStatus("🎤 <b>Go ahead — I'm listening.</b> Say the report, like “cop at mile marker 6”.");}
+ else if(kind==="command"){handleVoiceCommand(text)}
+ else if(kind==="status"){wakeStatus(esc(text))}
+ else if(kind==="off"){wakeOn=false;wakeArmed=false;wakeBtnLabel();
+  wakeStatus("Mic is <b>off</b>. "+esc(text||"Tap the button to turn “Hey JoyRide” back on."));}
+ else if(kind==="error"){wakeStatus("🎤 "+esc(text))}
+};
+function webWakeStart(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){wakeStatus("Voice reports need the Android app (or Chrome) — this browser can't listen. Tap reports below still work.");return false}
+ webRec=new SR();webRec.lang="en-US";webRec.continuous=true;webRec.interimResults=true;
+ webRec.onresult=function(ev){
+  for(var i=ev.resultIndex;i<ev.results.length;i++){
+   var said=ev.results[i][0].transcript||"";
+   if(!wakeArmed){
+    var m=said.match(WAKE_RE);
+    if(m){
+     var rest=said.slice(m.index+m[0].length).replace(/^[\s,.:;!-]+/,"").trim();
+     if(rest.length>2&&ev.results[i].isFinal)handleVoiceCommand(rest);
+     else if(rest.length>2&&parseVoiceReport(rest)&&ev.results[i].isFinal)handleVoiceCommand(rest);
+     else if(ev.results[i].isFinal){wakeArmed=true;wakeStatus("🎤 <b>Go ahead — I'm listening.</b> Say the report.");}
+    }
+   }else if(ev.results[i].isFinal&&said.trim().length>1){
+    handleVoiceCommand(said);
+   }
+  }
+ };
+ webRec.onerror=function(e){
+  if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+   wakeOn=false;wakeBtnLabel();
+   wakeStatus("Mic permission was blocked. Allow microphone for this site/app, then tap Turn on again.");
+  }
+ };
+ webRec.onend=function(){if(wakeOn){try{webRec.start()}catch(e){setTimeout(function(){if(wakeOn)try{webRec.start()}catch(_){}},600)}}};
+ try{webRec.start()}catch(e){return false}
+ return true;
+}
+$("wakeBtn").addEventListener("click",function(){
+ if(wakeOn){
+  wakeOn=false;wakeArmed=false;wakeBtnLabel();
+  if(window.AndroidVoice)try{AndroidVoice.setWake(false)}catch(e){}
+  if(webRec){try{webRec.stop()}catch(e){} webRec=null}
+  wakeStatus("Mic is <b>off</b>. Nothing is listening. Tap to turn “Hey JoyRide” back on.");
+  speak("Voice reports off.");
+  return;
+ }
+ wakeOn=true;wakeBtnLabel();
+ if(window.AndroidVoice){
+  wakeStatus("Turning the mic on… allow microphone if your phone asks. Then say <b>“Hey JoyRide, cop at mile marker 6”</b>.");
+  try{AndroidVoice.setWake(true)}catch(e){wakeStatus("Voice bridge didn't start — tap reports still work.")}
+ }else if(webWakeStart()){
+  wakeStatus("🎤 Listening for <b>“Hey JoyRide”</b>… allow microphone if asked. Then say the report — no buttons.");
+ }else{
+  wakeOn=false;wakeBtnLabel();
+ }
+});
 renderGarage();renderReports();
 setInterval(function(){renderReports();checkAlerts()},60000);
 </script></body></html>
