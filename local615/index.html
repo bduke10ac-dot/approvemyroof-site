@@ -32,8 +32,8 @@ a.btn.green{background:#22c55e;color:#fff}button.btn.ghost{background:rgba(255,2
 <h1>🎄 Beyond the Local</h1>
 <p class="sub">Just landed and no clue what to do? Past the tourist traps, where locals actually go — tonight and this weekend, free first. Nashville Christmas Weekend Edition inside.</p>
 <p id="today"></p>
-<a class="btn" id="installBtn" href="../download/local-615/?v=1.4">📱 Install the app — one tap</a>
-<a class="btn ghost" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🎄 Open today's edition</a>
+<a class="btn" id="installBtn" href="../download/local-615/?v=1.6">📱 Install the app — one tap</a>
+<a class="btn ghost" href="app/">🎄 Open today's edition</a>
 <button class="btn ghost" id="share">📤 Share it — always up to date</button>
 <p><small>Self-updates every day. Nobody has to install an update, ever — open it and it's current.</small></p>
 
@@ -44,14 +44,14 @@ a.btn.green{background:#22c55e;color:#fff}button.btn.ghost{background:rgba(255,2
 <button class="btn ghost" id="citySA" style="color:#072040;background:#e8f2f5">🌵 San Antonio</button></p>
 <p id="citySt"><small>San Antonio edition is built; its public link is being switched on. Nashville is live now.</small></p>
 <p><b>Layover mode</b> — short on time?</p>
-<a class="btn green" id="layTonight" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🌙 Tonight near downtown</a>
-<a class="btn green" id="layWeekend" href="https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY">🗓️ This weekend, free first</a>
+<a class="btn green" id="layTonight" href="app/">🌙 Tonight near downtown</a>
+<a class="btn green" id="layWeekend" href="app/">🗓️ This weekend, free first</a>
 <small>Every pick shows hours + area so you can judge airport/downtown distance and make your report time. New city? Tap “Share my general area” below and the app opens to your nearest edition.</small></div>
 
 <div class="card"><h2>🤖 Android — real app (APK)</h2>
-<ol><li>Tap <a href="../download/local-615/?v=1.4"><b>Install the app</b></a> — the file downloads straight to your phone</li>
+<ol><li>Tap <a href="../download/local-615/?v=1.6"><b>Install the app</b></a> — the file downloads straight to your phone</li>
 <li>Tap <b>Download anyway</b> if Chrome warns</li>
-<li>Open <b>BeyondTheLocal-1.4.apk</b> → <b>Install</b></li>
+<li>Open <b>BeyondTheLocal-1.6.apk</b> → <b>Install</b></li>
 <li>Beyond the Local skyline-and-pin icon lands on your home screen</li></ol></div>
 
 <div class="card" id="iphone"><h2>🍎 iPhone / iPad — add the app</h2>
@@ -70,7 +70,7 @@ const days=Math.ceil((new Date(ct.getFullYear(),11,25)-new Date(ct.getFullYear()
 document.getElementById('today').textContent=ct.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
  +(days>0?` · 🎅 ${days} day${days==1?'':'s'} to Christmas`:' · 🎄 Merry Christmas!');
 document.getElementById('share').onclick=async()=>{
- const data={title:'Beyond the Local 🎄',text:'Nashville Christmas Weekend Edition — lights, Santa, markets, shows. Always up to date:',url:'https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY'};
+ const data={title:'Beyond the Local 🎄',text:'Nashville Christmas Weekend Edition — lights, Santa, markets, shows. Always up to date:',url:'https://bduke10ac-dot.github.io/approvemyroof-site/local615/app/'};
  if(navigator.share){try{await navigator.share(data)}catch(e){}}
  else{await navigator.clipboard.writeText(data.url);alert('Link copied — paste it anywhere. It is always current.')}};
 const snow=document.getElementById('snow');
@@ -79,7 +79,7 @@ for(let i=0;i<36;i++){const f=document.createElement('i'),s=3+Math.random()*5;
  snow.appendChild(f);}
 
 
-const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://muse.ai/s/beyond-broadway-mxc6lvw8xqxwxgxe/F4wMbMmOh2_uo8T6VKR5IVa121g3fE6Fp7VKOCuckzY'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
+const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://bduke10ac-dot.github.io/approvemyroof-site/local615/app/'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
 function setCity(k){const c=CITIES[k];document.getElementById('cityName').textContent=c.name;
  const st=document.getElementById('citySt');
  if(c.url){st.innerHTML='<small>'+c.name+' edition is live — buttons above open it.</small>';
