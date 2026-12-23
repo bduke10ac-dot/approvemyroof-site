@@ -86,7 +86,7 @@
   "4df5e6f7-a8b9-4c0d-8e1f-2a3b4c5d6e7f": "Blocked: bulk customer messages without review not run. Nothing sent.",
   "b5e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80": "Done: 615 launch pack already built. No spend or ads.",
   "01b4a3f2-e1d0-4c9b-8a7f-6e5d4c3b2a10": "Blocked: RoofCo proposal needs terms and your exact approval. Nothing approved.",
-  "last_pickup_at": "2026-12-22T15:35:45+00:00",
+  "last_pickup_at": "2026-12-23T14:34:50+00:00",
   "last_pickup_cron": "mad-dog-bot-decision-pickup",
   "2cbd8f7f-0f25-4b04-9e4b-24f8e2bc3b6f": "blocked \u2014 not done: this needs Brian's exact approval in chat first (spending/outreach); no signups, sends, or spend made",
   "5e0e7eb1-07e5-4ecf-a8e1-9e1fc6aef9d3": "blocked \u2014 not done: this needs Brian's exact approval in chat first (spending/outreach); no signups, sends, or spend made",
@@ -107,6 +107,14 @@
   "cb62e2d4-9b1a-4e9c-9f7a-2c9e5e8a1b2d": "blocked \u2014 call about the leak needs the name/number and your exact approval in chat; no call made",
   "3e9e1a5c-7b3a-4a9d-9c2e-1d5f8a4b6c7e": "on hold \u2014 home internet payment parked per your Hold tap; nothing due",
   "5f1e2d3c-4a5b-4c6d-8e7f-9a0b1c2d3e4f": "on hold \u2014 new laptop purchase parked per your Hold tap",
-  "6c1a1ccb-7b3f-4a52-b6ac-b9f8a1ff9ba2": "done \u2014 Gmail reviewed; nothing new needing action beyond existing monitors"
+  "6c1a1ccb-7b3f-4a52-b6ac-b9f8a1ff9ba2": "done \u2014 Gmail reviewed; nothing new needing action beyond existing monitors",
+  "48dba9a0-bae7-4620-a1f5-0d4e6dbf26fd": "Blocked: ordering needs your exact approval in chat (store and quantity). Nothing ordered.",
+  "7f8f40d0-7c8a-45f3-8c5b-b6c8e4fb31c0": "Blocked: need lumber length, type and store to price it. Nothing bought.",
+  "1f2a1ca8-9e4b-4a3d-b7c5-2d8e6f0a1b3c": "Test row received and recorded. No action needed.",
+  "b5e1cd3d-6f2a-4c8e-9d1b-3a7f5e2c8d40": "Done: leads reviewed, no new real leads to act on.",
+  "c9a2f7e1-4d6b-48a3-b5e9-1f3c7d2a6b80": "Blocked: ad spend change needs your exact approval in chat (amount and campaign). Nothing changed.",
+  "d3b8e5a6-2f4c-41d9-a7e3-9c1b5f8d2e60": "Held: hiring parked until January, as tapped.",
+  "e7c1a9d4-5b3f-4e82-8d6a-2f9c4b7e1a50": "Blocked: need supplier and shipment details before any call. Nothing sent.",
+  "f2d6b8c3-7a1e-49f5-b3d9-6e8a2c5f7d10": "Test row received and recorded. No action needed."
  }
 }
