@@ -1,0 +1,979 @@
+ading(true);
+    if (R.center) draw();
+  }
+  window.__btlRadarClear = clearRadar;
+  window.__btlRadarSetCenter = function(lat, lng, label, isGPS){
+    if (typeof lat !== "number" || typeof lng !== "number") return;
+    var moved = !R.home || miles(R.home[0], R.home[1], lat, lng) > 2;
+    R.home = [lat, lng]; R.center = [lat, lng];
+    R.label = label || ""; R.isGPS = !!isGPS; R.zoom = 9;
+    headSub.textContent = (isGPS ? "Zoomed on you" : "Zoomed on " + R.label) +
+      " · spot showers, hour by hour";
+    if (moved) clearRadar(R.label);
+    mountBasemap();
+    if (moved || !R.frames.length) loadData(); else showFrame(R.idx);
+    clearInterval(R.refreshTimer);
+    R.refreshTimer = setInterval(function(){
+      if (!document.hidden && R.visible && R.home) loadData();
+    }, 5 * 60 * 1000);
+  };
+  /* Lazy start + pause offscreen */
+  function onVisible(){
+    if (!R.started){
+      R.started = true;
+      if (R.home){ mountBasemap(); loadData(); }
+    } else if (R.pendingLoad && R.home){
+      R.pendingLoad = false;
+      mountBasemap(); loadData();
+    } else {
+      draw();
+    }
+  }
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      var was = R.visible;
+      R.visible = entries.some(function(e){ return e.isIntersecting; });
+      if (R.visible && !was) onVisible();
+      if (!R.visible && R.playing) setPlaying(false);
+    }, { rootMargin:"320px 0px" }).observe(sec);
+  } else {
+    R.visible = true; onVisible();
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && R.playing) setPlaying(false);
+  });
+  playBtn.addEventListener("click", function(){
+    if (!R.frames.length){ loadData(); return; }
+    if (!R.playing && R.idx >= R.frames.length - 1) showFrame(0);
+    setPlaying(!R.playing);
+  });
+  scrub.addEventListener("input", function(){ setPlaying(false); showFrame(+scrub.value); });
+  retryBtn.addEventListener("click", function(){ if (R.home) loadData(); });
+  function scheduleRedraw(){
+    /* Pan/zoom: reuse cached tiles, debounce the basemap remount,
+       never refetch frame data. */
+    draw();
+    clearTimeout(R.panTimer);
+    R.panTimer = setTimeout(function(){
+      mountBasemap();
+      preloadFrame(R.frames[R.idx]);
+      preloadFrame(R.frames[R.idx + 1]);
+    }, 220);
+  }
+  document.getElementById("radarZoomIn").addEventListener("click", function(){
+    R.zoom = Math.min(11, R.zoom + 1); scheduleRedraw();
+  });
+  document.getElementById("radarZoomOut").addEventListener("click", function(){
+    R.zoom = Math.max(7, R.zoom - 1); scheduleRedraw();
+  });
+  document.getElementById("radarRecenter").addEventListener("click", function(){
+    if (!R.home) return;
+    R.center = R.home.slice(); R.zoom = 9; scheduleRedraw();
+  });
+  canvas.addEventListener("pointerdown", function(e){
+    R.drag = { x:e.clientX, y:e.clientY, center:R.center ? R.center.slice() : null, moved:false };
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if (!R.drag || !R.center) return;
+    var dx = e.clientX - R.drag.x, dy = e.clientY - R.drag.y;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) R.drag.moved = true;
+    if (!R.drag.moved) return;
+    var c = worldPx(R.drag.center[0], R.drag.center[1], R.zoom);
+    R.center = pxToLatLng(c[0] - dx, c[1] - dy, R.zoom);
+    draw();
+  });
+  function endDrag(){
+    if (R.drag && R.drag.moved) scheduleRedraw();
+    R.drag = null;
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(draw, 150);
+  });
+  window.__btlRadarState = R; /* verification hook */
+})();
+
+
+/* START HERE secondary controls: trip toggle + back to my location */
+(function(){
+  var toggle = document.getElementById("tripToggle");
+  var card = document.querySelector(".citybar-card");
+  var input = document.getElementById("citySearchInput");
+  if (toggle && card) toggle.addEventListener("click", function(){
+    var open = card.classList.toggle("trip-open");
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && input) setTimeout(function(){ input.focus(); }, 80);
+    if (open) card.scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+  var back = document.getElementById("backHomeBtn");
+  var gps = document.getElementById("gpsCityBtn");
+  if (back && gps) back.addEventListener("click", function(){ gps.click(); });
+})();
+</script>
+
+<script>
+/* ===== COMPACT VISUAL CARDS + EXACT-PLACE PHOTOS (Dec 23) =====
+   Brian: cards smashed smaller + a real photo on EVERY option,
+   pulled from the venue's own website / listing. This layer:
+   1) wraps every option card in a photo-thumb + body layout,
+   2) converts hours to compact 12-hour form (10:45 AM–8:30 PM,
+      Mon–Fri) everywhere on card faces,
+   3) fetches an exact-place photo per card, in order: existing
+      exact photo / OSM image tag -> venue-site hero or og:image
+      (Microlink extraction, logos rejected; venue homepage visual
+      as last resort) -> WordPress media library -> Wikipedia /
+      Wikidata / Wikimedia Commons exact place -> source-listing
+      image. Never a generic stock photo, never another city's
+      picture. If nothing exact is obtainable, a clean designed
+      banner labeled with the place name stays, honestly counted
+      in window.__ccStats. Photos load lazily near the viewport,
+      are preload-tested (no broken icons), and are cached per
+      place/URL in memory so re-renders are instant. */
+(function(){
+"use strict";
+var CARD_SEL = ".wk-card,.xmas-card,.food-card,.bf-card,.xp,.town,.stop,.watch-card," +
+  ".edit-feature,.lay-pick,.pa-pick,.dp-stop,.pin-card,.evt,.xmas-feed-item,.always-item," +
+  ".near-item,.bored-item,.pick-row,.xmas-mini,.big-light,.sat-step,.plan-item,.pick-result";
+var SM = { evt:1, "xmas-feed-item":1, "always-item":1, "near-item":1, "bored-item":1,
+  "pick-row":1, "xmas-mini":1, "plan-item":1, "dp-stop":1, stop:1, town:1 };
+var XS = { "sat-step":1 };
+var PALETTES = [["#123a6b","#3b1054"],["#0E3B2E","#14532D"],["#7F1D1D","#4A0E2E"],
+  ["#0B4F8A","#E86A17"],["#160B2E","#8A1C1C"],["#134E4A","#0F766E"],["#3B0764","#7C2D12"]];
+var stats = { total:0, photo:0, fallback:0, pending:0, bySource:{} };
+window.__ccStats = stats;
+var photoCache = {};   /* card key -> {src,cap,source} | null (settled) */
+var urlCache = {};     /* venue URL -> Promise of candidate list */
+var queue = [], active = 0, MAXC = 3;
+
+function txt(el){ return el ? String(el.textContent || "").replace(/\s+/g," ").trim() : ""; }
+function escA(s){ return String(s || "").replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function normName(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g," ")
+  .replace(/\b(the|at|of|and|a|an)\b/g," ").replace(/\s+/g," ").trim(); }
+function sigTokens(s){ return normName(s).split(" ").filter(function(w){
+  return w.length > 2 && !/^(restaurant|cafe|coffee|bar|grill|kitchen|house|company|co|inc|llc|park|museum|center|centre|hotel|theatre|theater)$/.test(w); }); }
+function hash(s){ var h = 0; s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function miles(a, b){ if (!a || !b) return 9999;
+  var R = 3958.8, dLat = (b[0]-a[0]) * Math.PI/180, dLng = (b[1]-a[1]) * Math.PI/180;
+  var h = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2 * R * Math.asin(Math.sqrt(h)); }
+function fetchT(url, opts, ms){
+  opts = opts || {};
+  return new Promise(function(resolve, reject){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    var t = setTimeout(function(){ if (ctrl) ctrl.abort(); reject(new Error("timeout")); }, ms || 12000);
+    fetch(url, opts).then(function(r){ clearTimeout(t); resolve(r); },
+      function(e){ clearTimeout(t); reject(e); });
+  });
+}
+function fetchJSON(url, ms){
+  return fetchT(url, {}, ms).then(function(r){
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  });
+}
+
+/* ---- Hours: OSM / 24-hour -> compact 12-hour ---- */
+function fmt12(h, m){
+  h = parseInt(h, 10); m = String(m || "00");
+  if (h === 24) return "12:00 AM";
+  var ap = h >= 12 ? "PM" : "AM", hh = h % 12; if (hh === 0) hh = 12;
+  return hh + ":" + m + " " + ap;
+}
+function fmtHours12(s){
+  var t = String(s || "");
+  if (!/\d{1,2}:\d{2}/.test(t) && !/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/.test(t)) return t;
+  t = t.replace(/\b24\s*\/\s*7\b/g, "Open 24 hours");
+  /* day codes (only where they read as a schedule) */
+  var days = { Mo:"Mon", Tu:"Tue", We:"Wed", Th:"Thu", Fr:"Fri", Sa:"Sat", Su:"Sun" };
+  t = t.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\s*-\s*(Mo|Tu|We|Th|Fr|Sa|Su)\b/g,
+    function(_, a, b){ return days[a] + "–" + days[b]; });
+  t = t.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)(?=[\s,;]|\s*\d)/g,
+    function(_, a){ return days[a]; });
+  t = t.replace(/\bPH\s+off\b/gi, "holidays closed").replace(/\boff\b(?=\s*(;|·|$))/gi, "closed");
+  /* ranges HH:MM-HH:MM (24h or leading-zero) -> 12-hour; leave
+     already-12-hour ranges with AM/PM untouched */
+  t = t.replace(/\b(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})\b(?!\s*(?:AM|PM))/gi,
+    function(m, h1, m1, h2, m2){
+      var a = parseInt(h1,10), b = parseInt(h2,10);
+      if (a > 24 || b > 24) return m;
+      var a12 = fmt12(a, m1), b12 = fmt12(b, m2);
+      /* same meridiem: "7:00–5:00 PM" style stays compact */
+      if (a12.slice(-2) === b12.slice(-2) && a !== 0 && b !== 24)
+        return a12.slice(0, -3) + "–" + b12;
+      return a12 + "–" + b12;
+    });
+  /* lone 24h times like "closes 20:30" / "open 07:00" */
+  t = t.replace(/\b(1[3-9]|2[0-3]):([0-5]\d)\b(?!\s*(?:AM|PM))/g,
+    function(_, h, m){ return fmt12(h, m); });
+  t = t.replace(/\b0(\d):([0-5]\d)\b(?!\s*(?:AM|PM))/g,
+    function(_, h, m){ return fmt12(h, m); });
+  t = t.replace(/;\s*/g, " · ").replace(/\s+/g, " ").trim();
+  return t;
+}
+window.__fmtHours12 = fmtHours12;
+function fixHoursIn(root){
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), nodes = [], n;
+  while ((n = walker.nextNode())) nodes.push(n);
+  nodes.forEach(function(node){
+    var v = node.nodeValue;
+    if (v && /\d{1,2}:\d{2}|\b(Mo|Tu|We|Th|Fr|Sa|Su)-/.test(v)){
+      var f = fmtHours12(v);
+      if (f !== v) node.nodeValue = f;
+    }
+  });
+}
+
+/* ---- Card identity: name / link / city / coords / kind ---- */
+function cityLabel(card){
+  if (card.getAttribute("data-cc-city")) return card.getAttribute("data-cc-city");
+  /* Section the card actually lives in decides its city — never
+     default another city's card to Nashville. */
+  if (card.closest("#san-antonio,#saGrid")) return "San Antonio";
+  if (card.closest("#plan-ahead,#paResults")){
+    try { if (typeof paTrip === "function") return paTrip().cityName || "Your trip"; } catch(e){}
+    return "Your trip";
+  }
+  if (card.closest("#dynamicCity,#dynLanes") &&
+      typeof dynState !== "undefined" && dynState.city) return dynState.city.name;
+  var t = (card.textContent || "");
+  if (/\bSan Antonio\b/.test(t)) return "San Antonio";
+  if (/\bClearwater\b/.test(t)) return "Clearwater";
+  if (/\bTampa\b/.test(t)) return "Tampa";
+  if (/\bOrlando\b/.test(t)) return "Orlando";
+  if (document.body.classList.contains("city-dynamic") &&
+      typeof dynState !== "undefined" && dynState.city) return dynState.city.name;
+  if (document.body.classList.contains("city-sa")) return "San Antonio";
+  if (card.closest("#tonight-weekend,#christmas,#brunch-planner,#dinner-planner,#guide,#towns,#bigfun,#layover,#day-planner,#watch,#explore,#winter,#today,#local-edit,#next-favorite,#bored,#plan"))
+    return "Nashville";
+  return "";
+}
+function cityCenter(){
+  if (document.body.classList.contains("city-dynamic") &&
+      typeof dynState !== "undefined" && dynState.city)
+    return [dynState.city.lat, dynState.city.lng];
+  if (document.body.classList.contains("city-sa")) return [29.4241,-98.4936];
+  return [36.1627,-86.7816];
+}
+function lookupByName(name){
+  var nn = normName(name), i, list;
+  if (typeof X !== "undefined") for (i = 0; i < X.length; i++)
+    if (normName(X[i].n) === nn) return { img:__imgSrc(X[i].img), alt:X[i].n,
+      coords:(typeof COORDS !== "undefined" ? COORDS[X[i].id] : null),
+      url:(typeof officialFor === "function" && officialFor(X[i].id)) ? officialFor(X[i].id)[0] : "" };
+  if (typeof FOOD_ALL !== "undefined") for (i = 0; i < FOOD_ALL.length; i++)
+    if (normName(FOOD_ALL[i].r.n) === nn) { var r = FOOD_ALL[i].r;
+      return { coords:[r.lat, r.lng],
+        url:(typeof officialFor === "function" && officialFor(r.id)) ? officialFor(r.id)[0] : "" }; }
+  if (typeof WINTER_EXTRA !== "undefined") for (i = 0; i < WINTER_EXTRA.length; i++)
+    if (normName(WINTER_EXTRA[i].n) === nn) { var w = WINTER_EXTRA[i];
+      return { img:w.img ? __imgSrc(w.img) : "", alt:w.n,
+        url:(typeof officialFor === "function" && officialFor(w.id)) ? officialFor(w.id)[0] : "" }; }
+  return null;
+}
+function cardInfo(card){
+  var info = { name:"", url:"", urlLabel:"", venue:false, coords:null, wikiTitle:"",
+    img:"", alt:"", cap:"", kind:"", icon:"📍", city:cityLabel(card) };
+  info.name = card.getAttribute("data-cc-name") || "";
+  info.url = card.getAttribute("data-cc-url") || "";
+  info.wikiTitle = card.getAttribute("data-cc-wiki") || "";
+  info.img = card.getAttribute("data-cc-img") || "";
+  if (info.img) info.cap = "📷 Photo: listing";
+  var cc = card.getAttribute("data-cc-coords");
+  if (cc) { var p = cc.split(","); info.coords = [parseFloat(p[0]), parseFloat(p[1])]; }
+  /* id-based lookups */
+  var innerIdEl = card.querySelector("[data-xgoto],[data-xwinter],[data-goto]");
+  var wkId = card.getAttribute("data-wk-card") || card.getAttribute("data-xmas-card") ||
+             card.getAttribute("data-goto") || card.getAttribute("data-xgoto") ||
+             (innerIdEl ? (innerIdEl.getAttribute("data-xgoto") || innerIdEl.getAttribute("data-goto") || "") : "");
+  var saId = card.getAttribute("data-sa-card") || "";
+  if (saId && typeof SA_PICKS !== "undefined"){
+    for (var si = 0; si < SA_PICKS.length; si++) if (SA_PICKS[si].id === saId){
+      info.name = info.name || SA_PICKS[si].title;
+      info.url = info.url || SA_PICKS[si].source;
+      info.coords = info.coords || SA_PICKS[si].coords;
+    }
+  }
+  if (wkId && typeof weekendById === "function"){
+    var w = weekendById(wkId);
+    if (w){ info.name = info.name || w.title;
+      if (typeof wkResolve === "function"){ var res = wkResolve(w);
+        if (res.link && !info.url){ info.url = res.link.url; info.urlLabel = res.link.label; } }
+      if (typeof WEEKEND_COORDS !== "undefined" && WEEKEND_COORDS[wkId])
+        info.coords = info.coords || WEEKEND_COORDS[wkId];
+    }
+  }
+  var winterId = card.getAttribute("data-xwinter") ||
+    (innerIdEl ? (innerIdEl.getAttribute("data-xwinter") || "") : "");
+  if (winterId && typeof WINTER_EXTRA !== "undefined"){
+    for (var i = 0; i < WINTER_EXTRA.length; i++) if (WINTER_EXTRA[i].id === winterId){
+      var we = WINTER_EXTRA[i]; info.name = info.name || we.n;
+      if (we.img && !info.img){ info.img = __imgSrc(we.img); info.alt = we.n; }
+      if (!info.url && typeof officialFor === "function" && officialFor(we.id))
+        info.url = officialFor(we.id)[0];
+    }
+  }
+  var xpId = card.getAttribute("data-card") || card.getAttribute("data-goto-card") || "";
+  if (!xpId){ var addBtn = card.querySelector("[data-add]");
+    if (addBtn && card.classList.contains("stop")) xpId = addBtn.getAttribute("data-add"); }
+  if (xpId && typeof xpById === "function"){
+    var xp = xpById(xpId);
+    if (xp){ info.name = info.name || xp.n;
+      if (!info.img){ info.img = __imgSrc(xp.img); info.alt = xp.n; }
+      if (typeof COORDS !== "undefined" && COORDS[xpId]) info.coords = info.coords || COORDS[xpId];
+      if (!info.url && typeof officialFor === "function" && officialFor(xpId))
+        info.url = officialFor(xpId)[0];
+    }
+  }
+  if (card.classList.contains("town")){
+    var th = card.querySelector("h3");
+    if (th){ info.name = info.name || txt(th);
+      info.wikiTitle = info.wikiTitle || (txt(th).split("/")[0].trim() + ", Tennessee"); }
+  }
+  if (!info.name){
+    var h = card.querySelector("h3,h4,.pop-name,.t,.nm,.bt,.v,.what a,.mini-main .mt");
+    info.name = h ? txt(h) : "";
+    /* event titles: keep the place part for photo search */
+    info.name = info.name.replace(/\s*[—–-]\s*(Christmas Eve|Christmas Day).*$/i, "")
+      .replace(/\s*\$+\s*$/, "").trim();
+  }
+  if (!info.url){
+    var links = card.querySelectorAll("a.detail-link, a.bf-link");
+    for (var j = 0; j < links.length; j++){
+      var href = links[j].getAttribute("href") || "";
+      if (/google\.com\/maps|google\.com\/search/.test(href)) continue;
+      info.url = href; info.urlLabel = txt(links[j]); break;
+    }
+  }
+  if (!info.urlLabel){
+    var dl = card.querySelector("a.detail-link");
+    if (dl) info.urlLabel = txt(dl);
+  }
+  var srcText = txt(card.querySelector(".src-line"));
+  info.venue = /venue official|venue website/i.test(srcText) ||
+    /^(website|menu|tickets|official|hotel site|book)/i.test(info.urlLabel || "") ||
+    card.getAttribute("data-cc-venue") === "1";
+  if (/wikipedia/i.test(srcText) && info.url) info.wikiTitle = info.wikiTitle || info.name;
+  var byName = info.name ? lookupByName(info.name) : null;
+  if (byName){
+    if (!info.img && byName.img){ info.img = byName.img; info.alt = byName.alt || info.name; }
+    if (!info.coords && byName.coords) info.coords = byName.coords;
+    if (!info.url && byName.url) info.url = byName.url;
+  }
+  /* kind + icon from lane/badge/meta text */
+  var hay = (card.className + " " + txt(card.querySelector(".wk-badge,.lane-tag,.bf-kind,.wk-meta,.loc,.xm")) +
+    " " + info.name).toLowerCase();
+  var kinds = [
+    [/casino|gaming|poker/, "Casino", "🎰"], [/theme park|water park|coaster/, "Theme park", "🎢"],
+    [/coffee|cafe|café|espresso/, "Cafe", "☕"], [/brunch/, "Brunch", "🥂"],
+    [/late-night|late night|kitchen till/, "Late-night food", "🌙"],
+    [/bar|pub|brew|tavern|speakeasy|cocktail|nightlife|honky/, "Bar & nightlife", "🍸"],
+    [/restaurant|dinner|food|grill|kitchen|taco|pizza|burger|chicken|sushi/, "Restaurant", "🍽️"],
+    [/museum|gallery|aquarium|zoo|historic|landmark|theatre|theater/, "See & do", "🏛️"],
+    [/park|garden|lake|trail|beach|outdoors|nature/, "Outdoors", "🌳"],
+    [/lights|christmas|holiday|santa/, "Holiday pick", "✨"],
+    [/market|shopping|boutique/, "Market", "🎁"], [/music|concert|show|comedy|karaoke/, "Show", "🎭"],
+    [/town/, "Town", "🏘️"]
+  ];
+  for (var k = 0; k < kinds.length; k++)
+    if (kinds[k][0].test(hay)){ info.kind = kinds[k][1]; info.icon = kinds[k][2]; break; }
+  if (!info.kind){ info.kind = "Local pick"; }
+  info.key = normName(info.name) + "|" + normName(info.city) + "|" + (info.url || "");
+  return info;
+}
+
+/* ---- Pre-baked exact-place photos for curated cards (harvested
+   Dec 23, 2026 from each venue's own site / guide listing /
+   Wikimedia, stored under assets/venues/). Key: normalized name
+   or event-title alias -> [file, credit]. Runtime-built cities
+   still fetch live below. ---- */
+var VENUE_FILES = ["312-pizza-company-nashville.jpg", "3rd-lindsley-nashville.jpg", "5th-taylor-nashville.jpg", "acme-feed-seed-nashville.jpg", "adele-s-nashville.jpg", "adventure-island-florida.jpg", "adventure-science-center-nashville.jpg", "adventure-science-center-sudekum-planetarium-nashville.jpg", "arrington-vineyards-franklin.jpg", "attaboy-nashville.jpg", "bavarian-rooftop-winter-pop-up-fogg-street-lawn-club-nashville.jpg", "beaman-park-nashville.jpg", "belle-meade-historic-site-historic-carriage-house-nashville.jpg", "belle-meade-winery-belle-meade.jpg", "bicentennial-capitol-mall-nashville.jpg", "bicentennial-capitol-mall-state-park-nashville.jpg", "big-bad-breakfast-brentwood.jpg", "biscuit-love-nashville.jpg", "bonham-exchange-sanantonio.jpg", "brentwood-library-nashville.jpg", "bridgestone-arena-nashville.jpg", "busch-gardens-tampa-bay-florida.jpg", "butcher-bee-nashville.jpg", "cafe-roze-nashville.jpg", "centennial-sportsplex-rink-a-nashville.jpg", "cheekwood-estate-gardens-nashville.jpg", "cheekwood-nashville.jpg", "chicago-s-home-of-chicken-waffles-nashville.jpg", "city-house-nashville.jpg", "city-winery-nashville-nashville.jpg", "city-winery-nashville.jpg", "city-winery-sobro-nashville.jpg", "city-winery-the-fisher-center-nashville-nashville.jpg", "clarksville-clarksville.jpg", "clearwater-marine-aquarium-clearwater.jpg", "coco-s-crush-bar-tampa.jpg", "columbia-columbia.jpg", "cookeville-cookeville.jpg", "cork-cow-franklin.jpg", "country-music-hall-of-fame-and-museum-nashville.jpg", "country-music-hall-of-fame-nashville.jpg", "crawdaddy-s-cookeville.jpg", "cummins-falls-cookeville.jpg", "curb-event-center-nashville.jpg", "dave-s-hot-chicken-nashville.jpg", "denim-winter-rooftop-cabana-experience-nashville.jpg", "dickson-dickson.jpg", "dino-s-bar-grill-nashville.jpg", "discovery-cove-florida.jpg", "disney-s-animal-kingdom-florida.jpg", "disney-s-hollywood-studios-florida.jpg", "earl-espresso-at-the-green-ray-hillsboro-village-nashville.jpg", "eastside-bowl-nashville.jpg", "edley-s-bar-b-que-brentwood.jpg", "edward-s-steakhouse-clarksville.jpg", "elsewhere-garden-bar-sanantonio.jpg", "epcot-florida.jpg", "esquire-tavern-sanantonio.jpg", "etch-nashville.jpg", "first-church-nashville-nashville.jpg", "five-points-east-nashville-nashville.jpg", "fogg-street-bavarian-rooftop-nashville.jpg", "franklin-farmers-market-franklin.jpg", "frenchy-s-rockaway-grill-eat-on-the-sand-clearwater.jpg", "frenchy-s-rockaway-grill-tampa.jpg", "frist-art-museum-nashville.jpg", "gallatin-gallatin.jpg", "gaylord-opryland-delta-atrium-nashville.jpg", "glow-wild-at-nashville-zoo-nashville.jpg", "goodlettsville-library-nashville.jpg", "gordon-e-inman-center-nashville.jpg", "grand-ole-opry-house-nashville.jpg", "grand-ole-opry-nashville.jpg", "gray-s-on-main-franklin.jpg", "hatch-show-print-nashville.jpg", "hattie-b-s-midtown-nashville.jpg", "hendersonville-hendersonville.jpg", "henrietta-red-nashville.jpg", "historic-market-square-san-antonio.jpg", "holiday-central-at-nashville-yards-west-garage-nashville.jpg", "holiday-lights-at-cheekwood-nashville.jpg", "holiday-lights-carnival-rides-largo-central-park-clearwater.jpg", "holiday-lights-in-the-gardens-florida-botanical-gardens-clearwat.jpg", "holidays-on-houston-street-market-la-villita-san-antonio.jpg", "hopscotch-sanantonio.jpg", "hot-joy-sanantonio.jpg", "husk-nashville.jpg", "jack-daniel-s-distillery-lynchburg.jpg", "japanese-tea-garden-san-antonio.jpg", "jimmy-s-iguana-bar-tampa.jpg", "lebanon-lebanon.jpg", "legoland-florida-florida.jpg", "leiper-s-fork-franklin.jpg", "loveless-cafe-nashville.jpg", "m-bird-tampa.jpg", "m-l-rose-nashville.jpg", "magic-kingdom-florida.jpg", "marathon-village-nashville.jpg", "martha-my-dear-nashville.jpg", "mauricio-s-italian-restaurant-cookeville.jpg", "mcgregor-park-cumberland-riverwalk-nashville.jpg", "memorial-gymnasium-nashville.jpg", "monell-s-at-the-manor-nashville.jpg", "monell-s-nashville.jpg", "morgan-s-cove-tampa.jpg", "mt-juliet-mt-juliet.jpg", "murfreesboro-murfreesboro.jpg", "nashville-expo-center-nashville.jpg", "nashville-farmers-market-nashville.jpg", "nashville-pbs-nashville.jpg", "noble-park-nashville.jpg", "pearl-diver-nashville.jpg", "pearl-farmers-makers-markets-san-antonio.jpg", "pearl-markets-food-hall-san-antonio.jpg", "peppa-pig-theme-park-florida-florida.jpg", "percy-warner-park-nashville.jpg", "plaza-mariachi-nashville.jpg", "prince-s-hot-chicken-nashville.jpg", "radnor-lake-state-park-nashville.jpg", "red-pony-franklin.jpg", "river-walk-holiday-artisan-show-san-antonio.jpg", "river-walk-holiday-lights-san-antonio.jpg", "river-walk-museum-reach-walk-san-antonio.jpg", "robert-s-western-world-nashville.jpg", "rolf-and-daughters-nashville.jpg", "rosie-food-wine-hendersonville.jpg", "ryman-auditorium-nashville.jpg", "sadie-s-nashville.jpg", "san-antonio-missions-national-historical-park-san-antonio.jpg", "schermerhorn-symphony-center-nashville.jpg", "sho-west-nashville.jpg", "skinny-dennis-nashville.jpg", "smyrna-spring-hill-smyrna-spring-hill.jpg", "sunsets-at-pier-60-nightly-sunset-festival-clearwater.jpg", "tennessee-state-museum-nashville.jpg", "the-5-spot-nashville.jpg", "the-alamo-san-antonio.jpg", "the-basement-east-nashville.jpg", "the-chloe-nashville.jpg", "the-coffee-house-at-second-and-bridge-franklin.jpg", "the-eighth-room-nashville.jpg", "the-green-light-bar-nashville.jpg", "the-gulch-a-rooftop-hour-nashville.jpg", "the-harpeth-hotel-nashville.jpg", "the-hatchery-at-acme-feed-seed-nashville.jpg", "the-outfield-nashville.jpg", "the-parthenon-nashville.jpg", "the-pharmacy-burger-parlor-beer-garden-nashville.jpg", "the-rink-under-the-giant-guitar-nashville.jpg", "the-rudder-hendersonville.jpg", "the-station-inn-nashville.jpg", "third-man-records-nashville.jpg", "tori-bar-tampa.jpg", "toucans-tampa.jpg", "tubameister-christmas-concert-san-antonio.jpg", "universal-epic-universe-florida.jpg", "universal-islands-of-adventure-florida.jpg", "universal-studios-florida-florida.jpg", "universal-volcano-bay-florida.jpg", "vibes-bar-lounge-nashville.jpg", "w-nashville-nashville.jpg", "warner-park-nature-center-nashville.jpg", "williamson-county-agricultural-center-nashville.jpg", "woolworth-theatre-nashville.jpg", "yolan-at-the-joseph-nashville.jpg"];
+function slugify(s){ return String(s || "").toLowerCase().replace(/&/g, " and ")
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function bakedPhoto(card, info){
+  var raw = String(info.name || "");
+  var variants = [];
+  function addVariant(s){ var v = slugify(s); if (v && variants.indexOf(v) < 0) variants.push(v); }
+  addVariant(raw);
+  addVariant(raw.replace(/&/g, " "));
+  addVariant(raw.split(/[\u2014\u2013|]/)[0]);
+  addVariant(raw.split(/[\u2014\u2013|]/)[0].replace(/&/g, " "));
+  addVariant(raw.replace(/\bchristmas (eve|day)\b.*$/i, ""));
+  addVariant(raw.replace(/\bchristmas (eve|day)\b.*$/i, "").replace(/&/g, " "));
+  addVariant(raw.replace(/\([^)]*\)/g, ""));
+  var cands = [];
+  variants.forEach(function(v){
+    VENUE_FILES.forEach(function(f){
+      if (f.indexOf(v + "-") === 0 && cands.indexOf(f) < 0) cands.push(f);
+    });
+  });
+  if (!cands.length){
+    /* Unique distinctive first token, e.g. "Yolan Feast..." -> yolan-at-the-joseph */
+    var tok = variants.length ? variants[0].split("-")[0] : "";
+    if (tok.length >= 4 && !/^(nashville|christmas|holiday|downtown|the|city|river|music|grand|fort|lake|park)$/.test(tok)){
+      var byTok = VENUE_FILES.filter(function(f){ return f.indexOf(tok + "-") === 0; });
+      if (byTok.length === 1) cands = byTok;
+    }
+  }
+  if (!cands.length) return null;
+  var cityFlat = slugify(info.city).replace(/-/g, "");
+  var cityDash = slugify(info.city);
+  var cityMatch = cands.filter(function(f){
+    return f.slice(-(cityFlat.length + 5)) === "-" + cityFlat + ".jpg" ||
+      f.slice(-(cityDash.length + 5)) === "-" + cityDash + ".jpg" ||
+      ((cityFlat === "orlando" || cityFlat === "tampa" || cityFlat === "clearwater") &&
+        f.slice(-12) === "-florida.jpg");
+  });
+  var pool = cityMatch.length ? cityMatch
+    : (card.closest("#dynamicCity,#dynLanes") ? [] : cands);
+  if (!pool.length) return null;
+  pool.sort(function(a, b){ return a.length - b.length; });
+  return { src:(window.__VENUE[pool[0]]||"assets/venues/"+pool[0]),
+    alt:info.name + " \u2014 photo of this place",
+    cap:"\U0001F4F7 Photo: venue listing", source:"baked" };
+}
+function existingPhoto(card, info){
+  var baked = bakedPhoto(card, info);
+  if (baked) return baked;
+  if (info.img) return { src:info.img, alt:info.alt || info.name,
+    cap:info.cap || ("📷 " + info.name), source:"existing" };
+  var img = card.querySelector("img");
+  if (!img) return null;
+  var src = img.getAttribute("src") || "";
+  if (!src) return null;
+  var alt = img.getAttribute("alt") || "";
+  var capEl = card.querySelector(".cap,.bf-cap");
+  var cap = capEl ? txt(capEl) : "";
+  if (/area photo|scene|skyline/i.test(cap + " " + alt) &&
+      !sigTokens(info.name).some(function(t){ return alt.toLowerCase().indexOf(t) >= 0; }))
+    return null; /* generic area art — replace with the real place */
+  var toks = sigTokens(info.name);
+  var altHit = toks.some(function(t){ return alt.toLowerCase().indexOf(t) >= 0; });
+  var localAsset = /^assets\//.test(src);
+  if (localAsset && !altHit && card.closest("#nightGrid")) return null;
+  if (/upload\.wikimedia|wikipedia/.test(src))
+    return { src:src, alt:alt || info.name, cap:"📷 Photo: Wikipedia", source:"wikipedia" };
+  return { src:src, alt:alt || info.name,
+    cap:cap ? (cap.indexOf("📷") === 0 ? cap : "📷 " + cap) : ("📷 " + info.name),
+    source:"existing" };
+}
+
+/* ---- Candidate scoring: real photo yes, logo/graphic no ---- */
+function badImageUrl(u){
+  var s = String(u || "").toLowerCase();
+  if (!/^https?:\/\//.test(s)) return true;
+  if (/\.(svg|ico|gif)(\?|$)/.test(s)) return true;
+  if (/logo|favicon|sprite|avatar|placeholder|default[-_]?thumb|blank|pixel|tracking|cookie|consent|gift[-_]?card|promo|offer|app[-_]?store|google[-_]?play|social[-_]?icon|facebook|instagram|twitter|gingham|pattern|texture|watermark|qr[-_]?code/.test(s))
+    return true;
+  return false;
+}
+function scoreCand(c, info){
+  if (!c || !c.url || badImageUrl(c.url)) return -999;
+  var u = c.url.toLowerCase(), alt = String(c.alt || "").toLowerCase();
+  var w = c.width || 0, h = c.height || 0;
+  if (w && w < 400) return -999;
+  if (h && h < 220) return -999;
+  if (w && h && (w / h > 3.4 || w / h < 0.42)) return -999;
+  if (c.size && c.size < 15000) return -999;
+  var score = c.base || 0;
+  if (/hero|interior|patio|dining|exterior|inside|room|stage|lights|coaster|food|dish|bowl|coffee|drink|cocktail|casino|gallery|garden|lake|river|downtown|main[-_]?street/.test(u + " " + alt)) score += 18;
+  sigTokens(info.name).forEach(function(t){
+    if (u.indexOf(t) >= 0 || alt.indexOf(t) >= 0) score += 12; });
+  if (/\.png(\?|$)/.test(u)) score -= 14;
+  if (/banner|announcement|header[-_]?bg|background/.test(u)) score -= 10;
+  if (w >= 1000) score += 8; else if (w >= 700) score += 4;
+  if (c.size && c.size > 60000) score += 5;
+  return score;
+}
+function httpsify(u){
+  u = String(u || "").trim();
+  if (u.indexOf("//") === 0) u = "https:" + u;
+  if (u.indexOf("http://") === 0) u = "https://" + u.slice(7);
+  return u;
+}
+function preload(src){
+  return new Promise(function(resolve){
+    var im = new Image(), done = false;
+    var t = setTimeout(function(){ if (!done){ done = true; resolve(false); } }, 9000);
+    im.onload = function(){ if (!done){ done = true; clearTimeout(t);
+      resolve(im.naturalWidth >= 260 && im.naturalHeight >= 170); } };
+    im.onerror = function(){ if (!done){ done = true; clearTimeout(t); resolve(false); } };
+    im.referrerPolicy = "no-referrer";
+    im.src = src;
+  });
+}
+function tryCandidates(cands, info, cap, source){
+  var sorted = (cands || []).map(function(c){
+      c.url = httpsify(c.url); c._score = scoreCand(c, info); return c; })
+    .filter(function(c){ return c._score > -900; })
+    .sort(function(a, b){ return b._score - a._score; }).slice(0, 4);
+  var i = 0;
+  function next(){
+    if (i >= sorted.length) return Promise.resolve(null);
+    var c = sorted[i++];
+    return preload(c.url).then(function(ok){
+      return ok ? { src:c.url, cap:cap, source:source,
+        alt:info.name + " — " + cap.replace(/^📷\s*/, "").toLowerCase() } : next();
+    });
+  }
+  return next();
+}
+
+/* ---- Source 1: venue / listing page via Microlink extraction ---- */
+function microlinkCandidates(url, venue){
+  if (urlCache[url]) return urlCache[url];
+  var params = new URLSearchParams();
+  params.set("url", url);
+  params.set("data.heroImg.selector",
+    'img[class*="hero" i],[class*="hero" i] img,img[class*="banner" i],header img');
+  params.set("data.heroImg.attr", "src"); params.set("data.heroImg.type", "image");
+  params.set("data.lazyImg.selector", "img[data-src]");
+  params.set("data.lazyImg.attr", "data-src"); params.set("data.lazyImg.type", "image");
+  params.set("data.mainImg.selector",
+    'main img,article img,[class*="gallery" i] img,[class*="slider" i] img,[class*="carousel" i] img');
+  params.set("data.mainImg.attr", "src"); params.set("data.mainImg.type", "image");
+  params.set("data.srcsetImg.selector", "img[srcset]");
+  params.set("data.srcsetImg.attr", "srcset");
+  params.set("data.bgStyle.selector", '[style*="background-image"]');
+  params.set("data.bgStyle.attr", "style");
+  if (venue){
+    params.set("screenshot", "true");
+    params.set("viewport.width", "900"); params.set("viewport.height", "650");
+    params.set("screenshot.type", "jpeg"); params.set("screenshot.quality", "72");
+  }
+  var p = fetchJSON("https://api.microlink.io?" + params.toString(), 16000)
+    .then(function(d){
+      var data = (d && d.data) || {}, out = [];
+      function push(v, base, isShot){
+        if (!v) return;
+        if (typeof v === "string"){ out.push({ url:v, base:base, shot:!!isShot }); return; }
+        if (v.url) out.push({ url:v.url, width:v.width, height:v.height,
+          size:v.size, base:base, shot:!!isShot });
+      }
+      push(data.heroImg, 30); push(data.lazyImg, 26); push(data.mainImg, 22);
+      push(data.image, 16);
+      if (typeof data.srcsetImg === "string"){
+        var parts = data.srcsetImg.split(",").map(function(s){
+          var bits = s.trim().split(/\s+/);
+          return { url:bits[0], w:parseInt(bits[1], 10) || 0 }; })
+          .sort(function(a, b){ return b.w - a.w; });
+        if (parts[0]) out.push({ url:parts[0].url, width:parts[0].w, base:18 });
+      }
+      if (typeof data.bgStyle === "string"){
+        var m = data.bgStyle.match(/url\(["']?([^"')]+)["']?\)/);
+        if (m) out.push({ url:m[1], base:24 });
+      }
+      if (venue && data.screenshot && data.screenshot.url)
+        out.push({ url:data.screenshot.url, width:data.screenshot.width,
+          height:data.screenshot.height, size:data.screenshot.size, base:-40, shot:true });
+      if (out.some(function(c){ return !c.shot; })) return out;
+      /* Selector extraction came back empty: plain Microlink og:image */
+      return fetchJSON("https://api.microlink.io?url=" + encodeURIComponent(url), 14000)
+        .then(function(d2){
+          var im = d2 && d2.data && d2.data.image;
+          if (im && im.url) out.push({ url:im.url, width:im.width,
+            height:im.height, size:im.size, base:16 });
+          return out;
+        }).catch(function(){ return out; });
+    }).catch(function(){ return []; });
+  urlCache[url] = p;
+  return p;
+}
+/* ---- Source 2: WordPress media library (direct CORS) ---- */
+function wpCandidates(url, info){
+  var origin;
+  try { origin = new URL(url).origin; } catch(e){ return Promise.resolve([]); }
+  var search = encodeURIComponent(sigTokens(info.name).slice(0, 2).join(" ") || "hero");
+  var api = origin + "/wp-json/wp/v2/media?per_page=14&media_type=image&search=" + search +
+    "&_fields=source_url,alt_text,media_details";
+  return fetchJSON(api, 8000).then(function(list){
+    if (!Array.isArray(list)) return [];
+    return list.map(function(m){
+      var md = m.media_details || {};
+      return { url:m.source_url, alt:m.alt_text || "", width:md.width, height:md.height, base:14 };
+    });
+  }).catch(function(){ return []; });
+}
+/* ---- Source 3: Wikipedia / Wikidata / Commons exact place ---- */
+function wikiThumb(title){
+  var url = "https://en.wikipedia.org/w/api.php?action=query&prop=pageimages" +
+    "&piprop=thumbnail&pithumbsize=800&redirects=1&format=json&origin=*&titles=" +
+    encodeURIComponent(title);
+  return fetchJSON(url, 9000).then(function(d){
+    var pages = (d.query && d.query.pages) || {};
+    for (var k in pages) if (pages[k].thumbnail && pages[k].thumbnail.source)
+      return pages[k].thumbnail.source;
+    return "";
+  }).catch(function(){ return ""; });
+}
+function titleMatch(title, name){
+  var tt = normName(title), nn = normName(name);
+  if (!tt || !nn) return false;
+  if (tt.indexOf(nn) >= 0 || nn.indexOf(tt) >= 0) return true;
+  var toks = sigTokens(name);
+  if (!toks.length) return false;
+  var hit = toks.filter(function(t){ return tt.indexOf(t) >= 0; }).length;
+  return hit / toks.length >= 0.6;
+}
+function wikiSearch(info){
+  var q = info.name + " " + info.city;
+  var url = "https://en.wikipedia.org/w/api.php?action=query&generator=search" +
+    "&gsrsearch=" + encodeURIComponent(q) + "&gsrlimit=5" +
+    "&prop=pageimages|coordinates&piprop=thumbnail&pithumbsize=800&format=json&origin=*";
+  return fetchJSON(url, 9000).then(function(d){
+    var pages = Object.keys((d.query && d.query.pages) || {})
+      .map(function(k){ return d.query.pages[k]; })
+      .sort(function(a, b){ return (a.index || 99) - (b.index || 99); });
+    for (var i = 0; i < pages.length; i++){
+      var p = pages[i];
+      if (!p.thumbnail || !p.thumbnail.source || !titleMatch(p.title, info.name)) continue;
+      var pc = p.coordinates && p.coordinates[0] ? [p.coordinates[0].lat, p.coordinates[0].lon] : null;
+      var dist = pc ? miles(info.coords || cityCenter(), pc) : 9999;
+      var strict = /restaurant|cafe|bar|brunch|late/.test(info.kind.toLowerCase());
+      if (info.coords && dist > (strict ? 1.5 : 4)) continue;
+      if (!info.coords && strict && dist > 8) continue;
+      if (!info.coords && !strict && dist > 30) continue;
+      return p.thumbnail.source;
+    }
+    return "";
+  }).catch(function(){ return ""; });
+}
+function wikidataImage(info){
+  var url = "https://www.wikidata.org/w/api.php?action=wbsearchentities&language=en" +
+    "&limit=5&format=json&origin=*&search=" + encodeURIComponent(info.name);
+  return fetchJSON(url, 9000).then(function(d){
+    var hits = (d.search || []).filter(function(h){ return titleMatch(h.label, info.name); });
+    if (!hits.length) return "";
+    var ids = hits.map(function(h){ return h.id; }).join("|");
+    return fetchJSON("https://www.wikidata.org/w/api.php?action=wbgetentities&props=claims" +
+      "&format=json&origin=*&ids=" + encodeURIComponent(ids), 9000).then(function(d2){
+      var ents = d2.entities || {};
+      for (var i = 0; i < hits.length; i++){
+        var e = ents[hits[i].id]; if (!e || !e.claims) continue;
+        var p18 = e.claims.P18 && e.claims.P18[0] && e.claims.P18[0].mainsnak &&
+          e.claims.P18[0].mainsnak.datavalue && e.claims.P18[0].mainsnak.datavalue.value;
+        if (!p18) continue;
+        var p625 = e.claims.P625 && e.claims.P625[0] && e.claims.P625[0].mainsnak &&
+          e.claims.P625[0].mainsnak.datavalue && e.claims.P625[0].mainsnak.datavalue.value;
+        if (p625 && info.coords &&
+            miles(info.coords, [p625.latitude, p625.longitude]) > 4) continue;
+        if (p625 && !info.coords &&
+            miles(cityCenter(), [p625.latitude, p625.longitude]) > 30) continue;
+        return "https://commons.wikimedia.org/wiki/Special:FilePath/" +
+          encodeURIComponent(p18) + "?width=800";
+      }
+      return "";
+    });
+  }).catch(function(){ return ""; });
+}
+function commonsGeo(info){
+  if (!info.coords) return Promise.resolve("");
+  var url = "https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch" +
+    "&ggsnamespace=6&ggsradius=700&ggslimit=12&ggscoord=" +
+    info.coords[0] + "%7C" + info.coords[1] +
+    "&prop=imageinfo&iiprop=url|size&iiurlwidth=800&format=json&origin=*";
+  return fetchJSON(url, 9000).then(function(d){
+    var pages = Object.keys((d.query && d.query.pages) || {})
+      .map(function(k){ return d.query.pages[k]; });
+    var toks = sigTokens(info.name);
+    for (var i = 0; i < pages.length; i++){
+      var p = pages[i], ii = p.imageinfo && p.imageinfo[0];
+      if (!ii || !ii.thumburl) continue;
+      var title = String(p.title || "").toLowerCase();
+      if (!toks.some(function(t){ return title.indexOf(t) >= 0; })) continue;
+      if (badImageUrl(ii.thumburl)) continue;
+      return ii.thumburl;
+    }
+    return "";
+  }).catch(function(){ return ""; });
+}
+/* ---- Source 4: reader-proxy page images (guide / venue) ---- */
+function jinaCandidates(url){
+  return fetchT("https://r.jina.ai/" + url, {}, 13000).then(function(r){
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.text();
+  }).then(function(t){
+    var out = [], re = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, m;
+    while ((m = re.exec(t)) && out.length < 14)
+      out.push({ url:m[2], alt:m[1], base:12 });
+    return out;
+  }).catch(function(){ return []; });
+}
+
+function usableUrl(u){
+  return !!u && /^https?:\/\//.test(u) &&
+    !/google\.com\/(maps|search)|facebook\.com|twitter\.com|x\.com|tiktok\.com/.test(u);
+}
+function resolvePhoto(info){
+  if (photoCache.hasOwnProperty(info.key))
+    return Promise.resolve(photoCache[info.key]);
+  var venueCap = "📷 Photo: venue site", listCap = "📷 Photo: source listing";
+  var cap = info.venue ? venueCap : listCap;
+  var srcName = info.venue ? "venue-site" : "source-listing";
+  function done(res){ photoCache[info.key] = res || null; return res || null; }
+  function wikiChain(){
+    var steps = [];
+    if (info.wikiTitle) steps.push(function(){ return wikiThumb(info.wikiTitle); });
+    steps.push(function(){ return wikiSearch(info); });
+    steps.push(function(){ return wikidataImage(info); });
+    steps.push(function(){ return commonsGeo(info); });
+    var i = 0;
+    function next(){
+      if (i >= steps.length) return Promise.resolve(null);
+      return steps[i++]().then(function(src){
+        if (!src) return next();
+        return preload(httpsify(src)).then(function(ok){
+          return ok ? { src:httpsify(src), cap:"📷 Photo: Wikipedia",
+            source:"wikipedia", alt:info.name + " — Wikipedia photo of this place" } : next();
+        });
+      });
+    }
+    return next();
+  }
+  function venueChain(){
+    if (!usableUrl(info.url)) return Promise.resolve(null);
+    return microlinkCandidates(info.url, info.venue).then(function(cands){
+      var real = cands.filter(function(c){ return !c.shot; });
+      var shot = cands.filter(function(c){ return c.shot; });
+      return tryCandidates(real, info, cap, srcName).then(function(res){
+        if (res) return res;
+        return wpCandidates(info.url, info).then(function(wp){
+          return tryCandidates(wp, info, venueCap, "venue-site");
+        }).then(function(res2){
+          if (res2) return res2;
+          return jinaCandidates(info.url).then(function(jc){
+            return tryCandidates(jc, info, cap, srcName);
+          }).then(function(res3){
+            if (res3) return res3;
+            /* venue homepage visual, only when no real photo found */
+            return tryCandidates(shot.map(function(c){
+              c.base = 0; return c; }), info, venueCap, "venue-site");
+          });
+        });
+      });
+    });
+  }
+  var seeKind = /see|theme|casino|outdoors|town|landmark/i.test(info.kind);
+  var first = seeKind ? wikiChain() : venueChain();
+  return first.then(function(res){
+    if (res) return done(res);
+    return (seeKind ? venueChain() : wikiChain()).then(done);
+  }).catch(function(){ return done(null); });
+}
+
+/* ---- Transform one card ---- */
+function kindClass(card){
+  for (var k in XS) if (card.classList.contains(k)) return "cc-xs";
+  for (var s in SM) if (card.classList.contains(s)) return "cc-sm";
+  return "";
+}
+function transform(card){
+  if (card.querySelector(":scope > .cc-photo")) return;
+  if (!card.children.length && !txt(card)) return;
+  var info = cardInfo(card);
+  if (!info.name && card.classList.contains("pin-card")) return;
+  var existing = existingPhoto(card, info);
+  /* collect badges to overlay on the photo */
+  var badgeHtml = "";
+  var priceBadge = card.querySelector(".bf-price,.cost-badge");
+  if (priceBadge){
+    var pbCls = /free/i.test(priceBadge.className + txt(priceBadge)) ? " free" :
+      /closed/i.test(priceBadge.className + txt(priceBadge)) ? " closed" : "";
+    badgeHtml = '<span class="cc-badge' + pbCls + '">' + escA(txt(priceBadge)) + "</span>";
+  }
+  var playHtml = card.querySelector(".watch-media") ?
+    '<span class="cc-play" aria-hidden="true">▶</span>' : "";
+  var gotoCard = "";
+  var wm = card.querySelector("[data-goto-card]");
+  if (wm && card.classList.contains("watch-card"))
+    gotoCard = wm.getAttribute("data-goto-card");
+  /* remove old photo containers / generic images from the body */
+  card.querySelectorAll(".ph,.ph-none,.bf-photo,.winter-head").forEach(function(el){
+    el.remove(); });
+  card.querySelectorAll("img").forEach(function(im){ im.remove(); });
+  /* wrap remaining content */
+  var body = document.createElement("div");
+  body.className = "cc-body";
+  while (card.firstChild) body.appendChild(card.firstChild);
+  /* local take / extra facts -> expandable details */
+  body.querySelectorAll(".wk-take,.take,.pop-take").forEach(function(take){
+    var labelEl = take.querySelector(".k");
+    var label = labelEl ? txt(labelEl) : "Why locals go";
+    if (labelEl) labelEl.remove();
+    var text = txt(take);
+    if (!text){ take.remove(); return; }
+    var det = document.createElement("details");
+    det.className = "cc-more";
+    det.innerHTML = "<summary>" + escA(label) + " — " +
+      escA(text.slice(0, 64)) + (text.length > 64 ? "…" : "") + "</summary>" +
+      '<div class="cc-more-body">' + escA(text) + "</div>";
+    take.replaceWith(det);
+  });
+  body.querySelectorAll(".fact-lines").forEach(function(fl){
+    var items = Array.prototype.slice.call(fl.children);
+    var visible = [], extra = [];
+    items.forEach(function(it){
+      var t = txt(it);
+      if (/^📞|^☎/.test(t) || visible.length >= 3) extra.push(it);
+      else visible.push(it);
+    });
+    fl.innerHTML = "";
+    visible.forEach(function(it){ fl.appendChild(it); });
+    if (extra.length){
+      var det = document.createElement("details");
+      det.className = "cc-more";
+      det.innerHTML = "<summary>More details</summary>" +
+        '<div class="cc-more-body">' +
+        extra.map(function(it){ return "<p>" + escA(txt(it)) + "</p>"; }).join("") + "</div>";
+      fl.after(det);
+    }
+    if (!visible.length) fl.remove();
+  });
+  body.querySelectorAll(".wk-rows").forEach(function(rows){
+    var det = document.createElement("details");
+    det.className = "cc-more";
+    det.innerHTML = "<summary>Details</summary>" +
+      '<div class="cc-more-body">' + rows.outerHTML + "</div>";
+    rows.replaceWith(det);
+  });
+  /* photo slot */
+  var pal = PALETTES[hash(info.name + info.kind) % PALETTES.length];
+  var slot = document.createElement("div");
+  slot.className = "cc-photo";
+  slot.style.setProperty("--cc1", pal[0]);
+  slot.style.setProperty("--cc2", pal[1]);
+  if (gotoCard){ slot.setAttribute("data-goto-card", gotoCard);
+    slot.style.cursor = "pointer"; }
+  if (existing){
+    slot.innerHTML = '<img src="' + escA(existing.src) + '" alt="' +
+      escA(existing.alt || info.name) + '" loading="lazy" decoding="async" ' +
+      'referrerpolicy="no-referrer" />' + badgeHtml + playHtml +
+      '<span class="cc-credit">' + escA(existing.cap) + "</span>";
+    card.setAttribute("data-cc-state", "photo");
+    card.setAttribute("data-cc-source", existing.source);
+    var im = slot.querySelector("img");
+    im.addEventListener("error", function(){
+      /* exact photo failed to load: designed banner + try fetching */
+      slot.innerHTML = fallbackHtml(info) + badgeHtml + playHtml;
+      card.setAttribute("data-cc-state", "fallback");
+      enqueue(card, info, slot, badgeHtml, playHtml);
+      recount();
+    });
+  } else {
+    slot.innerHTML = fallbackHtml(info) + badgeHtml + playHtml;
+    card.setAttribute("data-cc-state", "fallback");
+    enqueue(card, info, slot, badgeHtml, playHtml);
+  }
+  card.classList.add("ccard");
+  var kc = kindClass(card);
+  if (kc) card.classList.add(kc);
+  card.appendChild(slot);
+  card.appendChild(body);
+  fixHoursIn(body);
+  recount();
+}
+function fallbackHtml(info){
+  return '<div class="cc-fallback" aria-hidden="true"><span class="ic">' + info.icon +
+    '</span><span class="nm">' + escA(info.name || "Local pick") + '</span>' +
+    '<span class="kd">' + escA(info.city ? info.kind + " · " + info.city : info.kind) + "</span></div>";
+}
+function recount(){
+  var cards = document.querySelectorAll(".ccard");
+  stats.total = cards.length; stats.photo = 0; stats.fallback = 0; stats.bySource = {};
+  cards.forEach(function(c){
+    if (c.getAttribute("data-cc-state") === "photo"){
+      stats.photo++;
+      var s = c.getAttribute("data-cc-source") || "existing";
+      stats.bySource[s] = (stats.bySource[s] || 0) + 1;
+    } else stats.fallback++;
+  });
+  stats.pending = queue.length + active;
+}
+
+/* ---- Lazy photo queue: only cards near the viewport fetch ---- */
+var observer = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if (!en.isIntersecting) return;
+    observer.unobserve(en.target);
+    var job = en.target.__ccJob;
+    if (job && !job.started){ job.started = true; queue.push(job); pump(); }
+  });
+}, { rootMargin:"700px 0px" }) : null;
+function enqueue(card, info, slot, badgeHtml, playHtml){
+  if (!info.name) return;
+  if (photoCache.hasOwnProperty(info.key)){
+    var hit = photoCache[info.key];
+    if (hit) applyPhoto(card, slot, hit, badgeHtml, playHtml);
+    return;
+  }
+  var job = { card:card, info:info, slot:slot, badgeHtml:badgeHtml,
+    playHtml:playHtml, started:false };
+  card.__ccJob = job;
+  if (observer) observer.observe(card);
+  else { job.started = true; queue.push(job); pump(); }
+}
+function applyPhoto(card, slot, res, badgeHtml, playHtml){
+  if (!document.contains(slot)) return;
+  slot.innerHTML = '<img src="' + escA(res.src) + '" alt="' + escA(res.alt || "") +
+    '" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' +
+    badgeHtml + playHtml +
+    '<span class="cc-credit">' + escA(res.cap) + "</span>";
+  card.setAttribute("data-cc-state", "photo");
+  card.setAttribute("data-cc-source", res.source);
+  recount();
+}
+function pump(){
+  while (active < MAXC && queue.length){
+    var job = queue.shift();
+    active++; recount();
+    (function(job){
+      resolvePhoto(job.info).then(function(res){
+        active--;
+        if (res) applyPhoto(job.card, job.slot, res, job.badgeHtml, job.playHtml);
+        else {
+          /* same place may have re-rendered elsewhere: apply cache */
+          document.querySelectorAll(".ccard[data-cc-state='fallback']").forEach(function(c){
+            if (c.__ccJob && c.__ccJob.info.key === job.info.key && photoCache[job.info.key])
+              applyPhoto(c, c.querySelector(":scope > .cc-photo"),
+                photoCache[job.info.key], c.__ccJob.badgeHtml, c.__ccJob.playHtml);
+          });
+        }
+        recount(); pump();
+      });
+    })(job);
+  }
+}
+
+/* ---- Scan + watch for re-renders ---- */
+var scanTimer = null;
+function scan(root){
+  var scope = root && root.querySelectorAll ? root : document;
+  var cards = [];
+  if (scope !== document && scope.matches && scope.matches(CARD_SEL)) cards.push(scope);
+  scope.querySelectorAll(CARD_SEL).forEach(function(c){ cards.push(c); });
+  cards.forEach(function(card){
+    if (card.closest(".cc-body")) return; /* nested inside a card body */
+    try { transform(card); } catch(e){ /* one bad card never breaks the page */ }
+  });
+  recount();
+}
+function scheduleScan(){
+  if (scanTimer) return;
+  scanTimer = setTimeout(function(){ scanTimer = null; scan(document); }, 60);
+}
+scan(document);
+if ("MutationObserver" in window){
+  new MutationObserver(function(muts){
+    for (var i = 0; i < muts.length; i++)
+      if (muts[i].addedNodes.length){ scheduleScan(); return; }
+  }).observe(document.body, { childList:true, subtree:true });
+}
+})();
+</script>
+
+</body>
+</html>
