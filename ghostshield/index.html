@@ -116,6 +116,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:8px 0}
  <div class="bar"><i id="remBar" style="width:0%"></i></div><p id="remText" style="font-size:13px"></p></div>
  <div class="chips" id="remFilters"></div>
  <div id="brokerList"></div>
+ <div class="note"><b>Two different removals:</b> Google removing a search result does <b>not</b> remove you from the site itself — and removing you at the source can leave a stale Google request hanging. GhostShield tracks <b>Source</b> and <b>Google</b> separately for every listing below.</div>
  <div class="note">Brokers re-add people. Recheck every 90 days — GhostShield stamps your recheck date when you confirm a removal.</div>
 </div></section>
 
@@ -191,7 +192,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:8px 0}
  <button class="btn ghost small" onclick="importData()">Import selected file</button></div>
  <div class="item"><h3>Privacy</h3><p>GhostShield stores your profile, checklists, aliases, blocklist and encrypted vault <b>only on this device</b> (browser/app storage). No account, no analytics, no ads, nothing sold. Links open the real third-party sites in your browser — their policies apply there. Delete everything anytime:</p>
  <button class="btn ghost small" onclick="wipeAll()">Erase all GhostShield data</button></div>
- <p style="text-align:center;font-size:12px;margin-top:22px">GhostShield by Mad Dog · v1.0<br>Built to protect, not to scare.</p>
+ <p style="text-align:center;font-size:12px;margin-top:22px">GhostShield by Mad Dog · v1.1<br>Built to protect, not to scare.</p>
 </div></section>
 
 <nav id="nav"></nav>
@@ -269,7 +270,9 @@ function checksList(){
 }
 function saveProfile(){S.profile={name:$("pName").value.trim(),email:$("pEmail").value.trim(),phone:$("pPhone").value.trim(),city:$("pCity").value.trim()};save();toast("Saved on this phone");render()}
 function setCheck(id,v){S.checks[id]=v;save();render()}
-function setBroker(name,v){const b=S.brokers[name]||{};b.status=v;if(v==="confirmed"){const d=new Date(Date.now()+90*864e5);b.recheck=d.toISOString().slice(0,10)}S.brokers[name]=b;save();render()}
+function setBroker(name,v){const b=S.brokers[name]||{};b.status=v;b.sourceDate=new Date().toISOString().slice(0,10);if(v==="confirmed"){const d=new Date(Date.now()+90*864e5);b.recheck=d.toISOString().slice(0,10)}S.brokers[name]=b;save();render()}
+function setGoogle(name,v){const b=S.brokers[name]||{};b.google=b.google||{};b.google.status=v;b.google.date=new Date().toISOString().slice(0,10);S.brokers[name]=b;save();render()}
+function saveGoogleCase(name){const b=S.brokers[name]||{};b.google=b.google||{};b.google.caseId=document.getElementById("gc-"+name.replace(/[^a-z0-9]/gi,"")).value.trim();S.brokers[name]=b;save();toast("Google case saved")}
 let remFilter="all";
 function setFilter(f){remFilter=f;render()}
 
@@ -369,7 +372,19 @@ function render(){
   return`<div class="item"><div class="top"><h3>${b[0]}</h3><span class="pill ${st==="confirmed"?"on":st==="submitted"?"warn":""}">${st==="todo"?"Not started":st}</span></div>
   <p style="font-size:13px">${b[2]}</p>${rec.recheck&&st==="confirmed"?`<p style="font-size:12px">Recheck by <b>${rec.recheck}</b></p>`:""}
   <a class="btn ghost small" target="_blank" rel="noopener" href="${b[1]}">Open opt-out door</a>
-  <div class="chips">${[["todo","Not started"],["submitted","Submitted"],["confirmed","Confirmed gone"]].map(o=>`<button class="chip ${st===o[0]?"on":""}" onclick="setBroker('${b[0]}','${o[0]}')">${o[1]}</button>`).join("")}</div></div>`}).join("")||'<p style="margin-top:16px">Nothing in this filter.</p>';
+  <div class="chips">${[["todo","Not started"],["submitted","Submitted"],["confirmed","Confirmed gone"]].map(o=>`<button class="chip ${st===o[0]?"on":""}" onclick="setBroker('${b[0]}','${o[0]}')">${o[1]}</button>`).join("")}</div>
+  ${rec.sourceDate?`<p style="font-size:12px">Source status set ${rec.sourceDate}</p>`:""}
+  <details ${rec.google&&rec.google.status?"open":""}><summary>Google Search removal — separate track</summary>
+  <p style="font-size:13px">Google hiding a result does not delete it at ${b[0]}. File at Google Results About You, then log it here.</p>
+  <a class="btn ghost small" target="_blank" rel="noopener" href="https://myactivity.google.com/results-about-you">Open Google removal</a>
+  <div class="chips">${[["notfiled","Not filed"],["progress","In progress"],["removed","Removed"],["declined","Declined"]].map(o=>`<button class="chip ${((rec.google||{}).status||"notfiled")===o[0]?"on":""}" onclick="setGoogle('${b[0]}','${o[0]}')">${o[1]}</button>`).join("")}</div>
+  <div class="row"><input id="gc-${b[0].replace(/[^a-z0-9]/gi,"")}" placeholder="Google case ID (optional)" value="${esc((rec.google||{}).caseId||"")}">
+  <button class="btn small" style="flex:.4" onclick="saveGoogleCase('${b[0]}')">Save case</button></div>
+  ${(rec.google||{}).date?`<p style="font-size:12px">Google status set ${rec.google.date}</p>`:""}
+  ${st==="confirmed"&&(rec.google||{}).status==="progress"?'<div class="note warn">Source is clean but Google still shows In progress — that request may be stale. Recheck the Google result; if it is gone, close the loop here.</div>':""}
+  ${st==="confirmed"&&(rec.google||{}).status==="declined"?'<div class="note">Google declined earlier, but the source is now clean — the listing itself is gone, which is what matters. No action needed unless it reappears in search.</div>':""}
+  ${(rec.google||{}).status==="removed"&&st!=="confirmed"?'<div class="note warn">Google hid the result, but the source site still has your listing. Finish the source opt-out above — that is the real removal.</div>':""}
+  </details></div>`}).join("")||'<p style="margin-top:16px">Nothing in this filter.</p>';
  /* aliases */
  $("aliasList").innerHTML=S.aliases.map((a,i)=>`<div class="item"><div class="top"><div><h3 class="mono" style="font-size:14px">${esc(a.addr)}</h3><p style="font-size:13px">For: ${esc(a.for)} · since ${a.created}</p></div>
   <span class="pill ${a.leaked?"bad":"on"}">${a.leaked?"Leaked":"Clean"}</span></div>
