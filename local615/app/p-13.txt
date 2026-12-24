@@ -1,4 +1,678 @@
-oom(), scale = Math.pow(2, R.zoom - z), tilePx = 256 * scale;
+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", alt:"Rooftop bar over the city at night",
+     badge:"CREATOR PICK", tags:["cocktails","rooftop"],
+     meta:"Tampa · Creator-attributed pick",
+     fun:"Another Tabi Places creator pick for a Tampa night — check the source for who recommended it and tonight's hours with the venue.",
+     srcLabel:"Local creator", srcName:"Tabi Places · Tampa creator picks", src:"https://tabi.place/places/tampa-fl/bars", maps:"M.Bird Tampa FL"},
+    {name:"Morgan's Cove", lane:"Adults After Dark · Creator Pick", img:"data:image/jpeg;base64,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", alt:"Tampa nightlife scene",
+     badge:"CREATOR PICK", tags:["cocktails","openlate"],
+     meta:"Tampa · Creator-attributed pick",
+     fun:"Creator-attributed on Tabi Places — the Tampa after-dark list locals are actually posting about.",
+     srcLabel:"Local creator", srcName:"Tabi Places · Tampa creator picks", src:"https://tabi.place/places/tampa-fl/bars", maps:"Morgan's Cove Tampa FL"}
+  ]
+}
+};
+var bfFilter = "all", nightFilter = "all";
+function bfPriceText(p){
+  return BF_PRICE_RANGES[p.name] || p.priceRange ||
+    (/^(free|from \$|\$)/i.test(p.price || "") ? p.price : "");
+}
+function bfLink(p){
+  var off = BF_OFFICIAL[p.name];
+  return off ? { url:off[0], label:off[1], src:off[2] } : { url:p.src, label:(p.linkLabel || "Details") + " ↗", src:null };
+}
+function bfCard(p, type){
+  var tags = (p.tags||[]).map(function(t){ return '<span class="bf-tag">' + esc(t) + "</span>"; }).join("");
+  var key = "bf:" + p.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,50);
+  var priceTxt = bfPriceText(p);
+  var badge = priceTxt ? esc(p.price) : esc(p.kind.split("·")[0].trim().toUpperCase());
+  if (/check|seasonal/i.test(badge)) badge = "SEASONAL";
+  var fun = cleanTake(p.fun);
+  return '<article class="bf-card" data-bf-type="' + type + '" data-bf-free="' + (p.free?1:0) + '" data-bf-under50="' + (p.under50?1:0) + '">' +
+    '<div class="bf-photo"><img src="' + esc(p.img) + '" alt="' + esc(p.alt||p.name) + '" loading="lazy" />' +
+    '<span class="bf-kind">' + esc(p.kind) + '</span><span class="bf-price ' + esc(p.priceCls||"") + '">' + badge + "</span></div>" +
+    '<div class="bf-body"><h4>' + nameLink(p.name, bfLink(p).url) + '</h4>' +
+    '<p class="bf-meta">📍 ' + esc(cleanMeta(p.meta)) + "</p>" +
+    priceLine(priceTxt, bfLink(p).url) +
+    (fun ? '<p class="bf-fun">' + esc(fun) + "</p>" : "") +
+    (tags ? '<div class="bf-tags">' + tags + "</div>" : "") +
+    srcLine(p.srcLabel, p.src, p.srcName) +
+    '<div class="bf-row"><button class="plan-btn" data-add-evt="' + esc(key) + '" data-name="' + esc(p.name) + '" data-meta="' + esc(cleanMeta(p.meta)) + '">+ Plan</button>' +
+    detailBtn(bfLink(p).url, bfLink(p).label) +
+    dirBtn(p.maps) + '</div></div></article>';
+}
+function nightCard(p){
+  var tagLabels = {openlate:"Open late",foodlate:"Food till late",live:"Live music",nocover:"No cover",rooftop:"Rooftop",dive:"Dive",cocktails:"Cocktails"};
+  var tags = (p.tags||[]).map(function(t){ return '<span class="bf-tag hot">' + esc(tagLabels[t]||t) + "</span>"; }).join("");
+  var key = "night:" + p.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,50);
+  var priceTxt = BF_PRICE_RANGES[p.name] || p.priceRange || "";
+  var fun = cleanTake(p.fun);
+  return '<article class="bf-card" data-night-tags="' + esc((p.tags||[]).join(" ")) + '">' +
+    '<div class="bf-photo"><img src="' + esc(p.img) + '" alt="' + esc(p.alt||p.name) + '" loading="lazy" />' +
+    '<span class="bf-kind">' + esc(p.lane) + '</span><span class="bf-price">' + esc(p.badge) + '</span></div>' +
+    '<div class="bf-body"><h4>' + nameLink(p.name, bfLink(p).url) + '</h4>' +
+    '<p class="bf-meta">📍 ' + esc(cleanMeta(p.meta)) + "</p>" +
+    (/\d/.test(p.meta) ? "" : '<p class="bf-meta">🧭 ' + esc(p.maps) + "</p>") +
+    priceLine(priceTxt, bfLink(p).url) +
+    (fun ? '<p class="bf-fun">' + esc(fun) + "</p>" : "") +
+    (tags ? '<div class="bf-tags">' + tags + "</div>" : "") +
+    srcLine(p.srcLabel, p.src, p.srcName) +
+    '<div class="bf-row"><button class="plan-btn" data-add-evt="' + esc(key) + '" data-name="' + esc(p.name) + '" data-meta="' + esc(cleanMeta(p.meta)) + '">+ Plan</button>' +
+    detailBtn(bfLink(p).url, bfLink(p).label) +
+    dirBtn(p.maps) + '</div></div></article>';
+}
+function bfApplyFilters(){
+  var shownC = 0, shownP = 0;
+  $$("#casinoGrid .bf-card, #parkGrid .bf-card").forEach(function(card){
+    var type = card.getAttribute("data-bf-type");
+    var show = bfFilter === "all" || bfFilter === type ||
+      (bfFilter === "free" && card.getAttribute("data-bf-free") === "1") ||
+      (bfFilter === "under50" && card.getAttribute("data-bf-under50") === "1");
+    card.classList.toggle("bf-hidden", !show);
+    if (show && type === "casino") shownC++;
+    if (show && type === "park") shownP++;
+  });
+  var ce = $("#casinoEmpty"), pe = $("#parkEmpty");
+  if (ce){ ce.classList.toggle("bf-hidden", shownC > 0);
+    ce.textContent = "No casinos match this filter here — try All or Free entry. The full list is one tap away."; }
+  if (pe){ pe.classList.toggle("bf-hidden", shownP > 0);
+    pe.textContent = "No theme parks match this filter here — try All. Seasonal parks stay labeled closed rather than disappearing."; }
+  $("#casinos").classList.toggle("bf-hidden", bfFilter === "park");
+  $("#themeparks").classList.toggle("bf-hidden", bfFilter === "casino");
+  var d = BF_DATA[currentCity] || BF_DATA.nashville;
+  $("#bfCounts").textContent = d.casinos.length + " casino" + (d.casinos.length===1?"":"s") + " · " +
+    d.parks.length + " theme park" + (d.parks.length===1?"":"s") + " · " + d.night.length +
+    " bars & late-night picks · showing " + (shownC+shownP) + " of " + (d.casinos.length+d.parks.length) + " big-fun cards";
+}
+function nightApplyFilter(){
+  var shown = 0;
+  $$("#nightGrid .bf-card").forEach(function(card){
+    var tags = " " + (card.getAttribute("data-night-tags")||"") + " ";
+    var show = nightFilter === "all" || tags.indexOf(" " + nightFilter + " ") >= 0;
+    card.classList.toggle("bf-hidden", !show);
+    if (show) shown++;
+  });
+  var d = BF_DATA[currentCity] || BF_DATA.nashville;
+  $("#nightCounts").textContent = "Showing " + shown + " of " + d.night.length + " after-dark picks";
+  var ne = $("#nightEmpty");
+  if (ne){ ne.classList.toggle("bf-hidden", shown > 0);
+    ne.textContent = "Nothing verified matches that filter in this city yet — try All after dark. Try All after dark for the full list."; }
+}
+function renderBigFun(){
+  if (document.body.classList.contains("city-dynamic")){
+    ["#casinoGrid","#parkGrid","#nightGrid","#voicesRow"].forEach(function(sel){
+      var el = $(sel); if (el) el.innerHTML = "";
+    });
+    ["#bfCounts","#nightCounts"].forEach(function(sel){
+      var el = $(sel); if (el) el.textContent = "";
+    });
+    return;
+  }
+  var city = (currentCity === "sanantonio") ? "sanantonio" : "nashville";
+  var d = BF_DATA[city], v = BF_VOICES[city];
+  var tps = $("#tileParkSub");
+  if (tps) tps.textContent = window.__btlMode === "unresolved" ? "Real ticket prices · main parks only"
+    : city === "sanantonio" ? "Real ticket prices · from $35" : "Real ticket prices · Dollywood from $94.99";
+  $("#casinoIntro").textContent = d.casinoIntro;
+  $("#parkIntro").textContent = d.parkIntro;
+  $("#voicesText").textContent = v.text + " Sources checked Dec 23, 2026.";
+  $("#voicesRow").innerHTML = v.links.map(function(l){
+    return '<a target="_blank" rel="noopener" href="' + esc(l[1]) + '">' + esc(l[0]) + " ↗</a>";
+  }).join("");
+  var casinos = d.casinos.slice().sort(function(a,b){ return a.dist - b.dist; });
+  var parks = d.parks.slice().sort(function(a,b){ return a.dist - b.dist; });
+  $("#casinoGrid").innerHTML = casinos.map(function(p){ return bfCard(p,"casino"); }).join("");
+  $("#parkGrid").innerHTML = parks.map(function(p){ return bfCard(p,"park"); }).join("");
+  $("#nightGrid").innerHTML = d.night.map(nightCard).join("");
+  bfApplyFilters(); nightApplyFilter();
+  if (typeof syncPlanUI === "function") syncPlanUI();
+}
+$$("[data-bffilter]").forEach(function(b){
+  b.addEventListener("click", function(){
+    bfFilter = b.getAttribute("data-bffilter");
+    $$("[data-bffilter]").forEach(function(x){ var on = x===b; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on?"true":"false"); });
+    bfApplyFilters();
+  });
+});
+$$("[data-nightfilter]").forEach(function(b){
+  b.addEventListener("click", function(){
+    nightFilter = b.getAttribute("data-nightfilter");
+    $$("[data-nightfilter]").forEach(function(x){ var on = x===b; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on?"true":"false"); });
+    nightApplyFilter();
+  });
+});
+function bfGo(target){
+  var dyn = document.body.classList.contains("city-dynamic");
+  var id = target;
+  if (dyn){
+    id = target === "casinos" ? "dyn-casinos" : target === "themeparks" ? "dyn-parks" :
+         target === "nightlife" ? "dyn-nightlife" : "dynamicCity";
+  } else if (target === "tonight"){
+    id = (currentCity === "sanantonio") ? "san-antonio" : "tonight-weekend";
+  }
+  var el = document.getElementById(id) || document.getElementById(id + "-osm") ||
+    (dyn ? document.getElementById("dynamicCity") : document.getElementById("bigfun"));
+  if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+$$("[data-biggo]").forEach(function(b){
+  b.addEventListener("click", function(){ bfGo(b.getAttribute("data-biggo")); });
+});
+$$("[data-biglink]").forEach(function(a){
+  a.addEventListener("click", function(e){
+    if (document.body.classList.contains("city-dynamic")){
+      e.preventDefault(); bfGo(a.getAttribute("data-biglink"));
+      var m = $("#menu"); if (m) m.classList.remove("open");
+    }
+  });
+});
+/* Tampa/Clearwater curated lane inside a GPS/typed build.
+   Called by dynRender with its lane renderer; returns "" elsewhere. */
+window.__bigDynLane = function(laneHtml, c){
+  var nearTampa = milesBetween([c.lat,c.lng],[27.9506,-82.4572]) <= 40 ||
+    /tampa|clearwater|st\.?\s*pete/i.test(c.name || "");
+  if (!nearTampa){
+    return '<div class="dyn-lane" id="dyn-voices"><h3>🗣️ Local voices</h3>' +
+      '<p class="dyn-empty">No verified local-creator picks yet for ' + esc(c.name) +
+      ' — the lanes below are venue listings and landmarks, labeled as what they are.</p></div>';
+  }
+  var d = BF_DATA.tampa, v = BF_VOICES.tampa;
+  function toDyn(p, badge, keepPhoto){
+    /* keepPhoto only where the photo is that exact venue (casino/parks).
+       Night picks had generic/other-city art — they render as clean
+       no-photo cards instead of a borrowed picture. */
+    return { title:p.name, free:!!p.free, meta:cleanMeta(p.meta), place:p.maps, take:cleanTake(p.fun),
+      price:bfPriceText(p), linkLabel:(p.linkLabel || "Details") + " ↗",
+      source:p.src, sourceName:p.srcLabel + " · " + p.srcName, checked:true,
+      coords:p.coords || null, dist:(typeof p.dist === "number" ? p.dist : null),
+      badge:badge || (p.kind ? p.kind.split("·")[0].trim() : "Checked pick"), lane:"curated",
+      img:keepPhoto ? p.img : "", alt:keepPhoto ? p.alt : "",
+      cap:keepPhoto ? ("📷 " + p.name) : "" };
+  }
+  var html = '<div class="dyn-lane" id="dyn-voices"><h3>🗣️ Local voices — Tampa / Clearwater</h3>' +
+    '<p class="hint">' + esc(v.text) + "</p><div class=\"voice-row\">" +
+    v.links.map(function(l){ return '<a target="_blank" rel="noopener" href="' + esc(l[1]) + '">' + esc(l[0]) + " ↗</a>"; }).join("") +
+    "</div></div>";
+  html += '<div id="dyn-casinos"></div>' + laneHtml("🎰 Casinos & Gaming Nights — checked picks",
+    "Official venue prices and hours, " + BF_CHECKED + ". Distances are from the Tampa/Clearwater area.",
+    d.casinos.map(function(p){ return toDyn(p, null, true); }), "No checked casino picks are free here — turn off Free only.");
+  html += '<div id="dyn-parks"></div>' + laneHtml("🎢 Theme Parks & Big Fun Days — checked picks",
+    "Official ticket prices, " + BF_CHECKED + " — prices change, confirm before you go.",
+    d.parks.map(function(p){ return toDyn(p, null, true); }), "No checked park picks are free here — turn off Free only.");
+  html += '<div id="dyn-nightlife"></div>' + laneHtml("🍸 Bars, Late-Night Food & Adults After Dark — local-guide picks",
+    "From the See Clearwater Beach local guide and creator-attributed Tabi Places picks, " + BF_CHECKED + ". Kitchen close labeled separately where sourced.",
+    d.night.map(function(p){ return toDyn(p, p.badge, false); }), "No after-dark picks are confirmed free — turn off Free only to see them all.");
+  return html;
+};
+renderBigFun();
+</script>
+
+<script>
+/* ===== Exciting Day Planner =====
+   Builds timed day plans ONLY from the quality cards already in
+   the app (curated Nashville / San Antonio / Tampa, Florida main
+   parks, and enriched auto-built lanes). No invented stops. */
+(function(){
+var dp = { vibe:"mix", budget:150, start:"now", pace:"relaxed", party:"couple", seed:0, plans:[], pool:[] };
+function dpCtx(){
+  if (document.body.classList.contains("city-dynamic")){
+    if (dynState.city) return { kind:"dyn", name:dynState.city.name, center:[dynState.city.lat, dynState.city.lng] };
+    return { kind:"dyn", name:window.__btlCityLabel || "your city", center:null };
+  }
+  var c = CITIES[currentCity] || CITIES.nashville;
+  return { kind:currentCity, name:c.name, center:c.center };
+}
+function dpPriceNum(text, free){
+  if (free) return [0,0];
+  var t = String(text || "");
+  if (/^\s*free/i.test(t)) return [0,0];
+  var tier = t.match(/^\s*(\${1,4})\s*$/);
+  if (tier){ var tv = { "$":[8,16], "$$":[16,32], "$$$":[32,60], "$$$$":[60,110] }[tier[1]]; tv.tier = tier[1]; return tv; }
+  var nums = (t.match(/\$\s?([\d,]+(?:\.\d{1,2})?)/g) || []).map(function(x){ return parseFloat(x.replace(/[$, ]/g,"")); })
+    .filter(function(n){ return isFinite(n) && n > 0; });
+  if (!nums.length) return null;
+  var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+  if (hi === lo) hi = Math.round(lo * 1.4);
+  return [Math.round(lo), Math.round(hi)];
+}
+function dpPool(){
+  var ctx = dpCtx(), stops = [], seen = {};
+  function add(o){
+    if (!o || !o.title) return;
+    var k = dynNormName(o.title);
+    if (seen[k]) return; seen[k] = 1;
+    o.priceNum = dpPriceNum(o.price, o.free);
+    o.dist = (o.coords && ctx.center) ? milesBetween(ctx.center, o.coords) : (typeof o.dist === "number" ? o.dist : null);
+    stops.push(o);
+  }
+  function bfStops(d, dropNightImg){
+    (d.casinos||[]).forEach(function(p){ add({ title:p.name, cat:"casino", price:bfPriceText(p), free:p.free,
+      place:cleanMeta(p.meta), what:cleanTake(p.fun), link:p.src, linkLabel:(p.linkLabel||"Details")+" ↗",
+      src:p.srcLabel+" · "+p.srcName, img:p.img, alt:p.alt, maps:p.maps, dist:p.dist, jump:"casinos" }); });
+    (d.parks||[]).forEach(function(p){ add({ title:p.name, cat:"park", price:bfPriceText(p), free:p.free,
+      place:cleanMeta(p.meta), what:cleanTake(p.fun), link:p.src, linkLabel:(p.linkLabel||"Tickets")+" ↗",
+      src:p.srcLabel+" · "+p.srcName, img:p.img, alt:p.alt, maps:p.maps, dist:p.dist, jump:"themeparks" }); });
+    (d.night||[]).forEach(function(p){ add({ title:p.name, cat:(p.tags||[]).indexOf("foodlate")>=0 ? "latefood" : "bar",
+      price:bfPriceText(p), free:false, place:cleanMeta(p.meta), what:cleanTake(p.fun), link:bfLink(p).url,
+      linkLabel:bfLink(p).label, src:p.srcLabel+" · "+p.srcName,
+      img:dropNightImg ? null : p.img, alt:dropNightImg ? "" : p.alt, maps:p.maps, jump:"nightlife" }); });
+  }
+  if (ctx.kind === "nashville"){
+    X.forEach(function(x){ var off = officialFor(x.id);
+      add({ title:x.n, cat:(x.cats.indexOf("eat")>=0 && x.cats.length===1) ? "food" : "see",
+        price:PRICE_OVERRIDES[x.id] || x.cost, free:x.cost==="Free", place:x.loc+" · "+x.town,
+        what:x.blurb, take:cleanTake(x.take), link:off && off[0], linkLabel:off ? off[1] : "Map & details ↗",
+        src:off ? off[2] : "Local guide pick", img:__imgSrc(x.img), alt:x.n,
+        maps:x.mq || (x.n+" "+x.town+" TN"), jump:"guide" }); });
+    BRUNCH.forEach(function(r){ var off = officialFor(r.id);
+      add({ title:r.n, cat:"brunch", price:FOOD_PRICE[r.id] || r.price, place:r.addr+" · "+r.town, what:"Order: "+r.dish,
+        take:cleanTake(r.take), link:off && off[0], linkLabel:off ? off[1] : "Map & details ↗",
+        src:off ? off[2] : "Local guide pick", coords:[r.lat,r.lng], maps:r.n+" "+r.addr+" "+r.town+" TN", jump:"brunch-planner" }); });
+    DINNER.forEach(function(r){ var off = officialFor(r.id);
+      add({ title:r.n, cat:"dinner", price:FOOD_PRICE[r.id] || r.price, place:r.addr+" · "+r.town, what:"Order: "+r.dish,
+        take:cleanTake(r.take), link:off && off[0], linkLabel:off ? off[1] : "Map & details ↗",
+        src:off ? off[2] : "Local guide pick", coords:[r.lat,r.lng], maps:r.n+" "+r.addr+" "+r.town+" TN", jump:"dinner-planner" }); });
+    bfStops(BF_DATA.nashville);
+    WEEKEND.filter(function(w){ return wkInCountScope(w); }).forEach(function(w){
+      var wres = wkResolve(w);
+      add({ title:w.title, cat:"event", price:priceText(wres.price), free:wkIsFree(w), place:w.place,
+        what:cleanMeta(w.dateLabel), take:cleanTake(w.take), link:wres.link && wres.link.url, linkLabel:(wres.link && wres.link.label) || "Map & details ↗",
+        src:w.sourceName || (wres.link && wres.link.src) || "Curated local listing", coords:WEEKEND_COORDS[w.id], maps:w.place, jump:"tonight-weekend" }); });
+  } else if (ctx.kind === "sanantonio"){
+    var today = ctToday();
+    SA_PICKS.filter(function(w){ return w.end >= today; }).forEach(function(w){
+      add({ title:w.title, cat:"event", price:w.price, free:/free/i.test(w.price), place:w.place,
+        what:cleanMeta(w.dateLabel), take:cleanTake(w.take), link:w.source, linkLabel:"Details ↗",
+        src:w.sourceName, coords:w.coords, maps:w.place, jump:"san-antonio" }); });
+    bfStops(BF_DATA.sanantonio);
+  } else {
+    if (!ctx.center) return stops;
+    (dynState.curated||[]).forEach(function(p){ add({ title:p.title, cat:"event", price:p.price, free:p.free,
+      place:p.place, what:cleanMeta(p.meta), take:p.take, link:p.source, linkLabel:p.linkLabel||"Details ↗",
+      src:p.sourceName, coords:p.coords, img:p.img || null, alt:p.alt || "", maps:p.place, jump:"dynamicCity" }); });
+    var laneCat = { casinos:"casino", parks:"park", eat:"food", latefood:"latefood", drink:"bar", afterdark:"bar", see:"see", outdoors:"outdoors" };
+    Object.keys(laneCat).forEach(function(k){
+      (dynState.lanes[k]||[]).forEach(function(p){ add({ title:p.title, cat:laneCat[k], price:p.price, free:p.free,
+        place:p.place, what:(p.facts||[]).join(" · ") || cleanMeta(p.meta), take:p.take, takeLabel:p.takeLabel,
+        link:p.source, linkLabel:p.linkLabel||"Details ↗", src:p.sourceName, coords:p.coords,
+        img:p.img || null, alt:p.alt || "", maps:p.place || (p.title+", "+ctx.name), jump:"dynamicCity" }); });
+    });
+    (dynState.wiki||[]).forEach(function(p){ add({ title:p.title, cat:"see", price:p.price, free:false,
+      place:p.place, what:cleanMeta(p.meta), take:p.take, takeLabel:"About", link:p.source,
+      linkLabel:"Details ↗", src:"Wikipedia", coords:p.coords, img:p.img || null, alt:p.alt || "",
+      maps:p.title+", "+ctx.name, jump:"dynamicCity" }); });
+    var nearTampa = milesBetween(ctx.center,[27.9506,-82.4572]) <= 40 || /tampa|clearwater|st\.?\s*pete/i.test(ctx.name);
+    if (nearTampa) bfStops(BF_DATA.tampa, true); /* Tampa night photos are generic/other-city — never shown */
+    flParkCards(ctx.center[0], ctx.center[1]).forEach(function(p){
+      add({ title:p.title, cat:"park", price:p.price, free:false, place:p.place,
+        what:(p.facts||[]).join(" · "), take:p.take, takeLabel:"Inside the park", link:p.source,
+        linkLabel:"Tickets ↗", src:p.sourceName, coords:p.coords, img:p.img || null, alt:p.alt || "",
+        maps:p.place, jump:"dynamicCity" }); });
+  }
+  return stops;
+}
+var DP_TEMPLATES = {
+  mix:    [["brunch",75],["see",120],["dinner",90],["bar",90],["latefood",45]],
+  thrills:[["park",420],["dinner",90],["bar",75]],
+  casino: [["food",75],["see",105],["casino",210],["latefood",45]],
+  bars:   [["dinner",90],["bar",105],["bar",90],["latefood",45]],
+  foodie: [["brunch",90],["see",90],["food",60],["dinner",105],["bar",60]],
+  free:   [["outdoors",105],["see",105],["event",105],["see",75]],
+  date:   [["see",105],["dinner",105],["event",105],["bar",60]],
+  family: [["park",360],["food",75],["see",90]]
+};
+var DP_NAMES = {
+  mix:["Local's Perfect Day","The Big Mix","After Dark"],
+  thrills:["Thrill Day","Coaster Marathon","Park + Night Out"],
+  casino:["Casino Night","Jackpot Evening","After Dark"],
+  bars:["After Dark","Bar Crawl, Done Right","Late-Night Local"],
+  foodie:["Foodie Day","Eat Like a Local","Taste of the Town"],
+  free:["Free Day, Full Day","Cheap Thrills","Golden Hour Freebies"],
+  date:["Date Night Done Right","Golden Hour Date","After Dark for Two"],
+  family:["Family Big Day","Kids' Choice Day","Easy Family Day"]
+};
+function dpStartHour(variant){
+  if (variant === 2 && (dp.vibe==="mix"||dp.vibe==="casino"||dp.vibe==="bars"||dp.vibe==="date")) return 17;
+  if (dp.start === "morning") return 9;
+  if (dp.start === "afternoon") return 13;
+  if (dp.start === "evening") return 17;
+  var h = new Date().getHours() + 1;
+  return Math.min(Math.max(h, 8), 19);
+}
+function dpWindowOk(cat, slotHour, title){
+  if (slotHour == null) return true;
+  if (/coffee|espresso/i.test(title || "") && slotHour >= 15) return false;
+  if (cat === "brunch") return slotHour < 14.5;
+  if (cat === "see" || cat === "outdoors") return slotHour < 16.5;
+  if (cat === "park") return slotHour <= 13;
+  if (cat === "bar") return slotHour >= 15;
+  if (cat === "casino") return slotHour >= 11;
+  if (cat === "dinner") return slotHour >= 16 || (slotHour >= 11 && slotHour < 14.5);
+  if (cat === "latefood") return slotHour >= 20;
+  return true;
+}
+function dpPick(pool, cat, used, offset, budgetLeft, slotHour, _seen){
+  _seen = _seen || {};
+  if (_seen[cat]) return null;
+  _seen[cat] = 1;
+  if (!dpWindowOk(cat, slotHour, "")){
+    if (cat === "brunch") return dpPick(pool, slotHour >= 16 ? "dinner" : "food", used, offset, budgetLeft, slotHour, _seen);
+    if (cat === "latefood") return dpPick(pool, "food", used, offset, budgetLeft, slotHour, _seen);
+    return null;
+  }
+  var cands = pool.filter(function(p){ return p.cat === cat && !used[dynNormName(p.title)] && dpWindowOk(cat, slotHour, p.title); });
+  if (dp.party === "family" || dp.vibe === "family")
+    cands = cands.filter(function(p){ return p.cat !== "bar" && p.cat !== "casino"; });
+  if (dp.vibe === "free") cands = cands.filter(function(p){ return p.free || (p.priceNum && p.priceNum[1] <= 15); });
+  if (!cands.length && cat === "brunch") return dpPick(pool, "food", used, offset, budgetLeft, slotHour, _seen);
+  if (!cands.length && cat === "dinner") return dpPick(pool, "food", used, offset, budgetLeft, slotHour, _seen);
+  if (!cands.length && cat === "food") return dpPick(pool, "latefood", used, offset, budgetLeft, slotHour, _seen);
+  if (!cands.length && cat === "latefood") return dpPick(pool, "food", used, offset, budgetLeft, slotHour, _seen);
+  if (!cands.length && cat === "outdoors") return dpPick(pool, "see", used, offset, budgetLeft, slotHour, _seen);
+  if (!cands.length && cat === "event") return dpPick(pool, "see", used, offset, budgetLeft, slotHour, _seen);
+  if (!cands.length) return null;
+  cands.sort(function(a,b){
+    var da = (a.dist==null?30:a.dist), db = (b.dist==null?30:b.dist);
+    return ((b.take?1:0)-(a.take?1:0)) || (da-db);
+  });
+  for (var i = 0; i < cands.length; i++){
+    var c = cands[(offset + i) % cands.length];
+    var hi = c.priceNum ? c.priceNum[1] : null;
+    if (dp.budget >= 9999 || hi === null || hi <= budgetLeft) return c;
+  }
+  return null;
+}
+function dpBuildPlans(){
+  var ctx = dpCtx();
+  dp.pool = dpPool();
+  var tmpl = DP_TEMPLATES[dp.vibe].slice();
+  if (dp.pace === "relaxed" && tmpl.length > 4) tmpl = tmpl.slice(0, 4);
+  dp.plans = [0,1,2].map(function(v){
+    var used = {}, budgetLeft = dp.budget, stops = [];
+    var startH0 = dpStartHour(v), clockH = startH0;
+    tmpl.forEach(function(slot, si){
+      var p = dpPick(dp.pool, slot[0], used, dp.seed + v * 2 + si, budgetLeft, clockH);
+      if (!p) return;
+      used[dynNormName(p.title)] = 1;
+      if (p.priceNum) budgetLeft -= p.priceNum[1];
+      var dur = Math.round(slot[1] * (dp.pace==="packed" ? 0.85 : 1.15));
+      stops.push({ stop:p, dur:dur });
+      clockH += dur / 60 + 0.25;
+    });
+    var startH = startH0;
+    var anchor = stops.filter(function(x){ return x.stop.cat === "park" && x.stop.dist > 40; })[0];
+    if (anchor && dp.start !== "evening") startH = Math.min(startH, 7.5);
+    return { name:DP_NAMES[dp.vibe][v], stops:stops, startH:startH, roadTrip:!!anchor };
+  }).filter(function(pl){ return pl.stops.length >= 2; });
+  var note = $("#dpNote");
+  var subEl = $("#dpSub");
+  if (subEl) subEl.textContent = "Three ready-made days in " + ctx.name + " from the real cards below — timed stops, prices per person, official links, and drive times between stops. Swap or remove any stop and the day re-times itself.";
+  var rainEl = document.querySelector('[data-wx="precip"]');
+  var rain = rainEl ? parseInt(rainEl.textContent, 10) : NaN;
+  var wxNote = (!isNaN(rain) && rain >= 50)
+    ? " Rain chance is " + rain + "% — swap any outdoor stop for a museum or market stop with the Swap button." : "";
+  if (!dp.plans.length){
+    note.textContent = "Not enough verified stops yet to build a full day for " + ctx.name +
+      " — build the city with GPS or typed search above, then tap Build again. No filler stops, ever." + wxNote;
+  } else {
+    note.textContent = dp.plans.length + " plans for " + ctx.name + " · budget " +
+      (dp.budget >= 9999 ? "Go Big" : dp.budget === 0 ? "Free" : "under $" + dp.budget) +
+      " per person · totals are estimates from the priced stops (gas/parking excluded unless listed)." + wxNote;
+  }
+  dpRender();
+}
+function dpFmtTime(mins){
+  var h = Math.floor(mins/60) % 24, m = Math.round(mins % 60);
+  var ap = h >= 12 ? "PM" : "AM", hh = h % 12 || 12;
+  return hh + ":" + String(m).padStart(2,"0") + " " + ap;
+}
+function dpTravel(a, b){
+  if (!a.coords || !b.coords) return null;
+  var mi = milesBetween(a.coords, b.coords);
+  var mins = mi < 0.7 ? Math.max(5, Math.round(mi * 20))
+    : mi > 40 ? Math.round(mi / 55 * 60)
+    : Math.max(8, Math.round(mi / 28 * 60));
+  return { mi:mi, mins:mins, walk:mi < 0.7 };
+}
+function dpPlanTotals(pl){
+  var lo = 0, hi = 0, unknown = 0, tierStops = 0, drive = 0, t = pl.startH * 60;
+  pl.stops.forEach(function(x, i){
+    if (x.stop.priceNum && x.stop.priceNum.tier) tierStops++;
+    else if (x.stop.priceNum){ lo += x.stop.priceNum[0]; hi += x.stop.priceNum[1]; } else unknown++;
+    x.from = t; x.to = t + x.dur; t = x.to;
+    var nx = pl.stops[i+1];
+    if (nx){ var tr = dpTravel(x.stop, nx.stop); x.travel = tr; if (tr){ drive += tr.mins; t += tr.mins; } else t += 15; }
+  });
+  return { lo:lo, hi:hi, unknown:unknown, tierStops:tierStops, drive:drive, end:t };
+}
+function dpRender(){
+  var box = $("#dpPlans"); if (!box) return;
+  box.innerHTML = dp.plans.map(function(pl, pi){
+    var tot = dpPlanTotals(pl);
+    var stops = pl.stops.map(function(x, si){
+      var p = x.stop;
+      var html = '<div class="dp-stop"><span class="dp-time">' + dpFmtTime(x.from) + " – " + dpFmtTime(x.to) +
+        (p.dist != null && p.dist > 40 ? " · 🚗 road trip " + Math.round(p.dist) + " mi" : "") + "</span>" +
+        "<h4>" + nameLink(p.title, p.link) + "</h4>" +
+        (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.alt || p.title) + '" loading="lazy" />' : "") +
+        (p.what ? '<p class="dp-what">' + esc(p.what) + "</p>" : "") +
+        (p.place ? '<p class="dp-place">📍 ' + esc(p.place) + "</p>" : "") +
+        priceLine(p.price, p.link || mapsUrl(p.maps || p.title), p.link ? "site" : "map") +
+        (p.take ? takeBox(p.take, p.takeLabel || "Why locals go", "wk-take") : "") +
+        srcLine(p.src || "Curated local listing", p.link, "") +
+        '<div class="dp-row">' +
+        (p.link ? detailBtn(p.link, p.linkLabel || "Details ↗") : mapDetailBtn(p.maps || p.title)) +
+        dirBtn(p.maps || p.title) +
+        '<button type="button" class="mini" data-dp-swap="' + pi + ":" + si + '">⇄ Swap</button>' +
+        '<button type="button" class="mini" data-dp-remove="' + pi + ":" + si + '">✕ Remove</button>' +
+        '<button type="button" class="mini" data-dp-jump="' + esc(p.jump || "") + '">Full card ↓</button>' +
+        "</div></div>";
+      if (x.travel) html += '<p class="dp-travel">' + (x.travel.walk ? "🚶 " : "🚗 ") +
+        (x.travel.mi < 10 ? x.travel.mi.toFixed(1) : Math.round(x.travel.mi)) + " mi · ~" + x.travel.mins +
+        " min to next stop</p>";
+      return html;
+    }).join("");
+    var totalLine = (tot.lo === 0 && tot.hi === 0)
+      ? ((tot.tierStops || tot.unknown) ? "💵 Paid stops priced on site / by tier — no numeric total" : "💵 FREE day")
+      : "💵 Est. $" + tot.lo + "–$" + tot.hi + " per person";
+    return '<article class="dp-plan"><h3>' + esc(pl.name) + "</h3>" +
+      '<p class="dp-total">' + totalLine +
+      (tot.tierStops ? " + " + tot.tierStops + " stop" + (tot.tierStops>1?"s":"") + " at $–$$$ tier (menu prices vary)" : "") +
+      (tot.unknown ? " + " + tot.unknown + " stop" + (tot.unknown>1?"s":"") + " priced on site" : "") +
+      "<br>🕐 " + dpFmtTime(pl.startH*60) + " – " + dpFmtTime(tot.end) +
+      (tot.drive ? " · 🚗 ~" + tot.drive + " min driving total" : "") +
+      (pl.roadTrip ? "<br>🚗 Road-trip anchor — leave early, park once, dinner after." : "") + "</p>" +
+      stops +
+      '<div class="dp-plan-actions">' +
+      '<button type="button" data-dp-shuffle="' + pi + '">🔀 Shuffle</button>' +
+      '<button type="button" data-dp-save="' + pi + '">💾 Save plan</button>' +
+      '<button type="button" data-dp-share="' + pi + '">📋 Copy / share</button>' +
+      "</div></article>";
+  }).join("");
+}
+function dpPlanText(pl){
+  var tot = dpPlanTotals(pl), ctx = dpCtx();
+  var lines = ["🎢 " + pl.name + " — " + ctx.name + " (Beyond the Local)",
+    ((tot.lo === 0 && tot.hi === 0 && (tot.tierStops || tot.unknown)) ? "Paid stops priced on site / by tier" : "Est. $" + tot.lo + "–$" + tot.hi + " per person") + " · " + dpFmtTime(pl.startH*60) + "–" + dpFmtTime(tot.end), ""];
+  pl.stops.forEach(function(x){
+    lines.push(dpFmtTime(x.from) + "–" + dpFmtTime(x.to) + "  " + x.stop.title);
+    if (x.stop.place) lines.push("   📍 " + x.stop.place);
+    var _pt = priceText(x.stop.price); if (_pt) lines.push("   💵 " + _pt);
+    if (x.stop.link) lines.push("   🔗 " + x.stop.link);
+    if (x.travel) lines.push("   🚗 " + Math.round(x.travel.mi) + " mi · ~" + x.travel.mins + " min to next");
+  });
+  lines.push("", "Prices checked Dec 23, 2026 — confirm before you go.");
+  return lines.join("\n");
+}
+function dpCopy(text, okMsg){
+  function done(){ toast(okMsg); }
+  function fb(){ var ta = document.createElement("textarea"); ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){ toast("Copy didn't work here"); }
+    document.body.removeChild(ta); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb); else fb();
+}
+window.__dayPicksRender = function(){
+  var box = $("#dpPicks"); if (!box) return;
+  var mine = (typeof planForCity === "function") ? planForCity() : [];
+  if (!mine.length){
+    box.innerHTML = "<h3>⭐ Your picks</h3><p>Tap <b>+ Plan</b> on any card in the app and it lands here as a stop in your own day.</p>";
+    return;
+  }
+  box.innerHTML = "<h3>⭐ Your picks — " + mine.length + " stop" + (mine.length>1?"s":"") + "</h3>" +
+    mine.map(function(p, i){ return "<p><b>" + (i+1) + ". " + esc(p.name) + "</b> — " + esc(p.meta) + "</p>"; }).join("");
+};
+document.addEventListener("click", function(e){
+  var chip = e.target.closest("[data-dp-vibe],[data-dp-budget],[data-dp-start],[data-dp-pace],[data-dp-party]");
+  if (chip){
+    var group = chip.parentElement;
+    $$(".dp-chip", group).forEach(function(x){ x.classList.toggle("on", x === chip); });
+    if (chip.hasAttribute("data-dp-vibe")) dp.vibe = chip.getAttribute("data-dp-vibe");
+    if (chip.hasAttribute("data-dp-budget")) dp.budget = parseInt(chip.getAttribute("data-dp-budget"), 10);
+    if (chip.hasAttribute("data-dp-start")) dp.start = chip.getAttribute("data-dp-start");
+    if (chip.hasAttribute("data-dp-pace")) dp.pace = chip.getAttribute("data-dp-pace");
+    if (chip.hasAttribute("data-dp-party")){ dp.party = chip.getAttribute("data-dp-party");
+      if (dp.party === "family") dp.vibe = "family"; }
+    dpBuildPlans(); return;
+  }
+  if (e.target.closest("#dpBuild")){ dp.seed++; dpBuildPlans();
+    $("#day-planner").scrollIntoView({ behavior:"smooth", block:"start" }); return; }
+  if (e.target.closest("[data-daygo]")){ dpBuildPlans();
+    $("#day-planner").scrollIntoView({ behavior:"smooth", block:"start" }); return; }
+  var sw = e.target.closest("[data-dp-swap]");
+  if (sw){ var a = sw.getAttribute("data-dp-swap").split(":"), pl = dp.plans[+a[0]], cur = pl.stops[+a[1]];
+    var used = {}; pl.stops.forEach(function(x){ used[dynNormName(x.stop.title)] = 1; });
+    delete used[dynNormName(cur.stop.title)];
+    var alt = dpPick(dp.pool, cur.stop.cat, used, dp.seed + Math.floor(Math.random()*7) + 1, 9999);
+    if (alt && dynNormName(alt.title) !== dynNormName(cur.stop.title)){ cur.stop = alt; dpRender(); toast("Swapped in " + alt.title); }
+    else toast("No other verified stop in that slot yet");
+    return; }
+  var rm = e.target.closest("[data-dp-remove]");
+  if (rm){ var b = rm.getAttribute("data-dp-remove").split(":");
+    dp.plans[+b[0]].stops.splice(+b[1], 1); dpRender(); toast("Stop removed — day re-timed"); return; }
+  var sh = e.target.closest("[data-dp-shuffle]");
+  if (sh){ dp.seed += 3; dpBuildPlans(); toast("Shuffled — fresh plans"); return; }
+  var sv = e.target.closest("[data-dp-save]");
+  if (sv){ var p2 = dp.plans[+sv.getAttribute("data-dp-save")];
+    try { localStorage.setItem("btl-saved-day", dpPlanText(p2)); toast("Day saved on this device"); }
+    catch(err){ dpCopy(dpPlanText(p2), "Saved by copy — paste it anywhere"); }
+    return; }
+  var shr = e.target.closest("[data-dp-share]");
+  if (shr){ dpCopy(dpPlanText(dp.plans[+shr.getAttribute("data-dp-share")]), "Day plan copied — paste it anywhere"); return; }
+  var jp = e.target.closest("[data-dp-jump]");
+  if (jp){ var id = jp.getAttribute("data-dp-jump");
+    var el = id && document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); else toast("Full card is in the sections below");
+    return; }
+});
+window.__dayRebuild = dpBuildPlans;
+window.__dayClearCity = function(){
+  dp.plans = []; dp.pool = [];
+  var box = $("#dpPlans"); if (box) box.innerHTML = "";
+  var note = $("#dpNote"); if (note) note.textContent = "";
+  var sub = $("#dpSub");
+  if (sub) sub.textContent = "One tap builds three ready-made days from the real cards below — timed stops, prices per person, official links, and drive times between stops. Swap or remove any stop and the day re-times itself.";
+  if (window.__dayPicksRender) window.__dayPicksRender();
+};
+if (document.body.classList.contains("city-dynamic")) window.__dayClearCity();
+else dpBuildPlans();
+window.__dayPicksRender();
+})();
+</script>
+
+<script>
+/* ===== Weather radar: TV-news play button, smooth tiles =====
+   Real precipitation radar as high-resolution RainViewer tiles
+   (512px, smoothing on: options 1_1 = smooth + snow, color scheme 2)
+   drawn semi-transparent over the Meta basemap with canvas smoothing
+   — soft-edged TV-radar cells, no blocky grid, no pixelated scaling.
+   No cloud layer (a smooth one can't load fast; blocky fake clouds
+   are worse than none). Past ~1h observed radar + RainViewer nowcast
+   when available, then Open-Meteo hourly forecast for the rest of
+   today as a soft area tint, labeled Forecast (model-based, never
+   passed off as observed radar). Lazy: nothing loads until the
+   radar section nears the viewport; tiles are cached and reused
+   across pan/zoom (debounced, no frame refetch); frames crossfade;
+   animation pauses offscreen / tab hidden; DPR capped for phones. */
+(function(){
+  var sec = document.getElementById("radarSec");
+  if (!sec) return;
+  var mapEl = document.getElementById("radarMap"),
+      canvas = document.getElementById("radarCanvas"),
+      stampT = document.getElementById("radarStampT"),
+      stampK = document.getElementById("radarStampK"),
+      playBtn = document.getElementById("radarPlay"),
+      scrub = document.getElementById("radarScrub"),
+      ticksEl = document.getElementById("radarTicks"),
+      callout = document.getElementById("radarCallout"),
+      metaEl = document.getElementById("radarMeta"),
+      retryBtn = document.getElementById("radarRetry"),
+      headSub = document.getElementById("radarHeadSub"),
+      wrap = canvas.parentElement;
+  var R = {
+    center:null, home:null, label:"", isGPS:false, zoom:9,
+    frames:[], idx:0, playing:false, timer:null,
+    handle:null, fallback:false, host:"https://tilecache.rainviewer.com",
+    updatedAt:null, loadSeq:0, refreshTimer:null, drag:null,
+    visible:false, started:false, pendingLoad:false,
+    fadeFrom:null, fadeStart:0, fadeRaf:0, tileCache:{}, tileOrder:[], basemapDead:false,
+    panTimer:null
+  };
+  var TILE_SIZE = 512, TILE_OPTS = "1_1", TILE_SCHEME = 2, RADAR_ALPHA = 0.72;
+  function fmtTime(d){
+    return d.toLocaleDateString("en-US",{weekday:"short"}) + " " +
+      d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  }
+  function fmtHour(d){ return d.toLocaleTimeString("en-US",{hour:"numeric"}); }
+  function worldPx(lat, lng, zoom){
+    var scale = 256 * Math.pow(2, zoom);
+    var x = (lng + 180) / 360 * scale;
+    var s = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180);
+    var y = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale;
+    return [x, y];
+  }
+  function pxToLatLng(x, y, zoom){
+    var scale = 256 * Math.pow(2, zoom);
+    var lng = x / scale * 360 - 180;
+    var n = Math.PI - 2 * Math.PI * y / scale;
+    var lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    return [lat, lng];
+  }
+  function project(lat, lng, w, h){
+    var c = worldPx(R.center[0], R.center[1], R.zoom);
+    var p = worldPx(lat, lng, R.zoom);
+    return [p[0] - c[0] + w / 2, p[1] - c[1] + h / 2];
+  }
+  function miles(aLat, aLng, bLat, bLng){
+    var rad = Math.PI / 180, dLat = (bLat - aLat) * rad, dLng = (bLng - aLng) * rad;
+    var h = Math.sin(dLat/2)*Math.sin(dLat/2) +
+      Math.cos(aLat*rad)*Math.cos(bLat*rad)*Math.sin(dLng/2)*Math.sin(dLng/2);
+    return 2 * 3958.8 * Math.asin(Math.sqrt(h));
+  }
+  function setLoading(on){ if (wrap) wrap.classList.toggle("loading", !!on); }
+  function mountBasemap(){
+    if (!R.visible){ R.pendingLoad = true; return; }
+    if (R.basemapDead){ R.fallback = true; mapEl.innerHTML = ""; draw(); return; }
+    if (R.handle){ try { R.handle.destroy(); } catch(e){} R.handle = null; }
+    mapEl.innerHTML = "";
+    if (typeof MapHelpers === "undefined" || typeof HatchMaps === "undefined"){
+      R.fallback = true; draw(); return;
+    }
+    R.fallback = false;
+    var pinLabel = R.isGPS ? "You are here" : R.label;
+    R.handle = MapHelpers.mountMap(mapEl, {
+      places:[{ label:pinLabel, lat:R.home[0], lng:R.home[1] }],
+      baseStyle:"light",
+      center:{ lat:R.center[0], lng:R.center[1] },
+      zoom:R.zoom,
+      marker:function(){ return '<div class="pin" style="background:#C8102E;color:#fff;border:2px solid #fff;border-radius:999px;padding:3px 9px;font-weight:900;font-size:11px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4)">📍 ' +
+        pinLabel.replace(/[<>&"]/g, "") + '</div>'; }
+    }, function(){ R.fallback = true; R.basemapDead = true; R.handle = null; mapEl.innerHTML = ""; draw(); });
+    if (!R.handle) R.fallback = true;
+    draw();
+  }
+  /* ---- Smooth radar tiles, cached ---- */
+  function tileZoom(){ return Math.max(7, Math.min(10, Math.round(R.zoom))); }
+  function tileRange(w, h){
+    var z = tileZoom(), scale = Math.pow(2, R.zoom - z), tilePx = 256 * scale;
     var c = worldPx(R.center[0], R.center[1], z);
     var x0 = Math.floor((c[0] - w / 2 / scale) / 256), x1 = Math.floor((c[0] + w / 2 / scale) / 256);
     var y0 = Math.floor((c[1] - h / 2 / scale) / 256), y1 = Math.floor((c[1] + h / 2 / scale) / 256);
@@ -638,7 +1312,7 @@ function cardInfo(card){
    Wikimedia, stored under assets/venues/). Key: normalized name
    or event-title alias -> [file, credit]. Runtime-built cities
    still fetch live below. ---- */
-var VENUE_FILES = ["312-pizza-company-nashville.jpg", "3rd-lindsley-nashville.jpg", "5th-taylor-nashville.jpg", "acme-feed-seed-nashville.jpg", "adele-s-nashville.jpg", "adventure-island-florida.jpg", "adventure-science-center-nashville.jpg", "adventure-science-center-sudekum-planetarium-nashville.jpg", "arrington-vineyards-franklin.jpg", "attaboy-nashville.jpg", "bavarian-rooftop-winter-pop-up-fogg-street-lawn-club-nashville.jpg", "beaman-park-nashville.jpg", "belle-meade-historic-site-historic-carriage-house-nashville.jpg", "belle-meade-winery-belle-meade.jpg", "bicentennial-capitol-mall-nashville.jpg", "bicentennial-capitol-mall-state-park-nashville.jpg", "big-bad-breakfast-brentwood.jpg", "biscuit-love-nashville.jpg", "bonham-exchange-sanantonio.jpg", "brentwood-library-nashville.jpg", "bridgestone-arena-nashville.jpg", "busch-gardens-tampa-bay-florida.jpg", "butcher-bee-nashville.jpg", "cafe-roze-nashville.jpg", "centennial-sportsplex-rink-a-nashville.jpg", "cheekwood-estate-gardens-nashville.jpg", "cheekwood-nashville.jpg", "chicago-s-home-of-chicken-waffles-nashville.jpg", "city-house-nashville.jpg", "city-winery-nashville-nashville.jpg", "city-winery-nashville.jpg", "city-winery-sobro-nashville.jpg", "city-winery-the-fisher-center-nashville-nashville.jpg", "clarksville-clarksville.jpg", "clearwater-marine-aquarium-clearwater.jpg", "coco-s-crush-bar-tampa.jpg", "columbia-columbia.jpg", "cookeville-cookeville.jpg", "cork-cow-franklin.jpg", "country-music-hall-of-fame-and-museum-nashville.jpg", "country-music-hall-of-fame-nashville.jpg", "crawdaddy-s-cookeville.jpg", "cummins-falls-cookeville.jpg", "curb-event-center-nashville.jpg", "dave-s-hot-chicken-nashville.jpg", "denim-winter-rooftop-cabana-experience-nashville.jpg", "dickson-dickson.jpg", "dino-s-bar-grill-nashville.jpg", "discovery-cove-florida.jpg", "disney-s-animal-kingdom-florida.jpg", "disney-s-hollywood-studios-florida.jpg", "earl-espresso-at-the-green-ray-hillsboro-village-nashville.jpg", "eastside-bowl-nashville.jpg", "edley-s-bar-b-que-brentwood.jpg", "edward-s-steakhouse-clarksville.jpg", "elsewhere-garden-bar-sanantonio.jpg", "epcot-florida.jpg", "esquire-tavern-sanantonio.jpg", "etch-nashville.jpg", "first-church-nashville-nashville.jpg", "five-points-east-nashville-nashville.jpg", "fogg-street-bavarian-rooftop-nashville.jpg", "franklin-farmers-market-franklin.jpg", "frenchy-s-rockaway-grill-eat-on-the-sand-clearwater.jpg", "frenchy-s-rockaway-grill-tampa.jpg", "frist-art-museum-nashville.jpg", "gallatin-gallatin.jpg", "gaylord-opryland-delta-atrium-nashville.jpg", "glow-wild-at-nashville-zoo-nashville.jpg", "goodlettsville-library-nashville.jpg", "gordon-e-inman-center-nashville.jpg", "grand-ole-opry-house-nashville.jpg", "grand-ole-opry-nashville.jpg", "gray-s-on-main-franklin.jpg", "hatch-show-print-nashville.jpg", "hattie-b-s-midtown-nashville.jpg", "hendersonville-hendersonville.jpg", "henrietta-red-nashville.jpg", "historic-market-square-san-antonio.jpg", "holiday-central-at-nashville-yards-west-garage-nashville.jpg", "holiday-lights-at-cheekwood-nashville.jpg", "holiday-lights-carnival-rides-largo-central-park-clearwater.jpg", "holiday-lights-in-the-gardens-florida-botanical-gardens-clearwat.jpg", "holidays-on-houston-street-market-la-villita-san-antonio.jpg", "hopscotch-sanantonio.jpg", "hot-joy-sanantonio.jpg", "husk-nashville.jpg", "jack-daniel-s-distillery-lynchburg.jpg", "japanese-tea-garden-san-antonio.jpg", "jimmy-s-iguana-bar-tampa.jpg", "lebanon-lebanon.jpg", "legoland-florida-florida.jpg", "leiper-s-fork-franklin.jpg", "loveless-cafe-nashville.jpg", "m-bird-tampa.jpg", "m-l-rose-nashville.jpg", "magic-kingdom-florida.jpg", "marathon-village-nashville.jpg", "martha-my-dear-nashville.jpg", "mauricio-s-italian-restaurant-cookeville.jpg", "mcgregor-park-cumberland-riverwalk-nashville.jpg", "memorial-gymnasium-nashville.jpg", "monell-s-at-the-manor-nashville.jpg", "monell-s-nashville.jpg", "morgan-s-cove-tampa.jpg", "mt-juliet-mt-juliet.jpg", "murfreesboro-murfreesboro.jpg", "nashville-expo-center-nashville.jpg", "nashville-farmers-market-nashville.jpg", "nashville-pbs-nashville.jpg", "noble-park-nashville.jpg", "pearl-diver-nashville.jpg", "pearl-farmers-makers-markets-san-antonio.jpg", "pearl-markets-food-hall-san-antonio.jpg", "peppa-pig-theme-park-florida-florida.jpg", "percy-warner-park-nashville.jpg", "plaza-mariachi-nashville.jpg", "prince-s-hot-chicken-nashville.jpg", "radnor-lake-state-park-nashville.jpg", "red-pony-franklin.jpg", "river-walk-holiday-artisan-show-san-antonio.jpg", "river-walk-holiday-lights-san-antonio.jpg", "river-walk-museum-reach-walk-san-antonio.jpg", "robert-s-western-world-nashville.jpg", "rolf-and-daughters-nashville.jpg", "rosie-food-wine-hendersonville.jpg", "ryman-auditorium-nashville.jpg", "sadie-s-nashville.jpg", "san-antonio-missions-national-historical-park-san-antonio.jpg", "schermerhorn-symphony-center-nashville.jpg", "sho-west-nashville.jpg", "skinny-dennis-nashville.jpg", "smyrna-spring-hill-smyrna-spring-hill.jpg", "sunsets-at-pier-60-nightly-sunset-festival-clearwater.jpg", "tennessee-state-museum-nashville.jpg", "the-5-spot-nashville.jpg", "the-alamo-san-antonio.jpg", "the-basement-east-nashville.jpg", "the-chloe-nashville.jpg", "the-coffee-house-at-second-and-bridge-franklin.jpg", "the-eighth-room-nashville.jpg", "the-green-light-bar-nashville.jpg", "the-gulch-a-rooftop-hour-nashville.jpg", "the-harpeth-hotel-nashville.jpg", "the-hatchery-at-acme-feed-seed-nashville.jpg", "the-outfield-nashville.jpg", "the-parthenon-nashville.jpg", "the-pharmacy-burger-parlor-beer-garden-nashville.jpg", "the-rink-under-the-giant-guitar-nashville.jpg", "the-rudder-hendersonville.jpg", "the-station-inn-nashville.jpg", "third-man-records-nashville.jpg", "tori-bar-tampa.jpg", "toucans-tampa.jpg", "tubameister-christmas-concert-san-antonio.jpg", "universal-epic-universe-florida.jpg", "universal-islands-of-adventure-florida.jpg", "universal-studios-florida-florida.jpg", "universal-volcano-bay-florida.jpg", "vibes-bar-lounge-nashville.jpg", "w-nashville-nashville.jpg", "warner-park-nature-center-nashville.jpg", "williamson-county-agricultural-center-nashville.jpg", "woolworth-theatre-nashville.jpg", "yolan-at-the-joseph-nashville.jpg"];
+var VENUE_FILES = ["312-pizza-company-nashville.jpg", "3rd-lindsley-nashville.jpg", "5th-taylor-nashville.jpg", "acme-feed-seed-nashville.jpg", "adele-s-nashville.jpg", "adventure-island-florida.jpg", "adventure-science-center-nashville.jpg", "adventure-science-center-sudekum-planetarium-nashville.jpg", "arrington-vineyards-franklin.jpg", "attaboy-nashville.jpg", "bavarian-rooftop-winter-pop-up-fogg-street-lawn-club-nashville.jpg", "beaman-park-nashville.jpg", "belle-meade-historic-site-historic-carriage-house-nashville.jpg", "belle-meade-winery-belle-meade.jpg", "bicentennial-capitol-mall-nashville.jpg", "bicentennial-capitol-mall-state-park-nashville.jpg", "big-bad-breakfast-brentwood.jpg", "biscuit-love-nashville.jpg", "bonham-exchange-sanantonio.jpg", "brentwood-library-nashville.jpg", "bridgestone-arena-nashville.jpg", "busch-gardens-tampa-bay-florida.jpg", "butcher-bee-nashville.jpg", "cafe-roze-nashville.jpg", "centennial-sportsplex-rink-a-nashville.jpg", "cheekwood-estate-gardens-nashville.jpg", "cheekwood-nashville.jpg", "chicago-s-home-of-chicken-waffles-nashville.jpg", "city-house-nashville.jpg", "city-winery-nashville-nashville.jpg", "city-winery-nashville.jpg", "city-winery-sobro-nashville.jpg", "city-winery-the-fisher-center-nashville-nashville.jpg", "clarksville-clarksville.jpg", "clearwater-marine-aquarium-clearwater.jpg", "coco-s-crush-bar-tampa.jpg", "columbia-columbia.jpg", "cookeville-cookeville.jpg", "cork-cow-franklin.jpg", "country-music-hall-of-fame-and-museum-nashville.jpg", "country-music-hall-of-fame-nashville.jpg", "crawdaddy-s-cookeville.jpg", "cummins-falls-cookeville.jpg", "curb-event-center-nashville.jpg", "dave-s-hot-chicken-nashville.jpg", "denim-winter-rooftop-cabana-experience-nashville.jpg", "dickson-dickson.jpg", "dino-s-bar-grill-nashville.jpg", "discovery-cove-florida.jpg", "disney-s-animal-kingdom-florida.jpg", "disney-s-hollywood-studios-florida.jpg", "earl-espresso-at-the-green-ray-hillsboro-village-nashville.jpg", "eastside-bowl-nashville.jpg", "edley-s-bar-b-que-brentwood.jpg", "edward-s-steakhouse-clarksville.jpg", "elsewhere-garden-bar-sanantonio.jpg", "epcot-florida.jpg", "esquire-tavern-sanantonio.jpg", "etch-nashville.jpg", "first-church-nashville-nashville.jpg", "five-points-east-nashville-nashville.jpg", "fogg-street-bavarian-rooftop-nashville.jpg", "franklin-farmers-market-franklin.jpg", "frenchy-s-rockaway-grill-eat-on-the-sand-clearwater.jpg", "frenchy-s-rockaway-grill-tampa.jpg", "frist-art-museum-nashville.jpg", "gallatin-gallatin.jpg", "gaylord-opryland-delta-atrium-nashville.jpg", "glow-wild-at-nashville-zoo-nashville.jpg", "goodlettsville-library-nashville.jpg", "gordon-e-inman-center-nashville.jpg", "grand-ole-opry-house-nashville.jpg", "grand-ole-opry-nashville.jpg", "gray-s-on-main-franklin.jpg", "hatch-show-print-nashville.jpg", "hattie-b-s-midtown-nashville.jpg", "hendersonville-hendersonville.jpg", "henrietta-red-nashville.jpg", "historic-market-square-san-antonio.jpg", "holiday-central-at-nashville-yards-west-garage-nashville.jpg", "holiday-lights-at-cheekwood-nashville.jpg", "holiday-lights-carnival-rides-largo-central-park-clearwater.jpg", "holiday-lights-in-the-gardens-florida-botanical-gardens-clearwat.jpg", "holidays-on-houston-street-market-la-villita-san-antonio.jpg", "hopscotch-sanantonio.jpg", "hot-joy-sanantonio.jpg", "husk-nashville.jpg", "jack-daniel-s-distillery-lynchburg.jpg", "japanese-tea-garden-san-antonio.jpg", "jimmy-s-iguana-bar-tampa.jpg", "lebanon-lebanon.jpg", "legoland-florida-florida.jpg", "leiper-s-fork-franklin.jpg", "loveless-cafe-nashville.jpg", "m-bird-tampa.jpg", "m-l-rose-nashville.jpg", "magic-kingdom-florida.jpg", "marathon-village-nashville.jpg", "martha-my-dear-nashville.jpg", "mauricio-s-italian-restaurant-cookeville.jpg", "mcgregor-park-cumberland-riverwalk-nashville.jpg", "memorial-gymnasium-nashville.jpg", "monell-s-at-the-manor-nashville.jpg", "monell-s-nashville.jpg", "morgan-s-cove-tampa.jpg", "mt-juliet-mt-juliet.jpg", "murfreesboro-murfreesboro.jpg", "nashville-children-s-theatre-nashville.jpg", "nashville-city-cemetery-nashville.jpg", "nashville-expo-center-nashville.jpg", "nashville-farmers-market-nashville.jpg", "nashville-pbs-nashville.jpg", "noble-park-nashville.jpg", "pearl-diver-nashville.jpg", "pearl-farmers-makers-markets-san-antonio.jpg", "pearl-markets-food-hall-san-antonio.jpg", "peppa-pig-theme-park-florida-florida.jpg", "percy-warner-park-nashville.jpg", "plaza-mariachi-nashville.jpg", "prince-s-hot-chicken-nashville.jpg", "radnor-lake-state-park-nashville.jpg", "red-pony-franklin.jpg", "river-walk-holiday-artisan-show-san-antonio.jpg", "river-walk-holiday-lights-san-antonio.jpg", "river-walk-museum-reach-walk-san-antonio.jpg", "robert-s-western-world-nashville.jpg", "rolf-and-daughters-nashville.jpg", "rosie-food-wine-hendersonville.jpg", "ryman-auditorium-nashville.jpg", "sadie-s-nashville.jpg", "san-antonio-missions-national-historical-park-san-antonio.jpg", "schermerhorn-symphony-center-nashville.jpg", "sho-west-nashville.jpg", "skinny-dennis-nashville.jpg", "smyrna-spring-hill-smyrna-spring-hill.jpg", "sunsets-at-pier-60-nightly-sunset-festival-clearwater.jpg", "tennessee-state-museum-nashville.jpg", "the-5-spot-nashville.jpg", "the-alamo-san-antonio.jpg", "the-basement-east-nashville.jpg", "the-chloe-nashville.jpg", "the-coffee-house-at-second-and-bridge-franklin.jpg", "the-eighth-room-nashville.jpg", "the-green-light-bar-nashville.jpg", "the-gulch-a-rooftop-hour-nashville.jpg", "the-harpeth-hotel-nashville.jpg", "the-hatchery-at-acme-feed-seed-nashville.jpg", "the-outfield-nashville.jpg", "the-parthenon-nashville.jpg", "the-pharmacy-burger-parlor-beer-garden-nashville.jpg", "the-rink-under-the-giant-guitar-nashville.jpg", "the-rudder-hendersonville.jpg", "the-station-inn-nashville.jpg", "third-man-records-nashville.jpg", "tori-bar-tampa.jpg", "toucans-tampa.jpg", "tubameister-christmas-concert-san-antonio.jpg", "universal-epic-universe-florida.jpg", "universal-islands-of-adventure-florida.jpg", "universal-studios-florida-florida.jpg", "universal-volcano-bay-florida.jpg", "vibes-bar-lounge-nashville.jpg", "w-nashville-nashville.jpg", "warner-park-nature-center-nashville.jpg", "williamson-county-agricultural-center-nashville.jpg", "woolworth-theatre-nashville.jpg", "yolan-at-the-joseph-nashville.jpg"];
 function slugify(s){ return String(s || "").toLowerCase().replace(/&/g, " and ")
   .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
 function bakedPhoto(card, info){
@@ -652,6 +1326,9 @@ function bakedPhoto(card, info){
   addVariant(raw.replace(/\bchristmas (eve|day)\b.*$/i, ""));
   addVariant(raw.replace(/\bchristmas (eve|day)\b.*$/i, "").replace(/&/g, " "));
   addVariant(raw.replace(/\([^)]*\)/g, ""));
+  /* Venue after the dash, e.g. "'Twas... — Nashville Children's Theatre" */
+  var dashParts = raw.split(/[\u2014\u2013|]/);
+  if (dashParts.length > 1){ addVariant(dashParts[dashParts.length - 1]); addVariant(dashParts[dashParts.length - 1].replace(/&/g, " ")); }
   var cands = [];
   variants.forEach(function(v){
     VENUE_FILES.forEach(function(f){
