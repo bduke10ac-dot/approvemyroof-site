@@ -7,7 +7,7 @@
 var PATCH="(function(){if(window.__btlGpsPatched||!window.AndroidGPS)return;window.__btlGpsPatched=true;window.__btlCbs={};var n=0;window.__btlLocateDone=function(id,lat,lng,acc,err){var c=window.__btlCbs[id];delete window.__btlCbs[id];if(!c)return;if(err){c.err({code:err,message:'native location failed'});}else{c.ok({coords:{latitude:lat,longitude:lng,accuracy:acc||50,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:Date.now()});}};var orig=navigator.geolocation&&navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);function getPos(ok,err,opts){var id='cb'+(++n);window.__btlCbs[id]={ok:ok,err:err||function(){}};try{AndroidGPS.locate(id);}catch(e){delete window.__btlCbs[id];if(orig)orig(ok,err,opts);else if(err)err({code:2,message:'unavailable'});}}try{Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:getPos,watchPosition:function(ok,err,opts){getPos(ok,err,opts);return 1;},clearWatch:function(){}},configurable:true});}catch(e){if(navigator.geolocation)navigator.geolocation.getCurrentPosition=getPos;}})();";
 (async function(){try{var h='';for(var i=0;i<14;i++){
 document.getElementById('st').textContent='Loading '+(i+1)+'/14…';
-var r=await fetch('p-'+i+'.txt?v=2.1',{cache:'no-store'});if(!r.ok)throw new Error(r.status);h+=await r.text();}
+var r=await fetch('p-'+i+'.txt?v=2.2',{cache:'no-store'});if(!r.ok)throw new Error(r.status);h+=await r.text();}
 if(window.AndroidGPS){h=h.replace('</body>','<scr'+'ipt>'+PATCH+'</scr'+'ipt></body>');}
 document.open();document.write(h);document.close();
 }catch(e){document.getElementById('st').textContent='Load failed — check connection and reopen.';}})();
