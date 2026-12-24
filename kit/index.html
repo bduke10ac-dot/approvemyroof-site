@@ -831,7 +831,23 @@
               },
               body: JSON.stringify(Object.assign({ email: email, source: "funnel" }, utmParams()))
             }).then(function (res) {
-              if (!res.ok) throw new Error("save failed: " + res.status);
+              if (res.ok) return res;
+              /* Fallback (Dec 24 2026): if email_captures is unavailable,
+                 save to lead_captures (the table guide/tool captures use
+                 and that is monitored) so a real signup is never lost. */
+              return fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures", {
+                method: "POST",
+                headers: {
+                  "apikey": "sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca",
+                  "Content-Type": "application/json",
+                  "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({ email: email, source: "kit-checklist", note: "Free storm checklist email opt-in from /kit/ Dec 2026" })
+              }).then(function (res2) {
+                if (!res2.ok) throw new Error("save failed: " + res2.status);
+                return res2;
+              });
+            }).then(function (res) {
               msg.textContent = "✓ You're on the list — we'll follow up by email with claim-season guidance.";
               document.getElementById("captureEmail").disabled = true;
               btn.textContent = "You're on the list";
