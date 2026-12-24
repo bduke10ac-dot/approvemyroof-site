@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Storm Damage Mini-Pack — ApproveMyRoof</title>
+<meta name="description" content="Free mini-pack: what to photograph after hail or wind, what to write down, and what to get in writing. Plus Claim Packet Pro worksheets and scripts.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;background:#f6f8fb}
+.hero{background:linear-gradient(160deg,#0f2a4a,#143a63);color:#fff;padding:44px 20px 36px;text-align:center}
+.brand{color:#c9a227;letter-spacing:3px;font-weight:700;font-size:13px}
+h1{font-size:32px;line-height:1.15;margin:14px auto 10px;max-width:560px}
+.sub{font-size:17px;color:#dbe4f0;max-width:520px;margin:0 auto;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.card{background:#fff;border-radius:16px;padding:24px 20px;box-shadow:0 4px 24px rgba(15,42,74,.10);margin-top:-18px;position:relative}
+.card h2{color:#0f2a4a;margin:0 0 12px;font-size:21px}
+ul{margin:0 0 18px;padding-left:22px;line-height:1.65;font-size:16px}
+label{font-weight:600;display:block;margin-bottom:8px}
+input[type=email]{width:100%;padding:15px;border:2px solid #d1d5db;border-radius:12px;font-size:17px}
+button.cta{width:100%;padding:16px;border:0;border-radius:12px;background:#c9a227;color:#0f2a4a;font-size:18px;font-weight:800;cursor:pointer;margin-top:12px}
+.fine{font-size:13px;color:#6b7280;line-height:1.5;margin-top:12px}
+#captureMsg{font-weight:600;color:#0f2a4a;min-height:22px}
+.pro{margin-top:22px;border:2px solid #0f2a4a}
+.price{font-size:34px;font-weight:800;color:#0f2a4a}.price span{font-size:15px;color:#6b7280;font-weight:600}
+a.buy{display:block;text-align:center;text-decoration:none;padding:16px;border-radius:12px;background:#0f2a4a;color:#fff;font-size:18px;font-weight:800;margin-top:12px}
+footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-height:1.6}
+</style></head><body>
+<header class="hero">
+<div class="brand">APPROVEMYROOF.COM</div>
+<h1>Storm damage? The first 48 hours decide everything.</h1>
+<p class="sub">Get the free mini-pack: what to photograph from the ground, what to write down, and what to get in writing — before anyone knocks on your door.</p>
+</header>
+<main class="wrap">
+<section class="card">
+<h2>Free: Storm Damage — The First 48 Hours</h2>
+<ul>
+<li>The 15-minute photo walk, no ladder required</li>
+<li>The 10-minute notes that protect your claim</li>
+<li>Hail or wind — which one you actually file</li>
+<li>Questions to ask in the yard, word for word</li>
+<li>Five mistakes that cost homeowners money</li>
+</ul>
+<form id="captureForm">
+<label for="captureEmail">Where should we send your free mini-pack?</label>
+<input type="email" id="captureEmail" placeholder="you@email.com" autocomplete="email" required>
+<button class="cta" id="captureBtn" type="submit">Email Me the Free Mini-Pack</button>
+<p id="captureMsg" role="status"></p>
+</form>
+<p class="fine">Free means free — no checkout for the mini-pack. We will email your pack and occasional claim-season guidance. If you ask for an inspection, we may share your details with a preferred provider in your area so they can contact you. Educational material, not legal or insurance advice.</p>
+</section>
+<section class="card pro">
+<h2>Add Claim Packet Pro</h2>
+<p class="price">$19 <span>one time · instant download</span></p>
+<ul>
+<li>Scope-comparison worksheet — catch what the first estimate missed</li>
+<li>Adjuster meeting script, opening to close</li>
+<li>Supplement and re-inspection letter templates</li>
+<li>Photo log, storm notes, and claim diary pages</li>
+<li>Contractor check: what to verify before you sign</li>
+</ul>
+<a class="buy" href="https://approvemyroof.gumroad.com/l/gyrkns">Get Claim Packet Pro — $19</a>
+<p class="fine">Print it or keep it on your phone. Educational material to help you stay organized — it does not guarantee any claim outcome. Your policy language controls your claim.</p>
+</section>
+</main>
+<footer>ApproveMyRoof.com · Proof first, pressure never.<br>Educational material, not legal or insurance advice.</footer>
+<script>
+(function(){
+ var form=document.getElementById("captureForm"); if(!form) return;
+ var RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ form.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var msg=document.getElementById("captureMsg"),btn=document.getElementById("captureBtn");
+  var email=document.getElementById("captureEmail").value.trim().toLowerCase();
+  if(!RE.test(email)){msg.textContent="Enter a valid email address.";return;}
+  btn.disabled=true;btn.textContent="Sending…";msg.textContent="";
+  fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures",{
+   method:"POST",
+   headers:{"apikey":"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca","Content-Type":"application/json","Prefer":"return=minimal,resolution=ignore-duplicates"},
+   body:JSON.stringify({email:email,source:"mini-pack"})
+  }).then(function(res){
+   if(!res.ok) throw new Error(res.status);
+   msg.textContent="✓ You're in — check your inbox for the free mini-pack.";
+   btn.textContent="Mini-Pack Sent";
+  }).catch(function(){
+   btn.disabled=false;btn.textContent="Email Me the Free Mini-Pack";
+   msg.textContent="We couldn't save your email right now — please try again in a minute.";
+  });
+ });
+})();
+</script>
+</body></html>
