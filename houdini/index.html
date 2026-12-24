@@ -707,7 +707,7 @@ async function vaultAdd(){const site=$("vSite").value.trim(),user=$("vUser").val
  if(!site||!pass)return toast("Site and password needed");vaultEntries.unshift({site,user,pass});await vaultSave();render();toast("Saved encrypted")}
 async function vaultDel(i){vaultEntries.splice(i,1);await vaultSave();render()}
 
-function exportData(){const data=JSON.stringify({app:"Houdini",version:"3.4",exported:new Date().toISOString(),state:S,vault:localStorage.getItem("gsVault")},null,2);
+function exportData(){const data=JSON.stringify({app:"Houdini",version:"3.5",exported:new Date().toISOString(),state:S,vault:localStorage.getItem("gsVault")},null,2);
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="houdini-backup.json";a.click();toast("Backup downloaded")}
 function importData(){const f=$("importFile").files[0];if(!f)return toast("Choose a backup file first");
  f.text().then(t=>{try{const d=JSON.parse(t);if(d.app!=="Houdini"&&d.app!=="Ghost"+"Shield")throw 0;S=d.state;save();if(d.vault)localStorage.setItem("gsVault",d.vault);vaultLock();toast("Imported")}catch(e){toast("That file is not a Houdini backup")}})}
@@ -1785,4 +1785,142 @@ async function masterEraseRun(){
  $("resultsSheet").classList.add("on")}
 
 render();
+</script><script>
+/* Houdini 3.5 deletion-status lifecycle. Sent != deleted. Only broker
+   confirmation (reply/manual evidence) or verified re-scan = deleted. */
+(function(){
+const STAGES=[["notsent","Not sent"],["sent","Sent"],["ack","Acknowledged"],["deleted","Confirmed deleted"],["verified","Verified gone"],["still","Still listed"],["relisted","Relisted"],["bounced","Bounced"]];
+const LABEL=Object.fromEntries(STAGES);
+let filter="all",query="";
+S.status=S.status||{};
+function esc2(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rec(site){return S.status[site]=S.status[site]||{stage:"notsent",history:[]}}
+function stamp(site,stage,note,evidence){
+  const r=rec(site),now=new Date().toISOString();
+  r.stage=stage;
+  const field={sent:"sentAt",ack:"ackAt",deleted:"deletedAt",verified:"verifiedAt",still:"stillAt",relisted:"relistedAt",bounced:"bouncedAt"}[stage];
+  if(field)r[field]=now;
+  if(note)r.note=note; if(evidence)r.evidence=evidence;
+  r.history=r.history||[];r.history.push({stage,at:now,note:note||"",evidence:evidence||""});
+  if(stage==="deleted"||stage==="verified"){const b=S.brokers[site]||{};b.status="confirmed";b.sourceDate=now.slice(0,10);b.recheck=new Date(Date.now()+90*864e5).toISOString().slice(0,10);S.brokers[site]=b}
+  save();renderStatus();
+}
+window.setStage=(site,stage)=>{const note=stage==="deleted"||stage==="bounced"?prompt("Evidence / note (broker reply date, reference):","")||"":"";stamp(site,stage,note,note);toast(site+": "+LABEL[stage])};
+/* Derive from existing erase log + broker marks (migration, no fake dates:
+   sent dates come from real log timestamps). */
+function migrate(){
+  (S.eraseLog||[]).forEach(x=>{
+    if(x.action==="email"&&String(x.result).startsWith("sent")){
+      const r=rec(x.site);
+      if(!r.sentAt){r.sentAt=x.at;if(r.stage==="notsent")r.stage="sent";r.history=r.history||[];if(!r.history.some(h=>h.stage==="sent"&&h.at===x.at))r.history.push({stage:"sent",at:x.at,note:x.target+" · "+x.result})}
+    }
+    if(x.action==="form"&&String(x.result).startsWith("submitted")){
+      const r=rec(x.site);if(!r.sentAt){r.sentAt=x.at;if(r.stage==="notsent")r.stage="sent"}
+    }
+  });
+  Object.entries(S.brokers||{}).forEach(([site,b])=>{
+    if(b.status==="confirmed"){const r=rec(site);if(r.stage!=="verified"&&!r.deletedAt){r.deletedAt=(b.sourceDate||new Date().toISOString().slice(0,10))+"T00:00:00.000Z";r.stage="deleted"}}
+    if(b.status==="bounced"){const r=rec(site);r.stage="bounced"}
+  });
+}
+function counts(){
+  const c={};STAGES.forEach(([k])=>c[k]=0);
+  const tracked=new Set(Object.keys(S.status));
+  tracked.forEach(s=>{const st=S.status[s].stage||"notsent";c[st]=(c[st]||0)+1});
+  c.notsent=Math.max(0,(typeof DIR33!=="undefined"?DIR33.length:0)-[...tracked].filter(s=>S.status[s].stage!=="notsent").length);
+  c.overdue=Object.values(S.status).filter(r=>r.stage==="sent"&&r.sentAt&&(Date.now()-Date.parse(r.sentAt))>30*864e5).length;
+  return c;
+}
+function fmt(iso){return iso?iso.slice(0,10):"—"}
+window.statusFilter=f=>{filter=f;renderStatus()};
+window.statusSearch=v=>{query=v.toLowerCase();renderStatus()};
+window.importReplyText=function(){
+  const t=document.getElementById("replyPaste").value||"";
+  if(!t.trim()){toast("Paste the broker reply email first");return}
+  const low=t.toLowerCase();
+  let site=null;
+  if(typeof DIR33!=="undefined"){for(const d of DIR33){if(d[1]&&low.includes(d[1].toLowerCase())){site=d[0];break}if(d[0]&&d[0].length>4&&low.includes(d[0].toLowerCase())){site=d[0];break}}}
+  if(!site){const m=t.match(/from:\s*[^<\n]*<?[^\s@]+@([a-z0-9.-]+)/i);site=m?m[1]:"Unknown broker"}
+  let stage="ack";
+  if(/undeliver|delivery.*fail|mailbox.*not|address.*reject|bounced/.test(low))stage="bounced";
+  else if(/deleted|removed|erased|suppressed|opted out|opt-out complete|request.*complete|no longer.*sell|data.*purged/.test(low))stage="deleted";
+  else if(/received|processing|in progress|acknowledg|we will|within \d+ days/.test(low))stage="ack";
+  stamp(site,stage,"Imported broker reply "+new Date().toISOString().slice(0,10),t.slice(0,500));
+  toast(site+" → "+LABEL[stage]+" (matched from reply)");
+  document.getElementById("replyPaste").value="";
+};
+window.importReplyFile=function(inp){
+  const f=inp.files[0];if(!f)return;
+  f.text().then(t=>{document.getElementById("replyPaste").value=t;importReplyText()});
+};
+window.checkReplyInbox=function(){
+  toast("Replies land at Bduke10ac+houdini@gmail.com — paste or import the broker email below to auto-mark it");
+  const el=document.getElementById("replyPaste");if(el)el.focus();
+};
+function renderStatus(){
+  const el=document.getElementById("statusDash");if(!el)return;
+  migrate();
+  const c=counts();
+  const rows=Object.entries(S.status)
+    .filter(([s,r])=>filter==="all"||filter==="overdue"?(filter==="all"||(r.stage==="sent"&&r.sentAt&&(Date.now()-Date.parse(r.sentAt))>30*864e5)):r.stage===filter)
+    .filter(([s])=>!query||s.toLowerCase().includes(query))
+    .sort((a,b)=>(b[1].deletedAt||b[1].sentAt||"").localeCompare(a[1].deletedAt||a[1].sentAt||""))
+    .slice(0,60);
+  el.innerHTML=`
+  <div class="counts" style="justify-content:flex-start;flex-wrap:wrap">
+    <span class="pill on">✓ Confirmed deleted ${c.deleted+c.verified}</span>
+    <span class="pill">Verified gone ${c.verified}</span>
+    <span class="pill warn">Sent, waiting ${c.sent+c.ack}</span>
+    <span class="pill ${c.overdue?"bad":""}">Overdue 30d+ ${c.overdue}</span>
+    <span class="pill bad">Still/relisted ${c.still+c.relisted}</span>
+    <span class="pill">Bounced ${c.bounced}</span>
+    <span class="pill">Not sent ${c.notsent.toLocaleString()}</span>
+  </div>
+  <p style="font-size:12px"><b>Sent ≠ deleted.</b> A broker counts as deleted only with a broker confirmation reply (date + evidence below) or a verified re-scan showing you gone. Replies go to <b>Bduke10ac+houdini@gmail.com</b>.</p>
+  <div class="chips">${[["all","All tracked"],...STAGES.slice(1),["overdue","Overdue"]].map(([k,l])=>`<button class="chip ${filter===k?"on":""}" onclick="statusFilter('${k}')">${l}</button>`).join("")}</div>
+  <input placeholder="Search broker…" oninput="statusSearch(this.value)" style="margin:8px 0">
+  ${rows.length?rows.map(([site,r])=>{
+    const overdue=r.stage==="sent"&&r.sentAt&&(Date.now()-Date.parse(r.sentAt))>30*864e5;
+    const tl=(r.history||[]).map(h=>`${LABEL[h.stage]||h.stage} ${fmt(h.at)}${h.note?" — "+esc2(h.note):""}`).join("<br>");
+    return `<div class="item" style="margin:8px 0"><div class="top"><h3 style="font-size:15px">${esc2(site)}</h3>
+    <span class="pill ${r.stage==="deleted"||r.stage==="verified"?"on":overdue||r.stage==="still"||r.stage==="relisted"?"bad":"warn"}">${LABEL[r.stage]||r.stage}${overdue?" · OVERDUE":""}</span></div>
+    <p style="font-size:12px;margin:4px 0">Sent ${fmt(r.sentAt)} · Ack ${fmt(r.ackAt)} · <b>Deleted ${fmt(r.deletedAt)}</b> · Verified ${fmt(r.verifiedAt)}${r.note?"<br>"+esc2(r.note):""}</p>
+    ${tl?`<p style="font-size:11px;color:var(--mut,#9fb3ad)">${tl}</p>`:""}
+    <div class="chips">${[["ack","Acknowledged"],["deleted","Confirmed deleted"],["verified","Verified gone"],["still","Still listed"],["relisted","Relisted"],["bounced","Bounced"]].map(([k,l])=>`<button class="chip" onclick="setStage('${esc2(site).replace(/'/g,"")}','${k}')">${l}</button>`).join("")}</div></div>`;
+  }).join(""):'<p style="font-size:13px">No tracked brokers in this filter yet — run ERASE and every demand appears here with its sent date.</p>'}
+  ${c.overdue?`<button class="btn small" onclick="repeatDemands()">Repeat demands — ${c.overdue} overdue (no reply 30d+)</button>`:""}`;
+}
+window.renderStatus=renderStatus;
+/* Evidence export with deletion dates */
+const _csv=window.exportEvidenceCSV;
+window.exportEvidenceCSV=function(){
+  migrate();
+  const rows=[["broker","status","sent_at","acknowledged_at","confirmed_deleted_at","verified_gone_at","still_listed_at","relisted_at","bounced_at","note","evidence"]];
+  Object.entries(S.status).forEach(([s,r])=>rows.push([s,LABEL[r.stage]||r.stage,r.sentAt||"",r.ackAt||"",r.deletedAt||"",r.verifiedAt||"",r.stillAt||"",r.relistedAt||"",r.bouncedAt||"",r.note||"",(r.evidence||"").replace(/\s+/g," ").slice(0,300)]));
+  (S.eraseLog||[]).forEach(x=>rows.push([x.site,x.action+" "+x.result,x.at,"","","","","","",x.target,""]));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="houdini-deletion-evidence.csv";a.click();toast("Evidence CSV with deletion dates downloaded");
+};
+/* Inject dashboard into Proof section */
+function inject(){
+  if(document.getElementById("statusDash"))return;
+  const anchor=[...document.querySelectorAll("h2")].find(h=>h.textContent.includes("Proof, replies"));
+  if(!anchor)return;
+  const div=document.createElement("div");div.className="item";
+  div.innerHTML=`<h3>Deletion status — when things are actually deleted</h3><div id="statusDash"></div>
+  <h3 style="margin-top:14px">Broker reply? Auto-mark it</h3>
+  <p style="font-size:12px">Paste the broker's reply email (or import the .eml/.txt) — Houdini matches the broker and marks Acknowledged / Confirmed deleted / Bounced with today's date + evidence.</p>
+  <textarea id="replyPaste" rows="4" placeholder="Paste broker reply email here…" style="width:100%"></textarea>
+  <div class="row"><button class="btn small" onclick="importReplyText()">Match + mark from reply</button>
+  <button class="btn small ghost" onclick="checkReplyInbox()">Check reply inbox</button>
+  <label class="btn small ghost" style="cursor:pointer">Import .eml<input type="file" accept=".eml,.txt" style="display:none" onchange="importReplyFile(this)"></label></div>`;
+  anchor.after(div);
+  renderStatus();
+}
+const _r=window.render;
+if(typeof _r==="function"){window.render=function(){_r();inject();renderStatus()}}
+document.addEventListener("DOMContentLoaded",()=>{inject();renderStatus()});
+setTimeout(()=>{inject();renderStatus()},800);
+})();
+
 </script></body></html>
