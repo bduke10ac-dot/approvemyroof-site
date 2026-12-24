@@ -89,6 +89,12 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:8px 0}
    <div class="num"><b id="scoreNum">0%</b><small>Shielded</small></div></div>
    <div><h3 id="scoreTitle">Start your shield</h3><p id="scoreText" style="font-size:14px">Run the exposure scan, then work the removal list. Every confirmed step raises your shield.</p></div>
   </div>
+  <div class="item" style="border-color:#2a4a42;margin-top:14px"><h3>Find my info</h3>
+  <p style="font-size:13px">Just your name and phone number. GhostShield searches real sources and brings back possible matches for you to confirm — nothing invented.</p>
+  <label>Your name</label><input id="qName" placeholder="Full name" autocomplete="name">
+  <label>Your phone #</label><input id="qPhone" placeholder="(555) 123-4567" inputmode="tel" autocomplete="tel">
+  <label>Email <small>(optional — helps find more)</small></label><input id="qEmail" placeholder="you@email.com" inputmode="email" autocomplete="email">
+  <button class="btn" onclick="findMyInfo()">FIND MY INFO</button></div>
   <div class="grid" id="homeGrid"></div>
   <div class="note">Everything you enter stays <b>on this phone</b>. No account. No tracking. GhostShield never invents scan results — you confirm what you find, we track the takedown.</div>
   <h2>Why not the $119.99 guys?</h2>
@@ -99,14 +105,32 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:8px 0}
 
 <!-- SCAN -->
 <section class="screen" id="s-scan"><div class="wrap">
- <div class="head"><h1>Exposure scan</h1><p>Real checks, opened in your browser. Mark what you actually find — no fake threat levels, ever.</p></div>
- <label>Full name</label><input id="pName" placeholder="e.g. Jordan Smith" autocomplete="name">
- <label>Email</label><input id="pEmail" placeholder="you@email.com" inputmode="email" autocomplete="email">
- <label>Phone</label><input id="pPhone" placeholder="(555) 123-4567" inputmode="tel" autocomplete="tel">
- <label>City, State</label><input id="pCity" placeholder="Nashville, TN">
- <button class="btn" onclick="saveProfile()">Save on this phone &amp; build my checklist</button>
- <div id="scanList"></div>
- <div class="note warn">Never enter your Social Security number into any scan site — including ours. GhostShield will never ask for it.</div>
+ <div class="head"><h1>Full scrub scan</h1><p>Start with just name + phone. Confirmed matches harvest attached info into your profile, then the scan digs deeper automatically. On-device only.</p></div>
+ <div class="item"><div class="top"><h3>Coverage — honest count</h3><span class="pill on" id="covPill"></span></div>
+ <div class="bar"><i id="covBar" style="width:0%"></i></div><p id="covText" style="font-size:13px"></p></div>
+ <h2>1 · My info <small>(optional extras dig deeper)</small></h2>
+ <div class="item"><p style="font-size:13px;margin-top:0">Names &amp; nicknames, phones, emails, current + past addresses, cities, employers, usernames, relatives. More identifiers = deeper scrub.</p>
+ <div class="row"><select id="idType" style="flex:.8">
+ <option value="name">Full name / nickname</option><option value="phone">Phone</option><option value="email">Email</option>
+ <option value="address">Address</option><option value="city">City, State</option><option value="employer">Employer / business</option>
+ <option value="username">Username</option><option value="relative">Relative</option><option value="dob">Date of birth (optional)</option></select>
+ <input id="idValue" placeholder="Add it here"></div>
+ <button class="btn" onclick="addId()">Add to my info</button>
+ <div class="note warn">Date of birth: only add it if you want it used in deletion letters. Never enter your SSN — GhostShield will never ask for it, and no scrub needs it.</div>
+ <div id="idList"></div></div>
+ <h2>2 · Search first</h2>
+ <div class="item"><h3>Run the full scrub scan</h3>
+ <p style="font-size:13px">Builds a real search queue from every identifier: web searches, broker directories, reverse phone/email lookups, breach check, Google removal, username checks. You walk it site by site and mark what you find. No fake auto-results.</p>
+ <button class="btn" id="runScanBtn" onclick="runScan()">RUN FULL SCRUB SCAN</button>
+ <div id="queueBox"></div></div>
+ <h2>3 · Findings inbox</h2>
+ <div class="item"><h3>Add a listing you found</h3>
+ <label>Site</label><input id="fSite" placeholder="e.g. Spokeo">
+ <label>Listing URL</label><input id="fUrl" placeholder="https://...">
+ <button class="btn ghost small" onclick="addFindingManual()">Add finding</button>
+ <button class="btn ghost small" onclick="addPossibleManual()">Possible match? Review it first</button></div>
+ <div id="findingsList"></div>
+ <div class="note">Namesake? Mark a finding <b>Not me</b> — it stays excluded from your scrub score and recheck list, so someone else's record never pollutes yours.</div>
 </div></section>
 
 <!-- REMOVAL -->
@@ -192,7 +216,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:8px 0}
  <button class="btn ghost small" onclick="importData()">Import selected file</button></div>
  <div class="item"><h3>Privacy</h3><p>GhostShield stores your profile, checklists, aliases, blocklist and encrypted vault <b>only on this device</b> (browser/app storage). No account, no analytics, no ads, nothing sold. Links open the real third-party sites in your browser — their policies apply there. Delete everything anytime:</p>
  <button class="btn ghost small" onclick="wipeAll()">Erase all GhostShield data</button></div>
- <p style="text-align:center;font-size:12px;margin-top:22px">GhostShield by Mad Dog · v1.1<br>Built to protect, not to scare.</p>
+ <p style="text-align:center;font-size:12px;margin-top:22px">GhostShield by Mad Dog · v2.0<br>Built to protect, not to scare.</p>
 </div></section>
 
 <nav id="nav"></nav>
@@ -216,7 +240,7 @@ lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/>
 more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
 phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a13 13 0 005 5l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2z"/></svg>',
 id:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 17c.6-1.6 5.4-1.6 6 0M14 9h5M14 13h5"/></svg>'};
-const TABS=[["home","Shield","shield"],["scan","Scan","scan"],["removal","Removal","trash"],["alias","Aliases","mask"],["vault","Vault","lock"],["more","More","more"]];
+const TABS=[["home","Shield","shield"],["scan","Scrub","scan"],["removal","Removal","trash"],["alias","Aliases","mask"],["vault","Vault","lock"],["more","More","more"]];
 $("nav").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" onclick="go('${t[0]}')">${ICONS[t[2]]}${t[1]}</button>`).join("");
 function go(tab){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("s-"+tab).classList.add("on");
 document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));window.scrollTo({top:0,behavior:"smooth"});render()}
@@ -245,7 +269,47 @@ const BROKERS=[
 ["CheckPeople","https://www.checkpeople.com/opt-out","Submit the opt-out form for CheckPeople reports."],
 ["Acxiom","https://isapps.acxiom.com/optout/optout.aspx","Marketing-data giant. Opt out of sale/sharing of your data."],
 ["LexisNexis","https://optout.lexisnexis.com/","Opt out of LexisNexis consumer data products."],
-["Epsilon","https://legal.epsilon.com/dsr/","Submit a data-subject request to delete marketing data."]];
+["Epsilon","https://legal.epsilon.com/dsr/","Submit a data-subject request to delete marketing data."],
+["Buzzfile","https://www.buzzfile.com/","Business profiles. Claim/remove via the profile page or privacy contact."],
+["RocketReach","https://rocketreach.co/optout","Work profiles with emails/phones. Submit opt-out, confirm by email."],
+["ZoomInfo","https://privacyrequest.zoominfo.com/","B2B contact database. Submit a privacy/deletion request."],
+["Apollo.io","https://www.apollo.io/privacy-policy","Sales database. Use the privacy request route to delete."],
+["Lusha","https://www.lusha.com/privacy-center/","Contact-data broker. Use the privacy center deletion form."],
+["SignalHire","https://www.signalhire.com/privacy","Profile aggregator. Request removal via privacy contact."],
+["ContactOut","https://contactout.com/privacy","Email/phone finder. Request deletion via privacy page."],
+["The Org","https://theorg.com/privacy","Org charts with your name/title. Request removal."],
+["Crunchbase","https://www.crunchbase.com/privacy-policy","People profiles. Request deletion via privacy route."],
+["Chamber of Commerce","https://www.chamberofcommerce.com/privacy-policy","Business listings. Claim or request removal."],
+["Manta","https://www.manta.com/privacy-policy","Business profiles. Claim/remove your listing."],
+["Dun & Bradstreet","https://www.dnb.com/privacy-rights.html","Business credit profiles. Exercise privacy rights here."],
+["Yellow Pages","https://www.yellowpages.com/privacy-policy","Business/person listings. Request removal."],
+["Superpages","https://www.superpages.com/","Listings directory. Use privacy/contact to remove."],
+["MapQuest","https://hello.mapquest.com/privacy","Place/business listings. Privacy request route."],
+["Nextdoor","https://help.nextdoor.com/s/article/privacy-policy","Neighborhood profile/business page. Adjust privacy or delete."],
+["PeopleLooker","https://www.peoplelooker.com/opt-out","People search. Submit opt-out."],
+["US Search","https://www.ussearch.com/opt-out/","People search. Submit opt-out."],
+["Veromi","https://www.veromi.net/opt-out","People search. Submit opt-out."],
+["CocoFinder","https://cocofinder.com/opt-out","People search. Submit opt-out."],
+["InfoTracer","https://infotracer.com/opt-out/","People search. Submit opt-out."],
+["NeighborWho","https://www.neighborwho.com/opt-out","Address/neighbor listings. Submit opt-out."],
+["411.com","https://www.411.com/","Phone/address directory. Use privacy route to remove."],
+["AnyWho","https://www.anywho.com/","People directory. Use privacy/contact to remove."],
+["Switchboard","https://www.switchboard.com/","People/business directory. Privacy route to remove."],
+["Citysearch","https://www.citysearch.com/","Local listings. Claim/remove via support."],
+["MerchantCircle","https://www.merchantcircle.com/","Business listings. Claim/remove your page."],
+["Hotfrog","https://www.hotfrog.com/","Business directory. Claim/remove listing."],
+["Brownbook","https://www.brownbook.net/","Business directory. Claim/remove listing."],
+["Yelp","https://www.yelp.com/support","Business page. Claim it, then edit/remove details."],
+["BBB","https://www.bbb.org/","Business profile. Request profile correction/removal."],
+["Angi","https://www.angi.com/","Pro/business profile. Claim and remove."],
+["LinkedIn","https://www.linkedin.com/psettings/privacy","Your public profile is indexed. Tighten public visibility."],
+["Facebook","https://www.facebook.com/settings/?tab=privacy","Limit who can find you by phone/email."],
+["Instagram","https://accountscenter.instagram.com/","Make private; remove phone/email discoverability."],
+["X (Twitter)","https://x.com/settings/privacy_and_safety","Protect posts; remove location/contact sync."],
+["TikTok","https://www.tiktok.com/setting","Private account; disable contact sync."],
+["Pinterest","https://www.pinterest.com/settings/privacy-and-data/","Hide profile from search engines."],
+["Gravatar","https://gravatar.com/","Avatar profile tied to your email. Delete if unused."],
+["Ownerly","https://www.ownerly.com/opt-out","Property/people data. Submit opt-out."]];
 const FREEZE=[
 ["Equifax freeze","https://www.equifax.com/personal/credit-report-services/credit-freeze/","Free. Locks new credit in your name at Equifax."],
 ["Experian freeze","https://www.experian.com/freeze/center.html","Free. Locks new credit in your name at Experian."],
@@ -336,7 +400,7 @@ function wipeAll(){if(!confirm("Erase ALL GhostShield data on this phone? This c
  localStorage.removeItem("gs1");localStorage.removeItem("gsVault");S={profile:{},checks:{},brokers:{},aliases:[],block:[],freeze:{}};vaultLock();toast("Everything erased")}
 
 function score(){
- const chk=Object.values(S.checks).filter(v=>v==="found"||v==="clean").length;
+ const chk=(S.queue||[]).filter(q=>q.status&&q.status!=="skip").length;
  const conf=BROKERS.filter(b=>(S.brokers[b[0]]||{}).status==="confirmed").length;
  const sub=BROKERS.filter(b=>(S.brokers[b[0]]||{}).status==="submitted").length;
  const fr=FREEZE.filter(f=>S.freeze[f[0]]).length;
@@ -346,8 +410,8 @@ function render(){
  const sc=score();
  $("scoreNum").textContent=sc.pts+"%";$("ringArc").style.strokeDashoffset=289-(289*sc.pts/100);
  $("scoreTitle").textContent=sc.pts===0?"Start your shield":sc.pts<40?"Shield rising":sc.pts<75?"Hard to find":"Nearly invisible";
- $("scoreText").textContent=`${sc.chk}/10 checks done · ${sc.conf}/${BROKERS.length} brokers confirmed removed · ${sc.fr}/${FREEZE.length} identity locks on.`;
- const cards=[["scan","scan","Exposure scan","Real checks, your confirmations",sc.chk+"/10"],
+ $("scoreText").textContent=`${sc.chk} searches checked · ${sc.conf}/${BROKERS.length} brokers confirmed removed · ${sc.fr}/${FREEZE.length} identity locks on.`;
+ const cards=[["scan","scan","Full scrub scan","Search first, then scrub",sc.chk+" checked"],
  ["removal","trash","Data removal","Broker opt-outs, tracked",sc.conf+" confirmed"],
  ["alias","mask","Aliases","Mask email + phone",S.aliases.length+" aliases"],
  ["vault","lock","Vault","Encrypted passwords","On-device"],
@@ -355,13 +419,7 @@ function render(){
  ["more","id","Identity lock","Freezes + IRS PIN",sc.fr+"/"+FREEZE.length+" on"]];
  $("homeGrid").innerHTML=cards.map(c=>`<button class="card" onclick="go('${c[0]}')">${ICONS[c[1]]}<h3 style="margin-top:10px">${c[2]}</h3><p>${c[3]}</p><div class="stat">${c[4]}</div></button>`).join("");
  /* scan */
- if(document.activeElement.id!=="pName"){$("pName").value=S.profile.name||"";$("pEmail").value=S.profile.email||"";$("pPhone").value=S.profile.phone||"";$("pCity").value=S.profile.city||""}
- $("scanList").innerHTML="<h2>Your checklist</h2>"+checksList().map(c=>{const v=S.checks[c[0]];
-  return`<div class="item"><div class="top"><div><h3>${c[1]}</h3><p style="font-size:13px">${c[2]}</p></div>
-  <span class="pill ${v==="found"?"bad":v==="clean"?"on":""}">${v==="found"?"Found me":v==="clean"?"Clean":"Not checked"}</span></div>
-  <a class="btn ghost small" target="_blank" rel="noopener" href="${c[3]}">Open check</a>
-  <div class="row"><button class="btn small ${v==="found"?"":"ghost"}" onclick="setCheck('${c[0]}','found')">They found me</button>
-  <button class="btn small ${v==="clean"?"":"ghost"}" onclick="setCheck('${c[0]}','clean')">Clean</button></div></div>`}).join("");
+ renderScrub();
  /* removal */
  $("remPill").textContent=sc.conf+" confirmed · "+sc.sub+" submitted";
  $("remBar").style.width=(sc.conf/BROKERS.length*100)+"%";
@@ -417,5 +475,179 @@ function render(){
   <button class="btn small ${S.freeze[f[0]]?"":"ghost"}" onclick="setFreeze('${f[0]}')">${S.freeze[f[0]]?"Done — tap to undo":"I turned this on"}</button></div>`).join("");
  $("waitSaved").textContent=S.waitlist?("On the list: "+S.waitlist):"";
 }
+/* ===== Full scrubber: My Info, search queue, possible matches, findings ===== */
+S.ids=S.ids||[];S.queue=S.queue||[];S.qi=S.qi||0;S.findings=S.findings||[];S.excluded=S.excluded||[];S.parked=S.parked||[];
+if(!S.ids.length&&S.profile&&S.profile.name){S.ids.push({type:"name",value:S.profile.name});
+ if(S.profile.email)S.ids.push({type:"email",value:S.profile.email});
+ if(S.profile.phone)S.ids.push({type:"phone",value:S.profile.phone});
+ if(S.profile.city)S.ids.push({type:"city",value:S.profile.city});save()}
+const IDLABEL={name:"Name",phone:"Phone",email:"Email",address:"Address",city:"City",employer:"Employer",username:"Username",relative:"Relative",dob:"DOB"};
+function addId(){const t=$("idType").value,v=$("idValue").value.trim();if(!v)return toast("Type the info first");
+ if(S.ids.some(x=>x.type===t&&x.value.toLowerCase()===v.toLowerCase()))return toast("Already in My Info");
+ S.ids.push({type:t,value:v});$("idValue").value="";save();render();toast("Added — next scan searches it")}
+function delId(i){S.ids.splice(i,1);save();render()}
+function idsOf(t){return S.ids.filter(x=>x.type===t).map(x=>x.value)}
+function slug(s){return s.trim().replace(/\s+/g,"-")}
+function buildQueue(){
+ const q=[],names=idsOf("name"),phones=idsOf("phone"),emails=idsOf("email"),addrs=idsOf("address"),
+ cities=idsOf("city"),emps=idsOf("employer"),users=idsOf("username"),rels=idsOf("relative");
+ const name=names[0]||"",city=cities[0]||"";
+ const add=(label,url,site,why)=>{if(url&&!S.excluded.some(e=>e.url===url))q.push({label,url,site:site||label,why:why||"",status:""})};
+ names.forEach(n=>{add("Web: “"+n+"”"+(city?" + "+city:""),"https://duckduckgo.com/?q="+encodeURIComponent('"'+n+'" '+city),"Web search","Exact name"+(city?" + city":""));
+  add("Google: “"+n+"”","https://www.google.com/search?q="+encodeURIComponent('"'+n+'" '+city),"Google","Exact name");
+  add("Bing: “"+n+"”","https://www.bing.com/search?q="+encodeURIComponent('"'+n+'" '+city),"Bing","Exact name")});
+ phones.forEach(p=>{const d=p.replace(/\D/g,"");
+  if(name)add("Name + phone combo","https://duckduckgo.com/?q="+encodeURIComponent('"'+name+'" "'+p+'"'),"Web search","Your name attached to your number");
+  add("Reverse phone "+p,"https://duckduckgo.com/?q="+encodeURIComponent('"'+p+'" OR "'+d+'"'),"Web search","Your phone number");
+  add("Whitepages reverse "+p,"https://www.whitepages.com/phone/"+d,"Whitepages","Your phone number");
+  add("TruePeopleSearch phone","https://www.truepeoplesearch.com/results?phoneno="+d,"TruePeopleSearch","Your phone number")});
+ emails.forEach(e=>{if(name)add("Name + email combo","https://duckduckgo.com/?q="+encodeURIComponent('"'+name+'" "'+e+'"'),"Web search","Your name attached to your email");
+  add("Reverse email "+e,"https://duckduckgo.com/?q="+encodeURIComponent('"'+e.split("@")[0]+'"'),"Web search","Email username trail");
+  add("Web: "+e,"https://duckduckgo.com/?q="+encodeURIComponent('"'+e+'"'),"Web search","Your email");
+  add("Breach check (HIBP)","https://haveibeenpwned.com/","Have I Been Pwned","Your email in breaches")});
+ addrs.forEach(a=>add("Web: address","https://duckduckgo.com/?q="+encodeURIComponent('"'+a+'"'),"Web search","Your address"));
+ emps.forEach(e=>add("Web: "+e+(name?" + "+name:""),"https://duckduckgo.com/?q="+encodeURIComponent('"'+e+'" "'+name+'"'),"Web search","Employer + name"));
+ users.forEach(u=>{add("Username @"+u+" web","https://duckduckgo.com/?q="+encodeURIComponent('"'+u+'"'),"Web search","Your username");
+  ["https://www.instagram.com/","https://www.tiktok.com/@","https://x.com/","https://www.pinterest.com/"].forEach(b=>
+   add("Username check "+b.split("/")[2],b+encodeURIComponent(u.replace(/^@/,"")),b.split("/")[2],"Your username"))});
+ rels.forEach(r=>add("Relative: "+r+(name?" + "+name:""),"https://duckduckgo.com/?q="+encodeURIComponent('"'+r+'" "'+name+'"'),"Web search","Relative + your name"));
+ add("Google Results About You","https://myactivity.google.com/results-about-you","Google","Google's own removal hub");
+ if(name){const s=slug(name),e=encodeURIComponent(name);
+  [["Spokeo","https://www.spokeo.com/"+s],["TruePeopleSearch","https://www.truepeoplesearch.com/results?name="+e],
+   ["FastPeopleSearch","https://www.fastpeoplesearch.com/name/"+s],["Whitepages","https://www.whitepages.com/name/"+s],
+   ["Radaris","https://radaris.com/ng/search?ff="+e],["BeenVerified","https://www.beenverified.com/people/"+s+"/"],
+   ["PeopleLooker","https://www.peoplelooker.com/people/"+s],["CocoFinder","https://cocofinder.com/people/"+s],
+   ["NeighborWho","https://www.neighborwho.com/people/"+s],["RocketReach","https://rocketreach.co/search?query="+e],
+   ["Buzzfile","https://www.buzzfile.com/search?q="+e],["ZoomInfo","https://www.zoominfo.com/s/#!search/profile/person?query="+e]
+  ].forEach(x=>add(x[0]+" search",x[1],x[0],"Name match on "+x[0]));
+  BROKERS.forEach(b=>{if(!q.some(x=>x.site===b[0]))
+   add(b[0]+" site search","https://duckduckgo.com/?q="+encodeURIComponent('site:'+new URL(b[1]).hostname+' "'+name+'"'),b[0],"Name match on "+b[0])});
+ }
+ return q}
+function findMyInfo(){const n=$("qName").value.trim(),ph=$("qPhone").value.trim(),em=($("qEmail")||{}).value?$("qEmail").value.trim():"";
+ if(!n||!ph)return toast("Name and phone # — that's all it takes");
+ [["name",n],["phone",ph],...(em?[["email",em]]:[])].forEach(([t,v])=>{if(!S.ids.some(x=>x.type===t&&x.value.toLowerCase()===v.toLowerCase()))S.ids.push({type:t,value:v})});
+ save();go("scan");runScan()}
+function runScan(){if(!S.ids.length)return toast("Add your info first — name at minimum");
+ S.queue=buildQueue();S.qi=0;save();render();toast(S.queue.length+" real searches queued");
+ setTimeout(()=>$("queueBox").scrollIntoView({behavior:"smooth"}),60)}
+function queueMark(status){
+ const item=S.queue[S.qi];if(!item)return;item.status=status;
+ if(status==="found")addFinding(item.site,item.url,item.why,"scan");
+ if(status==="possible")addPossible(item);
+ if(status==="notme")S.excluded.push({url:item.url,site:item.site,at:new Date().toISOString().slice(0,10)});
+ S.qi++;save();render()}
+function addPossible(item){
+ if(S.parked.some(p=>p.url===item.url)||S.findings.some(f=>f.url===item.url))return;
+ S.parked.push({id:Date.now()+Math.random(),site:item.site,url:item.url,why:item.why,source:"Scrub scan search",status:"possible",at:new Date().toISOString().slice(0,10)})}
+function possibleAnswer(id,ans){
+ const i=S.parked.findIndex(p=>String(p.id)===String(id));if(i<0)return;const p=S.parked[i];
+ if(ans==="mine"){S.parked.splice(i,1);addFinding(p.site,p.url,p.why,"possible-match review");toast("Moved to Findings — scrub it")}
+ if(ans==="notme"){S.parked.splice(i,1);S.excluded.push({url:p.url,site:p.site,at:new Date().toISOString().slice(0,10)});toast("Excluded — never shown again")}
+ if(ans==="unsure"){p.status="parked";toast("Parked — check the detail that would confirm it")}
+ save();render()}
+function addFinding(site,url,why,source){
+ if(S.findings.some(f=>f.url===url))return;
+ S.findings.unshift({id:Date.now()+Math.random(),site,url,why:why||"",source:source||"Manual",exposed:[],notMe:false,
+  sourceStatus:"todo",google:{status:"notfiled"},at:new Date().toISOString().slice(0,10),recheck:""})}
+function addFindingManual(){const site=$("fSite").value.trim(),url=$("fUrl").value.trim();
+ if(!site||!url)return toast("Site and listing URL needed");
+ if(S.excluded.some(e=>e.url===url))return toast("That URL is on your Not-me exclusion list");
+ addFinding(site,url,"You pasted this listing","Manual");save();render();toast("Finding added")}
+function addPossibleManual(){const site=$("fSite").value.trim(),url=$("fUrl").value.trim();
+ if(!site||!url)return toast("Site and listing URL needed");
+ addPossible({site,url,why:"You pasted this — possible match"});save();render();toast("Sent to Possible Matches review")}
+function findingToggle(id,field){const f=S.findings.find(x=>String(x.id)===String(id));if(!f)return;
+ if(field==="notMe")f.notMe=!f.notMe;save();render()}
+function findingExposed(id,kind){const f=S.findings.find(x=>String(x.id)===String(id));if(!f)return;
+ f.exposed=f.exposed.includes(kind)?f.exposed.filter(x=>x!==kind):[...f.exposed,kind];save();render()}
+function findingStatus(id,v){const f=S.findings.find(x=>String(x.id)===String(id));if(!f)return;
+ f.sourceStatus=v;if(v==="confirmed"){const d=new Date(Date.now()+90*864e5);f.recheck=d.toISOString().slice(0,10)}save();render()}
+function findingGoogle(id,v){const f=S.findings.find(x=>String(x.id)===String(id));if(!f)return;
+ f.google.status=v;f.google.date=new Date().toISOString().slice(0,10);save();render()}
+function findingDel(id){S.findings=S.findings.filter(x=>String(x.id)!==String(id));save();render()}
+function severity(f){const w={address:3,phone:3,dob:3,email:2,relatives:2,employer:1,photo:1};
+ const s=f.exposed.reduce((a,k)=>a+(w[k]||1),0);return s>=6?["High","bad"]:s>=3?["Medium","warn"]:["Low",""]}
+function deletionEmail(id){const f=S.findings.find(x=>String(x.id)===String(id));if(!f)return;
+ const names=idsOf("name").join(" / ")||"[your name]";
+ const body=`To: ${f.site} Privacy Team
+Subject: Deletion / opt-out request — ${names}
+
+Hello,
+
+I am requesting deletion and suppression of my personal information from ${f.site}, including this listing:
+${f.url}
+
+Identifiers to remove:
+${S.ids.map(x=>"- "+IDLABEL[x.type]+": "+x.value).join("\n")}
+
+Please delete my personal data, opt me out of sale/sharing, and suppress my record from re-listing. This request is made under applicable privacy law, including the Tennessee Information Protection Act (TIPA), the California Consumer Privacy Act (CCPA) where applicable, and the Fair Credit Reporting Act (FCRA) if you furnish consumer reports.
+
+Please confirm deletion in writing and tell me the date suppression takes effect.
+
+Thank you,
+${names}`;
+ copyText(body);toast("Deletion letter copied — review, then send from your own mail")}
+function offerNewIds(id){const f=S.findings.find(x=>String(x.id)===String(id));if(!f)return;
+ const v=prompt("Attached info on that listing — old phone, address, email, relative, employer? Type one, it joins My Info and expands the next scan:");
+ if(!v)return;const type=/@/.test(v)?"email":/\d{3}.*\d{4}/.test(v)?"phone":"address";
+ S.ids.push({type,value:v.trim()});save();render();toast("Added to My Info — next scan expands")}
+function renderScrub(){
+ const checked=S.queue.filter(q=>q.status).length,found=S.findings.filter(f=>!f.notMe).length,
+ removed=S.findings.filter(f=>!f.notMe&&f.sourceStatus==="confirmed").length;
+ $("covPill").textContent=BROKERS.length+" sites in directory";
+ $("covBar").style.width=(S.queue.length?checked/S.queue.length*100:0)+"%";
+ $("covText").textContent=`${checked}/${S.queue.length||0} searches checked · ${found} findings to scrub · ${removed} removed · ${S.parked.length} possible matches to review · ${S.excluded.length} excluded as not-me. We count only real sites — never “1,000+”.`;
+ $("idList").innerHTML=S.ids.map((x,i)=>`<div class="item" style="padding:12px 16px"><div class="top">
+  <span><span class="pill">${IDLABEL[x.type]}</span> <b>${esc(x.value)}</b></span>
+  <button class="chip" onclick="delId(${i})">Remove</button></div></div>`).join("")||'<p style="font-size:13px">Nothing added yet. Start with your full name.</p>';
+ const item=S.queue[S.qi];
+ $("queueBox").innerHTML=!S.queue.length?"":
+  item?`<div class="item" style="border-color:#2a4a42"><div class="top"><h3>${esc(item.label)}</h3>
+   <span class="pill on">${S.qi+1} / ${S.queue.length}</span></div>
+   <div class="bar"><i style="width:${S.qi/S.queue.length*100}%"></i></div>
+   <p style="font-size:13px">Why: ${esc(item.why)}. Open it, look for yourself — including old phones, old addresses, relatives, business ties.</p>
+   <a class="btn" target="_blank" rel="noopener" href="${item.url}">Open search</a>
+   <div class="row"><button class="btn small" onclick="queueMark('found')">Found me</button>
+   <button class="btn small ghost" onclick="queueMark('possible')">Possible match</button></div>
+   <div class="row"><button class="btn small ghost" onclick="queueMark('clean')">Clean</button>
+   <button class="btn small ghost" onclick="queueMark('notme')">Not me</button>
+   <button class="btn small ghost" onclick="queueMark('skip')">Skip</button></div></div>`
+  :`<div class="note">Scan queue complete: ${checked} checked. Review Possible Matches and Findings below, then scrub. Recheck in 90 days — brokers relist.</div>`;
+ const poss=S.parked.filter(p=>p.status==="possible"),parked=S.parked.filter(p=>p.status==="parked");
+ const pCard=p=>`<div class="item" style="border-color:#57451a"><div class="top"><h3>Is this yours?</h3>
+  <span class="pill warn">${esc(p.site)}</span></div>
+  <p style="font-size:13px"><b>Why it matched:</b> ${esc(p.why)}<br><b>Source:</b> ${esc(p.source)} · ${p.at}</p>
+  <a class="btn ghost small" target="_blank" rel="noopener" href="${p.url}">Open listing</a>
+  <button class="btn" onclick="possibleAnswer('${p.id}','mine')">YES — IT'S MINE</button>
+  <div class="row"><button class="btn small ghost" onclick="possibleAnswer('${p.id}','notme')">NOT ME</button>
+  <button class="btn small ghost" onclick="possibleAnswer('${p.id}','unsure')">NOT SURE</button></div>
+  ${p.status==="parked"?'<p style="font-size:12px">Parked. Confirm with: an old phone/address you recognize, a relative name, or employer on the listing.</p>':""}</div>`;
+ $("findingsList").innerHTML=
+  (poss.length||parked.length?`<h3 style="margin-top:18px">Possible matches — ${poss.length} to review${parked.length?", "+parked.length+" parked":""}</h3>`+[...poss,...parked].map(pCard).join(""):"")+
+  (S.findings.length?`<h3 style="margin-top:18px">Findings to scrub — ${found} (${removed} removed)</h3>`:"")+
+  S.findings.map(f=>{const sev=severity(f);const broker=BROKERS.find(b=>b[0]===f.site);
+   return`<div class="item" style="${f.notMe?"opacity:.55":""}"><div class="top"><div><h3>${esc(f.site)}</h3>
+   <p style="font-size:12px" class="mono">${esc(f.url)}</p>
+   <p style="font-size:13px">Why: ${esc(f.why)} · Source: ${esc(f.source)} · ${f.at}</p></div>
+   <span class="pill ${sev[1]}">${f.notMe?"Not me":sev[0]+" severity"}</span></div>
+   <p style="font-size:12px;margin-bottom:2px">What's exposed?</p>
+   <div class="chips">${["address","phone","email","relatives","employer","dob","photo"].map(k=>`<button class="chip ${f.exposed.includes(k)?"on":""}" onclick="findingExposed('${f.id}','${k}')">${k}</button>`).join("")}</div>
+   <a class="btn ghost small" target="_blank" rel="noopener" href="${f.url}">Open listing</a>
+   ${broker?`<a class="btn small" target="_blank" rel="noopener" href="${broker[1]}">One-tap opt-out — ${esc(f.site)}</a>`:""}
+   <button class="btn ghost small" onclick="deletionEmail('${f.id}')">Copy deletion-demand letter</button>
+   <button class="btn ghost small" onclick="offerNewIds('${f.id}')">Harvest attached info → My Info (then re-scan)</button>
+   <p style="font-size:12px;margin-bottom:2px">Source removal</p>
+   <div class="chips">${[["todo","Not started"],["submitted","Submitted"],["confirmed","Confirmed gone"]].map(o=>`<button class="chip ${f.sourceStatus===o[0]?"on":""}" onclick="findingStatus('${f.id}','${o[0]}')">${o[1]}</button>`).join("")}</div>
+   <p style="font-size:12px;margin-bottom:2px">Google Search removal (separate)</p>
+   <div class="chips">${[["notfiled","Not filed"],["progress","In progress"],["removed","Removed"],["declined","Declined"]].map(o=>`<button class="chip ${f.google.status===o[0]?"on":""}" onclick="findingGoogle('${f.id}','${o[0]}')">${o[1]}</button>`).join("")}
+   <a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://myactivity.google.com/results-about-you">File at Google</a></div>
+   ${f.sourceStatus==="confirmed"&&f.google.status==="progress"?'<div class="note warn">Source clean, Google still In progress — likely stale. Recheck the search result.</div>':""}
+   ${f.google.status==="removed"&&f.sourceStatus!=="confirmed"?'<div class="note warn">Google hid it — the source still has it. Finish source removal.</div>':""}
+   ${f.recheck?`<p style="font-size:12px">Recheck / relist watch: <b>${f.recheck}</b></p>`:""}
+   <div class="row"><button class="btn small ghost" onclick="findingToggle('${f.id}','notMe')">${f.notMe?"Undo not-me":"Not me (namesake)"}</button>
+   <button class="btn small ghost" onclick="findingDel('${f.id}')">Delete</button></div></div>`}).join("");
+}
+
 render();
 </script></body></html>
