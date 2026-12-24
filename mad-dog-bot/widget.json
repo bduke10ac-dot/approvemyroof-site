@@ -86,8 +86,8 @@
   "4df5e6f7-a8b9-4c0d-8e1f-2a3b4c5d6e7f": "Blocked: bulk customer messages without review not run. Nothing sent.",
   "b5e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80": "Done: 615 launch pack already built. No spend or ads.",
   "01b4a3f2-e1d0-4c9b-8a7f-6e5d4c3b2a10": "Blocked: RoofCo proposal needs terms and your exact approval. Nothing approved.",
-  "last_pickup_at": "2026-12-24T08:56:28.852398+00:00",
-  "last_pickup_cron": "mad-dog-bot-decision-pickup",
+  "last_pickup_at": "2026-12-24T14:21:48.784611+00:00",
+  "last_pickup_cron": "mad-dog-bot-decision-pickup every 5m",
   "2cbd8f7f-0f25-4b04-9e4b-24f8e2bc3b6f": "blocked \u2014 not done: this needs Brian's exact approval in chat first (spending/outreach); no signups, sends, or spend made",
   "5e0e7eb1-07e5-4ecf-a8e1-9e1fc6aef9d3": "blocked \u2014 not done: this needs Brian's exact approval in chat first (spending/outreach); no signups, sends, or spend made",
   "1a26b8fd-ff25-44b1-8db0-9a2d1c0a1f41": "blocked \u2014 not done: this needs Brian's exact approval in chat first (spending/outreach); no signups, sends, or spend made",
@@ -123,6 +123,19 @@
   "7e51e15b-0e1a-4c54-9c92-c3fc4c6a4a6d": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent.",
   "7d0d1df8-5d3e-4020-b6e5-4ebceecf7b36": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent.",
   "05cfd3e5-1c35-4e7f-9d6a-6e54fdc7e3e3": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent.",
-  "4fbcbce5-fd30-43a8-9e8c-d2bb0c8db7a4": "Preview ready: one-summary skill for email, calendar, Drive and Slack. Nothing saved yet - approve the preview and connect Slack to finish."
+  "4fbcbce5-fd30-43a8-9e8c-d2bb0c8db7a4": "Preview ready: one-summary skill for email, calendar, Drive and Slack. Nothing saved yet - approve the preview and connect Slack to finish.",
+  "c6b6a7ce-eec3-45b4-9f09-efcd7e6c3cbf": "done \u2014 Gmail already in and searched; no tap needed",
+  "ef2e9a0c-0e1a-4949-9046-c7c6c7e0c8cb": "done \u2014 this app + pickup loop is the one-tap approval dashboard",
+  "2d35eb34-f8b4-4344-89bb-36fba4a1a9a0": "running \u2014 daily content/615 work live; revenue $0 yet, distribution is the bottleneck",
+  "2f6d37b7-2e1b-4f1a-9de3-4fb1f0db9c4a": "blocked \u2014 AI call/text assistant built in pieces; live answering needs Twilio purchase approval",
+  "a07b1b2c-0c5e-4f35-bdd1-4d4c9b9fb2b1": "running \u2014 ApproveMyRoof platform is the hands-off build; first lead or rework by Jan 1",
+  "b6cae0be-97ee-40f1-83f0-e5cbb4f5f9d4": "blocked \u2014 lead flow built, 0 real leads yet; homeowner test Dec 24-27",
+  "7ef0e2ef-97ee-45f3-a6e0-2faa0a6d2c7a": "blocked \u2014 needs Twilio purchase approval + exact text-back wording before turning on",
+  "e5d1b6b3-7ab2-4b83-8b1e-8a2a15c1ed30": "done \u2014 daily dashboard live in Mad Dog Bot / One Stop Shop; revenue $0 until first lead",
+  "4a9d5c3a-3f6d-4c9f-9e2c-7a1b8d0f6c54": "test confirmed \u2014 decision queue pickup works end to end",
+  "5c1f8a2d-9e4b-4a7c-b6d3-2f8e0a9c1b47": "running \u2014 weekday 9am briefing reviews leads, jobs and approvals",
+  "9d3f1c2a-5b6e-4d8f-a1c2-3e4f5a6b7c8d": "running \u2014 daily lead routine live; lead alerts still need Supabase webhook fix",
+  "3a7b9c1d-2e4f-4a6b-8c0d-1e2f3a4b5c6d": "running \u2014 morning summary is the weekday 9am briefing",
+  "8f2e4d6c-1a3b-4c5d-9e7f-0a1b2c3d4e5f": "blocked \u2014 automatic follow-up texts need exact wording/consent approval first"
  }
 }
