@@ -64,7 +64,7 @@
   "Your files"
  ],
  "app_version": "2.4",
- "updated_at": "2026-12-21T13:05:19.301739+00:00",
+ "updated_at": "2026-12-24T08:56:28.852398+00:00",
  "decision_status": {
   "4b9c4c4f-bb8f-463a-8e5a-8ff5bd9e1a34": "Already in: ChatGPT imported, handled once.",
   "6c5d4e3f-2a1b-4c9d-8e7f-6a5b4c3d2e1f": "Already in: ChatGPT imported, handled once.",
@@ -86,7 +86,7 @@
   "4df5e6f7-a8b9-4c0d-8e1f-2a3b4c5d6e7f": "Blocked: bulk customer messages without review not run. Nothing sent.",
   "b5e5f6a7-8b9c-4d0e-1f2a-3b4c5d6e7f80": "Done: 615 launch pack already built. No spend or ads.",
   "01b4a3f2-e1d0-4c9b-8a7f-6e5d4c3b2a10": "Blocked: RoofCo proposal needs terms and your exact approval. Nothing approved.",
-  "last_pickup_at": "2026-12-23T16:32:54+00:00",
+  "last_pickup_at": "2026-12-24T08:56:28.852398+00:00",
   "last_pickup_cron": "mad-dog-bot-decision-pickup",
   "2cbd8f7f-0f25-4b04-9e4b-24f8e2bc3b6f": "blocked \u2014 not done: this needs Brian's exact approval in chat first (spending/outreach); no signups, sends, or spend made",
   "5e0e7eb1-07e5-4ecf-a8e1-9e1fc6aef9d3": "blocked \u2014 not done: this needs Brian's exact approval in chat first (spending/outreach); no signups, sends, or spend made",
@@ -122,6 +122,7 @@
   "2f6c97c2-67f7-40e7-b4bb-7d2ebfb1ab02": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent.",
   "7e51e15b-0e1a-4c54-9c92-c3fc4c6a4a6d": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent.",
   "7d0d1df8-5d3e-4020-b6e5-4ebceecf7b36": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent.",
-  "05cfd3e5-1c35-4e7f-9d6a-6e54fdc7e3e3": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent."
+  "05cfd3e5-1c35-4e7f-9d6a-6e54fdc7e3e3": "Blocked: Messenger auto-reply sends messages to people, needs your exact approval in chat. Nothing sent.",
+  "4fbcbce5-fd30-43a8-9e8c-d2bb0c8db7a4": "Preview ready: one-summary skill for email, calendar, Drive and Slack. Nothing saved yet - approve the preview and connect Slack to finish."
  }
 }
