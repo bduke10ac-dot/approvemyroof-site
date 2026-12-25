@@ -1,656 +1,4 @@
-backgroundPattern:ee(`uniform vec2 u_pattern_tl_a;uniform vec2 u_pattern_br_a;uniform vec2 u_pattern_tl_b;uniform vec2 u_pattern_br_b;uniform vec2 u_texsize;uniform float u_mix;uniform float u_opacity;uniform sampler2D u_image;in vec2 v_pos_a;in vec2 v_pos_b;void main() {vec2 imagecoord=mod(v_pos_a,1.0);vec2 pos=mix(u_pattern_tl_a/u_texsize,u_pattern_br_a/u_texsize,imagecoord);vec4 color1=texture(u_image,pos);vec2 imagecoord_b=mod(v_pos_b,1.0);vec2 pos2=mix(u_pattern_tl_b/u_texsize,u_pattern_br_b/u_texsize,imagecoord_b);vec4 color2=texture(u_image,pos2);fragColor=mix(color1,color2,u_mix)*u_opacity;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,"uniform vec2 u_pattern_size_a;uniform vec2 u_pattern_size_b;uniform vec2 u_pixel_coord_upper;uniform vec2 u_pixel_coord_lower;uniform float u_scale_a;uniform float u_scale_b;uniform float u_tile_units_to_pixels;in vec2 a_pos;out vec2 v_pos_a;out vec2 v_pos_b;void main() {gl_Position=projectTile(a_pos);v_pos_a=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,u_scale_a*u_pattern_size_a,u_tile_units_to_pixels,a_pos);v_pos_b=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,u_scale_b*u_pattern_size_b,u_tile_units_to_pixels,a_pos);}"),circle:ee(`in vec3 v_data;in float v_visibility;
-#pragma mapbox: define highp vec4 color
-#pragma mapbox: define mediump float radius
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define highp vec4 stroke_color
-#pragma mapbox: define mediump float stroke_width
-#pragma mapbox: define lowp float stroke_opacity
-void main() {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize mediump float radius
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize highp vec4 stroke_color
-#pragma mapbox: initialize mediump float stroke_width
-#pragma mapbox: initialize lowp float stroke_opacity
-vec2 extrude=v_data.xy;float extrude_length=length(extrude);float antialiased_blur=v_data.z;float opacity_t=smoothstep(0.0,antialiased_blur,extrude_length-1.0);float color_t=stroke_width < 0.01 ? 0.0 : smoothstep(antialiased_blur,0.0,extrude_length-radius/(radius+stroke_width));fragColor=v_visibility*opacity_t*mix(color*opacity,stroke_color*stroke_opacity,color_t);const float epsilon=0.5/255.0;if (fragColor.r < epsilon && fragColor.g < epsilon && fragColor.b < epsilon && fragColor.a < epsilon) {discard;}
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform bool u_scale_with_map;uniform bool u_pitch_with_map;uniform vec2 u_extrude_scale;uniform highp float u_globe_extrude_scale;uniform lowp float u_device_pixel_ratio;uniform highp float u_camera_to_center_distance;uniform vec2 u_translate;in vec2 a_pos;out vec3 v_data;out float v_visibility;
-#pragma mapbox: define highp vec4 color
-#pragma mapbox: define mediump float radius
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define highp vec4 stroke_color
-#pragma mapbox: define mediump float stroke_width
-#pragma mapbox: define lowp float stroke_opacity
-void main(void) {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize mediump float radius
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize highp vec4 stroke_color
-#pragma mapbox: initialize mediump float stroke_width
-#pragma mapbox: initialize lowp float stroke_opacity
-vec2 pos_raw=a_pos+32768.0;vec2 extrude=vec2(mod(pos_raw,8.0)/7.0*2.0-1.0);vec2 circle_center=floor(pos_raw/8.0)+u_translate;float ele=get_elevation(circle_center);v_visibility=calculate_visibility(projectTileWithElevation(circle_center,ele));if (u_pitch_with_map) {
-#ifdef GLOBE
-vec3 center_vector=projectToSphere(circle_center);
-#endif
-float angle_scale=u_globe_extrude_scale;vec2 corner_position=circle_center;if (u_scale_with_map) {angle_scale*=(radius+stroke_width);corner_position+=extrude*u_extrude_scale*(radius+stroke_width);} else {
-#ifdef GLOBE
-vec4 projected_center=interpolateProjection(circle_center,center_vector,ele);
-#else
-vec4 projected_center=projectTileWithElevation(circle_center,ele);
-#endif
-corner_position+=extrude*u_extrude_scale*(radius+stroke_width)*(projected_center.w/u_camera_to_center_distance);angle_scale*=(radius+stroke_width)*(projected_center.w/u_camera_to_center_distance);}
-#ifdef GLOBE
-vec2 angles=extrude*angle_scale;vec3 corner_vector=globeRotateVector(center_vector,angles);gl_Position=interpolateProjection(corner_position,corner_vector,ele);
-#else
-gl_Position=projectTileWithElevation(corner_position,ele);
-#endif
-} else {gl_Position=projectTileWithElevation(circle_center,ele);if (gl_Position.z/gl_Position.w > 1.0) {gl_Position.xy=vec2(10000.0);}if (u_scale_with_map) {gl_Position.xy+=extrude*(radius+stroke_width)*u_extrude_scale*u_camera_to_center_distance;} else {gl_Position.xy+=extrude*(radius+stroke_width)*u_extrude_scale*gl_Position.w;}}float antialiasblur=-max(1.0/u_device_pixel_ratio/(radius+stroke_width),blur);v_data=vec3(extrude.x,extrude.y,antialiasblur);}`),clippingMask:ee(nn,"in vec2 a_pos;void main() {gl_Position=projectTile(a_pos);}"),heatmap:ee(`uniform highp float u_intensity;in vec2 v_extrude;
-#pragma mapbox: define highp float weight
-#define GAUSS_COEF 0.3989422804014327
-void main() {
-#pragma mapbox: initialize highp float weight
-float d=-0.5*3.0*3.0*dot(v_extrude,v_extrude);float val=weight*u_intensity*GAUSS_COEF*exp(d);fragColor=vec4(val,1.0,1.0,1.0);
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform float u_extrude_scale;uniform float u_opacity;uniform float u_intensity;uniform highp float u_globe_extrude_scale;in vec2 a_pos;out vec2 v_extrude;
-#pragma mapbox: define highp float weight
-#pragma mapbox: define mediump float radius
-const highp float ZERO=1.0/255.0/16.0;
-#define GAUSS_COEF 0.3989422804014327
-void main(void) {
-#pragma mapbox: initialize highp float weight
-#pragma mapbox: initialize mediump float radius
-vec2 pos_raw=a_pos+32768.0;vec2 unscaled_extrude=vec2(mod(pos_raw,8.0)/7.0*2.0-1.0);float S=sqrt(-2.0*log(ZERO/weight/u_intensity/GAUSS_COEF))/3.0;v_extrude=S*unscaled_extrude;vec2 extrude=v_extrude*radius*u_extrude_scale;vec2 circle_center=floor(pos_raw/8.0);
-#ifdef GLOBE
-vec2 angles=v_extrude*radius*u_globe_extrude_scale;vec3 center_vector=projectToSphere(circle_center);vec3 corner_vector=globeRotateVector(center_vector,angles);gl_Position=interpolateProjection(circle_center+extrude,corner_vector,0.0);
-#else
-gl_Position=projectTileFor3D(circle_center+extrude,get_elevation(circle_center));
-#endif
-}`),heatmapTexture:ee(`uniform sampler2D u_image;uniform sampler2D u_color_ramp;uniform float u_opacity;in vec2 v_pos;void main() {float t=texture(u_image,v_pos).r;vec4 color=texture(u_color_ramp,vec2(t,0.5));fragColor=color*u_opacity;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(0.0);
-#endif
-}`,"uniform mat4 u_matrix;uniform vec2 u_world;in vec2 a_pos;out vec2 v_pos;void main() {gl_Position=u_matrix*vec4(a_pos*u_world,0,1);v_pos.x=a_pos.x;v_pos.y=1.0-a_pos.y;}"),collisionBox:ee("in float v_placed;in float v_notUsed;void main() {float alpha=0.5;fragColor=vec4(1.0,0.0,0.0,1.0)*alpha;if (v_placed > 0.5) {fragColor=vec4(0.0,0.0,1.0,0.5)*alpha;}if (v_notUsed > 0.5) {fragColor*=.1;}}","in vec2 a_anchor_pos;in vec2 a_placed;in vec2 a_box_real;uniform vec2 u_pixel_extrude_scale;out float v_placed;out float v_notUsed;void main() {gl_Position=projectTileWithElevation(a_anchor_pos,get_elevation(a_anchor_pos));gl_Position.xy=((a_box_real+0.5)*u_pixel_extrude_scale*2.0-1.0)*vec2(1.0,-1.0)*gl_Position.w;if (gl_Position.z/gl_Position.w < 1.1) {gl_Position.z=0.5;}v_placed=a_placed.x;v_notUsed=a_placed.y;}"),collisionCircle:ee("in float v_radius;in vec2 v_extrude;in float v_collision;void main() {float alpha=0.5;float stroke_radius=0.9;float distance_to_center=length(v_extrude);float distance_to_edge=abs(distance_to_center-v_radius);float opacity_t=smoothstep(-stroke_radius,0.0,-distance_to_edge);vec4 color=mix(vec4(0.0,0.0,1.0,0.5),vec4(1.0,0.0,0.0,1.0),v_collision);fragColor=color*alpha*opacity_t;}","in vec2 a_pos;in float a_radius;in vec2 a_flags;uniform vec2 u_viewport_size;out float v_radius;out vec2 v_extrude;out float v_collision;void main() {float radius=a_radius;float collision=a_flags.x;float vertexIdx=a_flags.y;vec2 quadVertexOffset=vec2(mix(-1.0,1.0,float(vertexIdx >=2.0)),mix(-1.0,1.0,float(vertexIdx >=1.0 && vertexIdx <=2.0)));vec2 quadVertexExtent=quadVertexOffset*radius;float padding_factor=1.2;v_radius=radius;v_extrude=quadVertexExtent*padding_factor;v_collision=collision;gl_Position=vec4((a_pos/u_viewport_size*2.0-1.0)*vec2(1.0,-1.0),0.0,1.0)+vec4(quadVertexExtent*padding_factor/u_viewport_size*2.0,0.0,0.0);}"),colorRelief:ee(`#ifdef GL_ES
-precision highp float;
-#endif
-uniform sampler2D u_image;uniform vec4 u_unpack;uniform sampler2D u_elevation_stops;uniform sampler2D u_color_stops;uniform int u_color_ramp_size;uniform float u_opacity;in vec2 v_pos;float getElevation(vec2 coord) {vec4 data=texture(u_image,coord)*255.0;data.a=-1.0;return dot(data,u_unpack);}float getElevationStop(int stop) {float x=(float(stop)+0.5)/float(u_color_ramp_size);vec4 data=texture(u_elevation_stops,vec2(x,0))*255.0;data.a=-1.0;return dot(data,u_unpack);}void main() {float el=getElevation(v_pos);int r=(u_color_ramp_size-1);int l=0;float el_l=getElevationStop(l);float el_r=getElevationStop(r);while(r-l > 1){int m=(r+l)/2;float el_m=getElevationStop(m);if(el < el_m){r=m;el_r=el_m;}else
-{l=m;el_l=el_m;}}float x=(float(l)+(el-el_l)/(el_r-el_l)+0.5)/float(u_color_ramp_size);fragColor=u_opacity*texture(u_color_stops,vec2(x,0));
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,"uniform vec2 u_dimension;in vec2 a_pos;out vec2 v_pos;void main() {gl_Position=projectTile(a_pos,a_pos);highp vec2 epsilon=1.0/u_dimension;float scale=(u_dimension.x-2.0)/u_dimension.x;v_pos=(a_pos/8192.0)*scale+epsilon;if (a_pos.y <-32767.5) {v_pos.y=0.0;}if (a_pos.y > 32766.5) {v_pos.y=1.0;}}"),debug:ee("uniform highp vec4 u_color;uniform sampler2D u_overlay;in vec2 v_uv;void main() {vec4 overlay_color=texture(u_overlay,v_uv);fragColor=mix(u_color,overlay_color,overlay_color.a);}","in vec2 a_pos;out vec2 v_uv;uniform float u_overlay_scale;void main() {v_uv=a_pos/8192.0;gl_Position=projectTileWithElevation(a_pos*u_overlay_scale,get_elevation(a_pos));}"),depth:ee(nn,`in vec2 a_pos;void main() {
-#ifdef GLOBE
-gl_Position=projectTileFor3D(a_pos,0.0);
-#else
-gl_Position=u_projection_matrix*vec4(a_pos,0.0,1.0);
-#endif
-}`),fill:ee(`#pragma mapbox: define highp vec4 color
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize lowp float opacity
-fragColor=color*opacity;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform vec2 u_fill_translate;in vec2 a_pos;
-#pragma mapbox: define highp vec4 color
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize lowp float opacity
-gl_Position=projectTile(a_pos+u_fill_translate,a_pos);}`),fillOutline:ee(`in vec2 v_pos;
-#ifdef GLOBE
-in float v_depth;
-#endif
-#pragma mapbox: define highp vec4 outline_color
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize highp vec4 outline_color
-#pragma mapbox: initialize lowp float opacity
-float dist=length(v_pos-gl_FragCoord.xy);float alpha=1.0-smoothstep(0.0,1.0,dist);fragColor=outline_color*(alpha*opacity);
-#ifdef GLOBE
-if (v_depth > 1.0) {discard;}
-#endif
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform vec2 u_world;uniform vec2 u_fill_translate;in vec2 a_pos;out vec2 v_pos;
-#ifdef GLOBE
-out float v_depth;
-#endif
-#pragma mapbox: define highp vec4 outline_color
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize highp vec4 outline_color
-#pragma mapbox: initialize lowp float opacity
-gl_Position=projectTile(a_pos+u_fill_translate,a_pos);v_pos=(gl_Position.xy/gl_Position.w+1.0)/2.0*u_world;
-#ifdef GLOBE
-v_depth=gl_Position.z/gl_Position.w;
-#endif
-}`),fillOutlinePattern:ee(`uniform vec2 u_texsize;uniform sampler2D u_image;uniform float u_fade;in vec2 v_pos_a;in vec2 v_pos_b;in vec2 v_pos;
-#ifdef GLOBE
-in float v_depth;
-#endif
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-void main() {
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-vec2 pattern_tl_a=pattern_from.xy;vec2 pattern_br_a=pattern_from.zw;vec2 pattern_tl_b=pattern_to.xy;vec2 pattern_br_b=pattern_to.zw;vec2 imagecoord=mod(v_pos_a,1.0);vec2 pos=mix(pattern_tl_a/u_texsize,pattern_br_a/u_texsize,imagecoord);vec4 color1=texture(u_image,pos);vec2 imagecoord_b=mod(v_pos_b,1.0);vec2 pos2=mix(pattern_tl_b/u_texsize,pattern_br_b/u_texsize,imagecoord_b);vec4 color2=texture(u_image,pos2);float dist=length(v_pos-gl_FragCoord.xy);float alpha=1.0-smoothstep(0.0,1.0,dist);fragColor=mix(color1,color2,u_fade)*alpha*opacity;
-#ifdef GLOBE
-if (v_depth > 1.0) {discard;}
-#endif
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform vec2 u_world;uniform vec2 u_pixel_coord_upper;uniform vec2 u_pixel_coord_lower;uniform vec3 u_scale;uniform vec2 u_fill_translate;in vec2 a_pos;out vec2 v_pos_a;out vec2 v_pos_b;out vec2 v_pos;
-#ifdef GLOBE
-out float v_depth;
-#endif
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-#pragma mapbox: define lowp float pixel_ratio_from
-#pragma mapbox: define lowp float pixel_ratio_to
-void main() {
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-#pragma mapbox: initialize lowp float pixel_ratio_from
-#pragma mapbox: initialize lowp float pixel_ratio_to
-vec2 pattern_tl_a=pattern_from.xy;vec2 pattern_br_a=pattern_from.zw;vec2 pattern_tl_b=pattern_to.xy;vec2 pattern_br_b=pattern_to.zw;float tileRatio=u_scale.x;float fromScale=u_scale.y;float toScale=u_scale.z;gl_Position=projectTile(a_pos+u_fill_translate,a_pos);vec2 display_size_a=(pattern_br_a-pattern_tl_a)/pixel_ratio_from;vec2 display_size_b=(pattern_br_b-pattern_tl_b)/pixel_ratio_to;v_pos_a=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,fromScale*display_size_a,tileRatio,a_pos);v_pos_b=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,toScale*display_size_b,tileRatio,a_pos);v_pos=(gl_Position.xy/gl_Position.w+1.0)/2.0*u_world;
-#ifdef GLOBE
-v_depth=gl_Position.z/gl_Position.w;
-#endif
-}`),fillPattern:ee(`#ifdef GL_ES
-precision highp float;
-#endif
-uniform vec2 u_texsize;uniform float u_fade;uniform sampler2D u_image;in vec2 v_pos_a;in vec2 v_pos_b;
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-void main() {
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-vec2 pattern_tl_a=pattern_from.xy;vec2 pattern_br_a=pattern_from.zw;vec2 pattern_tl_b=pattern_to.xy;vec2 pattern_br_b=pattern_to.zw;vec2 imagecoord=mod(v_pos_a,1.0);vec2 pos=mix(pattern_tl_a/u_texsize,pattern_br_a/u_texsize,imagecoord);vec4 color1=texture(u_image,pos);vec2 imagecoord_b=mod(v_pos_b,1.0);vec2 pos2=mix(pattern_tl_b/u_texsize,pattern_br_b/u_texsize,imagecoord_b);vec4 color2=texture(u_image,pos2);fragColor=mix(color1,color2,u_fade)*opacity;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform vec2 u_pixel_coord_upper;uniform vec2 u_pixel_coord_lower;uniform vec3 u_scale;uniform vec2 u_fill_translate;in vec2 a_pos;out vec2 v_pos_a;out vec2 v_pos_b;
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-#pragma mapbox: define lowp float pixel_ratio_from
-#pragma mapbox: define lowp float pixel_ratio_to
-void main() {
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-#pragma mapbox: initialize lowp float pixel_ratio_from
-#pragma mapbox: initialize lowp float pixel_ratio_to
-vec2 pattern_tl_a=pattern_from.xy;vec2 pattern_br_a=pattern_from.zw;vec2 pattern_tl_b=pattern_to.xy;vec2 pattern_br_b=pattern_to.zw;float tileZoomRatio=u_scale.x;float fromScale=u_scale.y;float toScale=u_scale.z;vec2 display_size_a=(pattern_br_a-pattern_tl_a)/pixel_ratio_from;vec2 display_size_b=(pattern_br_b-pattern_tl_b)/pixel_ratio_to;gl_Position=projectTile(a_pos+u_fill_translate,a_pos);v_pos_a=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,fromScale*display_size_a,tileZoomRatio,a_pos);v_pos_b=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,toScale*display_size_b,tileZoomRatio,a_pos);}`),fillExtrusion:ee(`in vec4 v_color;void main() {fragColor=v_color;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform vec3 u_lightcolor;uniform lowp vec3 u_lightpos;uniform lowp vec3 u_lightpos_globe;uniform lowp float u_lightintensity;uniform float u_vertical_gradient;uniform lowp float u_opacity;uniform vec2 u_fill_translate;in vec2 a_pos;in vec4 a_normal_ed;
-#ifdef TERRAIN3D
-in vec2 a_centroid;
-#endif
-out vec4 v_color;
-#pragma mapbox: define highp float base
-#pragma mapbox: define highp float height
-#pragma mapbox: define highp vec4 color
-void main() {
-#pragma mapbox: initialize highp float base
-#pragma mapbox: initialize highp float height
-#pragma mapbox: initialize highp vec4 color
-vec3 normal=a_normal_ed.xyz;
-#ifdef TERRAIN3D
-float height_terrain3d_offset=get_elevation(a_centroid);float base_terrain3d_offset=height_terrain3d_offset-(base > 0.0 ? 0.0 : 10.0);
-#else
-float height_terrain3d_offset=0.0;float base_terrain3d_offset=0.0;
-#endif
-base=max(0.0,base)+base_terrain3d_offset;height=max(0.0,height)+height_terrain3d_offset;float t=mod(normal.x,2.0);float elevation=t > 0.0 ? height : base;vec2 posInTile=a_pos+u_fill_translate;
-#ifdef GLOBE
-vec3 spherePos=projectToSphere(posInTile,a_pos);gl_Position=interpolateProjectionFor3D(posInTile,spherePos,elevation);
-#else
-gl_Position=u_projection_matrix*vec4(posInTile,elevation,1.0);
-#endif
-float colorvalue=color.r*0.2126+color.g*0.7152+color.b*0.0722;v_color=vec4(0.0,0.0,0.0,1.0);vec4 ambientlight=vec4(0.03,0.03,0.03,1.0);color+=ambientlight;vec3 normalForLighting=normal/16384.0;float directional=clamp(dot(normalForLighting,u_lightpos),0.0,1.0);
-#ifdef GLOBE
-mat3 rotMatrix=globeGetRotationMatrix(spherePos);normalForLighting=rotMatrix*normalForLighting;directional=mix(directional,clamp(dot(normalForLighting,u_lightpos_globe),0.0,1.0),u_projection_transition);
-#endif
-directional=mix((1.0-u_lightintensity),max((1.0-colorvalue+u_lightintensity),1.0),directional);if (normal.y !=0.0) {directional*=((1.0-u_vertical_gradient)+(u_vertical_gradient*clamp((t+base)*pow(height/150.0,0.5),mix(0.7,0.98,1.0-u_lightintensity),1.0)));}v_color.r+=clamp(color.r*directional*u_lightcolor.r,mix(0.0,0.3,1.0-u_lightcolor.r),1.0);v_color.g+=clamp(color.g*directional*u_lightcolor.g,mix(0.0,0.3,1.0-u_lightcolor.g),1.0);v_color.b+=clamp(color.b*directional*u_lightcolor.b,mix(0.0,0.3,1.0-u_lightcolor.b),1.0);v_color*=u_opacity;}`),fillExtrusionPattern:ee(`uniform vec2 u_texsize;uniform float u_fade;uniform sampler2D u_image;in vec2 v_pos_a;in vec2 v_pos_b;in vec4 v_lighting;
-#pragma mapbox: define lowp float base
-#pragma mapbox: define lowp float height
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-#pragma mapbox: define lowp float pixel_ratio_from
-#pragma mapbox: define lowp float pixel_ratio_to
-void main() {
-#pragma mapbox: initialize lowp float base
-#pragma mapbox: initialize lowp float height
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-#pragma mapbox: initialize lowp float pixel_ratio_from
-#pragma mapbox: initialize lowp float pixel_ratio_to
-vec2 pattern_tl_a=pattern_from.xy;vec2 pattern_br_a=pattern_from.zw;vec2 pattern_tl_b=pattern_to.xy;vec2 pattern_br_b=pattern_to.zw;vec2 imagecoord=mod(v_pos_a,1.0);vec2 pos=mix(pattern_tl_a/u_texsize,pattern_br_a/u_texsize,imagecoord);vec4 color1=texture(u_image,pos);vec2 imagecoord_b=mod(v_pos_b,1.0);vec2 pos2=mix(pattern_tl_b/u_texsize,pattern_br_b/u_texsize,imagecoord_b);vec4 color2=texture(u_image,pos2);vec4 mixedColor=mix(color1,color2,u_fade);fragColor=mixedColor*v_lighting;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform vec2 u_pixel_coord_upper;uniform vec2 u_pixel_coord_lower;uniform float u_height_factor;uniform vec3 u_scale;uniform float u_vertical_gradient;uniform lowp float u_opacity;uniform vec2 u_fill_translate;uniform vec3 u_lightcolor;uniform lowp vec3 u_lightpos;uniform lowp vec3 u_lightpos_globe;uniform lowp float u_lightintensity;in vec2 a_pos;in vec4 a_normal_ed;
-#ifdef TERRAIN3D
-in vec2 a_centroid;
-#endif
-#ifdef GLOBE
-out vec3 v_sphere_pos;
-#endif
-out vec2 v_pos_a;out vec2 v_pos_b;out vec4 v_lighting;
-#pragma mapbox: define lowp float base
-#pragma mapbox: define lowp float height
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-#pragma mapbox: define lowp float pixel_ratio_from
-#pragma mapbox: define lowp float pixel_ratio_to
-void main() {
-#pragma mapbox: initialize lowp float base
-#pragma mapbox: initialize lowp float height
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-#pragma mapbox: initialize lowp float pixel_ratio_from
-#pragma mapbox: initialize lowp float pixel_ratio_to
-vec2 pattern_tl_a=pattern_from.xy;vec2 pattern_br_a=pattern_from.zw;vec2 pattern_tl_b=pattern_to.xy;vec2 pattern_br_b=pattern_to.zw;float tileRatio=u_scale.x;float fromScale=u_scale.y;float toScale=u_scale.z;vec3 normal=a_normal_ed.xyz;float edgedistance=a_normal_ed.w;vec2 display_size_a=(pattern_br_a-pattern_tl_a)/pixel_ratio_from;vec2 display_size_b=(pattern_br_b-pattern_tl_b)/pixel_ratio_to;
-#ifdef TERRAIN3D
-float height_terrain3d_offset=get_elevation(a_centroid);float base_terrain3d_offset=height_terrain3d_offset-(base > 0.0 ? 0.0 : 10.0);
-#else
-float height_terrain3d_offset=0.0;float base_terrain3d_offset=0.0;
-#endif
-base=max(0.0,base)+base_terrain3d_offset;height=max(0.0,height)+height_terrain3d_offset;float t=mod(normal.x,2.0);float elevation=t > 0.0 ? height : base;vec2 posInTile=a_pos+u_fill_translate;
-#ifdef GLOBE
-vec3 spherePos=projectToSphere(posInTile,a_pos);vec3 elevatedPos=spherePos*(1.0+elevation/GLOBE_RADIUS);v_sphere_pos=elevatedPos;gl_Position=interpolateProjectionFor3D(posInTile,spherePos,elevation);
-#else
-gl_Position=u_projection_matrix*vec4(posInTile,elevation,1.0);
-#endif
-vec2 pos=normal.x==1.0 && normal.y==0.0 && normal.z==16384.0
-? a_pos
-: vec2(edgedistance,elevation*u_height_factor);v_pos_a=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,fromScale*display_size_a,tileRatio,pos);v_pos_b=get_pattern_pos(u_pixel_coord_upper,u_pixel_coord_lower,toScale*display_size_b,tileRatio,pos);v_lighting=vec4(0.0,0.0,0.0,1.0);float directional=clamp(dot(normal/16383.0,u_lightpos),0.0,1.0);directional=mix((1.0-u_lightintensity),max((0.5+u_lightintensity),1.0),directional);if (normal.y !=0.0) {directional*=((1.0-u_vertical_gradient)+(u_vertical_gradient*clamp((t+base)*pow(height/150.0,0.5),mix(0.7,0.98,1.0-u_lightintensity),1.0)));}v_lighting.rgb+=clamp(directional*u_lightcolor,mix(vec3(0.0),vec3(0.3),1.0-u_lightcolor),vec3(1.0));v_lighting*=u_opacity;}`),hillshadePrepare:ee(`#ifdef GL_ES
-precision highp float;
-#endif
-uniform sampler2D u_image;in vec2 v_pos;uniform vec2 u_dimension;uniform float u_zoom;uniform vec4 u_unpack;float getElevation(vec2 coord,float bias) {vec4 data=texture(u_image,coord)*255.0;data.a=-1.0;return dot(data,u_unpack);}void main() {vec2 epsilon=1.0/u_dimension;float tileSize=u_dimension.x-2.0;float a=getElevation(v_pos+vec2(-epsilon.x,-epsilon.y),0.0);float b=getElevation(v_pos+vec2(0,-epsilon.y),0.0);float c=getElevation(v_pos+vec2(epsilon.x,-epsilon.y),0.0);float d=getElevation(v_pos+vec2(-epsilon.x,0),0.0);float e=getElevation(v_pos,0.0);float f=getElevation(v_pos+vec2(epsilon.x,0),0.0);float g=getElevation(v_pos+vec2(-epsilon.x,epsilon.y),0.0);float h=getElevation(v_pos+vec2(0,epsilon.y),0.0);float i=getElevation(v_pos+vec2(epsilon.x,epsilon.y),0.0);float exaggerationFactor=u_zoom < 2.0 ? 0.4 : u_zoom < 4.5 ? 0.35 : 0.3;float exaggeration=u_zoom < 15.0 ? (u_zoom-15.0)*exaggerationFactor : 0.0;vec2 deriv=vec2((c+f+f+i)-(a+d+d+g),(g+h+h+i)-(a+b+b+c))*tileSize/pow(2.0,exaggeration+(28.2562-u_zoom));fragColor=clamp(vec4(deriv.x/8.0+0.5,deriv.y/8.0+0.5,1.0,1.0),0.0,1.0);
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,"uniform mat4 u_matrix;uniform vec2 u_dimension;in vec2 a_pos;in vec2 a_texture_pos;out vec2 v_pos;void main() {gl_Position=u_matrix*vec4(a_pos,0,1);highp vec2 epsilon=1.0/u_dimension;float scale=(u_dimension.x-2.0)/u_dimension.x;v_pos=(a_texture_pos/8192.0)*scale+epsilon;}"),hillshade:ee(`uniform sampler2D u_image;in vec2 v_pos;uniform vec2 u_latrange;uniform float u_exaggeration;uniform vec4 u_accent;uniform int u_method;uniform float u_altitudes[NUM_ILLUMINATION_SOURCES];uniform float u_azimuths[NUM_ILLUMINATION_SOURCES];uniform vec4 u_shadows[NUM_ILLUMINATION_SOURCES];uniform vec4 u_highlights[NUM_ILLUMINATION_SOURCES];
-#define PI 3.141592653589793
-#define STANDARD 0
-#define COMBINED 1
-#define IGOR 2
-#define MULTIDIRECTIONAL 3
-#define BASIC 4
-float get_aspect(vec2 deriv){return deriv.x !=0.0 ? atan(deriv.y,-deriv.x) : PI/2.0*(deriv.y > 0.0 ? 1.0 :-1.0);}void igor_hillshade(vec2 deriv){deriv=deriv*u_exaggeration*2.0;float aspect=get_aspect(deriv);float azimuth=u_azimuths[0]+PI;float slope_stength=atan(length(deriv))*2.0/PI;float aspect_strength=1.0-abs(mod((aspect+azimuth)/PI+0.5,2.0)-1.0);float shadow_strength=slope_stength*aspect_strength;float highlight_strength=slope_stength*(1.0-aspect_strength);fragColor=u_shadows[0]*shadow_strength+u_highlights[0]*highlight_strength;}void standard_hillshade(vec2 deriv){float azimuth=u_azimuths[0]+PI;float slope=atan(0.625*length(deriv));float aspect=get_aspect(deriv);float intensity=u_exaggeration;float base=1.875-intensity*1.75;float maxValue=0.5*PI;float scaledSlope=intensity !=0.5 ? ((pow(base,slope)-1.0)/(pow(base,maxValue)-1.0))*maxValue : slope;float accent=cos(scaledSlope);vec4 accent_color=(1.0-accent)*u_accent*clamp(intensity*2.0,0.0,1.0);float shade=abs(mod((aspect+azimuth)/PI+0.5,2.0)-1.0);vec4 shade_color=mix(u_shadows[0],u_highlights[0],shade)*sin(scaledSlope)*clamp(intensity*2.0,0.0,1.0);fragColor=accent_color*(1.0-shade_color.a)+shade_color;}void basic_hillshade(vec2 deriv){deriv=deriv*u_exaggeration*2.0;float azimuth=u_azimuths[0]+PI;float cos_az=cos(azimuth);float sin_az=sin(azimuth);float cos_alt=cos(u_altitudes[0]);float sin_alt=sin(u_altitudes[0]);float cang=(sin_alt-(deriv.y*cos_az*cos_alt-deriv.x*sin_az*cos_alt))/sqrt(1.0+dot(deriv,deriv));float shade=clamp(cang,0.0,1.0);if(shade > 0.5){fragColor=u_highlights[0]*(2.0*shade-1.0);}else
-{fragColor=u_shadows[0]*(1.0-2.0*shade);}}void multidirectional_hillshade(vec2 deriv){deriv=deriv*u_exaggeration*2.0;fragColor=vec4(0,0,0,0);for(int i=0; i < NUM_ILLUMINATION_SOURCES; i++){float cos_alt=cos(u_altitudes[i]);float sin_alt=sin(u_altitudes[i]);float cos_az=-cos(u_azimuths[i]);float sin_az=-sin(u_azimuths[i]);float cang=(sin_alt-(deriv.y*cos_az*cos_alt-deriv.x*sin_az*cos_alt))/sqrt(1.0+dot(deriv,deriv));float shade=clamp(cang,0.0,1.0);if(shade > 0.5){fragColor+=u_highlights[i]*(2.0*shade-1.0)/float(NUM_ILLUMINATION_SOURCES);}else
-{fragColor+=u_shadows[i]*(1.0-2.0*shade)/float(NUM_ILLUMINATION_SOURCES);}}}void combined_hillshade(vec2 deriv){deriv=deriv*u_exaggeration*2.0;float azimuth=u_azimuths[0]+PI;float cos_az=cos(azimuth);float sin_az=sin(azimuth);float cos_alt=cos(u_altitudes[0]);float sin_alt=sin(u_altitudes[0]);float cang=acos((sin_alt-(deriv.y*cos_az*cos_alt-deriv.x*sin_az*cos_alt))/sqrt(1.0+dot(deriv,deriv)));cang=clamp(cang,0.0,PI/2.0);float shade=cang*atan(length(deriv))*4.0/PI/PI;float highlight=(PI/2.0-cang)*atan(length(deriv))*4.0/PI/PI;fragColor=u_shadows[0]*shade+u_highlights[0]*highlight;}void main() {vec4 pixel=texture(u_image,v_pos);float scaleFactor=cos(radians((u_latrange[0]-u_latrange[1])*(1.0-v_pos.y)+u_latrange[1]));vec2 deriv=((pixel.rg*8.0)-4.0)/scaleFactor;if (u_method==BASIC) {basic_hillshade(deriv);} else if (u_method==COMBINED) {combined_hillshade(deriv);} else if (u_method==IGOR) {igor_hillshade(deriv);} else if (u_method==MULTIDIRECTIONAL) {multidirectional_hillshade(deriv);} else if (u_method==STANDARD) {standard_hillshade(deriv);} else {standard_hillshade(deriv);}
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,"uniform mat4 u_matrix;in vec2 a_pos;out vec2 v_pos;void main() {gl_Position=projectTile(a_pos,a_pos);v_pos=a_pos/8192.0;if (a_pos.y <-32767.5) {v_pos.y=0.0;}if (a_pos.y > 32766.5) {v_pos.y=1.0;}}"),line:ee(`uniform lowp float u_device_pixel_ratio;in vec2 v_width2;in vec2 v_normal;in float v_gamma_scale;
-#ifdef GLOBE
-in float v_depth;
-#endif
-#pragma mapbox: define highp vec4 color
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-float dist=length(v_normal)*v_width2.s;float blur2=(blur+1.0/u_device_pixel_ratio)*v_gamma_scale;float alpha=clamp(min(dist-(v_width2.t-blur2),v_width2.s-dist)/blur2,0.0,1.0);fragColor=color*(alpha*opacity);
-#ifdef GLOBE
-if (v_depth > 1.0) {discard;}
-#endif
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`
-#define scale 0.015873016
-in vec2 a_pos_normal;in vec4 a_data;uniform vec2 u_translation;uniform mediump float u_ratio;uniform vec2 u_units_to_pixels;uniform lowp float u_device_pixel_ratio;out vec2 v_normal;out vec2 v_width2;out float v_gamma_scale;out highp float v_linesofar;
-#ifdef GLOBE
-out float v_depth;
-#endif
-#pragma mapbox: define highp vec4 color
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define mediump float gapwidth
-#pragma mapbox: define lowp float offset
-#pragma mapbox: define mediump float width
-void main() {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump float gapwidth
-#pragma mapbox: initialize lowp float offset
-#pragma mapbox: initialize mediump float width
-float ANTIALIASING=1.0/u_device_pixel_ratio/2.0;vec2 a_extrude=a_data.xy-128.0;float a_direction=mod(a_data.z,4.0)-1.0;v_linesofar=(floor(a_data.z/4.0)+a_data.w*64.0)*2.0;vec2 pos=floor(a_pos_normal*0.5);mediump vec2 normal=a_pos_normal-2.0*pos;normal.y=normal.y*2.0-1.0;v_normal=normal;gapwidth=gapwidth/2.0;float halfwidth=width/2.0;offset=-1.0*offset;float inset=gapwidth+(gapwidth > 0.0 ? ANTIALIASING : 0.0);float outset=gapwidth+halfwidth*(gapwidth > 0.0 ? 2.0 : 1.0)+(halfwidth==0.0 ? 0.0 : ANTIALIASING);mediump vec2 dist=outset*a_extrude*scale;mediump float u=0.5*a_direction;mediump float t=1.0-abs(u);mediump vec2 offset2=offset*a_extrude*scale*normal.y*mat2(t,-u,u,t);float adjustedThickness=projectLineThickness(pos.y);vec4 projected_no_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation);vec4 projected_with_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation+dist/u_ratio*adjustedThickness);gl_Position=projected_with_extrude;
-#ifdef GLOBE
-v_depth=gl_Position.z/gl_Position.w;
-#endif
-#ifdef TERRAIN3D
-v_gamma_scale=1.0;
-#else
-float extrude_length_without_perspective=length(dist);float extrude_length_with_perspective=length((projected_with_extrude.xy-projected_no_extrude.xy)/projected_with_extrude.w*u_units_to_pixels);v_gamma_scale=extrude_length_without_perspective/extrude_length_with_perspective;
-#endif
-v_width2=vec2(outset,inset);}`),lineGradient:ee(`uniform lowp float u_device_pixel_ratio;uniform sampler2D u_image;in vec2 v_width2;in vec2 v_normal;in float v_gamma_scale;in highp vec2 v_uv;
-#ifdef GLOBE
-in float v_depth;
-#endif
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-float dist=length(v_normal)*v_width2.s;float blur2=(blur+1.0/u_device_pixel_ratio)*v_gamma_scale;float alpha=clamp(min(dist-(v_width2.t-blur2),v_width2.s-dist)/blur2,0.0,1.0);vec4 color=texture(u_image,v_uv);fragColor=color*(alpha*opacity);
-#ifdef GLOBE
-if (v_depth > 1.0) {discard;}
-#endif
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`
-#define scale 0.015873016
-in vec2 a_pos_normal;in vec4 a_data;in float a_uv_x;in float a_split_index;uniform vec2 u_translation;uniform mediump float u_ratio;uniform lowp float u_device_pixel_ratio;uniform vec2 u_units_to_pixels;uniform float u_image_height;out vec2 v_normal;out vec2 v_width2;out float v_gamma_scale;out highp vec2 v_uv;
-#ifdef GLOBE
-out float v_depth;
-#endif
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define mediump float gapwidth
-#pragma mapbox: define lowp float offset
-#pragma mapbox: define mediump float width
-void main() {
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump float gapwidth
-#pragma mapbox: initialize lowp float offset
-#pragma mapbox: initialize mediump float width
-float ANTIALIASING=1.0/u_device_pixel_ratio/2.0;vec2 a_extrude=a_data.xy-128.0;float a_direction=mod(a_data.z,4.0)-1.0;highp float texel_height=1.0/u_image_height;highp float half_texel_height=0.5*texel_height;v_uv=vec2(a_uv_x,a_split_index*texel_height-half_texel_height);vec2 pos=floor(a_pos_normal*0.5);mediump vec2 normal=a_pos_normal-2.0*pos;normal.y=normal.y*2.0-1.0;v_normal=normal;gapwidth=gapwidth/2.0;float halfwidth=width/2.0;offset=-1.0*offset;float inset=gapwidth+(gapwidth > 0.0 ? ANTIALIASING : 0.0);float outset=gapwidth+halfwidth*(gapwidth > 0.0 ? 2.0 : 1.0)+(halfwidth==0.0 ? 0.0 : ANTIALIASING);mediump vec2 dist=outset*a_extrude*scale;mediump float u=0.5*a_direction;mediump float t=1.0-abs(u);mediump vec2 offset2=offset*a_extrude*scale*normal.y*mat2(t,-u,u,t);float adjustedThickness=projectLineThickness(pos.y);vec4 projected_no_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation);vec4 projected_with_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation+dist/u_ratio*adjustedThickness);gl_Position=projected_with_extrude;
-#ifdef GLOBE
-v_depth=gl_Position.z/gl_Position.w;
-#endif
-#ifdef TERRAIN3D
-v_gamma_scale=1.0;
-#else
-float extrude_length_without_perspective=length(dist);float extrude_length_with_perspective=length((projected_with_extrude.xy-projected_no_extrude.xy)/projected_with_extrude.w*u_units_to_pixels);v_gamma_scale=extrude_length_without_perspective/extrude_length_with_perspective;
-#endif
-v_width2=vec2(outset,inset);}`),linePattern:ee(`#ifdef GL_ES
-precision highp float;
-#endif
-uniform lowp float u_device_pixel_ratio;uniform vec2 u_texsize;uniform float u_fade;uniform mediump vec3 u_scale;uniform sampler2D u_image;in vec2 v_normal;in vec2 v_width2;in float v_linesofar;in float v_gamma_scale;in float v_width;
-#ifdef GLOBE
-in float v_depth;
-#endif
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-#pragma mapbox: define lowp float pixel_ratio_from
-#pragma mapbox: define lowp float pixel_ratio_to
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-#pragma mapbox: initialize lowp float pixel_ratio_from
-#pragma mapbox: initialize lowp float pixel_ratio_to
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-vec2 pattern_tl_a=pattern_from.xy;vec2 pattern_br_a=pattern_from.zw;vec2 pattern_tl_b=pattern_to.xy;vec2 pattern_br_b=pattern_to.zw;float tileZoomRatio=u_scale.x;float fromScale=u_scale.y;float toScale=u_scale.z;vec2 display_size_a=(pattern_br_a-pattern_tl_a)/pixel_ratio_from;vec2 display_size_b=(pattern_br_b-pattern_tl_b)/pixel_ratio_to;vec2 pattern_size_a=vec2(display_size_a.x*fromScale/tileZoomRatio,display_size_a.y);vec2 pattern_size_b=vec2(display_size_b.x*toScale/tileZoomRatio,display_size_b.y);float aspect_a=display_size_a.y/v_width;float aspect_b=display_size_b.y/v_width;float dist=length(v_normal)*v_width2.s;float blur2=(blur+1.0/u_device_pixel_ratio)*v_gamma_scale;float alpha=clamp(min(dist-(v_width2.t-blur2),v_width2.s-dist)/blur2,0.0,1.0);float x_a=mod(v_linesofar/pattern_size_a.x*aspect_a,1.0);float x_b=mod(v_linesofar/pattern_size_b.x*aspect_b,1.0);float y=0.5*v_normal.y+0.5;vec2 texel_size=1.0/u_texsize;vec2 pos_a=mix(pattern_tl_a*texel_size-texel_size,pattern_br_a*texel_size+texel_size,vec2(x_a,y));vec2 pos_b=mix(pattern_tl_b*texel_size-texel_size,pattern_br_b*texel_size+texel_size,vec2(x_b,y));vec4 color=mix(texture(u_image,pos_a),texture(u_image,pos_b),u_fade);fragColor=color*alpha*opacity;
-#ifdef GLOBE
-if (v_depth > 1.0) {discard;}
-#endif
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`
-#define scale 0.015873016
-#define LINE_DISTANCE_SCALE 2.0
-in vec2 a_pos_normal;in vec4 a_data;uniform vec2 u_translation;uniform vec2 u_units_to_pixels;uniform mediump float u_ratio;uniform lowp float u_device_pixel_ratio;out vec2 v_normal;out vec2 v_width2;out float v_linesofar;out float v_gamma_scale;out float v_width;
-#ifdef GLOBE
-out float v_depth;
-#endif
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define lowp float offset
-#pragma mapbox: define mediump float gapwidth
-#pragma mapbox: define mediump float width
-#pragma mapbox: define lowp float floorwidth
-#pragma mapbox: define lowp vec4 pattern_from
-#pragma mapbox: define lowp vec4 pattern_to
-#pragma mapbox: define lowp float pixel_ratio_from
-#pragma mapbox: define lowp float pixel_ratio_to
-void main() {
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize lowp float offset
-#pragma mapbox: initialize mediump float gapwidth
-#pragma mapbox: initialize mediump float width
-#pragma mapbox: initialize lowp float floorwidth
-#pragma mapbox: initialize mediump vec4 pattern_from
-#pragma mapbox: initialize mediump vec4 pattern_to
-#pragma mapbox: initialize lowp float pixel_ratio_from
-#pragma mapbox: initialize lowp float pixel_ratio_to
-float ANTIALIASING=1.0/u_device_pixel_ratio/2.0;vec2 a_extrude=a_data.xy-128.0;float a_direction=mod(a_data.z,4.0)-1.0;float a_linesofar=(floor(a_data.z/4.0)+a_data.w*64.0)*LINE_DISTANCE_SCALE;vec2 pos=floor(a_pos_normal*0.5);mediump vec2 normal=a_pos_normal-2.0*pos;normal.y=normal.y*2.0-1.0;v_normal=normal;gapwidth=gapwidth/2.0;float halfwidth=width/2.0;offset=-1.0*offset;float inset=gapwidth+(gapwidth > 0.0 ? ANTIALIASING : 0.0);float outset=gapwidth+halfwidth*(gapwidth > 0.0 ? 2.0 : 1.0)+(halfwidth==0.0 ? 0.0 : ANTIALIASING);mediump vec2 dist=outset*a_extrude*scale;mediump float u=0.5*a_direction;mediump float t=1.0-abs(u);mediump vec2 offset2=offset*a_extrude*scale*normal.y*mat2(t,-u,u,t);float adjustedThickness=projectLineThickness(pos.y);vec4 projected_no_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation);vec4 projected_with_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation+dist/u_ratio*adjustedThickness);gl_Position=projected_with_extrude;
-#ifdef GLOBE
-v_depth=gl_Position.z/gl_Position.w;
-#endif
-#ifdef TERRAIN3D
-v_gamma_scale=1.0;
-#else
-float extrude_length_without_perspective=length(dist);float extrude_length_with_perspective=length((projected_with_extrude.xy-projected_no_extrude.xy)/projected_with_extrude.w*u_units_to_pixels);v_gamma_scale=extrude_length_without_perspective/extrude_length_with_perspective;
-#endif
-v_linesofar=a_linesofar;v_width2=vec2(outset,inset);v_width=floorwidth;}`),lineSDF:ee(`uniform lowp float u_device_pixel_ratio;uniform lowp float u_lineatlas_width;uniform sampler2D u_image;uniform float u_mix;in vec2 v_normal;in vec2 v_width2;in vec2 v_tex_a;in vec2 v_tex_b;in float v_gamma_scale;
-#ifdef GLOBE
-in float v_depth;
-#endif
-#pragma mapbox: define highp vec4 color
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define mediump float width
-#pragma mapbox: define lowp float floorwidth
-#pragma mapbox: define mediump vec4 dasharray_from
-#pragma mapbox: define mediump vec4 dasharray_to
-void main() {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump float width
-#pragma mapbox: initialize lowp float floorwidth
-#pragma mapbox: initialize mediump vec4 dasharray_from
-#pragma mapbox: initialize mediump vec4 dasharray_to
-float dist=length(v_normal)*v_width2.s;float blur2=(blur+1.0/u_device_pixel_ratio)*v_gamma_scale;float alpha=clamp(min(dist-(v_width2.t-blur2),v_width2.s-dist)/blur2,0.0,1.0);float sdfdist_a=texture(u_image,v_tex_a).a;float sdfdist_b=texture(u_image,v_tex_b).a;float sdfdist=mix(sdfdist_a,sdfdist_b,u_mix);float sdfgamma=(u_lineatlas_width/256.0/u_device_pixel_ratio)/min(dasharray_from.w,dasharray_to.w);alpha*=smoothstep(0.5-sdfgamma/floorwidth,0.5+sdfgamma/floorwidth,sdfdist);fragColor=color*(alpha*opacity);
-#ifdef GLOBE
-if (v_depth > 1.0) {discard;}
-#endif
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`
-#define scale 0.015873016
-#define LINE_DISTANCE_SCALE 2.0
-in vec2 a_pos_normal;in vec4 a_data;uniform vec2 u_translation;uniform mediump float u_ratio;uniform lowp float u_device_pixel_ratio;uniform vec2 u_units_to_pixels;uniform float u_tileratio;uniform float u_crossfade_from;uniform float u_crossfade_to;uniform float u_lineatlas_height;out vec2 v_normal;out vec2 v_width2;out vec2 v_tex_a;out vec2 v_tex_b;out float v_gamma_scale;
-#ifdef GLOBE
-out float v_depth;
-#endif
-#pragma mapbox: define highp vec4 color
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define mediump float gapwidth
-#pragma mapbox: define lowp float offset
-#pragma mapbox: define mediump float width
-#pragma mapbox: define lowp float floorwidth
-#pragma mapbox: define mediump vec4 dasharray_from
-#pragma mapbox: define mediump vec4 dasharray_to
-void main() {
-#pragma mapbox: initialize highp vec4 color
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump float gapwidth
-#pragma mapbox: initialize lowp float offset
-#pragma mapbox: initialize mediump float width
-#pragma mapbox: initialize lowp float floorwidth
-#pragma mapbox: initialize mediump vec4 dasharray_from
-#pragma mapbox: initialize mediump vec4 dasharray_to
-float ANTIALIASING=1.0/u_device_pixel_ratio/2.0;vec2 a_extrude=a_data.xy-128.0;float a_direction=mod(a_data.z,4.0)-1.0;float a_linesofar=(floor(a_data.z/4.0)+a_data.w*64.0)*LINE_DISTANCE_SCALE;vec2 pos=floor(a_pos_normal*0.5);mediump vec2 normal=a_pos_normal-2.0*pos;normal.y=normal.y*2.0-1.0;v_normal=normal;gapwidth=gapwidth/2.0;float halfwidth=width/2.0;offset=-1.0*offset;float inset=gapwidth+(gapwidth > 0.0 ? ANTIALIASING : 0.0);float outset=gapwidth+halfwidth*(gapwidth > 0.0 ? 2.0 : 1.0)+(halfwidth==0.0 ? 0.0 : ANTIALIASING);mediump vec2 dist=outset*a_extrude*scale;mediump float u=0.5*a_direction;mediump float t=1.0-abs(u);mediump vec2 offset2=offset*a_extrude*scale*normal.y*mat2(t,-u,u,t);float adjustedThickness=projectLineThickness(pos.y);vec4 projected_no_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation);vec4 projected_with_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation+dist/u_ratio*adjustedThickness);gl_Position=projected_with_extrude;
-#ifdef GLOBE
-v_depth=gl_Position.z/gl_Position.w;
-#endif
-#ifdef TERRAIN3D
-v_gamma_scale=1.0;
-#else
-float extrude_length_without_perspective=length(dist);float extrude_length_with_perspective=length((projected_with_extrude.xy-projected_no_extrude.xy)/projected_with_extrude.w*u_units_to_pixels);v_gamma_scale=extrude_length_without_perspective/extrude_length_with_perspective;
-#endif
-float u_patternscale_a_x=u_tileratio/dasharray_from.w/u_crossfade_from;float u_patternscale_a_y=-dasharray_from.z/2.0/u_lineatlas_height;float u_patternscale_b_x=u_tileratio/dasharray_to.w/u_crossfade_to;float u_patternscale_b_y=-dasharray_to.z/2.0/u_lineatlas_height;v_tex_a=vec2(a_linesofar*u_patternscale_a_x/floorwidth,normal.y*u_patternscale_a_y+(float(dasharray_from.y)+0.5)/u_lineatlas_height);v_tex_b=vec2(a_linesofar*u_patternscale_b_x/floorwidth,normal.y*u_patternscale_b_y+(float(dasharray_to.y)+0.5)/u_lineatlas_height);v_width2=vec2(outset,inset);}`),lineGradientSDF:ee(`uniform lowp float u_device_pixel_ratio;uniform sampler2D u_image;uniform sampler2D u_image_dash;uniform float u_mix;uniform lowp float u_lineatlas_width;in vec2 v_normal;in vec2 v_width2;in vec2 v_tex_a;in vec2 v_tex_b;in float v_gamma_scale;in highp vec2 v_uv;
-#ifdef GLOBE
-in float v_depth;
-#endif
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define mediump float width
-#pragma mapbox: define lowp float floorwidth
-#pragma mapbox: define mediump vec4 dasharray_from
-#pragma mapbox: define mediump vec4 dasharray_to
-void main() {
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump float width
-#pragma mapbox: initialize lowp float floorwidth
-#pragma mapbox: initialize mediump vec4 dasharray_from
-#pragma mapbox: initialize mediump vec4 dasharray_to
-float dist=length(v_normal)*v_width2.s;float blur2=(blur+1.0/u_device_pixel_ratio)*v_gamma_scale;float alpha=clamp(min(dist-(v_width2.t-blur2),v_width2.s-dist)/blur2,0.0,1.0);vec4 color=texture(u_image,v_uv);float sdfdist_a=texture(u_image_dash,v_tex_a).a;float sdfdist_b=texture(u_image_dash,v_tex_b).a;float sdfdist=mix(sdfdist_a,sdfdist_b,u_mix);float sdfgamma=(u_lineatlas_width/256.0)/min(dasharray_from.w,dasharray_to.w);float dash_alpha=smoothstep(0.5-sdfgamma/floorwidth,0.5+sdfgamma/floorwidth,sdfdist);fragColor=color*(alpha*dash_alpha*opacity);
-#ifdef GLOBE
-if (v_depth > 1.0) {discard;}
-#endif
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`
-#define scale 0.015873016
-#define LINE_DISTANCE_SCALE 2.0
-in vec2 a_pos_normal;in vec4 a_data;in float a_uv_x;in float a_split_index;uniform vec2 u_translation;uniform mediump float u_ratio;uniform lowp float u_device_pixel_ratio;uniform vec2 u_units_to_pixels;uniform float u_image_height;uniform float u_tileratio;uniform float u_crossfade_from;uniform float u_crossfade_to;uniform float u_lineatlas_height;out vec2 v_normal;out vec2 v_width2;out float v_gamma_scale;out highp vec2 v_uv;out vec2 v_tex_a;out vec2 v_tex_b;
-#ifdef GLOBE
-out float v_depth;
-#endif
-#pragma mapbox: define lowp float blur
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define mediump float gapwidth
-#pragma mapbox: define lowp float offset
-#pragma mapbox: define mediump float width
-#pragma mapbox: define lowp float floorwidth
-#pragma mapbox: define mediump vec4 dasharray_from
-#pragma mapbox: define mediump vec4 dasharray_to
-void main() {
-#pragma mapbox: initialize lowp float blur
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize mediump float gapwidth
-#pragma mapbox: initialize lowp float offset
-#pragma mapbox: initialize mediump float width
-#pragma mapbox: initialize lowp float floorwidth
-#pragma mapbox: initialize mediump vec4 dasharray_from
-#pragma mapbox: initialize mediump vec4 dasharray_to
-float ANTIALIASING=1.0/u_device_pixel_ratio/2.0;vec2 a_extrude=a_data.xy-128.0;float a_direction=mod(a_data.z,4.0)-1.0;float a_linesofar=(floor(a_data.z/4.0)+a_data.w*64.0)*LINE_DISTANCE_SCALE;float texel_height=1.0/u_image_height;float half_texel_height=0.5*texel_height;v_uv=vec2(a_uv_x,a_split_index*texel_height-half_texel_height);vec2 pos=floor(a_pos_normal*0.5);mediump vec2 normal=a_pos_normal-2.0*pos;normal.y=normal.y*2.0-1.0;v_normal=normal;gapwidth=gapwidth/2.0;float halfwidth=width/2.0;offset=-1.0*offset;float inset=gapwidth+(gapwidth > 0.0 ? ANTIALIASING : 0.0);float outset=gapwidth+halfwidth*(gapwidth > 0.0 ? 2.0 : 1.0)+(halfwidth==0.0 ? 0.0 : ANTIALIASING);mediump vec2 dist=outset*a_extrude*scale;mediump float u=0.5*a_direction;mediump float t=1.0-abs(u);mediump vec2 offset2=offset*a_extrude*scale*normal.y*mat2(t,-u,u,t);float adjustedThickness=projectLineThickness(pos.y);vec4 projected_no_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation);vec4 projected_with_extrude=projectTile(pos+offset2/u_ratio*adjustedThickness+u_translation+dist/u_ratio*adjustedThickness);gl_Position=projected_with_extrude;
-#ifdef GLOBE
-v_depth=gl_Position.z/gl_Position.w;
-#endif
-#ifdef TERRAIN3D
-v_gamma_scale=1.0;
-#else
-float extrude_length_without_perspective=length(dist);float extrude_length_with_perspective=length((projected_with_extrude.xy-projected_no_extrude.xy)/projected_with_extrude.w*u_units_to_pixels);v_gamma_scale=extrude_length_without_perspective/extrude_length_with_perspective;
-#endif
-float u_patternscale_a_x=u_tileratio/dasharray_from.w/u_crossfade_from;float u_patternscale_a_y=-dasharray_from.z/2.0/u_lineatlas_height;float u_patternscale_b_x=u_tileratio/dasharray_to.w/u_crossfade_to;float u_patternscale_b_y=-dasharray_to.z/2.0/u_lineatlas_height;v_tex_a=vec2(a_linesofar*u_patternscale_a_x/floorwidth,normal.y*u_patternscale_a_y+(float(dasharray_from.y)+0.5)/u_lineatlas_height);v_tex_b=vec2(a_linesofar*u_patternscale_b_x/floorwidth,normal.y*u_patternscale_b_y+(float(dasharray_to.y)+0.5)/u_lineatlas_height);v_width2=vec2(outset,inset);}`),raster:ee(`uniform float u_fade_t;uniform float u_opacity;uniform sampler2D u_image0;uniform sampler2D u_image1;in vec2 v_pos0;in vec2 v_pos1;uniform float u_brightness_low;uniform float u_brightness_high;uniform float u_saturation_factor;uniform float u_contrast_factor;uniform vec3 u_spin_weights;void main() {vec4 color0=texture(u_image0,v_pos0);vec4 color1=texture(u_image1,v_pos1);if (color0.a > 0.0) {color0.rgb=color0.rgb/color0.a;}if (color1.a > 0.0) {color1.rgb=color1.rgb/color1.a;}vec4 color=mix(color0,color1,u_fade_t);color.a*=u_opacity;vec3 rgb=color.rgb;rgb=vec3(dot(rgb,u_spin_weights.xyz),dot(rgb,u_spin_weights.zxy),dot(rgb,u_spin_weights.yzx));float average=(color.r+color.g+color.b)/3.0;rgb+=(average-rgb)*u_saturation_factor;rgb=(rgb-0.5)*u_contrast_factor+0.5;vec3 u_high_vec=vec3(u_brightness_low,u_brightness_low,u_brightness_low);vec3 u_low_vec=vec3(u_brightness_high,u_brightness_high,u_brightness_high);fragColor=vec4(mix(u_high_vec,u_low_vec,rgb)*color.a,color.a);
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`uniform vec2 u_tl_parent;uniform float u_scale_parent;uniform float u_buffer_scale;uniform vec4 u_coords_top;uniform vec4 u_coords_bottom;in vec2 a_pos;out vec2 v_pos0;out vec2 v_pos1;void main() {vec2 fractionalPos=a_pos/8192.0;vec2 position=mix(mix(u_coords_top.xy,u_coords_top.zw,fractionalPos.x),mix(u_coords_bottom.xy,u_coords_bottom.zw,fractionalPos.x),fractionalPos.y);gl_Position=projectTile(position,position);v_pos0=((fractionalPos-0.5)/u_buffer_scale)+0.5;
-#ifdef GLOBE
-if (a_pos.y <-32767.5) {v_pos0.y=0.0;}if (a_pos.y > 32766.5) {v_pos0.y=1.0;}
-#endif
-v_pos1=(v_pos0*u_scale_parent)+u_tl_parent;}`),symbolIcon:ee(`uniform sampler2D u_texture;in vec2 v_tex;in float v_total_opacity;void main() {fragColor=texture(u_texture,v_tex)*v_total_opacity;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`in vec4 a_pos_offset;in vec4 a_data;in vec4 a_pixeloffset;in vec3 a_projected_pos;in float a_fade_opacity;uniform bool u_is_size_zoom_constant;uniform bool u_is_size_feature_constant;uniform highp float u_size_t;uniform highp float u_size;uniform highp float u_camera_to_center_distance;uniform highp float u_pitch;uniform bool u_rotate_symbol;uniform highp float u_aspect_ratio;uniform float u_fade_change;uniform mat4 u_label_plane_matrix;uniform mat4 u_coord_matrix;uniform bool u_is_text;uniform bool u_pitch_with_map;uniform vec2 u_texsize;uniform bool u_is_along_line;uniform bool u_is_variable_anchor;uniform vec2 u_translation;uniform float u_pitched_scale;out vec2 v_tex;out float v_total_opacity;
-#pragma mapbox: define lowp float opacity
-void main() {
-#pragma mapbox: initialize lowp float opacity
-vec2 a_pos=a_pos_offset.xy;vec2 a_offset=a_pos_offset.zw;vec2 a_tex=a_data.xy;vec2 a_size=a_data.zw;float a_size_min=floor(a_size[0]*0.5);vec2 a_pxoffset=a_pixeloffset.xy;vec2 a_minFontScale=a_pixeloffset.zw/256.0;float ele=get_elevation(a_pos);highp float segment_angle=-a_projected_pos[2];float size;if (!u_is_size_zoom_constant && !u_is_size_feature_constant) {size=mix(a_size_min,a_size[1],u_size_t)/128.0;} else if (u_is_size_zoom_constant && !u_is_size_feature_constant) {size=a_size_min/128.0;} else {size=u_size;}vec2 translated_a_pos=a_pos+u_translation;vec4 projectedPoint=projectTileWithElevation(translated_a_pos,ele);vec2 fade_opacity=unpack_opacity(a_fade_opacity);float fade_change=fade_opacity[1] > 0.5 ? u_fade_change :-u_fade_change;float visibility=calculate_visibility(projectedPoint);v_total_opacity=opacity*max(0.0,min(visibility,fade_opacity[0]+fade_change));if (v_total_opacity < 0.1){gl_Position=vec4(-2.,-2.,-2.,1.);return;}highp float camera_to_anchor_distance=projectedPoint.w;highp float distance_ratio=u_pitch_with_map ?
-camera_to_anchor_distance/u_camera_to_center_distance :
-u_camera_to_center_distance/camera_to_anchor_distance;highp float perspective_ratio=clamp(0.5+0.5*distance_ratio,0.0,4.0);size*=perspective_ratio;float fontScale=u_is_text ? size/24.0 : size;highp float symbol_rotation=0.0;if (u_rotate_symbol) {vec4 offsetProjectedPoint=projectTileWithElevation(translated_a_pos+vec2(1,0),ele);vec2 a=projectedPoint.xy/projectedPoint.w;vec2 b=offsetProjectedPoint.xy/offsetProjectedPoint.w;symbol_rotation=atan((b.y-a.y)/u_aspect_ratio,b.x-a.x);}highp float angle_sin=sin(segment_angle+symbol_rotation);highp float angle_cos=cos(segment_angle+symbol_rotation);mat2 rotation_matrix=mat2(angle_cos,-1.0*angle_sin,angle_sin,angle_cos);vec4 projected_pos;if (u_is_along_line || u_is_variable_anchor) {projected_pos=vec4(a_projected_pos.xy,ele,1.0);} else if (u_pitch_with_map) {projected_pos=u_label_plane_matrix*vec4(a_projected_pos.xy+u_translation,ele,1.0);} else {projected_pos=u_label_plane_matrix*projectTileWithElevation(a_projected_pos.xy+u_translation,ele);}float z=float(u_pitch_with_map)*projected_pos.z/projected_pos.w;float projectionScaling=1.0;
-#ifdef GLOBE
-if(u_pitch_with_map) {float anchor_pos_tile_y=(u_coord_matrix*vec4(projected_pos.xy/projected_pos.w,z,1.0)).y;projectionScaling=mix(projectionScaling,1.0/circumferenceRatioAtTileY(anchor_pos_tile_y)*u_pitched_scale,u_projection_transition);}
-#endif
-vec4 finalPos=u_coord_matrix*vec4(projected_pos.xy/projected_pos.w+rotation_matrix*(a_offset/32.0*max(a_minFontScale,fontScale)+a_pxoffset/16.0)*projectionScaling,z,1.0);if(u_pitch_with_map) {finalPos=projectTileWithElevation(finalPos.xy,finalPos.z);}gl_Position=finalPos;v_tex=a_tex/u_texsize;}`),symbolSDF:ee(`#define SDF_PX 8.0
-uniform bool u_is_halo;uniform bool u_is_plain;uniform sampler2D u_texture;uniform highp float u_gamma_scale;uniform lowp float u_device_pixel_ratio;uniform bool u_is_text;in vec2 v_data0;in vec3 v_data1;
-#pragma mapbox: define highp vec4 fill_color
-#pragma mapbox: define highp vec4 halo_color
-#pragma mapbox: define lowp float halo_width
-#pragma mapbox: define lowp float halo_blur
-void main() {
-#pragma mapbox: initialize highp vec4 fill_color
-#pragma mapbox: initialize highp vec4 halo_color
-#pragma mapbox: initialize lowp float halo_width
-#pragma mapbox: initialize lowp float halo_blur
-float EDGE_GAMMA=0.105/u_device_pixel_ratio;vec2 tex=v_data0.xy;float gamma_scale=v_data1.x;float size=v_data1.y;float total_opacity=v_data1[2];float fontScale=u_is_text ? size/24.0 : size;highp float gamma=EDGE_GAMMA/(fontScale*u_gamma_scale);lowp float inner_edge=(256.0-64.0)/256.0;lowp float dist=texture(u_texture,tex).a;lowp vec4 color_alpha_out_text,color_alpha_out_halo;if (u_is_plain){highp float gamma_scaled=gamma*gamma_scale;highp float alpha=smoothstep(inner_edge-gamma_scaled,inner_edge+gamma_scaled,dist);color_alpha_out_text=total_opacity*alpha*fill_color;}if (u_is_halo) {float gamma_halo=(halo_blur*1.19/SDF_PX+EDGE_GAMMA)/(fontScale*u_gamma_scale);float inner_edge_halo=inner_edge+gamma_halo*gamma_scale;highp float gamma_scaled_halo=gamma_halo*gamma_scale;highp float alpha_halo=smoothstep(inner_edge_halo-gamma_scaled_halo,inner_edge_halo+gamma_scaled_halo,dist);highp float halo_edge=(6.0-halo_width/fontScale)/SDF_PX;alpha_halo= min(smoothstep(halo_edge-gamma_scaled_halo,halo_edge+gamma_scaled_halo,dist),1.0-alpha_halo);color_alpha_out_halo=total_opacity*alpha_halo*halo_color;}if (u_is_plain && u_is_halo) {fragColor=color_alpha_out_text+(1.-color_alpha_out_text.a)*color_alpha_out_halo;} else if (u_is_halo){fragColor=color_alpha_out_halo;} else {fragColor=color_alpha_out_text;}
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-}`,`in vec4 a_pos_offset;in vec4 a_data;in vec4 a_pixeloffset;in vec3 a_projected_pos;in float a_fade_opacity;uniform bool u_is_size_zoom_constant;uniform bool u_is_size_feature_constant;uniform highp float u_size_t;uniform highp float u_size;uniform mat4 u_label_plane_matrix;uniform mat4 u_coord_matrix;uniform bool u_is_text;uniform bool u_pitch_with_map;uniform bool u_is_along_line;uniform bool u_is_variable_anchor;uniform highp float u_pitch;uniform bool u_rotate_symbol;uniform highp float u_aspect_ratio;uniform highp float u_camera_to_center_distance;uniform float u_fade_change;uniform vec2 u_texsize;uniform vec2 u_translation;uniform float u_pitched_scale;out vec2 v_data0;out vec3 v_data1;
-#pragma mapbox: define highp vec4 fill_color
-#pragma mapbox: define highp vec4 halo_color
-#pragma mapbox: define lowp float opacity
-#pragma mapbox: define lowp float halo_width
-#pragma mapbox: define lowp float halo_blur
-void main() {
-#pragma mapbox: initialize highp vec4 fill_color
-#pragma mapbox: initialize highp vec4 halo_color
-#pragma mapbox: initialize lowp float opacity
-#pragma mapbox: initialize lowp float halo_width
-#pragma mapbox: initialize lowp float halo_blur
-vec2 a_pos=a_pos_offset.xy;vec2 a_offset=a_pos_offset.zw;vec2 a_tex=a_data.xy;vec2 a_size=a_data.zw;float a_size_min=floor(a_size[0]*0.5);vec2 a_pxoffset=a_pixeloffset.xy/16.0;vec2 a_minFontScale=a_pixeloffset.zw/256.0;float ele=get_elevation(a_pos);highp float segment_angle=-a_projected_pos[2];float size;if (!u_is_size_zoom_constant && !u_is_size_feature_constant) {size=mix(a_size_min,a_size[1],u_size_t)/128.0;} else if (u_is_size_zoom_constant && !u_is_size_feature_constant) {size=a_size_min/128.0;} else {size=u_size;}vec2 translated_a_pos=a_pos+u_translation;vec4 projectedPoint=projectTileWithElevation(translated_a_pos,ele);vec2 fade_opacity=unpack_opacity(a_fade_opacity);float visibility=calculate_visibility(projectedPoint);float fade_change=fade_opacity[1] > 0.5 ? u_fade_change :-u_fade_change;float interpolated_fade_opacity=max(0.0,min(visibility,fade_opacity[0]+fade_change));float total_opacity=opacity*interpolated_fade_opacity;if (total_opacity < 0.1){gl_Position=vec4(-2.,-2.,-2.,1.);return;}highp float camera_to_anchor_distance=projectedPoint.w;highp float distance_ratio=u_pitch_with_map ?
-camera_to_anchor_distance/u_camera_to_center_distance :
-u_camera_to_center_distance/camera_to_anchor_distance;highp float perspective_ratio=clamp(0.5+0.5*distance_ratio,0.0,4.0);size*=perspective_ratio;float fontScale=u_is_text ? size/24.0 : size;highp float symbol_rotation=0.0;if (u_rotate_symbol) {vec4 offsetProjectedPoint=projectTileWithElevation(translated_a_pos+vec2(1,0),ele);vec2 a=projectedPoint.xy/projectedPoint.w;vec2 b=offsetProjectedPoint.xy/offsetProjectedPoint.w;symbol_rotation=atan((b.y-a.y)/u_aspect_ratio,b.x-a.x);}highp float angle_sin=sin(segment_angle+symbol_rotation);highp float angle_cos=cos(segment_angle+symbol_rotation);mat2 rotation_matrix=mat2(angle_cos,-1.0*angle_sin,angle_sin,angle_cos);vec4 projected_pos;if (u_is_along_line || u_is_variable_anchor) {projected_pos=vec4(a_projected_pos.xy,ele,1.0);} else if (u_pitch_with_map) {projected_pos=u_label_plane_matrix*vec4(a_projected_pos.xy+u_translation,ele,1.0);} else {projected_pos=u_label_plane_matrix*projectTileWithElevation(a_projected_pos.xy+u_translation,ele);}float z=float(u_pitch_with_map)*projected_pos.z/projected_pos.w;float projectionScaling=1.0;
-#ifdef GLOBE
-if(u_pitch_with_map) {float anchor_pos_tile_y=(u_coord_matrix*vec4(projected_pos.xy/projected_pos.w,z,1.0)).y;projectionScaling=mix(projectionScaling,1.0/circumferenceRatioAtTileY(anchor_pos_tile_y)*u_pitched_scale,u_projection_transition);}
-#endif
-vec4 finalPos=u_coord_matrix*vec4(projected_pos.xy/projected_pos.w+rotation_matrix*(a_offset/32.0*max(a_minFontScale,fontScale)+a_pxoffset)*projectionScaling,z,1.0);if(u_pitch_with_map) {finalPos=projectTileWithElevation(finalPos.xy,finalPos.z);}float gamma_scale=finalPos.w;gl_Position=finalPos;v_data0=a_tex/u_texsize;v_data1=vec3(gamma_scale,size,total_opacity);}`),symbolTextAndIcon:ee(`#define SDF_PX 8.0
-#define SDF 1.0
-#define ICON 0.0
-uniform bool u_is_halo;uniform bool u_is_text;uniform sampler2D u_texture;uniform sampler2D u_texture_icon;uniform highp float u_gamma_scale;uniform lowp float u_device_pixel_ratio;in vec4 v_data0;in vec4 v_data1;
-#pragma mapbox: define highp vec4 fill_color
-#pragma mapbox: define highp vec4 halo_color
-#pragma mapbox: define lowp float halo_width
-#pragma mapbox: define lowp float halo_blur
-void main() {
-#pragma mapbox: initialize highp vec4 fill_color
-#pragma mapbox: initialize highp vec4 halo_color
-#pragma mapbox: initialize lowp float halo_width
-#pragma mapbox: initialize lowp float halo_blur
-float total_opacity=v_data1[2];if (v_data1.w==ICON) {vec2 tex_icon=v_data0.zw;fragColor=texture(u_texture_icon,tex_icon)*total_opacity;
-#ifdef OVERDRAW_INSPECTOR
-fragColor=vec4(1.0);
-#endif
-return;}vec2 tex=v_data0.xy;float EDGE_GAMMA=0.105/u_device_pixel_ratio;float gamma_scale=v_data1.x;float size=v_data1.y;float fontScale=size/24.0;highp float gamma=EDGE_GAMMA/(fontScale*u_gamma_scale);lowp float buff=(256.0-64.0)/256.0;lowp float dist=texture(u_texture,tex).a;lowp vec4 color_alpha_out,color_alpha_out_halo;if (u_is_text) {highp float gamma_scaled=gamma*gamma_scale;highp float alpha=smoothstep(buff-gamma_scaled,buff+gamma_scaled,dist);color_alpha_out=fill_color*(alpha*total_opacity);}if (u_is_halo) {highp float gamma_halo=(halo_blur*1.19/SDF_PX+EDGE_GAMMA)/(fontScale*u_gamma_scale);lowp float buff_halo=(6.0-halo_width/fontScale)/SDF_PX;highp float gamma_scaled_halo=gamma_halo*gamma_scale;highp float alpha_halo=smoothstep(buff_halo-gamma_scaled_halo,buff_halo+gamma_scaled_halo,dist);color_alpha_out_halo=halo_color*(alpha_halo*total_opacity);}if (u_is_text && u_is_halo) {fragColor=color_alpha_out+(1.-color_alpha_out.a)*color_alpha_out_halo;} else if (u_is_halo) {fragColor=color_alpha_out_halo;} else {fragColor=color_alpha_out;}
+u_gamma_scale);lowp float buff_halo=(6.0-halo_width/fontScale)/SDF_PX;highp float gamma_scaled_halo=gamma_halo*gamma_scale;highp float alpha_halo=smoothstep(buff_halo-gamma_scaled_halo,buff_halo+gamma_scaled_halo,dist);color_alpha_out_halo=halo_color*(alpha_halo*total_opacity);}if (u_is_text && u_is_halo) {fragColor=color_alpha_out+(1.-color_alpha_out.a)*color_alpha_out_halo;} else if (u_is_halo) {fragColor=color_alpha_out_halo;} else {fragColor=color_alpha_out;}
 #ifdef OVERDRAW_INSPECTOR
 fragColor=vec4(1.0);
 #endif
@@ -1036,7 +384,7 @@ function mapsUrl(q){ return "https://www.google.com/maps/search/?api=1&query=" +
    + date checked. Filler text
    (check-the-venue filler, "not invented", generic cautions) is stripped
    from card faces; a Local Take box only renders with a real take. */
-var CHECKED_LABEL = "checked Dec 24 afternoon CT";
+var CHECKED_LABEL = "checked Dec 25 late morning CT";
 /* Official venue pages, fetch/search-verified Dec 23, 2026.
    id -> [url, button label, source label] */
 var OFFICIAL_LINKS = {
@@ -1105,7 +453,7 @@ var OFFICIAL_LINKS = {
 var PRICE_OVERRIDES = {
   "brunch":"Weekend brunch Sat–Sun 9:30 AM–3 PM · plates $20–$32 · appetizers $14–$16 · Christmas Day 11 AM–8 PM",
   "coffeesquare":"House blend $3.50–$4 · latte $4.75–$5.25 · Iced Turbo $5–$5.50 · breakfast tacos $4.25–$4.75 · Christmas Day 6 AM–3 PM",
-  "win-cheekwood-lights":"Adults $26–$32 · Youth 3–17 $20–$26 · 2 & under free · +$2/ticket fee · varies peak night / mansion",
+  "win-cheekwood-lights":"Gardens-only $26–$29 adult non-member · $20–$23 youth 3–17 non-member · Final night Sun Jan 3",
   "win-glow-wild":"$27 single night · $39 Platinum Pass (unlimited nights) · under 2 free · parking $10 · ice rink +$12",
   "win-dancing-lights":"$35 per family vehicle · limos/buses $75–$150 · camel rides $10",
   "win-rink-giant-guitar":"Free with own skates · rentals $10 · helmets free",
@@ -1299,7 +647,6 @@ var WK_LINKS = {
   "wk-downtown-presbyterian-christmas-eve-dec-24":["https://caldiscovery.com/nashville-tn/tonight.html","Listing","Local calendar - CalDiscovery"],
   "wk-st-georges-episcopal-christmas-eve-dec-24":["https://musiccitymojo.life/daily-beat/story/christmas-in-music-city-december-24-2026","Listing","Local guide - Music City MoJo"],
   "wk-brentwood-baptist-candlelight-dec-24":["https://musiccitymojo.life/daily-beat/story/christmas-in-music-city-december-24-2026","Listing","Local guide - Music City MoJo"],
-  "wk-nashville-yards-holiday-market":["https://itsonpulse.com/nashville/christmas","Listing","Local guide - Pulse"],
   "wk-jos-coffee-christmas-day-dec-25":["https://www.joscoffee.com/","Menu","Venue official - Jos Coffee"],
   "wk-thai-esane-christmas-day-dec-25":["https://thaiesane.com/nashville-midtown-thai-esane-midtown-food-menu","Menu","Venue official - Thai Esane"],
   "wk-sallys-stay-awhile-christmas-day-dec-25":["https://www.opentable.com/r/sallys-stay-awhile-nashville","Reserve","Listing - Sallys Stay Awhile on OpenTable"],
@@ -1362,9 +709,29 @@ var WK_LINKS = {
   "wk-jackalope":["https://www.visitmusiccity.com/media/press-release/2026/jackalope-brewing-company-decks-halls-a-jackalope-christmas-pop-and","Pop-up announcement ↗","Visitor bureau · Visit Music City"],
   "wk-demure":["https://www.visitmusiccity.com/media/press-release/2026/demure-cocktail-lounge-announces-december-3rd-opening-date-nashvilles","Opening announcement ↗","Visitor bureau · Visit Music City"],
   "wk-christmas-in-the-park-mt-juliet":["https://mt-juliet.com/news/e2ed1215-a690-4511-83d4-28bbbacc94fb/","Trail listing ↗","Local guide · Mt. Juliet"],
+  "wk-chiefs-on-broadway-christmas-day-dec-25":["https://www.chiefsonbroadway.com/food-menu","Official menu","Venue official - Chief's on Broadway"],
+  "wk-bluegrass-jam-station-inn-jan-3":["https://stationinn.com/events/month/","Venue calendar","Venue official - Station Inn"],
+  "wk-monday-night-jazz-symor-jan-4":["https://www.jeffersonstreetsound.com/events?cta_type=buy_ticket","Official tickets","Venue official - Jefferson Street Sound Museum"],
+  "wk-nashville-trio-rudys-jan-4":["https://6amcity.com/tn/nashville/events/nashville-trio-w-eddie-barbash-jeff-picker-and-mark-raudabaugh-2186ae71","Listing","Local guide - 6AM City"],
+  "wk-nateland-live-lab-zanies-jan-4":["https://nashville.zanies.com/show/category/series/2026-2027-nateland-live-1/the-lab/","Official tickets","Venue official - Zanies Nashville"],
+  "wk-losers-live-monday-showcase-jan-4":["https://itsonpulse.com/nashville/venue/losers-bar-and-grill","Venue listing","Local guide - Pulse"],
+  "wk-val-storey-new-monday-station-inn-jan-4":["https://stationinn.com/events/month/","Venue calendar","Venue official - Station Inn"],
+  "wk-giovanni-rodriguez-12-manos-rudys-jan-4":["https://songlocal.com/nashville-tn/shows/2027-01-04-giovanni-rodriguez-12-manos-rudys-jazz-room/","Listing","Local guide - SongLocal"],
   "wk-music-city-bowl-nissan-dec-30":["https://www.musiccitybowl.com/blog/the-pennsylvania-state-university-and-the-univeristy-of-kentucky-selected","Official announcement ↗","Venue official · Music City Bowl"],
 };
 var WK_PRICE = {
+  "wk-bacco-christmas-day-dec-25":"Pastas $22–$29 · Secondi $46–$50 · Steaks $63–$82",
+  "wk-gray-dudley-christmas-day-dec-25":"OpenTable $30-and-under tier · Holiday prix fixe alongside the regular menu · Reservations recommended",
+  "wk-la-la-land-kind-cafe-green-hills-dec-26":"50% off all drinks and toast · First 300 guests get a free yellow cup, bag and stickers",
+  "wk-aaron-weber-brian-bates-zanies-dec-26":"$26.75–$38.75 · 18+",
+  "wk-live-jazz-david-williford-flamingo-dec-26":"No cover · 21+ · Cocktails paid",
+  "wk-mix-it-up-showcase-5-spot-dec-26":"FREE · 21+",
+  "wk-frist-shimmer-final-jan-3":"Adults $20 · Seniors/students/military $16 in person · Ages 18 & under free",
+  "wk-cheekwood-holiday-lights-final-jan-3":"Gardens-only $26–$29 adult non-member · $20–$23 youth 3–17 non-member",
+  "wk-glow-wild-final-jan-3":"$27 single night · Under 2 free · Parking $10 non-members",
+  "wk-dancing-lights-final-jan-3":"$35 per family vehicle, tax included · Santa's Village and petting zoo included",
+  "wk-sunday-spotlight-coyote-motel-bluebird-jan-3":"$21.49 · Plus $15 per-seat food & drink minimum",
+  "wk-chaos-and-crawlers-zanies-jan-3":"Resale from $54 (TicketIQ, checked Dec 24) · Official box office: nashville.zanies.com",
   "wk-time-mission-grand-opening":"50% off visits Dec 17–25 with code OPEN50 · Validated Lot A parking $12 (up to 4 hours)",
   "wk-nashville-sign-christmas-messages-dec-25":"FREE · Outdoor viewing at 1616 Broadway · Send a message by 7:00 PM Thu Dec 24",
   "wk-grand-ole-opry-steve-earle-dec-26":"Resale get-in about $46–$53 (SeatGeek/Vivid Seats, checked Dec 24) · Official Opry/AXS seats linked",
@@ -1397,7 +764,6 @@ var WK_PRICE = {
   "wk-factory-farmers-market-franklin-dec-26":"Free admission · Local farm & artisan vendors",
   "wk-cmhof-holiday-headbands-dec-26":"Included with museum admission · Adult $31.95 · Youth 6–12 $21.95 · Members free",
   "wk-holiday-central-hot-chocolate-dec-27":"Free hot chocolate for the first 200 guests · Courtesy of Pinnacle Financial Partners",
-  "wk-nutcracker-final-dec-27":"Tickets from $48 · Final performance · Non-refundable",
   "wk-old-crow-medicine-show-ryman-dec-30":"Resale from $102 (SeatGeek, checked Dec 24) · Official Ryman/AXS seats linked",
   "wk-old-crow-medicine-show-ryman-dec-31":"Resale from $86 (SeatGeek, checked Dec 24) · Official Ryman/AXS seats linked",
   "wk-don-henry-birthday-soiree-bluebird-dec-30":"$33.27 · Plus $15 per-seat food & drink minimum",
@@ -1410,9 +776,17 @@ var WK_PRICE = {
   "wk-tennessee-state-museum-holiday-tours-dec-30":"FREE · Museum admission and tours free · All ages",
   "wk-tennessee-state-museum-holiday-tours-jan-2":"FREE · Museum admission and tours free · All ages",
   "wk-noon-years-eve-franklin-library-dec-31":"Free · No registration · Crafts, music & noon countdown",
+  "wk-chiefs-on-broadway-christmas-day-dec-25":"Rodney Scott's Whole Hog BBQ · Rod's OG Whole Hog Plate (8 oz, cornbread + two sides) · Lunch & dinner daily 11:00 AM–10:00 PM",
+  "wk-bluegrass-jam-station-inn-jan-3":"FREE · No cover · Doors 7:00 PM",
+  "wk-monday-night-jazz-symor-jan-4":"Tickets $30 (official museum events page)",
+  "wk-nashville-trio-rudys-jan-4":"$13–$15",
+  "wk-nateland-live-lab-zanies-jan-4":"$24 official box office · Will-call only · 18+ · Two-item minimum",
+  "wk-losers-live-monday-showcase-jan-4":"Cover not published on the Pulse venue listing · No FREE badge — cover unconfirmed for Jan 4",
+  "wk-val-storey-new-monday-station-inn-jan-4":"$20 · First come, first served at the door",
+  "wk-giovanni-rodriguez-12-manos-rudys-jan-4":"$15",
 };
 var WK_VENUE = [
-  [/cheekwood|holiday lights/i, "https://cheekwood.org/calendar-events/holiday-lights/", "Tickets ↗", "Venue official · Cheekwood", "Adults $26–$32 · Youth 3–17 $20–$26 · 2 & under free · +$2/ticket fee · parking $5"],
+  [/cheekwood|holiday lights/i, "https://cheekwood.org/calendar-events/holiday-lights/", "Tickets ↗", "Venue official · Cheekwood", "Gardens-only $26–$29 adult non-member · $20–$23 youth 3–17"],
   [/glow wild|nashville zoo/i, "https://www.nashvillezoo.org/glow-wild", "Tickets ↗", "Venue official · Nashville Zoo", "$27 single night · under 2 free · parking $10 · ice rink +$12"],
   [/dancing lights/i, "https://www.thedancinglightsofchristmas.com/", "Tickets ↗", "Venue official · Dancing Lights of Christmas", "$35 per family vehicle · limos/buses $75–$150"],
   [/gaylord|opryland|ice!/i, "https://www.gaylordopryland.com/", "Website ↗", "Venue official · Gaylord Opryland", "Free to walk the lights · ICE! & extras ticketed · parking paid"],
@@ -1725,20 +1099,73 @@ function wkHasEveningTime(w){
     return h >= 17;
   });
 }
-function wkTueLate(){ return false; } /* Dec 22 winding-down retired with the Christmas Eve edition */
-function wkWedFirst(){ return false; } /* Dec 23-first retired; Christmas Eve leads */
+function wkTueLate(){ return false; } /* retired lane helpers */
+function wkWedFirst(){ return false; } /* retired; Christmas Day leads */
+function wkRealTodayStr(){
+  return new Date().toLocaleDateString("en-CA", { timeZone:"America/Chicago" });
+}
+/* Daily end time (minutes after midnight CT) read from the card's own
+   date label: the latest explicit time range wins (split shifts like
+   7 AM-2 PM + 5-9 PM end at 9 PM; a 5 PM-1:30 AM run ends after
+   midnight). A single-day dated card with only start times (a 7 PM
+   show, 11 AM & 2 PM tours) demotes 2.5 hours after its last listed
+   start. No readable time = no intraday demotion. */
+function wkDailyEndMinutes(w){
+  var label = String(w.dateLabel || "");
+  function tokMin(tok, inherit){
+    tok = tok.trim().toLowerCase();
+    if (tok === "noon") return 720;
+    if (tok === "midnight") return 1440;
+    var m = tok.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+    if (!m) return null;
+    var h = parseInt(m[1], 10), min = m[2] ? parseInt(m[2], 10) : 0;
+    var mer = m[3] || inherit || "";
+    if (mer === "pm" && h < 12) h += 12;
+    if (mer === "am" && h === 12) h = 0;
+    return h * 60 + min;
+  }
+  var rangeRe = /(noon|midnight|\d{1,2}(?::\d{2})?\s*(?:AM|PM)?)\s*[\u2013\u2014-]\s*(noon|midnight|\d{1,2}(?::\d{2})?\s*(?:AM|PM)?)/gi;
+  var best = null, m;
+  while ((m = rangeRe.exec(label)) !== null){
+    if (!/(am|pm|noon|midnight)/i.test(m[1] + m[2])) continue; /* date/age ranges */
+    var endMer = (m[2].match(/(am|pm)/i) || [])[1];
+    var startMer = (m[1].match(/(am|pm)/i) || [])[1];
+    var sMin = tokMin(m[1], endMer), eMin = tokMin(m[2], startMer);
+    if (sMin == null || eMin == null) continue;
+    if (eMin <= sMin && eMin < 720) eMin += 1440; /* runs past midnight */
+    if (best == null || eMin > best) best = eMin;
+  }
+  if (best != null) return best;
+  if (w.start && w.end === w.start){
+    var times = label.match(/\d{1,2}(?::\d{2})?\s*(?:AM|PM)/gi) || [];
+    var last = null;
+    times.forEach(function(x){ var v = tokMin(x, ""); if (v != null && (last == null || v > last)) last = v; });
+    if (last != null) return last + 150;
+  }
+  return null;
+}
 function wkIsEarlier(w, dayStr){
-  /* Date-aware intraday demotion: an endsAt time demotes the card
-     only on that calendar day (and after), never on future lane
-     days where the same card runs again. */
+  /* Sold-out notices are never "earlier today" — they stay labeled
+     sold out and out of every available/free count. */
+  if (w.soldOut) return false;
   if (w.earlier) return true;
-  if (!w.endsAt) return false;
-  var endDay = w.endsAt.slice(0,10);
-  if (dayStr && dayStr !== endDay) return false;
-  var realToday = ctTodayStr();
-  if (realToday < endDay) return false;
-  if (realToday > endDay) return true;
-  return ctNow() >= new Date(w.endsAt.slice(0,19).replace("T"," ")); /* ctNow is Chicago wall-clock; compare wall-clock to wall-clock */
+  var realToday = wkRealTodayStr();
+  var day = dayStr || ctTodayStr();
+  if (day !== realToday){
+    /* Future lane days count in full; a past single-day dated card is
+       ended. Multi-day cards keep their future performances. */
+    return !!(w.start && w.end === w.start && w.end < day);
+  }
+  if (w.closed && w.closed.indexOf(day) !== -1) return false;
+  if (w.start && day < w.start) return false;
+  if (w.end && day > w.end) return false;
+  if (w.endsAt && w.endsAt.slice(0,10) === day){
+    return ctNow() >= new Date(w.endsAt.slice(0,19).replace("T"," "));
+  }
+  var endMin = wkDailyEndMinutes(w);
+  if (endMin == null) return false;
+  var now = ctNow();
+  return now.getHours() * 60 + now.getMinutes() >= endMin;
 }
 function wkInCountScope(w, todayStr){
   /* Count scope, derived from the cards themselves: still on today
@@ -1773,7 +1200,7 @@ function derivedCounts(todayStr){
 function wkDayLabel(todayStr){
   return { "2026-12-24":"Christmas Eve", "2026-12-25":"Christmas Day",
     "2026-12-26":"Sat Dec 26", "2026-12-27":"Sun Dec 27", "2026-12-28":"Mon Dec 28",
-    "2026-12-29":"Tue Dec 29", "2026-12-30":"Wed Dec 30", "2026-12-31":"Thu Dec 31", "2027-01-01":"Fri Jan 1", "2027-01-02":"Sat Jan 2" }[todayStr] || "";
+    "2026-12-29":"Tue Dec 29", "2026-12-30":"Wed Dec 30", "2026-12-31":"Thu Dec 31", "2027-01-01":"Fri Jan 1", "2027-01-02":"Sat Jan 2", "2027-01-03":"Sun Jan 3", "2027-01-04":"Mon Jan 4", "2027-01-05":"Tue Jan 5" }[todayStr] || "";
 }
 function wkEndedLabel(endStr){
   /* Date-aware ended wording: same day reads "Earlier today", the
@@ -1795,7 +1222,7 @@ function wkCard(w){
   var res = wkResolve(w);
   var srcName = w.sourceName || (res.link && res.link.src) || sourceFromTake(w.take);
   var key = "wk:" + w.id;
-  return '<article class="card wk-card' + (wkIsEarlier(w) ? ' wk-earlier' : '') + '" data-wk-card="' + w.id + '" data-end="' + w.end + '" data-start="' + (w.start || "") + '" data-lane-day="' + (w.start || "ongoing") + '" data-inscope="' + (wkInCountScope(w) ? "1" : "0") + '"' + (w.img ? ' data-cc-img="' + esc(w.img) + '"' : '') + ' data-earlier="' + (wkIsEarlier(w) ? "1" : "0") + '" data-free="' + (wkIsFree(w) ? "1" : "0") + '" data-soldout="' + (w.soldOut ? "1" : "0") + '" data-text="' + esc((w.title+" "+w.place+" "+w.dateLabel+" "+w.kw).toLowerCase()) + '">' +
+  return '<article class="card wk-card' + (wkIsEarlier(w) ? ' wk-earlier' : '') + '" data-wk-card="' + w.id + '" data-end="' + w.end + '" data-start="' + (w.start || "") + '" data-lane-day="' + (w.start || "ongoing") + '"' + (w.city ? ' data-cc-city="' + esc(w.city) + '"' : '') + ' data-inscope="' + (wkInCountScope(w) ? "1" : "0") + '"' + (w.img ? ' data-cc-img="' + esc(w.img) + '"' : '') + ' data-earlier="' + (wkIsEarlier(w) ? "1" : "0") + '" data-free="' + (wkIsFree(w) ? "1" : "0") + '" data-soldout="' + (w.soldOut ? "1" : "0") + '" data-text="' + esc((w.title+" "+w.place+" "+w.dateLabel+" "+w.kw).toLowerCase()) + '">' +
     (badges ? '<div class="wk-badges">' + badges + '</div>' : '') +
     '<h3>' + nameLink(w.title, res.link && res.link.url) + '</h3><p class="wk-meta">' + esc(cleanMeta(w.dateLabel)) + '</p>' +
     '<p class="wk-place">📍 ' + esc(w.place) + '</p>' + rows +
@@ -1806,11 +1233,15 @@ function wkCard(w){
     (res.link ? detailBtn(res.link.url, res.link.label) : mapDetailBtn(w.place)) + dirBtn(w.place) + '</div></article>';
 }
 function wkRank(w){
-  /* Christmas Eve leads, Christmas Day next, then the Dec 26–29 lane, then Dec 30/31 look-ahead. Cards enter the main
-     count on their start date; ended cards sit last. */
+  /* Christmas Day leads, then Dec 26-29, Dec 30, New Year's Eve,
+     Jan 1, Jan 2 and the Sun Jan 3 final-lights lane. Cards enter
+     the main count on their start date; ended cards sit last. */
   var today = ctTodayStr();
   if (wkIsEarlier(w)) return 4;
-  if (w.start && w.start > today) return w.start <= "2026-12-25" ? 2 : 3;
+  if (w.start && w.start > today){
+    var diff = (new Date(w.start + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5;
+    return diff <= 1 ? 2 : 3;
+  }
   if (w.soldOut) return 1; /* sold-out notice below available picks */
   return 0;
 }
@@ -1820,7 +1251,7 @@ function renderWeekend(){
   applyWeekendVisibility();
 }
 var wkFreeOnly = false;
-var WK_WINDOW_START = "2026-12-24"; /* Christmas Eve edition floor; Dec 23-and-earlier dated cards are purged from the data */
+var WK_WINDOW_START = "2026-12-25"; /* Christmas Day edition floor; Christmas Eve dated cards no longer lead or count */
 function applyWeekendVisibility(){
   var todayStr = ctTodayStr(); /* edition date, floored at Christmas Eve */
   var q = (typeof filterState !== "undefined" && filterState.q) ? filterState.q : "";
@@ -1836,9 +1267,9 @@ function applyWeekendVisibility(){
     var inScope = w ? wkInCountScope(w, todayStr) : (notPast && !pending);
     if (inScope && matches && isFree) freeCount++;
     if (inScope && matches) visible++;
-    /* Default view: Christmas Eve leads, Christmas Day next, then
-       the Dec 26–29 lane and Dec 30/31 look-ahead. Free filter
-       matches the derived free count exactly. */
+    /* Default view: Christmas Day leads, then the Dec 26-29 lane,
+       Dec 30, New Year's Eve, Jan 1, Jan 2 and Sun Jan 3. Free
+       filter matches the derived free count exactly. */
     var show = notPast && matches && (q ? !pending : (wkFreeOnly ? (inScope && isFree) : true));
     card.classList.toggle("hidden-card", !show);
   });
@@ -1892,7 +1323,7 @@ function applyWeekendVisibility(){
      sold-out excluded. Filled from data, never hand-typed. */
   var lc = $("#wkLaneCounts");
   if (lc){
-    var laneDays = [["2026-12-24","Dec 24 still on"],["2026-12-25","Dec 25"],["2026-12-26","Dec 26"],["2026-12-27","Dec 27"],["2026-12-28","Dec 28"],["2026-12-29","Dec 29"],["2026-12-30","Dec 30"],["2026-12-31","Dec 31"],["2027-01-01","Jan 1"],["2027-01-02","Jan 2"]];
+    var laneDays = [["2026-12-25","Dec 25"],["2026-12-26","Dec 26"],["2026-12-27","Dec 27"],["2026-12-28","Dec 28"],["2026-12-29","Dec 29"],["2026-12-30","Dec 30"],["2026-12-31","Dec 31"],["2027-01-01","Jan 1"],["2027-01-02","Jan 2"],["2027-01-03","Jan 3"],["2027-01-04","Jan 4"],["2027-01-05","Jan 5"]];
     lc.textContent = "Lane counts, derived from the cards below (sold-out excluded): " + laneDays.map(function(p){
       var d = derivedCounts(p[0]);
       return p[1] + " " + d.scope + " available (" + d.dated + " dated + " + d.ongoing + " ongoing), " + d.scopeFree + " free (" + d.datedFree + " dated + " + d.ongoingFree + " ongoing)";
@@ -1950,11 +1381,13 @@ var xmasBuilt = [];
 var xmasShuffle = 0;
 
 function ctNow(){ return new Date(new Date().toLocaleString("en-US", { timeZone:"America/Chicago" })); }
-/* Edition floor: the Thu Dec 24, 2026 Christmas Eve edition (checked
-   Dec 23 late night CT) leads from publication, so the dated Nashville
-   lanes never frame an ended Dec 23 card as tonight. Live weather and
-   the countdown still use the real clock. */
-var WK_EDITION_START = "2026-12-24";
+/* Edition floor: the Fri Dec 25, 2026 Christmas Day edition (checked
+   Dec 24 late night CT) leads from publication, so ended Christmas Eve
+   cards never frame as still on. Live weather and the countdown still
+   use the real clock; end-time demotion below also uses the real
+   Central clock, so Christmas Day picks count in full on Dec 24 night
+   and drop out one by one as their end times pass on Dec 25. */
+var WK_EDITION_START = "2026-12-25";
 function ctTodayStr(){
   var t = new Date().toLocaleDateString("en-CA", { timeZone:"America/Chicago" });
   return t < WK_EDITION_START ? WK_EDITION_START : t;
@@ -2003,10 +1436,25 @@ function xmasPool(){
              place:w.loc, price:(PRICE_OVERRIDES[w.id] || w.priceLine), take:w.take, kw:w.kw, winter:true,
              source:(officialFor(w.id) || [])[0] || "", sourceName:(officialFor(w.id) || [])[2] || "Local guide pick" };
   });
-  /* Christmas Eve first; pending look-ahead lanes enter on their start date. */
+  /* One record per display: when a dated card for the same display
+     is in scope (Glow Wild Christmas night / final night, Cheekwood
+     and Dancing Lights final nights, Gaylord ICE!), the winter
+     record steps aside so nothing counts or shows twice. */
+  var datedIds = {};
+  dated.forEach(function(w){ datedIds[w.id] = 1; });
+  var winterTwin = {
+    "win-cheekwood-lights":["wk-cheekwood-holiday-lights-final-jan-3"],
+    "win-glow-wild":["wk-smashville-ice-rink-glow-wild-dec-25","wk-glow-wild-final-jan-3"],
+    "win-dancing-lights":["wk-dancing-lights-final-jan-3"],
+    "win-gaylord":["wk-gaylord-ice-country-christmas"]
+  };
+  winter = winter.filter(function(w){
+    return !(winterTwin[w.id] || []).some(function(id){ return datedIds[id]; });
+  });
+  /* Christmas Day first; pending look-ahead lanes enter on their start date. */
   return dated.concat(winter).sort(function(a, b){ return wkRank(a) - wkRank(b); });
 }
-/* Which of Dec 24–28 a pick runs on, read from its date label.
+/* Which of Dec 25-28 a pick runs on, read from its date label.
    Ranges, "through", "nightly" and Sat/Sun all expand; anything with
    no readable day counts as on all weekend while its end date holds. */
 function xmasDays(w){
@@ -2023,13 +1471,13 @@ function xmasDays(w){
   var re = /Dec\s*(\d{1,2})/g;
   while ((m = re.exec(s)) !== null) days[parseInt(m[1],10)] = 1;
   if (/nightly|through|runs|now through|pop-up through/i.test(s) && !range){
-    [24,25,26,27,28].forEach(function(d){ days[d] = 1; });
+    [25,26,27,28].forEach(function(d){ days[d] = 1; });
   }
   if (/sat\/sun|saturday.sunday|sat–sun|sat-sun/i.test(s)){ days[26] = 1; days[27] = 1; }
   Object.keys(closedDays).forEach(function(d){ delete days[d]; });
-  var list = [24,25,26,27,28].filter(function(d){ return days[d]; });
+  var list = [25,26,27,28].filter(function(d){ return days[d]; });
   if (list.length) return list;
-  return Object.keys(days).length ? [] : [24,25,26,27,28];
+  return Object.keys(days).length ? [] : [25,26,27,28];
 }
 function xmasCard(w){
   var lane = xmasLane(w);
@@ -2082,16 +1530,16 @@ function renderChristmas(){
   /* Kicker + status roll with the calendar. */
   var kicker = $("#xmasKicker");
   if (kicker){
-    if (today === "2026-12-24") kicker.textContent = "Christmas Week · Thu Dec 24 Christmas Eve first · Christmas Day next";
-    else if (today === "2026-12-25") kicker.textContent = "Christmas Day · Fri Dec 25 first · Dec 26–29 lane below";
-    else if (today >= "2026-12-26" && today <= "2026-12-28") kicker.textContent = "After Christmas · Dec 26–29 lane · Dec 30, New Year’s Eve, Jan 1 & Sat Jan 2 lanes after";
+    if (today === "2026-12-25") kicker.textContent = "Christmas Day · Fri Dec 25 first · Dec 26–31, Jan 1–3, Mon Jan 4 & Tue Jan 5 lanes below";
+    else if (today >= "2026-12-26" && today <= "2026-12-29") kicker.textContent = "After Christmas · Dec 26–29 lane · Dec 30, New Year’s Eve, Jan 1, Jan 2, Sun Jan 3 final lights, Mon Jan 4 & Tue Jan 5 after";
+    else if (today >= "2026-12-30" && today <= "2027-01-05") kicker.textContent = "New Year week · Dec 30 Bowl · New Year’s Eve · Jan 1–2 · Sun Jan 3 final lights · Mon Jan 4 · Tue Jan 5";
     else kicker.textContent = "The Lights Are Still On · " + now.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" });
   }
   var status = $("#xmasStatus");
   if (status){
     var t = new Date().toLocaleTimeString("en-US", { timeZone:"America/Chicago", hour:"numeric", minute:"2-digit" });
-    status.textContent = (today === "2026-12-24"
-      ? "Thu Dec 24, 2026 Christmas Eve edition · checked Dec 24 afternoon CT"
+    status.textContent = (today === "2026-12-25"
+      ? "Fri Dec 25, 2026 Christmas Day edition · checked Dec 25 late morning CT"
       : now.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" }) + " edition") +
       " · refreshed " + t + " CT · updates itself daily, no app update needed";
   }
@@ -2117,13 +1565,13 @@ function renderChristmas(){
 
   /* Day-by-day run — only days still ahead of us. */
   var dayDefs = [
-    { d:24, label:"🎄 Thursday Dec 24 — Christmas Eve", lanes:["brunch","lights","shows"] },
-    { d:25, label:"🎅 Friday Dec 25 — Christmas Day", lanes:["shows","lights","santa"] }
+    { d:25, label:"🎅 Friday Dec 25 — Christmas Day", lanes:["brunch","shows","lights"] },
+    { d:26, label:"🎄 Saturday Dec 26 — After Christmas", lanes:["santa","markets","shows"] }
   ].filter(function(dd){ return today <= "2026-12-" + dd.d; });
   var daysTitle = $("#xmasDaysTitle");
   if (daysTitle) daysTitle.textContent = today === "2026-12-25"
     ? "Your Christmas week, day by day — Christmas Day first"
-    : "Your Christmas week, day by day — Christmas Eve first";
+    : "Your Christmas week, day by day — still on";
   var daysBox = $("#xmasDays");
   if (daysBox){
     if (!dayDefs.length){
@@ -2145,79 +1593,57 @@ function renderChristmas(){
     }
   }
 
-  /* Christmas Eve/Day lane: Eve leads the Christmas section,
-     Christmas Day next; Dec 26–29 sits in the lane below. */
+  /* Christmas Day lane leads the Christmas section on Fri Dec 25;
+     Dec 26-29 sits in the lane below, then Dec 30, New Year's Eve,
+     Jan 1, Jan 2 and the Sun Jan 3 final-lights lane. */
   var evePanel = $("#xmasEvePanel"), eveGrid = $("#xmasEveGrid"), daysPanel = $("#xmasDaysPanel");
   if (evePanel && eveGrid){
-    /* Chronological Eve/Day lane, one record each. Closures stay
-       explicit: Cheekwood and Loveless closed Dec 25, no Opry show
-       Christmas Eve, Giant Guitar rink noon–4 PM Eve, closed Dec 25. */
-    var eveById = function(id){ var w = weekendById(id); return (w && w.end >= today) ? w : null; };
-    var cheek = WINTER_EXTRA.filter(function(w){ return w.id === "win-cheekwood-lights"; })[0];
-    var dancing = WINTER_EXTRA.filter(function(w){ return w.id === "win-dancing-lights"; })[0];
-    var rink = eveById("wk-rink-giant-guitar-outfield");
-    var eveList = [
-      eveById("wk-loveless-cafe-christmas-eve-dec-24"),
-      eveById("wk-scoreboard-bar-grill-christmas-eve-dec-24"),
-      eveById("wk-blue-aster-christmas-eve-dinner-dec-24"),
-      (rink && today <= "2026-12-24") ? { id:rink.id, title:rink.title + " — Christmas Eve", badges:["FREE"], badgeCls:["free"], dateLabel:"Thu Dec 24 · noon–4:00 PM · Closed Christmas Day Dec 25", endsAt:"2026-12-24T16:00:00-06:00", end:"2026-12-24", place:rink.place, price:"Free admission with your own skates · Rentals $10", take:rink.take, kw:rink.kw } : null,
-      eveById("wk-belcourt-wonderful-life-dec-24"),
-      eveById("wk-nutcracker"),
-      eveById("wk-victorian-holiday-tour-city-cemetery-dec-24"),
-      eveById("wk-luogo-feast-seven-fishes-dec-24"),
-      eveById("wk-adeles-christmas-eve-buffet-dec-24"),
-      eveById("wk-sadies-christmas-eve-buffet-dec-24"),
-      (cheek && today <= "2026-12-24") ? { id:cheek.id, title:cheek.n + " — Christmas Eve", badges:[], badgeCls:[], dateLabel:"Thu Dec 24 · 4:30–10:00 PM · Closed Christmas Day Dec 25", end:cheek.end, place:cheek.loc, price:"Adults $26–$32 · Youth 3–17 $20–$26 · Timed tickets bought ahead", take:cheek.take, kw:cheek.kw, winter:true } : null,
-      (dancing && today <= "2026-12-24") ? { id:dancing.id, title:dancing.n + " — Christmas Eve", badges:[], badgeCls:[], dateLabel:"Thu Dec 24 · from 5:00 PM · Through Jan 3", end:dancing.end, place:dancing.loc, price:"$35 per family vehicle · Limos/buses $75–$150", take:dancing.take, kw:dancing.kw, winter:true } : null,
-      eveById("wk-commons-club-christmas-eve-dinner-dec-24"),
-      eveById("wk-yolan-feast-seven-fishes-dec-24"),
-      eveById("wk-husk-christmas-eve-dec-24"),
-      eveById("wk-christ-church-cathedral-christmas-eve-dec-24"),
-      eveById("wk-westminster-presbyterian-christmas-eve-dec-24"),
-      eveById("wk-debi-champion-songwriters-commodore-dec-24"),
-      eveById("wk-rocky-tonk-legion-post-82-dec-24"),
-      eveById("wk-sky-cafe-christmas-eve-karaoke-dec-24"),
-      eveById("wk-santa-baby-hidden-bar-noelle"),
-      eveById("wk-rink-under-broad-eve-dec-24"),
-      eveById("wk-downtown-presbyterian-christmas-eve-dec-24"),
-      eveById("wk-st-georges-episcopal-christmas-eve-dec-24"),
-      eveById("wk-brentwood-baptist-candlelight-dec-24"),
-      eveById("wk-nashville-yards-holiday-market"),
-      eveById("wk-gaylord-ice-country-christmas"),
-      eveById("wk-twas-night-before-christmas-nct-dec-24"), /* sold-out notice, demoted below available Eve picks */
-      eveById("wk-monells-christmas-day-dec-25"),
-      eveById("wk-pinewood-social-christmas-day-buffet-dec-25"),
-      eveById("wk-postys-christmas-meals-first-responders-dec-23-26"),
-      eveById("wk-nashville-sign-christmas-messages-dec-25"),
-      eveById("wk-christmas-day-hike-old-stone-fort-dec-25"),
-      eveById("wk-smashville-ice-rink-glow-wild-dec-25"),
-      eveById("wk-chads-winter-wonderland-lebanon-dec-25"),
-      eveById("wk-ml-rose-christmas-day-dec-25"),
-      eveById("wk-jos-coffee-christmas-day-dec-25"),
-      eveById("wk-thai-esane-christmas-day-dec-25"),
-      eveById("wk-sallys-stay-awhile-christmas-day-dec-25"),
-      eveById("wk-little-fib-christmas-day-dec-25"),
-      eveById("wk-parlour-bar-dream-christmas-day-dec-25"),
-      eveById("wk-hermitage-hotel-christmas-brunch-dec-25"),
-      eveById("wk-grand-ole-opry-christmas-night-dec-25")
+    /* Chronological Christmas Day lane, one record each. Closures
+       stay explicit: Cheekwood LIGHTS and both pop-up rinks closed
+       Dec 25, no Opry show Christmas Eve, Opry Christmas Night
+       Fri Dec 25 7 PM. Sold-out notices get their own labeled group
+       — never "Earlier today" — and ended picks move to Earlier
+       today as their end times pass in Central Time. */
+    var dayById = function(id){ var w = weekendById(id); return (w && w.end >= today) ? w : null; };
+    var dayList = [
+      dayById("wk-jos-coffee-christmas-day-dec-25"),
+      dayById("wk-bacco-christmas-day-dec-25"),
+      dayById("wk-gray-dudley-christmas-day-dec-25"),
+      dayById("wk-monells-christmas-day-dec-25"),
+      dayById("wk-pinewood-social-christmas-day-buffet-dec-25"),
+      dayById("wk-hermitage-hotel-christmas-brunch-dec-25"), /* sold-out notice, own group below */
+      dayById("wk-nashville-sign-christmas-messages-dec-25"),
+      dayById("wk-thai-esane-christmas-day-dec-25"),
+      dayById("wk-sallys-stay-awhile-christmas-day-dec-25"),
+      dayById("wk-little-fib-christmas-day-dec-25"),
+      dayById("wk-time-mission-grand-opening"),
+      dayById("wk-christmas-day-hike-old-stone-fort-dec-25"),
+      dayById("wk-parlour-bar-dream-christmas-day-dec-25"),
+      dayById("wk-chiefs-on-broadway-christmas-day-dec-25"),
+      dayById("wk-alpine-village-rare-bird-noelle"),
+      dayById("wk-postys-christmas-meals-first-responders-dec-23-26"),
+      dayById("wk-smashville-ice-rink-glow-wild-dec-25"),
+      dayById("wk-chads-winter-wonderland-lebanon-dec-25"),
+      dayById("wk-ml-rose-christmas-day-dec-25"),
+      dayById("wk-santa-baby-hidden-bar-noelle"),
+      dayById("wk-victorian-holiday-tour-city-cemetery-dec-24"),
+      dayById("wk-gaylord-ice-country-christmas"),
+      dayById("wk-grand-ole-opry-christmas-night-dec-25")
     ].filter(function(w){ return !!w; });
-    var eveEarlier = eveList.filter(function(w){ return wkIsEarlier(w) || w.soldOut; });
-    var eveNow = eveList.filter(function(w){ return !(wkIsEarlier(w) || w.soldOut); });
-    var eveHtml = eveNow.map(xmasCard).join("") +
-      (eveEarlier.length ? '<h4 class="xmas-earlier-head">Earlier today — ended, not counted in the still-on total</h4>' + eveEarlier.map(function(w){
+    var daySoldOut = dayList.filter(function(w){ return w.soldOut; });
+    var dayEarlier = dayList.filter(function(w){ return !w.soldOut && wkIsEarlier(w); });
+    var dayNow = dayList.filter(function(w){ return !w.soldOut && !wkIsEarlier(w); });
+    var dayHtml = dayNow.map(xmasCard).join("") +
+      (daySoldOut.length ? '<h4 class="xmas-earlier-head">Sold out Christmas Day — not counted in the still-on total</h4>' + daySoldOut.map(xmasCard).join("") : "") +
+      (dayEarlier.length ? '<h4 class="xmas-earlier-head">Earlier today — ended, not counted in the still-on total</h4>' + dayEarlier.map(function(w){
         var c = Object.assign({}, w, { dateLabel: "Earlier today — ended · " + w.dateLabel });
         return xmasCard(c);
       }).join("") : "");
-    eveGrid.innerHTML = eveHtml;
-    evePanel.style.display = (today <= "2026-12-26" && eveHtml) ? "" : "none";
+    eveGrid.innerHTML = dayHtml;
+    evePanel.style.display = (today === "2026-12-25" && dayHtml) ? "" : "none";
     var eveTitle = $("#xmasEveTitle");
-    if (eveTitle) eveTitle.textContent = (today === "2026-12-26")
-      ? "Still on Sat Dec 26 — Posty's meals for first responders & healthcare workers"
-      : today === "2026-12-25"
-        ? "Christmas Day — Fri Dec 25, leading now"
-        : "Christmas Eve/Day — Thu Dec 24 – Fri Dec 25, leading now";
-    if (daysPanel && evePanel.parentNode === daysPanel.parentNode &&
-        today >= "2026-12-24" && today <= "2026-12-25"){
+    if (eveTitle) eveTitle.textContent = "Christmas Day — Fri Dec 25, leading now";
+    if (daysPanel && evePanel.parentNode === daysPanel.parentNode && today === "2026-12-25"){
       daysPanel.parentNode.insertBefore(evePanel, daysPanel);
     }
   }
@@ -2265,11 +1691,11 @@ function renderChristmas(){
     } else more.style.display = "none";
   }
   var bannerSub = $("#xmasBannerSub");
-  if (bannerSub) bannerSub.textContent = dc2.scope + " available picks still on " + (wkDayLabel(today) || "today") + " (" + dc2.dated + " dated + " + dc2.ongoing + " ongoing lights/pop-ups) · " + dc2.scopeFree + " free (" + dc2.datedFree + " dated + " + dc2.ongoingFree + " ongoing) · Christmas Eve leads, Christmas Day next, Dec 26–29 below, then Dec 30, New Year’s Eve, Jan 1 and Sat Jan 2 lanes";
+  if (bannerSub) bannerSub.textContent = dc2.scope + " available picks still on " + (wkDayLabel(today) || "today") + " (" + dc2.dated + " dated + " + dc2.ongoing + " ongoing lights/pop-ups) · " + dc2.scopeFree + " free (" + dc2.datedFree + " dated + " + dc2.ongoingFree + " ongoing) · Christmas Day leads, Dec 26–31 below, then Jan 1, Jan 2, Sun Jan 3 final lights, Mon Jan 4 and Tue Jan 5";
   var allTitle = $("#xmasAllTitle");
   if (allTitle) allTitle.textContent = "Everything Christmasy · " + pool.length + " Christmas-themed picks still on " + (wkDayLabel(today) || "today");
   var citySub = $("#nashCitySub");
-  if (citySub) citySub.textContent = "Christmas Week Edition · Thu Dec 24 Christmas Eve first · " + dc2.scope + " available picks still on " + (wkDayLabel(today) || "today") + " · " + dc2.scopeFree + " free";
+  if (citySub) citySub.textContent = "Christmas Week Edition · Fri Dec 25 Christmas Day first · " + dc2.scope + " available picks still on " + (wkDayLabel(today) || "today") + " · " + dc2.scopeFree + " free";
   syncPlanUI();
   updateCountdown();
 }
@@ -2300,8 +1726,8 @@ function buildChristmasPlan(){
   var now = ctNow();
   var seed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate() + xmasShuffle * 131;
   var slots = [
-    { d:24, label:"🎄 Thursday Dec 24 — Christmas Eve", lanes:["brunch","lights"] },
-    { d:25, label:"🎅 Friday Dec 25 — Christmas Day", lanes:["shows","lights"] }
+    { d:25, label:"🎅 Friday Dec 25 — Christmas Day", lanes:["brunch","shows"] },
+    { d:26, label:"🎄 Saturday Dec 26 — After Christmas", lanes:["santa","shows"] }
   ].filter(function(s){ return today <= "2026-12-" + s.d; });
   var used = {}, html = "";
   xmasBuilt = [];
@@ -2415,9 +1841,12 @@ function buildChristmasPlan(){
 function wkHeadingText(){
   var now = ctNow();
   var today = ctTodayStr();
-  if (today <= "2026-12-25") return "Christmas Eve & Day — Thu Dec 24 – Fri Dec 25";
-  if (today <= "2026-12-28") return "After Christmas — Sat Dec 26 – Mon Dec 28";
+  if (today <= "2026-12-25") return "Christmas Day — Fri Dec 25 · Dec 26–29 next";
+  if (today <= "2026-12-29") return "After Christmas — Sat Dec 26 – Tue Dec 29";
   if (today <= "2026-12-31") return "Look-ahead — Wed Dec 30 Bowl · Thu Dec 31 Big Bash";
+  if (today <= "2027-01-03") return "New Year weekend — Fri Jan 1 – Sun Jan 3 final lights";
+  if (today <= "2027-01-04") return "Mon Jan 4 — after the final lights, still on";
+  if (today <= "2027-01-05") return "Tue Jan 5 — Bluebird, Predators Pride Night & A Beautiful Noise opening";
   var dow = now.getDay();
   var fri = new Date(now); fri.setDate(now.getDate() + ((5 - dow + 7) % 7) - (dow === 0 || dow === 6 ? 7 : 0));
   var sun = new Date(fri); sun.setDate(fri.getDate() + 2);
@@ -2431,11 +1860,11 @@ function rollWeekendHeading(){
   if (head) head.textContent = heading;
   var nav = $("#wkNavLink");
   if (nav) nav.textContent = heading;
-  if (typeof currentCity === "undefined" || currentCity === "nashville"){
+  if (document.body.classList.contains("city-nashville")){
     document.title = "Beyond the Local — Nashville · " + heading + ", Free First";
   }
   var pill = $("#wkUpdatedPill");
-  if (pill) pill.textContent = (ctTodayStr() === "2026-12-24" ? "Thu Dec 24, 2026 Christmas Eve edition · checked Dec 24 afternoon CT" : "Auto-updates daily · " + now.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" }));
+  if (pill) pill.textContent = (ctTodayStr() === "2026-12-25" ? "Fri Dec 25, 2026 Christmas Day edition · checked Dec 25 late morning CT" : "Auto-updates daily · " + now.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" }));
 }
 
 /* One self-update pass: Christmas edition + weekend visibility +
@@ -2444,12 +1873,16 @@ function rollWeekendHeading(){
 var lastSelfUpdate = 0;
 function selfUpdate(){
   lastSelfUpdate = Date.now();
-  rollWeekendHeading();
-  renderWeekend();
-  renderChristmas();
-  applyWeekendVisibility();
+  /* Nashville's dated sections exist in the DOM only in the
+     Nashville edition — never render them into another city. */
+  if (document.body.classList.contains("city-nashville")){
+    rollWeekendHeading();
+    renderWeekend();
+    renderChristmas();
+    applyWeekendVisibility();
+    if (typeof loadToday === "function") loadToday();
+  }
   if (typeof renderPlanAhead === "function") renderPlanAhead();
-  if (typeof loadToday === "function") loadToday();
 }
 renderChristmas();
 rollWeekendHeading();
@@ -2637,7 +2070,8 @@ function applyFilter(){
     var any = $$("[data-card]", g).some(function(c){ return !c.classList.contains("hidden-card"); });
     g.style.display = any ? "" : "none";
   });
-  $("#showingCount").textContent = "Showing " + shown + " of " + X.length;
+  var showingEl = $("#showingCount");
+  if (showingEl) showingEl.textContent = "Showing " + shown + " of " + X.length;
   /* Winter extras + weekend picks are searchable too ("drone", "toy",
      "market", "lights", "pizza"): hide non-matches in place. */
   var extraShown = 0;
@@ -2651,8 +2085,8 @@ function applyFilter(){
   if (typeof refreshMapPins === "function") refreshMapPins();
   var note = $("#searchNote");
   var totalMatches = shown + extraShown + wkShown;
-  if (filterState.q) note.textContent = totalMatches ? ('Matches for "' + filterState.q + '" — in All ' + X.length + ' Experiences, Winter, and ' + wkHeadingText()) : ('No matches for "' + filterState.q + '" — try "coffee", "lake", "lights", or "Franklin"');
-  else note.textContent = "";
+  if (note && filterState.q) note.textContent = totalMatches ? ('Matches for "' + filterState.q + '" — in All ' + X.length + ' Experiences, Winter, and ' + wkHeadingText()) : ('No matches for "' + filterState.q + '" — try "coffee", "lake", "lights", or "Franklin"');
+  else if (note) note.textContent = "";
 }
 function setMode(mode){
   filterState.mode = mode;
@@ -3663,6 +3097,7 @@ function loadEvents(){
     var items = [], okFeeds = 0;
     res.forEach(function(r){ if (r.status === "fulfilled"){ okFeeds++; items = items.concat(r.value); } });
     var box = $("#evtBox");
+    if (!box) return false;
     var today = chicagoToday();
     var dated = items.filter(function(i){ return i.ev && i.ev.date >= today; })
                      .sort(function(a,b){
@@ -3716,6 +3151,7 @@ function loadEvents(){
   });
 }
 function renderAlways(){
+  if (!$("#alwaysBox")) return;
   var wdName = new Date().toLocaleDateString("en-US", { timeZone: "America/Chicago", weekday: "short" });
   var dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   var day = dayMap[wdName];
@@ -3731,21 +3167,21 @@ function renderAlways(){
   }).join("");
 }
 function loadToday(){
+  if (!$("#todayTitle") || !$("#todayStatus")) return;
   var d = ctNow();
   var isoCT = ctTodayStr();
-  $("#todayTitle").textContent = (isoCT === "2026-12-24") ? "Things to Do — Thursday, December 24 Christmas Eve first"
-    : (isoCT === "2026-12-25") ? "Things to Do — Friday, December 25 Christmas Day first"
+  $("#todayTitle").textContent = (isoCT === "2026-12-25") ? "Things to Do — Friday, December 25 Christmas Day first"
     : ("Things to Do Today — " + d.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" }));
   var pin = $("#todayPin");
-  if (pin) pin.textContent = (isoCT === "2026-12-24") ? "Thu Dec 24 Christmas Eve first · Christmas Day next"
-    : (isoCT === "2026-12-25") ? "Fri Dec 25 Christmas Day first · Dec 26–29 below"
+  if (pin) pin.textContent = (isoCT === "2026-12-25") ? "Fri Dec 25 Christmas Day first · Dec 26–Jan 5 below"
     : ("Today · " + d.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" }));
   renderAlways();
   $("#todayStatus").textContent = "Checking Nashville weather and today's events…";
   Promise.all([loadWeather(), loadEvents()]).then(function(){
+    var tsEl = $("#todayStatus"); if (!tsEl) return; /* Nashville detached mid-fetch */
     var t = new Date().toLocaleTimeString("en-US", { timeZone:"America/Chicago", hour:"numeric", minute:"2-digit" });
-    $("#todayStatus").textContent = (isoCT === "2026-12-24"
-      ? "Thu Dec 24, 2026 Christmas Eve edition · checked Dec 24 afternoon CT · Christmas Day next · Last checked "
+    tsEl.textContent = (isoCT === "2026-12-25"
+      ? "Fri Dec 25, 2026 Christmas Day edition · checked Dec 25 late morning CT · Dec 26–Jan 5 below · Last checked "
       : "Live · Last checked ") + t + " CT · Auto-refreshes every 30 minutes";
     syncPlanUI();
   });
@@ -3857,13 +3293,6 @@ function pickDays(w){
   while ((m = re.exec(s))) days[parseInt(m[1],10)] = 1;
   return days;
 }
-/* Christmas Eve tonight six, free first: Giant Guitar rink (free with
-   own skates), Sky Cafe karaoke (free) and the free Victorian Holiday
-   Tour, then the Nutcracker matinee, Belcourt film and Blue Aster
-   dinner. The sold-out 'Twas the Night show is not an available pick. */
-var CHRISTMAS_EVE_SIX = ["wk-rink-giant-guitar-outfield","wk-sky-cafe-christmas-eve-karaoke-dec-24",
-  "wk-victorian-holiday-tour-city-cemetery-dec-24","wk-nutcracker",
-  "wk-belcourt-wonderful-life-dec-24","wk-blue-aster-christmas-eve-dinner-dec-24"];
 /* Christmas Day six: Monell's, Pinewood buffet, Nashville Sign,
    Glow Wild + rink, M.L.Rose, Opry Christmas night. */
 var CHRISTMAS_DAY_SIX = ["wk-monells-christmas-day-dec-25","wk-pinewood-social-christmas-day-buffet-dec-25",
@@ -3884,8 +3313,8 @@ function nashLayoverPicks(){
                  var h=mm?parseInt(mm[1],10):0; if(mm&&/pm/i.test(mm[3])&&h<12)h+=12;
                  return h>=19; }); })() };
   });
-  if (layTime === "tonight" && (today === "2026-12-24" || today === "2026-12-25")){
-    var six = today === "2026-12-24" ? CHRISTMAS_EVE_SIX : CHRISTMAS_DAY_SIX;
+  if (layTime === "tonight" && today === "2026-12-25"){
+    var six = CHRISTMAS_DAY_SIX;
     return six.map(function(id, i){
       var hit = pool.filter(function(p){ return p.id === id; })[0];
       if (hit) hit.priority = i;
@@ -3935,9 +3364,7 @@ function renderLayover(){
   var freeN = picks.filter(function(p){ return p.free; }).length;
   note.textContent = picks.length
     ? (picks[0].priority != null
-        ? (ctTodayStr() === "2026-12-24"
-            ? "Christmas Eve picks first, free first — Christmas Day next. Tap a pick for the full listing."
-            : "Christmas Day picks first — Dec 26–29 lane below. Tap a pick for the full listing.")
+        ? "Christmas Day picks first — Dec 26–29 lane below. Tap a pick for the full listing."
         : (layFreeFirst ? "Free first — " + freeN + " of these " + picks.length + " cost nothing. " : "") +
           "Sorted by distance from " + (layTime === "2h" ? city.code + " airport" : "downtown") + ". Tap a pick for the full listing.")
     : "No dated picks match that window right now — try This weekend, or open the full edition below.";
@@ -3983,4 +3410,18 @@ function renderSA(){
       srcLine("Local guide / listing", w.source, w.sourceName) +
       '<div class="row" style="display:flex;gap:8px;margin-top:auto;padding-top:13px">' +
       '<button class="plan-btn" data-add-evt="sa:' + esc(w.id) + '" data-name="' + esc(w.title) + '" data-meta="' + esc(w.dateLabel + " · " + w.place) + '">+ Plan</button>' +
-      deta
+      detailBtn(w.source, "Details ↗") + dirBtn(w.place) + '</div></article>';
+  }).join("");
+}
+
+/* ===== City isolation: excitement hero/tiles + clearing =====
+   Photos must match the city on screen. Curated cities use their own
+   verified photos; any other city gets a neutral designed hero/tiles
+   until its own Wikipedia city photo loads (then that photo, captioned
+   with the city name). Never another city's photo. */
+var EXCITE_CURATED = {
+  nashville: {
+    hero:["data:image/jpeg;base64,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","Lower Broadway honky-tonks at night in Nashville, Tennessee","Lower Broadway · Nashville"],
+    title:'Tonight in Nashville, turned <span class="glow">all the way up.</span>',
+    casino:["data:image/jpeg;base64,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","Gaming floor at The Mint Gaming Hall at Kentucky Downs near Nashville","Free entry · hours & age up front"],
+    park:["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fH
