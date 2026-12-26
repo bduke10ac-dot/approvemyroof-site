@@ -910,7 +910,7 @@ footer b{color:#c9d5df}
 //# sourceMappingURL=leaflet.js.map</script>
 <script>
 const $=id=>document.getElementById(id);
-const QR='https://bduke10ac-dot.github.io/approvemyroof-site/free-checklist/?src=letter';
+const QR='https://approvemyroof.com/free-checklist/?src=letter';
 const BRIAN_PHONE='615-979-7404';
 function letterCodeFor(p){if(p.letterCode)return p.letterCode;let h=5381;const s=String(p.addr||'')+'|'+p.lat+'|'+p.lng;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;p.letterCode=h.toString(36).toUpperCase().padStart(6,'0').slice(-6);return p.letterCode}
 function qrUrlFor(p){return QR+'&code='+encodeURIComponent(p?letterCodeFor(p):manualCode())}
