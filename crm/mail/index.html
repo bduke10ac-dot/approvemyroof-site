@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Neighbor Mail — Contractor CRM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1626;color:#eef3fa}
+header{padding:18px 16px 10px;background:linear-gradient(135deg,#0b1626,#14304f)}h1{margin:0;font-size:24px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:#a9bdd4;font-size:13px;margin-top:4px}.wrap{padding:14px;max-width:860px;margin:auto}
+.card{background:#12233c;border:1px solid #21395c;border-radius:16px;padding:16px;margin-bottom:14px}
+label{font-size:12px;color:#a9bdd4;display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #2a4568;background:#0d1c31;color:#fff;font-size:15px}
+button{background:#f97316;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
+button.alt{background:#1d3557}button.ghost{background:transparent;border:1px solid #2a4568;color:#cfe0f5}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.pill{display:inline-block;background:#1d3557;border-radius:999px;padding:3px 10px;font-size:12px;margin:2px}
+.stat{display:flex;gap:10px}.stat div{flex:1;background:#0d1c31;border-radius:12px;padding:12px;text-align:center}.stat b{font-size:22px;display:block}
+.postcard{background:linear-gradient(135deg,#fff7ed,#ffedd5);color:#1c1917;border-radius:14px;padding:18px;min-height:190px;position:relative;overflow:hidden}
+.postcard h3{margin:0 0 6px;font-size:24px;line-height:1.15}.postcard .qr{position:absolute;right:16px;bottom:16px;background:#111;color:#fff;border-radius:10px;padding:10px;font-size:11px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 6px;border-bottom:1px solid #21395c;text-align:left}
+a{color:#fdba74}.note{font-size:12px;color:#93a9c4}.ok{color:#86efac}.warn{color:#fcd34d}
+nav{display:flex;gap:8px;overflow:auto;padding:0 14px 12px}nav a{background:#1d3557;color:#fff;text-decoration:none;padding:8px 13px;border-radius:999px;font-size:13px;white-space:nowrap}
+</style></head><body>
+<header><h1>📬 Neighbor Mail</h1><div class="sub">Postcards to the streets around every job &amp; storm — from Neighbor Bid Mailer + EDDM Planner, now inside your CRM.</div></header>
+<nav><a href="../">CRM</a><a href="../canvass/">🚪 Canvass</a><a href="./">📬 Mail</a><a href="../photos/">📸 Photos</a><a href="../followup/">⚡ Follow-Up</a><a href="../storm/">⛈️ Storm</a><a href="../../estimator/">🧮 Estimator</a></nav>
+<div class="wrap">
+<div class="card"><div class="stat">
+<div><b id="sAddr">0</b>addresses</div><div><b id="sCost">$0</b>est. mail cost</div><div><b id="sQueue">0</b>in queue</div>
+</div><p class="note">Estimate only — nothing is mailed or charged here. Queue exports for your printer / USPS EDDM when <b>you</b> approve spend.</p></div>
+
+<div class="card"><h2>1 · Pick the audience</h2>
+<label>Campaign name</label><input id="camp" value="Storm streets — free inspection">
+<label>How are you targeting?</label>
+<select id="mode"><option value="job">🏠 Around a finished job (neighbors)</option><option value="storm">⛈️ Storm polygon / hail streets</option><option value="route">🛣️ EDDM carrier route / ZIP</option><option value="list">📋 My own address list</option></select>
+<label>Center address or ZIP / route</label><input id="center" placeholder="e.g. 123 Maple St, Hendersonville TN 37075">
+<label>Radius / route size</label>
+<select id="radius"><option>Closest 50 homes</option><option selected>Closest 100 homes</option><option>Closest 250 homes</option><option>Whole carrier route (~400–800)</option></select>
+<label>Paste addresses (one per line, or CSV: name,address,city,zip) — from canvass pins, county records, or your list</label>
+<textarea id="addrs" rows="6" placeholder="123 Maple St, Hendersonville, TN 37075&#10;125 Maple St, Hendersonville, TN 37075"></textarea>
+<div class="row" style="margin-top:10px"><button onclick="loadAddrs()">Load addresses</button>
+<button class="alt" onclick="demo()">Try sample street</button></div>
+<p class="note" id="loadMsg"></p></div>
+
+<div class="card"><h2>2 · Pick the postcard</h2>
+<label>Template</label>
+<select id="tpl" onchange="preview()">
+<option value="neighbor">We just roofed your neighbor's home</option>
+<option value="storm">Hail hit your street — free inspection</option>
+<option value="age">Your roof's age check (free photo report)</option>
+<option value="claim">Insurance claim help, no pressure</option></select>
+<label>Your company</label><input id="company" value="Your Roofing Company" oninput="preview()">
+<label>Phone</label><input id="phone" value="(615) 555-0100" oninput="preview()">
+<div class="postcard" id="pc" style="margin-top:14px"></div>
+<p class="note">QR on the real card points to your free mini-pack / inspection booking — every scan lands in CRM as a lead with source “Neighbor Mail”.</p></div>
+
+<div class="card"><h2>3 · Mail-merge queue</h2>
+<label>Mail class</label>
+<select id="cls" onchange="stats()"><option value="0.24">EDDM retail — est. $0.24/pc + print</option><option value="0.61">First-Class postcard — est. $0.61/pc + print</option><option value="0">Print only / hand-deliver door hangers</option></select>
+<div id="queueWrap"><p class="note">No addresses loaded yet.</p></div>
+<div class="row" style="margin-top:12px">
+<button onclick="queueAll()">Queue campaign</button>
+<button class="alt" onclick="exportCSV()">Export CSV for printer</button>
+<button class="ghost" onclick="window.print()">Print proofs</button></div>
+<p class="note" id="qMsg"></p></div>
+
+<div class="card"><h2>Why contractors mail</h2>
+<p class="note">A finished roof is proof on that street. Mailing the 50–100 nearest homes while your sign is still in the yard — and again after hail — is the cheapest lead channel most roofers never systematize. This module ties the mailing to the job, the canvass territory, and the lead inbox, so scans/calls are tracked to the exact campaign.</p></div>
+</div>
+<script>
+let A=[],Q=JSON.parse(localStorage.getItem('amr-mail-queue')||'[]');
+const T={neighbor:['We just roofed your neighbor’s home.','Want the same crew to check yours? Free photo inspection — no pressure, no door-knock pitch.'],
+storm:['Hail hit your street.','Damage you can’t see from the ground can still leak. Free photo inspection + honest report.'],
+age:['How old is your roof, really?','Free age + condition photo report. Know before a leak tells you.'],
+claim:['Storm claim? Get clarity first.','Plain-English claim help and a photo packet your adjuster will appreciate.']};
+function preview(){const t=T[document.getElementById('tpl').value];
+document.getElementById('pc').innerHTML='<div style="font-size:11px;letter-spacing:.15em;color:#c2410c;font-weight:800">'+esc(document.getElementById('company').value.toUpperCase())+'</div><h3>'+t[0]+'</h3><p style="max-width:70%">'+t[1]+'</p><p><b>'+esc(document.getElementById('phone').value)+'</b></p><div class="qr">▦ QR<br>Free<br>inspection</div>';}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function loadAddrs(){const raw=document.getElementById('addrs').value.trim();if(!raw){msg('Paste addresses first — or tap Try sample street.');return}
+A=raw.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(',').map(x=>x.trim());
+return p.length>=4?{name:p[0],addr:p.slice(1).join(', ')}:{name:'Neighbor',addr:l}});
+render();msg('Loaded '+A.length+' addresses. Duplicates removed: '+(A.length-(A=[...new Map(A.map(a=>[a.addr.toLowerCase(),a])).values()]).length)+'.');render();}
+function demo(){document.getElementById('addrs').value=['118 Maple St, Hendersonville, TN 37075','120 Maple St, Hendersonville, TN 37075','122 Maple St, Hendersonville, TN 37075','124 Maple St, Hendersonville, TN 37075','126 Maple St, Hendersonville, TN 37075','201 Oak Dr, Hendersonville, TN 37075','203 Oak Dr, Hendersonville, TN 37075','205 Oak Dr, Hendersonville, TN 37075'].join('\n');loadAddrs();}
+function render(){const w=document.getElementById('queueWrap');
+w.innerHTML=A.length?'<table><tr><th>To</th><th>Address</th><th>Status</th></tr>'+A.slice(0,25).map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.addr)+'</td><td>Ready</td></tr>').join('')+'</table>'+(A.length>25?'<p class="note">…and '+(A.length-25)+' more</p>':''):'<p class="note">No addresses loaded yet.</p>';stats();}
+function stats(){const rate=parseFloat(document.getElementById('cls').value);
+document.getElementById('sAddr').textContent=A.length;
+document.getElementById('sCost').textContent='$'+(A.length*(rate+0.18)).toFixed(0);
+document.getElementById('sQueue').textContent=Q.length;}
+function queueAll(){if(!A.length){qmsg('Load addresses first.');return}
+const c={campaign:document.getElementById('camp').value,mode:document.getElementById('mode').value,center:document.getElementById('center').value,template:document.getElementById('tpl').value,count:A.length,queued:new Date().toISOString(),status:'Queued — awaiting owner approval to mail'};
+Q.push(c);localStorage.setItem('amr-mail-queue',JSON.stringify(Q));stats();
+qmsg('✅ “'+c.campaign+'” queued: '+c.count+' postcards. Nothing mailed or charged — owner approves spend, then export to printer/USPS.');}
+function exportCSV(){if(!A.length){qmsg('Load addresses first.');return}
+const csv='name,address,campaign,template\n'+A.map(a=>'"'+a.name.replace(/"/g,'""')+'","'+a.addr.replace(/"/g,'""')+'","'+document.getElementById('camp').value+'","'+document.getElementById('tpl').value+'"').join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='neighbor-mail-queue.csv';a.click();}
+function msg(s){document.getElementById('loadMsg').textContent=s}
+function qmsg(s){document.getElementById('qMsg').textContent=s}
+preview();stats();
+</script></body></html>
