@@ -48,7 +48,7 @@
       var walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
         if(!/Maddie/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
         var p=n.parentElement; if(!p)return NodeFilter.FILTER_REJECT;
-        if(p.closest('script,style,title,option,textarea,.amrh-card,.amrh-pill,.amrh-thanks,.amr-maddie-btn,[data-maddie-pic-done]'))return NodeFilter.FILTER_REJECT;
+        if(p.closest('script,style,title,option,textarea,.amrh-card,.amrh-pill,.amrh-thanks,.amr-maddie-btn,.amr-video,[data-maddie-video],[data-maddie-pic-done]'))return NodeFilter.FILTER_REJECT;
         if(areaHasMaddie(p))return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;}});
       var nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);

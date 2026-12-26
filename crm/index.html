@@ -1,44 +1,75 @@
 <!doctype html>
-<html lang="en"><head><script>/*pages-base*/(function(){var B="";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+"/")!==0){sr(history.state,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash)}}window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);setTimeout(restore,800)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);window.addEventListener("load",function(){setTimeout(restore,2500)});setTimeout(restore,7000);})();</script><meta charset="utf-8">
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://gumroad.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://rygksnckojqeponmewax.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://nominatim.openstreetmap.org https://overpass-api.de https://services2.arcgis.com https://api.weather.gov https://api.zippopotam.us https://challenges.cloudflare.com; frame-src https://gumroad.com https://approvemyroof.gumroad.com https://challenges.cloudflare.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://gumroad.com https://approvemyroof.gumroad.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin"><script>/*pages-base*/(function(){var B="";function strip(p){return p===B?"/":p.indexOf(B+"/")===0?p.slice(B.length):p}function add(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){x.pathname=B+(x.pathname==="/"?"/":x.pathname);return x.pathname+x.search+x.hash}}catch(e){}return u}var sp=history.pushState.bind(history),sr=history.replaceState.bind(history);history.pushState=function(s,t,u){return sp(s,t,u?add(u):u)};history.replaceState=function(s,t,u){return sr(s,t,u?add(u):u)};function restore(){if(location.pathname!==B&&location.pathname.indexOf(B+"/")!==0){sr(history.state,"",B+(location.pathname==="/"?"/":location.pathname)+location.search+location.hash)}}window.addEventListener("popstate",function(){var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);setTimeout(restore,800)},true);document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;try{var x=new URL(a.href);if(x.origin===location.origin&&x.pathname!==B&&x.pathname.indexOf(B+"/")!==0){a.href=B+(x.pathname==="/"?"/":x.pathname)+x.search+x.hash}}catch(err){}},true);var p=strip(location.pathname);if(p!==location.pathname)sr(history.state,"",p+location.search+location.hash);window.addEventListener("load",function(){setTimeout(restore,2500)});setTimeout(restore,7000);})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Partner CRM — ApproveMyRoof</title>
 <link rel="canonical" href="https://approvemyroof.com/crm/">
 <meta property="og:title" content="Partner CRM — ApproveMyRoof"><meta property="og:url" content="https://approvemyroof.com/crm/"><meta property="og:type" content="website"><meta property="og:image" content="https://approvemyroof.com/images/og-default.jpg">
-<meta name="description" content="Private partner lead and job pipeline. Device-only until secure partner sign-in launches.">
+<meta name="description" content="Private partner lead and job pipeline: master/manager/sales roles, assigned-lead inbox, cloud sync.">
 <style>
-:root{--ink:#12233d;--paper:#f7f4ec;--card:#fff;--line:#ddd6c6;--green:#1d7a4f;--yellow:#ffd400;--red:#b42318}
+:root{--ink:#12233d;--paper:#f7f4ec;--card:#fff;--line:#ddd6c6;--green:#1d7a4f;--yellow:#ffd400;--red:#b42318;--blue:#175cd3}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
 .wrap{max-width:1200px;margin:0 auto;padding:16px}
-h1{font-size:28px;margin:6px 0}h2{font-size:18px;margin:0 0 8px}
+h1{font-size:28px;margin:6px 0}h2{font-size:18px;margin:0 0 8px}h3{font-size:15px}
 .kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
 .btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
 .btn.yellow{background:var(--yellow);color:#111}.btn.danger{background:var(--red)}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
 input,select,textarea{width:100%;min-height:46px;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:3px 0 9px;background:#fff}
 label{font-weight:600;font-size:13px}
 .small{font-size:13px;opacity:.78}.warn{background:var(--yellow);border-radius:12px;padding:12px;font-weight:600}
+.demo{background:#12233d;color:#ffd400;border-radius:12px;padding:12px;font-weight:800}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .stat b{font-size:22px;display:block}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.toolbar input,.toolbar select{width:auto;flex:1;min-width:150px;margin:0}
 .board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;align-items:flex-start;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .col{flex:0 0 min(272px,85vw);scroll-snap-align:start;background:#efe9da;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
-.col h3{margin:2px 0 4px;font-size:15px}.col .sum{font-size:12px;opacity:.75;margin-bottom:8px}
+.col h3{margin:2px 0 4px}.col .sum{font-size:12px;opacity:.75;margin-bottom:8px}
 .job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;cursor:pointer}
 .job b{font-size:16px}.job .meta{font-size:13px;opacity:.8;margin-top:3px;word-break:break-word}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e7f2ea;color:var(--green)}
 .badge.over{background:#fde8e5;color:var(--red)}.badge.today{background:var(--yellow);color:#111}
+.badge.who{background:#e8effc;color:var(--blue)}.badge.role{background:var(--ink);color:#fff}
 dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 24px);max-height:92vh;overflow:auto;padding:20px}
 dialog::backdrop{background:rgba(10,20,35,.55)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.grid2{grid-template-columns:1fr}.toolbar{flex-direction:column}.toolbar input,.toolbar select,.toolbar .btn{width:100%;min-width:0;flex:none}}
 .swipehint{font-size:14px;font-weight:700;color:var(--green);margin:8px 0 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;background:#fff}
-</style></head><body><div class="wrap">
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.tblwrap{overflow-x:auto}
+.notif{border-left:4px solid var(--yellow);padding:8px 10px;margin:8px 0;background:#fffdf0;border-radius:0 10px 10px 0}
+.notif.read{opacity:.6;border-left-color:var(--line)}
+.assignrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.assignrow select{flex:1;min-width:170px;margin:0;width:auto}
+.act{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+</style><style>footer a{display:inline-flex;align-items:center;min-height:40px;padding:0 6px}</style></head><body><div class="wrap">
 <p class="kicker">ApproveMyRoof · Partner CRM</p>
 <h1>Lead &amp; job pipeline</h1>
-<p class="warn">🔒 Private, device-only: jobs you enter are stored <strong>only in this browser on this device</strong> — nothing is uploaded, synced, or visible to website visitors. Anyone using this device/browser can see them, and clearing browser data deletes them, so export CSV regularly. Secure multi-user partner sign-in is the next step.</p>
+<p class="demo" id="demoBanner" hidden></p>
+<p class="warn" id="syncStatus">🔒 Sign in below to sync this CRM to your private cloud workspace. Website leads land in the master inbox first — then get assigned to one rep. Signed out = this device only.</p>
+
+<section class="panel" id="authBox">
+<h2>🔐 Partner sign-in</h2>
+<div id="signedOut"><p class="small">Email me a sign-in link (no password). Invited to a team? Sign in with the exact email your master invited — your seat activates automatically. Brian: Bduke10ac@gmail.com opens the owner workspace where website leads land.</p>
+<div class="row"><input id="authEmail" type="email" placeholder="you@email.com" style="flex:1;margin:0">
+<button class="btn" id="magicBtn" type="button">Email sign-in link</button></div><p class="small" id="authMsg"></p></div>
+<div id="signedIn" hidden><p class="small" id="whoami"></p>
+<div class="row"><label id="orgWrap" hidden>Workspace <select id="orgSel" style="width:auto;margin:0"></select></label>
+<button class="btn alt sm" id="syncBtn" type="button">↻ Sync now</button>
+<button class="btn alt sm" id="signOutBtn" type="button">Sign out</button></div></div></section>
+
+<section class="panel" id="notifBox" hidden><h2>🔔 Notifications <span id="notifCount"></span></h2>
+<div id="notifList"></div>
+<button class="btn alt sm" id="notifReadBtn" type="button">Mark all read</button></section>
+
+<section class="panel" id="dashBox" hidden><h2>📊 Company overview <span class="small">(master / manager)</span></h2>
+<div id="dashBody"></div></section>
+
+<section class="panel" id="inboxBox" hidden><h2 id="inboxTitle">📥 Website lead inbox</h2>
+<p class="small" id="inboxNote"></p><div id="inboxList"></div></section>
 
 <div class="stats" id="stats"></div>
 
@@ -47,18 +78,22 @@ dialog::backdrop{background:rgba(10,20,35,.55)}
 <input id="search" type="search" placeholder="Search jobs…" aria-label="Search jobs">
 <select id="stageFilter" aria-label="Filter by stage"><option value="">All stages</option></select>
 <select id="dueFilter" aria-label="Filter by follow-up"><option value="">All follow-ups</option><option value="overdue">Overdue only</option><option value="today">Due today</option><option value="week">Due this week</option><option value="none">No follow-up set</option></select>
+<select id="repFilter" aria-label="Filter by rep" hidden><option value="">All reps</option></select>
 <button class="btn alt" id="csvBtn" type="button">⬇ Export CSV</button>
 </div>
 
 <p class="swipehint">Pipeline stages → swipe sideways to see all 10 stages, or pick a stage above to jump there.</p>
 <div id="empty" class="empty" hidden>
 <h2>No jobs yet</h2>
-<p>Tap <strong>+ Add lead / job</strong> to start your pipeline. Website leads will flow in automatically once secure partner sign-in launches — until then, enter leads here and export CSV as your backup.</p>
+<p id="emptyNote">Tap <strong>+ Add lead / job</strong> to start your pipeline.</p>
 </div>
 <div class="board" id="board" aria-label="Pipeline board"></div>
 
-<p class="small">Internal partner tool. Educational platform only — not an appraiser, attorney, or public adjuster; no claim outcome is guaranteed. Keep customer information on devices you control.</p>
-<footer><p class="small">© 2026 ApproveMyRoof™. All rights reserved. <a href="../">Home</a> · <a href="../claim-photos/">Claim Photo Tool</a> · <a href="../terms/">Terms</a></p></footer>
+<section class="panel" id="teamBox" hidden><h2>👥 Team &amp; seats</h2><div id="teamBody"></div></section>
+<section class="panel" id="settingsBox" hidden><h2>⚙️ Company pricing settings</h2><div id="settingsBody"></div></section>
+
+<p class="small">Internal partner tool. Roles are enforced in the database, not just on screen: sales members can only ever load jobs and leads assigned to them. Educational platform only — not an appraiser, attorney, or public adjuster; no claim outcome is guaranteed.</p>
+<footer><p class="small">© 2026 ApproveMyRoof™. All rights reserved. <a href="../">Home</a> · <a href="../estimator/">Estimator</a><a class="btn alt sm" href="canvass/">🚪 Canvass</a> · <a href="../terms/">Terms</a></p></footer>
 </div>
 
 <dialog id="dlg"><form id="form" method="dialog">
@@ -77,6 +112,8 @@ dialog::backdrop{background:rgba(10,20,35,.55)}
 <option>Realtor partner</option><option>Insurance agent partner</option><option>Social media</option><option>Other</option>
 </select></label>
 </div>
+<div id="assignWrap" hidden><label>Assigned to (one rep owns this job)<select id="f_assigned"></select></label></div>
+<p class="small" id="assignNote" hidden></p>
 <div class="grid2">
 <label>Roof age (years)<input id="f_roofAge" type="number" min="0" max="80" placeholder="e.g. 14"></label>
 <label>Estimate / job value ($)<input id="f_estimate" type="number" min="0" step="1" placeholder="e.g. 14500"></label>
@@ -87,23 +124,35 @@ dialog::backdrop{background:rgba(10,20,35,.55)}
 </div>
 <label>Next follow-up date<input id="f_followUp" type="date"></label>
 <label>Notes<textarea id="f_notes" rows="4" placeholder="Damage, adjuster visit, supplement items, next step…"></textarea></label>
+<div id="activityWrap" hidden><h3>🕘 Activity log</h3><div id="activityList"><p class="small">Loading…</p></div></div>
 <div class="row">
 <button class="btn" id="saveBtn" type="submit">Save job</button>
 <button class="btn alt" id="cancelBtn" type="button">Cancel</button>
 <button class="btn danger" id="deleteBtn" type="button" hidden>Delete</button>
 </div>
+<p class="small" id="dlgMsg"></p>
 </form></dialog>
 
 <script>
+"use strict";
 const STAGES=["New Lead","Contacted","Inspection","Estimate Sent","Claim Filed","Approved","Scheduled","Installed","Collected","Lost"];
-const KEY="amr-crm-v1";
+const KEY="amr-crm-v1",SKEY="amr-crm-session";
+const SB="https://rygksnckojqeponmewax.supabase.co",PK="sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca";
 const $=id=>document.getElementById(id);
-let jobs=[];
-try{jobs=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(jobs))jobs=[];}catch(e){jobs=[];}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(jobs));
 const money=n=>"$"+Math.round(+n||0).toLocaleString("en-US");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const ROLE_LABEL={master:"👑 Master",manager:"🧭 Manager",member:"🧑‍💼 Sales member"};
+const DB_ROLE={master:"owner",manager:"admin",member:"member"};
+
+// state: mode device|cloud|demo ; role null|master|manager|member
+let mode="device",ME=null,ORG=null,ROLE=null,ORGNAME="",SETTINGS={},SEATS=25;
+let jobs=[],members=[],inbox=[],notifs=[],invites=[];
+try{jobs=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(jobs))jobs=[];}catch(e){jobs=[];}
+const saveLocal=()=>{if(mode!=="demo")localStorage.setItem(KEY,JSON.stringify(jobs));};
+const isAdmin=()=>ROLE==="master"||ROLE==="manager";
+const memberEmail=uid=>{const m=members.find(x=>x.user_id===uid);return m?m.email:(uid=== (ME&&ME.user_id)?ME.email:"");};
+function status(m){$("syncStatus").textContent=m;}
 function dueState(j){
   if(!j.followUp||j.stage==="Collected"||j.stage==="Lost")return"";
   const t=todayStr();
@@ -116,13 +165,41 @@ for(const s of STAGES){
   $("stageFilter").insertAdjacentHTML("beforeend",`<option>${s}</option>`);
   $("f_stage").insertAdjacentHTML("beforeend",`<option>${s}</option>`);
 }
+
+// ---------- API ----------
+function sess(){try{return JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){return null}}
+function setSess(s){s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}
+if(location.hash.indexOf("access_token=")>-1){const p=new URLSearchParams(location.hash.slice(1));
+  setSess({access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),
+    expires_at:Date.now()+(+p.get("expires_in")||3600)*1000});
+  history.replaceState(null,"",location.pathname);}
+function hdr(){const s=sess();return{apikey:PK,Authorization:"Bearer "+(s?s.access_token:PK),"Content-Type":"application/json"};}
+async function api(path,opt){opt=opt||{};opt.headers=Object.assign(hdr(),opt.headers||{});
+  const r=await fetch(SB+path,opt);const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description))||("HTTP "+r.status));return j;}
+const rpc=(fn,body)=>api("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(body||{})});
+async function refresh(){const s=sess();if(!s||!s.refresh_token)return false;
+  try{const j=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",
+    body:JSON.stringify({refresh_token:s.refresh_token})});
+    setSess({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+j.expires_in*1000});
+    return true;}catch(e){setSess(null);return false;}}
+async function ensureUser(){let s=sess();if(!s)return null;
+  if(s.expires_at&&Date.now()>s.expires_at-60000){if(!await refresh())return null;}
+  try{return await api("/auth/v1/user");}
+  catch(e){if(await refresh())return api("/auth/v1/user");setSess(null);return null;}}
+
+
+// ---------- rendering ----------
 function filtered(){
-  const q=$("search").value.trim().toLowerCase(),sf=$("stageFilter").value,df=$("dueFilter").value;
+  const q=$("search").value.trim().toLowerCase(),sf=$("stageFilter").value,
+        df=$("dueFilter").value,rf=$("repFilter").value;
   return jobs.filter(j=>{
     if(sf&&j.stage!==sf)return false;
     if(df){const d=dueState(j);if(df==="none"?!!j.followUp:d!==df)return false;}
+    if(rf==="__none"?!j.assignedTo:(rf&&j.assignedTo!==rf))return false;
     if(!q)return true;
-    return [j.name,j.address,j.phone,j.email,j.claim,j.carrier,j.source,j.notes].join(" ").toLowerCase().includes(q);
+    return [j.name,j.address,j.phone,j.email,j.claim,j.carrier,j.source,j.notes,memberEmail(j.assignedTo)]
+      .join(" ").toLowerCase().includes(q);
   });
 }
 function render(){
@@ -131,13 +208,15 @@ function render(){
   const collected=jobs.filter(j=>j.stage==="Collected").reduce((a,j)=>a+(+j.estimate||0),0);
   const overdue=jobs.filter(j=>dueState(j)==="overdue").length;
   const dueToday=jobs.filter(j=>dueState(j)==="today").length;
+  const scope=ROLE==="member"?" (assigned to you)":isAdmin()?" (whole company)":"";
   $("stats").innerHTML=
-    `<div class="stat"><b>${open.length}</b>Open jobs</div>`+
+    `<div class="stat"><b>${open.length}</b>Open jobs${scope}</div>`+
     `<div class="stat"><b>${money(pipeline)}</b>Pipeline value</div>`+
     `<div class="stat"><b>${money(collected)}</b>Collected</div>`+
     `<div class="stat"><b>${overdue}</b>⚠ Overdue follow-ups</div>`+
     `<div class="stat"><b>${dueToday}</b>Due today</div>`;
   $("empty").hidden=jobs.length>0;
+  if(ROLE==="member")$("emptyNote").innerHTML="No jobs assigned to you yet. When your master or manager assigns you a lead, it appears here — and only yours ever will.";
   const list=filtered();
   $("board").innerHTML=STAGES.map(stage=>{
     const inStage=list.filter(j=>j.stage===stage)
@@ -148,46 +227,387 @@ function render(){
       const badge=d==="overdue"?`<span class="badge over">⚠ Follow-up overdue ${esc(j.followUp)}</span>`
         :d==="today"?`<span class="badge today">Follow up today</span>`
         :j.followUp&&d?`<span class="badge">Follow up ${esc(j.followUp)}</span>`:"";
+      const who=isAdmin()
+        ?(j.assignedTo?`<span class="badge who">👤 ${esc(memberEmail(j.assignedTo)||"assigned")}</span>`
+                      :`<span class="badge over">Unassigned</span>`):"";
       return `<article class="job" data-id="${esc(j.id)}" tabindex="0" role="button" aria-label="Edit ${esc(j.name)}">
         <b>${esc(j.name)}</b>
         <div class="meta">${esc(j.address||"")}</div>
         <div class="meta">${j.estimate?money(j.estimate)+" · ":""}${esc(j.source||"")}${j.claim?" · Claim "+esc(j.claim):""}</div>
-        ${badge?`<div style="margin-top:6px">${badge}</div>`:""}
+        ${(badge||who)?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${who}${badge}</div>`:""}
       </article>`;
     }).join("");
     return `<section class="col" id="col-${stage.replace(/\s+/g,"-")}"><h3>${stage} (${inStage.length})</h3><div class="sum">${sum?money(sum):""}</div>${cards||'<p class="small">—</p>'}</section>`;
   }).join("");
-  document.querySelectorAll(".job").forEach(el=>{
+  document.querySelectorAll(".job[data-id]").forEach(el=>{
     el.addEventListener("click",()=>openEdit(el.dataset.id));
     el.addEventListener("keydown",e=>{if(e.key==="Enter")openEdit(el.dataset.id);});
   });
+  $("csvBtn").hidden=!(mode==="device"||ROLE==="master");
+  $("csvBtn").title=ROLE==="master"?"Master export":"Export this device's jobs";
+  $("repFilter").hidden=!isAdmin();
+  if(isAdmin()){
+    const cur=$("repFilter").value;
+    $("repFilter").innerHTML='<option value="">All reps</option>'+
+      members.map(m=>`<option value="${esc(m.user_id)}">${esc(m.email)}</option>`).join("")+
+      '<option value="__none">Unassigned</option>';
+    $("repFilter").value=cur;
+  }
 }
+function renderNotifs(){
+  const box=$("notifBox");
+  if(mode==="device"){box.hidden=true;return;}
+  box.hidden=false;
+  const unread=notifs.filter(n=>!n.is_read).length;
+  $("notifCount").textContent=unread?`(${unread} new)`:"";
+  $("notifList").innerHTML=notifs.length?notifs.slice(0,12).map(n=>
+    `<div class="notif ${n.is_read?"read":""}"><b>${esc(n.title)}</b>
+     <div class="small">${esc(n.body||"")} · ${new Date(n.created_at).toLocaleString()}</div></div>`).join("")
+    :'<p class="small">Nothing yet. Assignments and new website leads show up here.</p>';
+}
+function renderInbox(){
+  const box=$("inboxBox");
+  if(mode==="device"){box.hidden=true;return;}
+  box.hidden=false;
+  const waiting=inbox.filter(r=>r.status==="new"||r.status==="claimed");
+  if(isAdmin()){
+    const un=waiting.filter(r=>!r.assigned_to).length;
+    $("inboxTitle").textContent=`📥 Website lead inbox (${waiting.length} waiting · ${un} unassigned)`;
+    $("inboxNote").textContent="New website leads land here first — only master/manager can see unassigned leads. Assign each lead to ONE rep; first assignment locks it so no two reps call the same client.";
+  }else{
+    $("inboxTitle").textContent=`📥 Leads assigned to you (${waiting.length})`;
+    $("inboxNote").textContent="These leads are yours alone. Unassigned website leads stay with your master/manager until they assign one to you.";
+  }
+  $("inboxList").innerHTML=waiting.length?waiting.map(r=>{
+    const p=r.payload||{};
+    const who=p.name||p.email||"Website lead";
+    const meta=[p.email,p.phone,p.city,p.zip,p.source,p.utm_campaign,
+      p.heard_from?("heard: "+p.heard_from):""].filter(Boolean).join(" · ");
+    const assigned=r.assigned_to
+      ?`<span class="badge who">👤 ${esc(memberEmail(r.assigned_to)||"assigned")}</span>`
+      :`<span class="badge over">Unassigned — master/manager only</span>`;
+    const assignUI=isAdmin()?`<div class="assignrow">
+      <select id="asg-${esc(r.id)}" aria-label="Assign lead to">
+        ${members.map(m=>`<option value="${esc(m.user_id)}" ${m.user_id===r.assigned_to?"selected":""}>${esc(m.email)} (${esc(ROLE_LABEL[m.role==="owner"?"master":m.role==="admin"?"manager":"member"])})</option>`).join("")}
+      </select>
+      <button class="btn sm" data-assign="${esc(r.id)}">${r.assigned_to?"Reassign":"Assign →"}</button>
+      ${!r.assigned_to?`<button class="btn alt sm" data-claim="${esc(r.id)}">Claim for me</button>`:""}
+    </div>`:"";
+    return `<article class="job" style="cursor:default"><b>${esc(who)}</b>
+      <div class="meta">${esc(meta)}</div>
+      <div class="meta">${new Date(r.created_at).toLocaleString()} · ${esc(String(r.source_table).replace("_captures",""))} capture</div>
+      <div style="margin-top:6px">${assigned}</div>${assignUI}
+      <div class="row">
+        <button class="btn yellow sm" data-convert="${esc(r.id)}">Convert → job${r.assigned_to?"":" (assigns to me)"}</button>
+        <button class="btn alt sm" data-dismiss="${esc(r.id)}">Dismiss</button>
+      </div></article>`;
+  }).join(""):'<p class="small">No waiting leads. New mini-pack / inspection captures land here automatically.</p>';
+  box.querySelectorAll("[data-assign]").forEach(b=>b.onclick=()=>assignInbox(b.dataset.assign));
+  box.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimInbox(b.dataset.claim));
+  box.querySelectorAll("[data-convert]").forEach(b=>b.onclick=()=>convertInbox(b.dataset.convert));
+  box.querySelectorAll("[data-dismiss]").forEach(b=>b.onclick=()=>dismissInbox(b.dataset.dismiss));
+}
+function dashFromLocal(){
+  const open=jobs.filter(j=>j.stage!=="Collected"&&j.stage!=="Lost");
+  const byRep=members.map(m=>{
+    const mine=jobs.filter(j=>j.assignedTo===m.user_id);
+    const won=mine.filter(j=>j.stage==="Collected").length,
+          lost=mine.filter(j=>j.stage==="Lost").length;
+    return{email:m.email,member_role:m.role,jobs:mine.length,
+      open_jobs:mine.filter(j=>j.stage!=="Collected"&&j.stage!=="Lost").length,
+      pipeline:mine.filter(j=>j.stage!=="Collected"&&j.stage!=="Lost").reduce((a,j)=>a+(+j.estimate||0),0),
+      collected:won,lost,close_rate:(won+lost)?Math.round(100*won/(won+lost)):null,
+      overdue:mine.filter(j=>dueState(j)==="overdue").length};
+  });
+  const src={};jobs.forEach(j=>{const s=j.source||"Unknown";src[s]=(src[s]||0)+1;});
+  return{pipeline_value:open.reduce((a,j)=>a+(+j.estimate||0),0),
+    collected_value:jobs.filter(j=>j.stage==="Collected").reduce((a,j)=>a+(+j.estimate||0),0),
+    open_jobs:open.length,
+    unassigned_leads:inbox.filter(r=>r.status==="new"&&!r.assigned_to).length,
+    overdue_followups:jobs.filter(j=>dueState(j)==="overdue").length,
+    by_stage:STAGES.map(s=>({stage:s,jobs:jobs.filter(j=>j.stage===s).length,
+      value:jobs.filter(j=>j.stage===s).reduce((a,j)=>a+(+j.estimate||0),0)})).filter(x=>x.jobs),
+    by_source:Object.entries(src).map(([source,n])=>({source,jobs:n})).sort((a,b)=>b.jobs-a.jobs),
+    by_rep:byRep};
+}
+function renderDash(d){
+  const box=$("dashBox");
+  if(!isAdmin()||mode==="device"){box.hidden=true;return;}
+  box.hidden=false;
+  d=d||dashFromLocal();
+  $("dashBody").innerHTML=`
+  <div class="stats">
+    <div class="stat"><b>${money(d.pipeline_value)}</b>Pipeline $</div>
+    <div class="stat"><b>${money(d.collected_value)}</b>Collected $</div>
+    <div class="stat"><b>${d.open_jobs}</b>Open jobs</div>
+    <div class="stat"><b>${d.unassigned_leads}</b>Unassigned leads</div>
+    <div class="stat"><b>${d.overdue_followups}</b>⚠ Overdue follow-ups</div>
+  </div>
+  <h3>Per rep</h3><div class="tblwrap"><table>
+    <tr><th>Rep</th><th>Role</th><th>Jobs</th><th>Open</th><th>Pipeline</th><th>Won</th><th>Lost</th><th>Close rate</th><th>Overdue</th></tr>
+    ${(d.by_rep||[]).map(r=>`<tr><td>${esc(r.email||"")}</td>
+      <td>${esc(ROLE_LABEL[r.member_role==="owner"?"master":r.member_role==="admin"?"manager":"member"]||"")}</td>
+      <td>${r.jobs}</td><td>${r.open_jobs}</td><td>${money(r.pipeline)}</td>
+      <td>${r.collected}</td><td>${r.lost}</td>
+      <td>${r.close_rate==null?"—":r.close_rate+"%"}</td><td>${r.overdue}</td></tr>`).join("")}
+  </table></div>
+  <h3 style="margin-top:12px">By stage</h3>
+  <p class="small">${(d.by_stage||[]).map(s=>`${esc(s.stage)}: <b>${s.jobs}</b> (${money(s.value)})`).join(" · ")||"No jobs yet"}</p>
+  <h3>Lead source</h3>
+  <p class="small">${(d.by_source||[]).map(s=>`${esc(s.source)}: <b>${s.jobs}</b>`).join(" · ")||"No jobs yet"}</p>`;
+}
+function renderTeam(){
+  const box=$("teamBox");
+  if(mode==="device"){box.hidden=true;return;}
+  box.hidden=false;
+  if(ROLE==="member"){
+    $("teamBody").innerHTML=`<p class="small">You are a <b>sales member</b> of ${esc(ORGNAME)}. You see only jobs and leads assigned to you. Your master manages seats and assignments.</p>`;
+    return;
+  }
+  const rows=members.map(m=>{
+    const r=m.role==="owner"?"master":m.role==="admin"?"manager":"member";
+    const mine=jobs.filter(j=>j.assignedTo===m.user_id).length;
+    const controls=ROLE==="master"&&m.user_id!==(ME&&ME.user_id)?`
+      <select data-role-for="${esc(m.user_id)}" style="width:auto;margin:0" aria-label="Role for ${esc(m.email)}">
+        <option value="member" ${r==="member"?"selected":""}>Sales member</option>
+        <option value="admin" ${r==="manager"?"selected":""}>Manager</option>
+        <option value="owner" ${r==="master"?"selected":""}>Master</option>
+      </select>
+      <button class="btn alt sm" data-remove="${esc(m.user_id)}">Remove seat</button>`:"";
+    return `<tr><td>${esc(m.email)}${m.user_id===(ME&&ME.user_id)?" (you)":""}</td>
+      <td><span class="badge role">${esc(ROLE_LABEL[r])}</span></td><td>${mine} job(s)</td>
+      <td><div class="row" style="margin:0">${controls}</div></td></tr>`;
+  }).join("");
+  const inviteUI=ROLE==="master"?`
+    <h3 style="margin-top:14px">Invite a seat (${members.length} of ${SEATS} seats used)</h3>
+    <p class="small">Invite by email. No email is auto-sent: share the sign-in link with them yourself (button below copies a ready message). They sign in at approvemyroof.com/crm/ with that exact email and their seat activates — sales members then see only what you assign them.</p>
+    <div class="assignrow">
+      <input id="invEmail" type="email" placeholder="rep@email.com" style="flex:2;margin:0">
+      <select id="invRole" style="flex:1"><option value="member">Sales member</option><option value="admin">Manager</option></select>
+      <button class="btn sm" id="invBtn" type="button">Create invite</button>
+    </div><p class="small" id="invMsg"></p>
+    ${invites.length?`<h3>Pending invites</h3>${invites.map(i=>`
+      <div class="row"><span>${esc(i.email)} — ${esc(ROLE_LABEL[i.role==="admin"?"manager":"member"])}</span>
+      <button class="btn alt sm" data-copy-invite="${esc(i.email)}">📋 Copy invite message</button>
+      <button class="btn alt sm" data-revoke="${esc(i.id)}">Revoke</button></div>`).join("")}`:""}`
+    :`<p class="small">Managers can assign work and see the whole pipeline. Seats, invites, delete, export and pricing settings are master-only.</p>`;
+  $("teamBody").innerHTML=`<div class="tblwrap"><table>
+    <tr><th>Team member</th><th>Role</th><th>Assigned</th><th></th></tr>${rows}</table></div>${inviteUI}`;
+  box.querySelectorAll("[data-role-for]").forEach(sel=>sel.onchange=()=>setRole(sel.dataset.roleFor,sel.value));
+  box.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removeMember(b.dataset.remove));
+  box.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>revokeInvite(b.dataset.revoke));
+  box.querySelectorAll("[data-copy-invite]").forEach(b=>b.onclick=()=>copyInvite(b.dataset.copyInvite));
+  const ib=$("invBtn");if(ib)ib.onclick=createInvite;
+}
+const SETTING_FIELDS=[["pricePerSquare","Price per square ($)"],["wastePct","Waste %"],
+  ["depPct","Depreciation %"],["deductible","Deductible ($)"],["taxPct","Tax %"],["opPct","Overhead & profit %"]];
+function renderSettings(){
+  const box=$("settingsBox");
+  if(mode==="device"){box.hidden=true;return;}
+  box.hidden=false;
+  if(ROLE!=="master"){
+    const set=SETTING_FIELDS.filter(([k])=>SETTINGS[k]!=null&&SETTINGS[k]!=="");
+    $("settingsBody").innerHTML=set.length
+      ?`<p class="small">Company defaults set by your master (used in the Estimator):</p>
+        <p class="small">${set.map(([k,l])=>`${esc(l)}: <b>${esc(SETTINGS[k])}</b>`).join(" · ")}</p>`
+      :'<p class="small">No company pricing defaults set yet — your master can set them here.</p>';
+    return;
+  }
+  $("settingsBody").innerHTML=`
+    <p class="small">Master-only. These become the Estimator defaults for the whole team.</p>
+    <label>Company / workspace name<input id="setName" value="${esc(ORGNAME)}"></label>
+    <div class="grid2">${SETTING_FIELDS.map(([k,l])=>
+      `<label>${esc(l)}<input id="set-${k}" type="number" step="any" value="${esc(SETTINGS[k]??"")}"></label>`).join("")}
+    </div>
+    <button class="btn sm" id="setSave" type="button">Save pricing settings</button>
+    <p class="small" id="setMsg"></p>`;
+  $("setSave").onclick=saveSettings;
+}
+function renderAll(){render();renderNotifs();renderInbox();renderDash();renderTeam();renderSettings();}
+
+// ---------- cloud load / save ----------
+function cloudToJob(r){
+  const d=Object.assign({},r.data||{});
+  d.id=d.id||r.client_id;d.cloudId=r.id;d._cloud=true;
+  d.name=r.name;d.stage=r.stage;d.estimate=r.estimate;
+  d.followUp=r.follow_up||d.followUp||"";d.source=r.source||d.source||"Website";
+  d.assignedTo=r.assigned_to||null;
+  return d;
+}
+async function loadCloud(){
+  const [jobRows,inboxRows,notifRows]=await Promise.all([
+    api(`/rest/v1/crm_jobs?select=*&org_id=eq.${ORG}&order=updated_at.desc`),
+    api(`/rest/v1/crm_inbox?select=*&org_id=eq.${ORG}&status=in.(new,claimed)&order=created_at.desc&limit=100`),
+    api(`/rest/v1/crm_notifications?select=*&org_id=eq.${ORG}&order=created_at.desc&limit=30`)]);
+  jobs=jobRows.map(cloudToJob);inbox=inboxRows;notifs=notifRows;
+  if(isAdmin()){
+    members=await api(`/rest/v1/crm_members?select=*&org_id=eq.${ORG}&order=created_at`);
+    if(ROLE==="master")
+      invites=await api(`/rest/v1/crm_invites?select=*&org_id=eq.${ORG}&status=eq.pending&order=created_at.desc`);
+  }else{
+    members=[{user_id:ME.user_id,email:ME.email,role:"member"}];invites=[];
+  }
+  saveLocal();
+  renderAll();
+  if(isAdmin()){try{renderDash(await rpc("crm_dashboard",{p_org:ORG}));}catch(e){/* local dash already shown */}}
+}
+async function importDeviceJobs(){
+  const local=jobs.filter(j=>!j._cloud);
+  if(!local.length)return 0;
+  for(const j of local){
+    await api("/rest/v1/crm_jobs?on_conflict=org_id,client_id",{method:"POST",
+      headers:{Prefer:"resolution=merge-duplicates"},
+      body:JSON.stringify({org_id:ORG,client_id:String(j.id),name:j.name||"Lead",
+        stage:j.stage||"New Lead",estimate:+j.estimate||0,follow_up:j.followUp||null,
+        source:j.source||"Website",assigned_to:ME.user_id,data:j})});
+  }
+  return local.length;
+}
+async function saveJobCloud(j){
+  const assignedTo=isAdmin()?(j.assignedTo||null):ME.user_id;
+  await api("/rest/v1/crm_jobs?on_conflict=org_id,client_id",{method:"POST",
+    headers:{Prefer:"resolution=merge-duplicates"},
+    body:JSON.stringify({org_id:ORG,client_id:String(j.id),name:j.name,
+      stage:j.stage,estimate:+j.estimate||0,follow_up:j.followUp||null,
+      source:j.source||"Website",assigned_to:assignedTo,data:j,
+      updated_at:new Date().toISOString()})});
+}
+async function act(fn,okMsg){
+  try{await fn();if(mode==="cloud")await loadCloud();else renderAll();
+    if(okMsg)status(okMsg);}
+  catch(e){alert("⚠️ "+e.message);if(mode==="cloud")loadCloud().catch(()=>{});}
+}
+const assignInbox=id=>{
+  const sel=$("asg-"+id),target=sel&&sel.value;if(!target)return;
+  const row=inbox.find(r=>r.id===id);
+  const force=!!(row&&row.assigned_to&&row.assigned_to!==target);
+  if(force&&!confirm("Reassign this lead to "+memberEmail(target)+"? The current rep loses it immediately."))return;
+  if(mode==="demo"){row.assigned_to=target;row.status="claimed";
+    notifs.unshift({title:"Website lead assigned to you",body:(row.payload.name||row.payload.email)+" (sample)",
+      is_read:false,created_at:new Date().toISOString()});renderAll();return;}
+  act(()=>rpc("crm_assign_inbox",{p_inbox:id,p_user:target,p_force:force}),
+    "✅ Lead assigned to "+memberEmail(target)+" — locked to them, they were notified in-app.");
+};
+const claimInbox=id=>{
+  if(mode==="demo"){const r=inbox.find(x=>x.id===id);r.assigned_to=ME.user_id;r.status="claimed";renderAll();return;}
+  act(()=>rpc("crm_claim_inbox",{p_inbox:id}),"✅ Claimed for you — first claim wins, it's locked.");
+};
+const convertInbox=id=>{
+  if(mode==="demo"){
+    const r=inbox.find(x=>x.id===id),p=r.payload||{};
+    jobs.unshift({id:"demo-"+Date.now(),name:p.name||p.email,email:p.email||"",phone:p.phone||"",
+      address:[p.city,p.zip].filter(Boolean).join(", "),stage:"New Lead",source:"Website",
+      estimate:"",followUp:"",assignedTo:r.assigned_to||ME.user_id,notes:"Converted from website lead (sample)"});
+    inbox=inbox.filter(x=>x.id!==id);renderAll();status("✅ Sample lead converted to a job on the board.");return;}
+  act(()=>rpc("crm_convert_inbox",{p_inbox:id}),"✅ Lead converted — job is on the board, assigned and locked.");
+};
+const dismissInbox=id=>{
+  if(!confirm("Dismiss this lead?"))return;
+  if(mode==="demo"){inbox=inbox.filter(x=>x.id!==id);renderAll();return;}
+  act(()=>rpc("crm_dismiss_inbox",{p_inbox:id}),"Lead dismissed.");
+};
+const createInvite=()=>{
+  const email=$("invEmail").value.trim(),role=$("invRole").value;
+  if(!email)return;
+  if(mode==="demo"){invites.unshift({id:"demo-inv-"+Date.now(),email,role});renderAll();
+    $("invMsg").textContent="✅ Sample invite created for "+email;return;}
+  act(async()=>{await rpc("crm_invite_member",{p_org:ORG,p_email:email,p_role:role});},
+    "✅ Invite created for "+email+" — copy the invite message below and send it to them.");
+};
+const revokeInvite=id=>{
+  if(mode==="demo"){invites=invites.filter(i=>i.id!==id);renderAll();return;}
+  act(()=>rpc("crm_revoke_invite",{p_invite:id}),"Invite revoked.");
+};
+function copyInvite(email){
+  const msg=`You've been invited to the ${ORGNAME} CRM on ApproveMyRoof. `+
+    `Go to https://approvemyroof.com/crm/ and sign in with ${email} (we email you a sign-in link, no password). `+
+    `Your seat activates automatically — you'll see the jobs and leads assigned to you.`;
+  (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject())
+    .then(()=>alert("📋 Invite message copied — paste it into a text or email to "+email))
+    .catch(()=>prompt("Copy this invite message:",msg));
+}
+const setRole=(uid,role)=>{
+  if(mode==="demo"){const m=members.find(x=>x.user_id===uid);if(m)m.role=role;renderAll();return;}
+  act(()=>rpc("crm_set_member_role",{p_org:ORG,p_user:uid,p_role:role}),"✅ Role updated.");
+};
+const removeMember=uid=>{
+  if(!confirm("Remove "+memberEmail(uid)+" from the team? Their open jobs and leads return to the unassigned pool."))return;
+  if(mode==="demo"){members=members.filter(m=>m.user_id!==uid);
+    jobs.forEach(j=>{if(j.assignedTo===uid)j.assignedTo=null;});renderAll();return;}
+  act(()=>rpc("crm_remove_member",{p_org:ORG,p_user:uid}),"Seat removed; open work is back in the unassigned pool.");
+};
+const saveSettings=()=>{
+  const s={};SETTING_FIELDS.forEach(([k])=>{const v=$("set-"+k).value;if(v!=="")s[k]=+v;});
+  const name=$("setName").value.trim();
+  if(mode==="demo"){SETTINGS=s;ORGNAME=name||ORGNAME;renderAll();
+    status("✅ Sample pricing settings saved (demo only).");return;}
+  act(async()=>{await rpc("crm_update_org_settings",{p_org:ORG,p_settings:s,p_name:name});
+    SETTINGS=s;ORGNAME=name||ORGNAME;},"✅ Pricing settings saved — Estimator defaults updated for the team.");
+};
+
+// ---------- dialog ----------
 function openAdd(){
-  $("form").reset();$("f_id").value="";$("f_stage").value="New Lead";
+  $("form").reset();$("f_id").value="";$("f_stage").value="New Lead";$("dlgMsg").textContent="";
   $("dlgTitle").textContent="Add lead / job";$("deleteBtn").hidden=true;
+  $("activityWrap").hidden=true;
+  $("assignWrap").hidden=!isAdmin();
+  $("assignNote").hidden=ROLE!=="member";
+  if(ROLE==="member")$("assignNote").textContent="This job will be assigned to you.";
+  if(isAdmin())$("f_assigned").innerHTML=
+    `<option value="">— unassigned (master/manager only) —</option>`+
+    members.map(m=>`<option value="${esc(m.user_id)}">${esc(m.email)}</option>`).join("");
   $("dlg").showModal();$("f_name").focus();
 }
-function openEdit(id){
-  const j=jobs.find(x=>x.id===id);if(!j)return;
+async function openEdit(id){
+  const j=jobs.find(x=>x.id===id);if(!j)return;j._prevAssignedTo=j.assignedTo||null;
   $("f_id").value=j.id;$("f_name").value=j.name||"";$("f_address").value=j.address||"";
   $("f_phone").value=j.phone||"";$("f_email").value=j.email||"";$("f_stage").value=j.stage||"New Lead";
   $("f_source").value=j.source||"Website";$("f_roofAge").value=j.roofAge||"";
   $("f_estimate").value=j.estimate||"";$("f_carrier").value=j.carrier||"";
   $("f_claim").value=j.claim||"";$("f_followUp").value=j.followUp||"";$("f_notes").value=j.notes||"";
-  $("dlgTitle").textContent="Edit job";$("deleteBtn").hidden=false;
+  $("dlgMsg").textContent="";
+  $("dlgTitle").textContent="Edit job";
+  $("deleteBtn").hidden=!(mode==="device"||ROLE==="master");
+  $("assignWrap").hidden=!isAdmin();
+  $("assignNote").hidden=ROLE!=="member";
+  if(ROLE==="member")$("assignNote").textContent="Assigned to you — only you and your master/manager can see this job.";
+  if(isAdmin()){$("f_assigned").innerHTML=
+    `<option value="">— unassigned (master/manager only) —</option>`+
+    members.map(m=>`<option value="${esc(m.user_id)}">${esc(m.email)}</option>`).join("");
+    $("f_assigned").value=j.assignedTo||"";}
+  $("activityWrap").hidden=mode==="device";
+  if(mode!=="device"){
+    $("activityList").innerHTML='<p class="small">Loading…</p>';
+    if(mode==="demo"){
+      $("activityList").innerHTML=(j._activity||[{action:"job_created",actor_email:"master@sample.example",
+        created_at:new Date().toISOString(),detail:{}}]).map(a=>
+        `<div class="act"><b>${esc(a.action.replace(/_/g," "))}</b> · ${esc(a.actor_email||"")} · ${new Date(a.created_at).toLocaleString()}</div>`).join("");
+    }else if(j.cloudId){
+      try{
+        const rows=await api(`/rest/v1/crm_activity?select=*&job_id=eq.${j.cloudId}&order=created_at.desc&limit=30`);
+        $("activityList").innerHTML=rows.length?rows.map(a=>
+          `<div class="act"><b>${esc(a.action.replace(/_/g," "))}</b> · ${esc(a.actor_email||"system")} · ${new Date(a.created_at).toLocaleString()}${
+            a.detail&&(a.detail.from||a.detail.to)?` <span class="small">(${esc(a.detail.from??"—")} → ${esc(a.detail.to??"—")})</span>`:""}</div>`).join("")
+          :'<p class="small">No activity recorded yet.</p>';
+      }catch(e){$("activityList").innerHTML='<p class="small">Activity unavailable: '+esc(e.message)+'</p>';}
+    }else $("activityList").innerHTML='<p class="small">Syncs after first cloud save.</p>';
+  }
   $("dlg").showModal();
 }
 $("addBtn").addEventListener("click",openAdd);
 $("cancelBtn").addEventListener("click",()=>$("dlg").close());
-$("deleteBtn").addEventListener("click",()=>{
-  const id=$("f_id").value;
-  if(confirm("Delete this job from this device? This cannot be undone.")){
-    jobs=jobs.filter(j=>j.id!==id);save();render();$("dlg").close();
-  }
+$("deleteBtn").addEventListener("click",async()=>{
+  const id=$("f_id").value,j=jobs.find(x=>x.id===id);if(!j)return;
+  if(!confirm("Delete this job permanently? (Master only in the cloud.)"))return;
+  if(mode==="cloud"&&j.cloudId){
+    await act(()=>api(`/rest/v1/crm_jobs?id=eq.${j.cloudId}`,{method:"DELETE"}),"Job deleted.");
+  }else{jobs=jobs.filter(x=>x.id!==id);saveLocal();renderAll();}
+  $("dlg").close();
 });
-$("form").addEventListener("submit",e=>{
+$("form").addEventListener("submit",async e=>{
   e.preventDefault();
-  const now=new Date().toISOString();
+  const now=new Date().toISOString(),id=$("f_id").value;
+  const existing=id?jobs.find(x=>x.id===id):null;
   const data={name:$("f_name").value.trim(),address:$("f_address").value.trim(),
     phone:$("f_phone").value.trim(),email:$("f_email").value.trim(),
     stage:$("f_stage").value,source:$("f_source").value,
@@ -195,22 +615,156 @@ $("form").addEventListener("submit",e=>{
     carrier:$("f_carrier").value.trim(),claim:$("f_claim").value.trim(),
     followUp:$("f_followUp").value,notes:$("f_notes").value.trim(),updatedAt:now};
   if(!data.name)return;
-  const id=$("f_id").value;
-  if(id){const j=jobs.find(x=>x.id===id);if(j)Object.assign(j,data);}
-  else jobs.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),createdAt:now,...data});
-  save();render();$("dlg").close();
+  if(isAdmin())data.assignedTo=$("f_assigned").value||null;
+  else if(ROLE==="member")data.assignedTo=ME.user_id;
+  const j=existing?Object.assign(existing,data)
+    :Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),createdAt:now},data);
+  if(!existing)jobs.unshift(j);
+  $("dlg").close();
+  if(mode==="cloud"){
+    try{
+      // assignment change goes through the lock RPC when it moves between reps
+      if(existing&&existing.cloudId&&isAdmin()&&(existing._prevAssignedTo??existing.assignedTo)!==data.assignedTo){
+        await saveJobCloud(Object.assign({},j,{assignedTo:existing._prevAssignedTo??existing.assignedTo}));
+        await rpc("crm_assign_job",{p_job:existing.cloudId,p_user:data.assignedTo,p_force:true});
+      }else await saveJobCloud(j);
+      await loadCloud();
+      status("☁️ Saved "+new Date().toLocaleTimeString()+" — "+ORGNAME+" ("+ROLE_LABEL[ROLE]+").");
+    }catch(err){alert("⚠️ Save failed: "+err.message);loadCloud().catch(()=>{});}
+  }else{saveLocal();renderAll();}
 });
-["search","stageFilter","dueFilter"].forEach(id=>$(id).addEventListener("input",render));
-$("stageFilter").addEventListener("change",()=>{const v=$("stageFilter").value;if(v){const el=document.getElementById("col-"+v.replace(/\s+/g,"-"));if(el)el.scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"});}});
+["search","stageFilter","dueFilter","repFilter"].forEach(id=>$(id).addEventListener("input",render));
+$("stageFilter").addEventListener("change",()=>{const v=$("stageFilter").value;
+  if(v){const el=document.getElementById("col-"+v.replace(/\s+/g,"-"));
+    if(el)el.scrollIntoView({behavior:"smooth",inline:"start",block:"nearest"});}});
 $("csvBtn").addEventListener("click",()=>{
   const cols=["name","address","phone","email","stage","source","roofAge","carrier","claim","estimate","followUp","notes","createdAt","updatedAt"];
   const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const csv=[cols.join(",")].concat(jobs.map(j=>cols.map(c=>cell(j[c])).join(","))).join("\r\n");
+  const rows=jobs.map(j=>Object.assign({},j,{assignedTo:memberEmail(j.assignedTo)}));
+  const csv=[cols.concat("assignedTo").join(",")]
+    .concat(rows.map(j=>cols.concat("assignedTo").map(c=>cell(j[c])).join(","))).join("\r\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
   a.download="approvemyroof-crm-"+todayStr()+".csv";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
-render();
+$("notifReadBtn").addEventListener("click",()=>{
+  if(mode==="demo"){notifs.forEach(n=>n.is_read=true);renderNotifs();return;}
+  act(()=>rpc("crm_mark_notifications_read",{p_org:ORG}));
+});
+
+// ---------- auth / boot ----------
+$("magicBtn").onclick=async()=>{
+  const email=$("authEmail").value.trim();if(!email)return;
+  const m=$("authMsg");m.textContent="Sending…";
+  try{await api("/auth/v1/otp",{method:"POST",body:JSON.stringify({email,create_user:true,
+    options:{email_redirect_to:location.origin+"/crm/"}})});
+    m.textContent="✅ Check your email — tap the sign-in link and you will land back here signed in.";}
+  catch(e){m.textContent="⚠️ "+e.message;}};
+$("signOutBtn").onclick=()=>{
+  setSess(null);localStorage.removeItem(KEY);localStorage.removeItem("amr-crm-org");
+  location.reload();};
+$("syncBtn").onclick=()=>{if(mode==="cloud")loadCloud()
+  .then(()=>status("☁️ Synced "+new Date().toLocaleTimeString()+"."))
+  .catch(e=>status("⚠️ Sync failed: "+e.message));};
+$("orgSel").onchange=async()=>{
+  ORG=$("orgSel").value;localStorage.setItem("amr-crm-org",ORG);
+  const o=ME.orgs.find(x=>x.org_id===ORG);
+  ROLE=o.role;ORGNAME=o.name;SETTINGS=o.settings||{};SEATS=o.seats_limit||25;
+  jobs=[];await loadCloud();showWho();
+};
+function showWho(){
+  $("whoami").innerHTML=`Signed in as <b>${esc(ME.email)}</b> · ${esc(ORGNAME)} · `+
+    `<span class="badge role">${esc(ROLE_LABEL[ROLE])}</span>`+
+    (ROLE==="member"?" — you see only work assigned to you."
+      :ROLE==="manager"?" — you see the whole company and assign leads."
+      :" — you control seats, settings, delete and export.");
+}
+async function boot(){
+  const user=await ensureUser();
+  if(!user){renderAll();return;}
+  $("signedOut").hidden=true;$("signedIn").hidden=false;
+  try{ME=await rpc("crm_me",{});}
+  catch(e){
+    status("⚠️ Sign-in works, but the CRM roles backend is not applied yet ("+e.message+
+      "). Device-only until crm-backend.sql + crm-roles-v2.sql are run.");
+    $("whoami").textContent="Signed in as "+user.email+" (backend pending)";
+    renderAll();return;
+  }
+  mode="cloud";
+  const savedOrg=localStorage.getItem("amr-crm-org");
+  const org=ME.orgs.find(o=>o.org_id===savedOrg)||
+            ME.orgs.find(o=>o.org_id===ME.default_org)||ME.orgs[0];
+  ORG=org.org_id;ROLE=org.role;ORGNAME=org.name;SETTINGS=org.settings||{};SEATS=org.seats_limit||25;
+  if(ME.orgs.length>1){
+    $("orgWrap").hidden=false;
+    $("orgSel").innerHTML=ME.orgs.map(o=>
+      `<option value="${esc(o.org_id)}">${esc(o.name)} (${esc(ROLE_LABEL[o.role])})</option>`).join("");
+    $("orgSel").value=ORG;
+  }
+  showWho();
+  let imported=0;
+  try{imported=await importDeviceJobs();}catch(e){console.warn(e);}
+  await loadCloud();
+  status("☁️ Cloud workspace ready — "+ORGNAME+" ("+ROLE_LABEL[ROLE]+")"+
+    (imported?` · imported ${imported} device job(s), assigned to you`:"")+
+    (isAdmin()?". Website leads land in your inbox below."
+              :". Leads assigned to you appear below."));
+}
+
+// ---------- demo mode (?demo=master|manager|member) — SAMPLE DATA ONLY ----------
+function demoBoot(role){
+  mode="demo";ROLE=role;ORG="demo-org";ORGNAME="Sample Roofing Co. (DEMO)";SEATS=10;
+  SETTINGS={pricePerSquare:425,wastePct:12,depPct:15,deductible:1000,taxPct:0,opPct:10};
+  const M={user_id:"u-master",email:"master@sample.example",role:"owner"};
+  const G={user_id:"u-manager",email:"manager@sample.example",role:"admin"};
+  const A={user_id:"u-rep-a",email:"rep.a@sample.example",role:"member"};
+  const B={user_id:"u-rep-b",email:"rep.b@sample.example",role:"member"};
+  members=[M,G,A,B];
+  ME={user_id:role==="master"?M.user_id:role==="manager"?G.user_id:A.user_id,
+      email:role==="master"?M.email:role==="manager"?G.email:A.email,orgs:[]};
+  const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
+  const allJobs=[
+    {id:"s1",name:"Sample — Henderson homeowner",address:"100 Sample St, Gallatin, TN",stage:"Inspection",
+     source:"Website",estimate:14800,followUp:d(-2),assignedTo:A.user_id,phone:"555-0101",notes:"SAMPLE DATA"},
+    {id:"s2",name:"Sample — Mt. Juliet homeowner",address:"200 Sample Ave, Mt. Juliet, TN",stage:"Claim Filed",
+     source:"Referral",estimate:19250,followUp:d(1),assignedTo:A.user_id,phone:"555-0102",notes:"SAMPLE DATA"},
+    {id:"s3",name:"Sample — Lebanon homeowner",address:"300 Sample Rd, Lebanon, TN",stage:"Estimate Sent",
+     source:"Door knock",estimate:12100,followUp:d(3),assignedTo:B.user_id,phone:"555-0103",notes:"SAMPLE DATA"},
+    {id:"s4",name:"Sample — Franklin homeowner",address:"400 Sample Ln, Franklin, TN",stage:"Collected",
+     source:"Website",estimate:21400,followUp:"",assignedTo:B.user_id,phone:"555-0104",notes:"SAMPLE DATA"},
+    {id:"s5",name:"Sample — Nashville homeowner",address:"500 Sample Blvd, Nashville, TN",stage:"New Lead",
+     source:"Storm area",estimate:0,followUp:d(0),assignedTo:null,phone:"555-0105",notes:"SAMPLE DATA"},
+    {id:"s6",name:"Sample — Brentwood homeowner",address:"600 Sample Ct, Brentwood, TN",stage:"Lost",
+     source:"Social media",estimate:9900,followUp:"",assignedTo:A.user_id,phone:"555-0106",notes:"SAMPLE DATA"}];
+  const allInbox=[
+    {id:"i1",status:"new",assigned_to:null,source_table:"lead_captures",
+     created_at:new Date().toISOString(),
+     payload:{name:"Sample — new website lead",email:"lead1@sample.example",phone:"555-0111",
+       city:"Hendersonville",zip:"37075",heard_from:"Google"}},
+    {id:"i2",status:"claimed",assigned_to:A.user_id,source_table:"email_captures",
+     created_at:new Date().toISOString(),
+     payload:{name:"Sample — assigned lead",email:"lead2@sample.example",phone:"555-0112",
+       city:"Gallatin",zip:"37066",heard_from:"Neighbor"}}];
+  // demo mirrors the RLS view: a member literally never receives other rows
+  jobs=role==="member"?allJobs.filter(j=>j.assignedTo===ME.user_id):allJobs;
+  inbox=role==="member"?allInbox.filter(r=>r.assigned_to===ME.user_id):allInbox;
+  invites=role==="master"?[{id:"inv1",email:"new.rep@sample.example",role:"member"}]:[];
+  notifs=[{title:role==="member"?"Website lead assigned to you":"New website lead waiting",
+    body:"Sample notification",is_read:false,created_at:new Date().toISOString()}];
+  $("demoBanner").hidden=false;
+  $("demoBanner").textContent="🧪 DEMO — SAMPLE DATA ONLY, nothing is saved. Viewing as: "+
+    ROLE_LABEL[role]+(role==="member"?" (only Rep A's assigned work exists on this screen)":"");
+  $("authBox").hidden=true;
+  status(role==="member"
+    ?"Sales view: only your assigned jobs and leads. No unassigned inbox, no dashboard, no team list."
+    :role==="manager"
+    ?"Manager view: whole pipeline, assign/reassign leads, overview dashboard. No seats/delete/export/settings."
+    :"Master view: everything, plus seats, invites, pricing settings, delete and export.");
+  renderAll();
+}
+const demoParam=new URLSearchParams(location.search).get("demo");
+if(demoParam&&["master","manager","member"].includes(demoParam))demoBoot(demoParam);
+else{renderAll();boot();}
 </script>
 </body></html>

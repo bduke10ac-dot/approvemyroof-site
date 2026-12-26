@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://gumroad.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://rygksnckojqeponmewax.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://nominatim.openstreetmap.org https://overpass-api.de https://services2.arcgis.com https://api.weather.gov https://api.zippopotam.us https://challenges.cloudflare.com; frame-src https://gumroad.com https://approvemyroof.gumroad.com https://challenges.cloudflare.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://gumroad.com https://approvemyroof.gumroad.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Canvass — ApproveMyRoof CRM</title>
+<link rel="canonical" href="https://approvemyroof.com/crm/canvass/">
+<meta name="description" content="Private door-knocking module: territories, door pins, dispositions, rep production board.">
+<!-- Leaflet 1.9.4 vendored/self-hosted (vendor/), no CDN.
+     CSP origins needed (security lane): img-src https://tile.openstreetmap.org
+     https://server.arcgisonline.com ; connect-src https://rygksnckojqeponmewax.supabase.co -->
+<link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
+<style>
+:root{--ink:#12233d;--paper:#f7f4ec;--card:#fff;--line:#ddd6c6;--green:#1d7a4f;--yellow:#ffd400;--red:#b42318;--blue:#175cd3}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{max-width:1200px;margin:0 auto;padding:14px}
+h1{font-size:26px;margin:4px 0}h2{font-size:18px;margin:0 0 8px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.yellow{background:var(--yellow);color:#111}.btn.danger{background:var(--red)}
+.btn.sm{min-height:40px;padding:6px 13px;font-size:14px}
+.btn.on{background:var(--green);color:#fff}
+input,select,textarea{width:100%;min-height:46px;padding:9px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:3px 0 9px;background:#fff}
+label{font-weight:600;font-size:13px}
+.small{font-size:13px;opacity:.8}.warn{background:var(--yellow);border-radius:12px;padding:12px;font-weight:600}
+.demo{background:#12233d;color:#ffd400;border-radius:12px;padding:12px;font-weight:800}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+#map{height:min(54vh,540px);min-height:320px;border-radius:14px;border:1px solid var(--line);z-index:0}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:46px;padding:8px 13px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.dispgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:10px 0}
+.disp{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:8px}
+.disp.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px}
+.stat b{font-size:22px;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.bar{height:12px;background:#efe9da;border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--green)}
+dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 24px);max-height:92vh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(10,20,35,.55)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e7f2ea;color:var(--green)}
+.pin-dot{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);color:#fff;
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+</style></head><body><div class="wrap">
+<p class="kicker">ApproveMyRoof · Partner CRM · Canvass</p>
+<h1>🚪 Door knocking</h1>
+<p class="row" style="margin:0"><a class="btn alt sm" href="../">← CRM pipeline</a>
+<span class="small" id="whoami"></span></p>
+<p class="demo" id="demoBanner" hidden></p>
+<p class="warn" id="syncStatus">🔒 Sign in to sync territories, pins and the rep board to your private workspace. Signed out = this device only.</p>
+
+<section class="panel" id="authBox">
+<h2>🔐 Partner sign-in</h2>
+<div id="signedOut"><p class="small">Same account as the CRM. Email me a sign-in link (no password). Sales members see only their own turf and pins; master/manager see the whole team.</p>
+<div class="row"><input id="authEmail" type="email" placeholder="you@email.com" style="flex:1;margin:0">
+<button class="btn" id="magicBtn" type="button">Email sign-in link</button></div><p class="small" id="authMsg"></p></div>
+<div id="signedIn" hidden><div class="row">
+<label id="orgWrap" hidden>Workspace <select id="orgSel" style="width:auto;margin:0"></select></label>
+<button class="btn alt sm" id="signOutBtn" type="button">Sign out</button></div></div>
+</section>
+
+<section class="panel">
+<h2>🗺️ Map</h2>
+<div class="row" style="margin:0 0 4px">
+<button class="btn sm on" id="modeKnock" type="button">🚪 Knock mode</button>
+<button class="btn alt sm" id="modeDraw" type="button" hidden>✏️ Draw territory</button>
+<button class="btn alt sm" id="gpsBtn" type="button">📍 My location (tap only)</button>
+<button class="btn alt sm" id="layerBtn" type="button">🛰️ Satellite</button>
+</div>
+<p class="small" id="mapHint">Tap a house to drop a pin. GPS is used only when you tap “My location” — never tracked in the background.</p>
+<p class="small"><b>Quick drop:</b> pick a result, then every map tap drops that pin instantly. Tap again to turn off.</p>
+<div class="chips" id="quickChips"></div>
+<div id="map"></div>
+<div id="drawBar" hidden>
+<p class="small" id="drawMsg">Tap map corners to outline the territory (3+ points), then close it.</p>
+<div class="row"><button class="btn alt sm" id="drawUndo" type="button">↩ Undo point</button>
+<button class="btn yellow sm" id="drawClose" type="button">Close polygon &amp; save…</button>
+<button class="btn alt sm" id="drawCancel" type="button">Cancel</button></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🏆 Production board <span class="small" id="boardScope"></span></h2>
+<div class="row" style="margin:0"><button class="btn sm on" id="boardToday" type="button">Today</button>
+<button class="btn alt sm" id="boardWeek" type="button">Last 7 days</button></div>
+<div class="stats" id="boardStats"></div>
+<div class="tblwrap"><table id="boardTable"></table></div>
+<p class="small">Contacts = talked / lead / appointment / sold. Conversion: contact rate = contacts ÷ knocks · lead rate = leads ÷ contacts · close rate = sales ÷ leads. Sales $ = estimate on sold doors' CRM jobs.</p>
+</section>
+
+<section class="panel">
+<h2>🎯 Territories &amp; coverage</h2>
+<div id="terrList"><p class="small">No territories yet.</p></div>
+</section>
+
+<section class="panel">
+<h2>📌 Recent pins</h2>
+<div id="pinList"><p class="small">No pins yet — tap the map at a door.</p></div>
+</section>
+</div>
+
+<dialog id="pinDlg"><form method="dialog" id="pinForm">
+<h2 id="pinTitle">Door result</h2>
+<p class="small" id="pinWhere"></p>
+<div class="dispgrid" id="pinDisp"></div>
+<div class="grid2">
+<label>Address<input id="p_address" placeholder="123 Demo St"></label>
+<label>Homeowner name<input id="p_name" placeholder="Optional"></label>
+<label>Phone<input id="p_phone" type="tel" placeholder="Optional"></label>
+<label>Photo link<input id="p_photo" placeholder="Paste photo URL (optional)"></label>
+</div>
+<label>Notes<textarea id="p_notes" rows="3" placeholder="Roof age, damage seen, follow-up…"></textarea></label>
+<p class="small" id="pinGps"></p>
+<div class="row">
+<button class="btn" id="pinSave" type="button">Save pin</button>
+<button class="btn yellow" id="pinConvert" type="button" hidden>⭐ Convert to CRM job</button>
+<button class="btn alt" id="pinCancel" type="button">Cancel</button>
+<button class="btn danger" id="pinDelete" type="button" hidden>Delete</button>
+</div><p class="small" id="pinMsg"></p>
+</form></dialog>
+
+<dialog id="terrDlg"><form method="dialog" id="terrForm">
+<h2>Save territory</h2>
+<p class="small" id="terrInfo"></p>
+<p class="warn" id="terrOverlap" hidden></p>
+<label>Territory name<input id="t_name" placeholder="e.g. Maplewood north"></label>
+<div class="grid2">
+<label>Assign to rep<select id="t_assign"></select></label>
+<label>Target doors<input id="t_target" type="number" min="0" placeholder="e.g. 120"></label>
+</div>
+<div class="row"><button class="btn" id="terrSave" type="button">Save territory</button>
+<button class="btn alt" id="terrCancel" type="button">Back to drawing</button></div>
+<p class="small" id="terrMsg"></p>
+</form></dialog>
+
+<script src="vendor/leaflet-1.9.4.js"></script>
+<script src="canvass-core.js"></script>
+<script>
+"use strict";
+const C=window.CanvassCore;
+const SKEY="amr-crm-session",LKEY="amr-canvass-v1";
+const SB="https://rygksnckojqeponmewax.supabase.co",PK="sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca";
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Math.round(+n||0).toLocaleString("en-US");
+const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ROLE_LABEL={master:"👑 Master",manager:"🧭 Manager",member:"🧑‍💼 Sales member"};
+const demoParam=new URLSearchParams(location.search).get("demo");
+
+// state: mode device|cloud|demo ; role null|master|manager|member
+let mode="device",ME=null,ORG=null,ROLE=null,members=[],territories=[],pins=[],board=null;
+let mapMode="knock",quickDisp=null,boardRange="today",drawPts=[],drawLayer=null;
+let editPin=null,pendingLatLng=null,pendingDisp="not_home",gpsFix=null,satellite=false;
+const isAdmin=()=>ROLE==="master"||ROLE==="manager";
+const repName=uid=>{const m=members.find(x=>x.user_id===uid);
+  return m?(m.email||uid):(ME&&uid===ME.user_id?ME.email:"Unassigned");};
+function status(m){$("syncStatus").textContent=m;}
+
+/* ---------- map ---------- */
+const map=L.map("map",{zoomSnap:0.25}).setView([36.1627,-86.7816],14);
+const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {maxZoom:19,attribution:"© OpenStreetMap contributors"});
+const sat=L.layerGroup([
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom:20,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}),
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:20})]);
+osm.addTo(map);
+let terrLayer=L.layerGroup().addTo(map),pinLayer=L.layerGroup().addTo(map),gpsLayer=L.layerGroup().addTo(map);
+$("layerBtn").onclick=()=>{satellite=!satellite;
+  if(satellite){map.removeLayer(osm);sat.addTo(map);$("layerBtn").textContent="🗺️ Streets";}
+  else{map.removeLayer(sat);osm.addTo(map);$("layerBtn").textContent="🛰️ Satellite";}};
+
+/* GPS: one fix per tap only. No watchPosition, no background tracking, ever. */
+$("gpsBtn").onclick=()=>{
+  if(!navigator.geolocation){status("📍 This device has no GPS available.");return;}
+  status("📍 Getting one location fix… (only because you tapped)");
+  navigator.geolocation.getCurrentPosition(pos=>{
+    gpsFix={lat:pos.coords.latitude,lng:pos.coords.longitude,at:Date.now()};
+    gpsLayer.clearLayers();
+    L.circleMarker([gpsFix.lat,gpsFix.lng],{radius:9,color:"#175cd3",fillColor:"#175cd3",fillOpacity:.85})
+      .addTo(gpsLayer).bindTooltip("You (tap fix)");
+    map.setView([gpsFix.lat,gpsFix.lng],Math.max(map.getZoom(),17));
+    status("📍 Location set from your tap. It is attached to a pin only if you save one here — never tracked in the background.");
+  },err=>status("📍 Location unavailable: "+err.message),
+  {enableHighAccuracy:true,timeout:10000,maximumAge:0});
+};
+
+function pinIcon(p){
+  const d=C.disposition(p.disposition);
+  return L.divIcon({className:"",iconSize:[26,26],iconAnchor:[13,13],
+    html:`<div class="pin-dot" style="width:26px;height:26px;background:${d.color}">${d.icon}</div>`});
+}
+function renderMap(){
+  terrLayer.clearLayers();pinLayer.clearLayers();
+  territories.forEach(t=>{
+    const ring=t.ring||C.ringFromGeoJSON(t.polygon);
+    if(ring.length<3)return;
+    L.polygon(ring,{color:t.color||"#175cd3",weight:3,fillOpacity:.13}).addTo(terrLayer)
+      .bindTooltip(`${esc(t.name)} · ${esc(repName(t.assigned_to))}`);
+  });
+  pins.forEach(p=>{
+    if(p.lat==null||p.lng==null)return;
+    L.marker([p.lat,p.lng],{icon:pinIcon(p)}).addTo(pinLayer)
+      .bindTooltip(`${C.disposition(p.disposition).label}${p.address?" · "+esc(p.address):""}`)
+      .on("click",()=>openPin(p));
+  });
+}
+
+/* ---------- quick-drop chips + disposition picker ---------- */
+C.DISPOSITIONS.forEach(d=>{
+  const b=document.createElement("button");b.type="button";b.className="chip";
+  b.textContent=`${d.icon} ${d.label}`;b.dataset.id=d.id;
+  b.onclick=()=>{quickDisp=quickDisp===d.id?null:d.id;
+    document.querySelectorAll("#quickChips .chip").forEach(x=>x.classList.toggle("on",x.dataset.id===quickDisp));
+    $("mapHint").textContent=quickDisp
+      ?`Quick drop ON: every map tap saves a “${d.label}” pin instantly.`
+      :"Tap a house to drop a pin and pick the result.";};
+  $("quickChips").appendChild(b);
+  const g=document.createElement("button");g.type="button";g.className="disp";g.dataset.id=d.id;
+  g.innerHTML=`${d.icon}<br>${esc(d.label)}`;
+  g.onclick=()=>{pendingDisp=d.id;markDisp();};
+  $("pinDisp").appendChild(g);
+});
+function markDisp(){document.querySelectorAll("#pinDisp .disp")
+  .forEach(x=>x.classList.toggle("on",x.dataset.id===pendingDisp));}
+
+/* ---------- map taps: knock or draw ---------- */
+map.on("click",async e=>{
+  if(mapMode==="draw"){
+    drawPts.push([e.latlng.lat,e.latlng.lng]);renderDraw();return;
+  }
+  if(quickDisp){await savePin({lat:e.latlng.lat,lng:e.latlng.lng,disposition:quickDisp});return;}
+  openPin(null,e.latlng);
+});
+function renderDraw(){
+  if(drawLayer)map.removeLayer(drawLayer);
+  drawLayer=L.layerGroup().addTo(map);
+  drawPts.forEach(p=>L.circleMarker(p,{radius:6,color:"#b54708",fillOpacity:1}).addTo(drawLayer));
+  if(drawPts.length>1)L.polyline(drawPts,{color:"#b54708",weight:3,dashArray:"6 6"}).addTo(drawLayer);
+  if(drawPts.length>2)L.polygon(drawPts,{color:"#b54708",weight:2,fillOpacity:.15}).addTo(drawLayer);
+  $("drawMsg").textContent=drawPts.length<3
+    ?`Tap map corners to outline the territory (${drawPts.length}/3+ points).`
+    :`${drawPts.length} points · ~${C.polygonAcres(drawPts).toFixed(1)} acres. Close it when the outline is right.`;
+}
+function setMapMode(m){
+  mapMode=m;
+  $("modeKnock").className="btn sm"+(m==="knock"?" on":" alt");
+  $("modeDraw").className="btn sm"+(m==="draw"?" on":" alt");
+  $("drawBar").hidden=m!=="draw";
+  if(m!=="draw"){drawPts=[];if(drawLayer)map.removeLayer(drawLayer);}
+  else renderDraw();
+}
+$("modeKnock").onclick=()=>setMapMode("knock");
+$("modeDraw").onclick=()=>setMapMode("draw");
+$("drawUndo").onclick=()=>{drawPts.pop();renderDraw();};
+$("drawCancel").onclick=()=>setMapMode("knock");
+$("drawClose").onclick=()=>{
+  if(drawPts.length<3){$("drawMsg").textContent="⚠️ Need at least 3 corner points to close a territory.";return;}
+  const overlaps=territories.filter(t=>{
+    const ring=t.ring||C.ringFromGeoJSON(t.polygon);
+    return ring.length>=3&&C.polygonsOverlap(drawPts,ring);});
+  $("terrInfo").textContent=`${drawPts.length} corners · ~${C.polygonAcres(drawPts).toFixed(1)} acres.`;
+  $("terrOverlap").hidden=!overlaps.length;
+  if(overlaps.length)$("terrOverlap").textContent=
+    "⚠️ Overlap warning: this outline overlaps "+overlaps.map(t=>`“${t.name}” (${repName(t.assigned_to)})`).join(", ")+
+    ". Two reps could knock the same doors — save anyway only if that's on purpose.";
+  $("t_assign").innerHTML=`<option value="">Unassigned</option>`+
+    members.map(m=>`<option value="${m.user_id}">${esc(m.email)}</option>`).join("");
+  $("terrMsg").textContent="";$("terrDlg").showModal();
+};
+$("terrCancel").onclick=()=>$("terrDlg").close();
+$("terrSave").onclick=async()=>{
+  const name=$("t_name").value.trim();
+  if(!name){$("terrMsg").textContent="Give the territory a name first.";return;}
+  const t={id:"t-"+Date.now(),org_id:ORG,name,polygon:C.geoJSONFromRing(drawPts),
+    ring:drawPts.slice(),assigned_to:$("t_assign").value||null,
+    target_doors:+$("t_target").value||0,color:"#175cd3",created_by:ME&&ME.user_id};
+  try{
+    if(mode==="cloud"){
+      const row=await api("/rest/v1/crm_territories",{method:"POST",
+        headers:{Prefer:"return=representation"},
+        body:JSON.stringify({org_id:ORG,name:t.name,polygon:t.polygon,
+          assigned_to:t.assigned_to,target_doors:t.target_doors,color:t.color,
+          created_by:ME.user_id})});
+      Object.assign(t,row[0]);t.ring=C.ringFromGeoJSON(t.polygon);
+    }
+    territories.push(t);saveLocal();$("terrDlg").close();setMapMode("knock");
+    renderAll();status(`🎯 Territory “${name}” saved${t.assigned_to?" for "+repName(t.assigned_to):""}.`);
+  }catch(e){$("terrMsg").textContent="Save failed: "+e.message;}
+};
+
+/* ---------- pin sheet ---------- */
+function openPin(p,latlng){
+  editPin=p;pendingLatLng=p?{lat:p.lat,lng:p.lng}:latlng;
+  pendingDisp=p?p.disposition:"not_home";markDisp();
+  $("pinTitle").textContent=p?"Door pin":"Door result";
+  $("pinWhere").textContent=p
+    ?`${C.disposition(p.disposition).label} · knocked by ${repName(p.rep_id)} · ${new Date(p.knocked_at).toLocaleString()}`
+    :"Pick the result — one tap on Save drops the pin.";
+  $("p_address").value=p?.address||"";$("p_name").value=p?.homeowner_name||"";
+  $("p_phone").value=p?.phone||"";$("p_photo").value=p?.photo_url||"";
+  $("p_notes").value=p?.notes||"";
+  const nearGps=gpsFix&&pendingLatLng&&Math.abs(gpsFix.lat-pendingLatLng.lat)<0.002
+    &&Math.abs(gpsFix.lng-pendingLatLng.lng)<0.002;
+  $("pinGps").textContent=pendingLatLng
+    ?`📍 Pin at ${pendingLatLng.lat.toFixed(5)}, ${pendingLatLng.lng.toFixed(5)}${nearGps?" (your tap GPS fix)":" (map tap)"}. GPS is never tracked in the background.`
+    :"No location on this pin.";
+  $("pinConvert").hidden=!(p&&!p.job_id&&C.canConvert(p.disposition));
+  $("pinDelete").hidden=!p;
+  $("pinMsg").textContent=p?.job_id?"✅ Already a CRM job — see it in the pipeline.":"";
+  $("pinDlg").showModal();
+}
+$("pinCancel").onclick=()=>$("pinDlg").close();
+$("pinSave").onclick=async()=>{
+  const data={disposition:pendingDisp,address:$("p_address").value.trim()||null,
+    homeowner_name:$("p_name").value.trim()||null,phone:$("p_phone").value.trim()||null,
+    photo_url:$("p_photo").value.trim()||null,notes:$("p_notes").value.trim()||null};
+  try{
+    if(editPin)await updatePin(editPin,data);
+    else await savePin(Object.assign({lat:pendingLatLng?.lat,lng:pendingLatLng?.lng},data));
+    $("pinDlg").close();
+  }catch(e){$("pinMsg").textContent="Save failed: "+e.message;}
+};
+$("pinDelete").onclick=async()=>{
+  if(!editPin||!confirm("Delete this pin?"))return;
+  try{
+    if(mode==="cloud")await api(`/rest/v1/crm_canvass_pins?id=eq.${editPin.id}`,{method:"DELETE"});
+    pins=pins.filter(p=>p.id!==editPin.id);saveLocal();$("pinDlg").close();renderAll();
+  }catch(e){$("pinMsg").textContent="Delete failed: "+e.message;}
+};
+$("pinConvert").onclick=async()=>{
+  if(!editPin)return;
+  if(mode!=="cloud"){$("pinMsg").textContent="Sign in to convert this pin into a CRM job assigned to the rep.";return;}
+  try{
+    const jobId=await rpc("crm_canvass_convert_pin",{p_pin:editPin.id});
+    editPin.job_id=jobId;
+    if(["not_home","talked"].includes(editPin.disposition))editPin.disposition="lead";
+    $("pinMsg").textContent="✅ Converted — job is in the CRM pipeline, assigned to "+repName(editPin.rep_id)+".";
+    $("pinConvert").hidden=true;renderAll();
+  }catch(e){$("pinMsg").textContent="Convert failed: "+e.message;}
+};
+
+async function savePin(data){
+  const terr=(data.lat!=null)?C.territoryForPin(data.lat,data.lng,territories):null;
+  const p=Object.assign({id:"p-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    org_id:ORG,territory_id:terr?terr.id:null,rep_id:ME?ME.user_id:"device",
+    knocked_at:new Date().toISOString(),job_id:null},data);
+  if(mode==="cloud"){
+    const row=await api("/rest/v1/crm_canvass_pins",{method:"POST",
+      headers:{Prefer:"return=representation"},
+      body:JSON.stringify({org_id:ORG,territory_id:p.territory_id,rep_id:ME.user_id,
+        disposition:p.disposition,lat:p.lat,lng:p.lng,address:p.address||null,
+        homeowner_name:p.homeowner_name||null,phone:p.phone||null,
+        notes:p.notes||null,photo_url:p.photo_url||null,client_id:p.id})});
+    Object.assign(p,row[0]);
+  }
+  pins.unshift(p);saveLocal();renderAll();
+  status(`${C.disposition(p.disposition).icon} ${C.disposition(p.disposition).label} pin saved${terr?" in "+terr.name:""}.`);
+  return p;
+}
+async function updatePin(p,data){
+  if(mode==="cloud"){
+    const row=await api(`/rest/v1/crm_canvass_pins?id=eq.${p.id}`,{method:"PATCH",
+      headers:{Prefer:"return=representation"},body:JSON.stringify(data)});
+    Object.assign(p,row[0]);
+  }else Object.assign(p,data);
+  saveLocal();renderAll();
+}
+
+/* ---------- board + lists ---------- */
+$("boardToday").onclick=()=>{boardRange="today";renderBoard();};
+$("boardWeek").onclick=()=>{boardRange="week";renderBoard();};
+function boardRows(){
+  if(board&&board.reps)return board.reps.map(r=>Object.assign({},r,{
+    contact_rate:r.week_knocks?Math.round(100*r.week_contacts/r.week_knocks):null,
+    lead_rate:r.week_contacts?Math.round(100*r.week_leads/r.week_contacts):null,
+    close_rate:r.week_leads?Math.round(100*r.week_sales/r.week_leads):null}));
+  return C.aggregateBoard(pins,members.length?members:[{user_id:ME?ME.user_id:"device",email:ME?ME.email:"This device",role:ROLE||"member"}]);
+}
+function renderBoard(){
+  $("boardToday").className="btn sm"+(boardRange==="today"?" on":" alt");
+  $("boardWeek").className="btn sm"+(boardRange==="week"?" on":" alt");
+  $("boardScope").textContent=isAdmin()?"— whole team (master/manager)":"— your numbers only";
+  const rows=boardRows(),pre=boardRange==="today"?"today":"week";
+  const tot=k=>rows.reduce((s,r)=>s+(+r[pre+"_"+k]||0),0);
+  $("boardStats").innerHTML=[
+    ["🚪 Knocks",tot("knocks")],["💬 Contacts",tot("contacts")],["⭐ Leads",tot("leads")],
+    ["📅 Appts",tot("appts")],["💰 Sales",tot("sales")],
+    ["💵 Sales $ (7d)",money(rows.reduce((s,r)=>s+(+r.week_sales_value||0),0))]
+  ].map(([k,v])=>`<div class="stat"><b>${v}</b>${k}</div>`).join("");
+  const ranked=rows.slice().sort((a,b)=>(b[pre+"_leads"]-a[pre+"_leads"])||(b[pre+"_knocks"]-a[pre+"_knocks"]));
+  $("boardTable").innerHTML=
+    `<tr><th>#</th><th>Rep</th><th>Knocks</th><th>Contacts</th><th>Leads</th><th>Appts</th><th>Sales</th><th>Sales $ 7d</th><th>Contact %</th><th>Lead %</th><th>Close %</th></tr>`+
+    (ranked.length?ranked.map((r,i)=>`<tr><td>${i===0&&r[pre+"_knocks"]?"🏆":i+1}</td>
+      <td><b>${esc(r.email||repName(r.user_id))}</b></td><td>${r[pre+"_knocks"]}</td>
+      <td>${r[pre+"_contacts"]}</td><td>${r[pre+"_leads"]}</td><td>${r[pre+"_appts"]}</td>
+      <td>${r[pre+"_sales"]}</td><td>${money(r.week_sales_value)}</td>
+      <td>${r.contact_rate??"—"}${r.contact_rate!=null?"%":""}</td>
+      <td>${r.lead_rate??"—"}${r.lead_rate!=null?"%":""}</td>
+      <td>${r.close_rate??"—"}${r.close_rate!=null?"%":""}</td></tr>`).join("")
+    :`<tr><td colspan="11">No reps yet.</td></tr>`);
+}
+function renderTerritories(){
+  const stats=(board&&board.territories&&mode==="cloud")?board.territories
+    :C.territoryStats(territories,pins);
+  $("terrList").innerHTML=stats.length?stats.map(t=>`
+    <div style="border-bottom:1px dashed var(--line);padding:9px 0">
+      <b>${esc(t.name)}</b> <span class="badge">${esc(repName(t.assigned_to))}</span>
+      <div class="row" style="margin-top:6px"><div class="bar" style="flex:1"><i style="width:${Math.min(100,t.coverage_pct||0)}%"></i></div>
+      <span class="small"><b>${t.coverage_pct??"—"}${t.coverage_pct!=null?"%":""}</b> covered ·
+      ${t.knocked} knocked / ${t.target_doors||"—"} target doors · ⭐ ${t.leads} leads · 💰 ${t.sales} sales</span></div>
+    </div>`).join("")
+    :`<p class="small">No territories yet.${isAdmin()?" Tap “Draw territory”, outline the streets, assign a rep.":" Your manager assigns your turf here."}</p>`;
+}
+function renderPins(){
+  const recent=pins.slice().sort((a,b)=>new Date(b.knocked_at)-new Date(a.knocked_at)).slice(0,25);
+  $("pinList").innerHTML=recent.length?recent.map(p=>{
+    const d=C.disposition(p.disposition);
+    return `<div class="row" style="border-bottom:1px dashed var(--line);padding:7px 0;margin:0">
+      <span>${d.icon}</span><b>${d.label}</b>
+      <span class="small">${esc(p.address||"Map pin")} · ${esc(repName(p.rep_id))} ·
+      ${new Date(p.knocked_at).toLocaleString()}${p.job_id?" · ✅ CRM job":""}</span>
+      <button class="btn alt sm" data-pin="${p.id}" type="button">Open</button></div>`;}).join("")
+    :`<p class="small">No pins yet — tap the map at a door.</p>`;
+  document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{
+    const p=pins.find(x=>x.id===b.dataset.pin);if(p)openPin(p);});
+}
+function renderAll(){renderMap();renderBoard();renderTerritories();renderPins();
+  $("modeDraw").hidden=!isAdmin();
+  $("whoami").textContent=ME?`${ME.email} · ${ROLE_LABEL[ROLE]||ROLE}`:"";}
+
+/* ---------- storage / API (same session as CRM) ---------- */
+function saveLocal(){if(mode==="device")
+  localStorage.setItem(LKEY,JSON.stringify({territories,pins}));}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LKEY)||"{}");
+  territories=j.territories||[];pins=j.pins||[];}catch(e){territories=[];pins=[];}}
+function sess(){try{return JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){return null}}
+function setSess(s){s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}
+if(location.hash.indexOf("access_token=")>=0){
+  const p=new URLSearchParams(location.hash.slice(1));
+  setSess({access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),
+    expires_at:Date.now()+(+p.get("expires_in")||3600)*1000});
+  history.replaceState(null,"",location.pathname);}
+function hdr(){const s=sess();return{apikey:PK,Authorization:"Bearer "+(s?s.access_token:PK),"Content-Type":"application/json"};}
+async function api(path,opt){opt=opt||{};opt.headers=Object.assign(hdr(),opt.headers||{});
+  const r=await fetch(SB+path,opt);const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description))||("HTTP "+r.status));return j;}
+const rpc=(fn,body)=>api("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(body||{})});
+async function refresh(){const s=sess();if(!s||!s.refresh_token)return false;
+  try{const j=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",
+    body:JSON.stringify({refresh_token:s.refresh_token})});
+    setSess({access_token:j.access_token,refresh_token:j.refresh_token,
+      expires_at:Date.now()+(j.expires_in||3600)*1000});return true;}
+  catch(e){setSess(null);return false;}}
+async function ensureUser(){let s=sess();if(!s)return null;
+  if(s.expires_at&&Date.now()>s.expires_at-60000){if(!await refresh())return null;}
+  try{return await api("/auth/v1/user");}
+  catch(e){if(await refresh())return api("/auth/v1/user");setSess(null);return null;}}
+
+$("magicBtn").onclick=async()=>{
+  const email=$("authEmail").value.trim();
+  if(!email){$("authMsg").textContent="Enter your email first.";return;}
+  try{await api("/auth/v1/otp",{method:"POST",body:JSON.stringify({email,
+    options:{emailRedirectTo:location.origin+"/crm/canvass/"}})});
+    $("authMsg").textContent="✅ Sign-in link sent to "+email+" — tap it on this device.";
+  }catch(e){$("authMsg").textContent="Could not send link: "+e.message;}};
+$("signOutBtn").onclick=()=>{setSess(null);location.reload();};
+$("orgSel").onchange=()=>{ORG=$("orgSel").value;
+  const o=(ME.orgs||[]).find(x=>x.org_id===ORG);ROLE=o?o.role:null;loadCloud();};
+
+async function loadCloud(){
+  members=await api(`/rest/v1/crm_members?select=*&org_id=eq.${ORG}&order=created_at`);
+  territories=await api(`/rest/v1/crm_territories?select=*&org_id=eq.${ORG}&archived=eq.false&order=created_at`);
+  territories.forEach(t=>t.ring=C.ringFromGeoJSON(t.polygon));
+  pins=await api(`/rest/v1/crm_canvass_pins?select=*&org_id=eq.${ORG}&order=knocked_at.desc&limit=2000`);
+  try{board=await rpc("crm_canvass_board",{p_org:ORG});}
+  catch(e){board=null;status("⚠️ Board RPC unavailable ("+e.message+") — showing totals from pins you can see. Run crm-canvass.sql if this persists.");}
+  const pts=[];
+  territories.forEach(t=>t.ring.forEach(p=>pts.push(p)));
+  pins.forEach(p=>{if(p.lat!=null)pts.push([p.lat,p.lng]);});
+  if(pts.length)map.fitBounds(pts,{padding:[30,30],animate:false});
+  renderAll();
+}
+
+/* ---------- demo mode (?demo=master|member) — SAMPLE DATA ONLY ---------- */
+function loadDemo(role){
+  mode="demo";ROLE=role;ORG="demo-org";
+  ME={user_id:"demo-rep-a",email:role==="member"?"demo-rep-a@example.com":"demo-master@example.com"};
+  members=[
+    {user_id:"demo-rep-a",email:"Demo Rep A",role:"member"},
+    {user_id:"demo-rep-b",email:"Demo Rep B",role:"member"},
+    {user_id:"demo-rep-c",email:"Demo Rep C",role:"member"}];
+  const mk=(id,name,rep,ring,target,color)=>({id,name,assigned_to:rep,ring,
+    polygon:C.geoJSONFromRing(ring),target_doors:target,color});
+  territories=[
+    mk("demo-t1","DEMO — Maplewood North","demo-rep-a",
+      [[36.168,-86.792],[36.168,-86.778],[36.160,-86.778],[36.160,-86.792]],120,"#175cd3"),
+    mk("demo-t2","DEMO — Oakdale East","demo-rep-b",
+      [[36.168,-86.778],[36.168,-86.764],[36.160,-86.764],[36.160,-86.778]],95,"#1d7a4f"),
+    mk("demo-t3","DEMO — Riverbend","demo-rep-c",
+      [[36.160,-86.792],[36.160,-86.778],[36.153,-86.778],[36.153,-86.792]],80,"#b54708")];
+  // Deterministic sample pins (labeled DEMO; not real doors or people).
+  const disps=["not_home","talked","not_home","lead","not_interested","appointment","not_home","talked","sold","do_not_knock"];
+  pins=[];let n=0;
+  territories.forEach((t,ti)=>{
+    const lats=t.ring.map(p=>p[0]),lngs=t.ring.map(p=>p[1]);
+    const la0=Math.min(...lats),la1=Math.max(...lats),ln0=Math.min(...lngs),ln1=Math.max(...lngs);
+    for(let i=0;i<16;i++){
+      const f1=((i*37+ti*11)%100)/100,f2=((i*53+ti*7)%100)/100;
+      const disp=disps[(i+ti*3)%disps.length];
+      const daysAgo=i<9?0:(i%6)+1;
+      const when=new Date(Date.now()-daysAgo*864e5-(i%5)*36e5);
+      pins.push({id:"demo-p"+(++n),org_id:ORG,territory_id:t.id,rep_id:t.assigned_to,
+        disposition:disp,lat:la0+(la1-la0)*(0.08+0.84*f1),lng:ln0+(ln1-ln0)*(0.08+0.84*f2),
+        address:(100+n)+" Demo St",homeowner_name:null,phone:null,notes:"Demo pin",
+        photo_url:null,job_id:disp==="sold"?"demo-job-"+n:null,
+        job_estimate:disp==="sold"?14500:0,knocked_at:when.toISOString()});
+    }});
+  if(role==="member"){ // member scope: own turf + own pins only
+    territories=territories.filter(t=>t.assigned_to===ME.user_id);
+    pins=pins.filter(p=>p.rep_id===ME.user_id);
+    members=members.filter(m=>m.user_id===ME.user_id);
+  }
+  board=null;
+  $("demoBanner").hidden=false;
+  $("demoBanner").textContent="🧪 DEMO DATA — sample territories, pins and reps only. Not real doors, people or sales. Viewing as "+ROLE_LABEL[role]+".";
+  $("authBox").hidden=true;
+  status(role==="member"
+    ?"🧪 Demo member view: only your assigned territory, your pins, your numbers."
+    :"🧪 Demo master view: every territory, pin and rep on the board.");
+  map.fitBounds([[36.151,-86.794],[36.170,-86.762]],{animate:false});
+  renderAll();
+}
+
+/* ---------- boot ---------- */
+(async()=>{
+  if(demoParam==="master"||demoParam==="manager"||demoParam==="member"){
+    loadDemo(demoParam==="manager"?"manager":demoParam);return;}
+  loadLocal();renderAll();
+  const user=await ensureUser();
+  if(!user)return;
+  try{
+    ME=await rpc("crm_me",{});
+    mode="cloud";
+    const orgs=ME.orgs||[];
+    ORG=ME.default_org;const cur=orgs.find(o=>o.org_id===ORG)||orgs[0];
+    if(cur){ORG=cur.org_id;ROLE=cur.role;}
+    $("signedOut").hidden=true;$("signedIn").hidden=false;
+    if(orgs.length>1){$("orgWrap").hidden=false;
+      $("orgSel").innerHTML=orgs.map(o=>`<option value="${o.org_id}"${o.org_id===ORG?" selected":""}>${esc(o.name)} (${ROLE_LABEL[o.role]||o.role})</option>`).join("");}
+    status(`☁️ Signed in as ${ME.email} · ${ROLE_LABEL[ROLE]||ROLE}. `+
+      (isAdmin()?"You see every territory, pin and rep.":"You see only your turf and your pins."));
+    await loadCloud();
+  }catch(e){
+    status("⚠️ Signed in, but canvass data could not load: "+e.message+
+      " (crm-canvass.sql may not be applied yet — device mode still works.)");
+    mode="device";renderAll();
+  }
+})();
+</script>
+</body></html>

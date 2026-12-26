@@ -183,7 +183,7 @@
       wrap.innerHTML = '<section class="calm-card" data-calm-card aria-label="You can do this, one step at a time">' +
         '<span class="calm-time">⏱ ' + cfg[1] + ' · no ladder · no pressure</span>' +
         '<h2>' + cfg[2] + '</h2><p>' + cfg[3] + '</p>' + stepsHtml(cfg[0]) + '</section>' + (cfg[4] ? GLOSS : '');
-      var tools = location.pathname === '/' ? document.querySelector('section[aria-label="Free homeowner tools"]') : null;
+      var tools = location.pathname === '/' ? (document.querySelector('section[aria-label="Free homeowner tools"]') || document.querySelector('section[aria-label="Choose where to start"]')) : null;
       if (location.pathname === '/' && !tools) return false; /* never drop the card inside the hero; observer retries */
       if (tools && tools.parentNode) { while (wrap.firstChild) tools.parentNode.insertBefore(wrap.firstChild, tools); }
       else { var ref = h1; while (wrap.firstChild) { var node = wrap.firstChild; ref.parentNode.insertBefore(node, ref.nextSibling); ref = node; } }

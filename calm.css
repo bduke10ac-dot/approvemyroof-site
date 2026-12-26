@@ -103,7 +103,7 @@ section[class*="bg-[#12222F]"] .kicker,.trust-band .kicker,.hero .kicker,.banner
 .tag{color:#9a3d00!important}
 .banner .tag,.hero .tag,.mistakes .kicker{color:#ff9a3d!important}
 /* Maddie dismiss X: true 32x32 circle, never stretched by button min-height */
-button[aria-label^="Dismiss Maddie"],.amr-maddie-x,.amrh-x{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex:none!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+button[aria-label^="Dismiss Maddie"],.amr-maddie-x,.amrh-x{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;flex:none!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
 /* Tap targets: footer/town/legal links >=40px, logo >=44px */
 footer a,nav[aria-label="Legal"] a,[data-seo-nav] a{min-height:40px;display:inline-flex;align-items:center;padding-top:8px;padding-bottom:8px}
 a[aria-label="ApproveMyRoof home"],.brand-logo{min-height:44px;display:inline-flex;align-items:center}
@@ -154,3 +154,8 @@ img,video,iframe{max-width:100%;height:auto}
 .calm-steps li{min-width:0}
 .card,.peek-card{min-width:0;max-width:100%;box-sizing:border-box}
 .overlap{grid-template-columns:minmax(0,1fr)}
+
+/* visual A+ Dec26: phone nav must wrap, not clip mid-word with hidden scrollbar */
+@media(max-width:640px){.topbar{flex-wrap:wrap!important}
+.topbar nav{flex-wrap:wrap!important;overflow-x:visible;margin-left:0;width:100%}
+}
