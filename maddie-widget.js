@@ -24,10 +24,11 @@
     [/how long|timeline|deadline/, "Timelines vary — treat dates given in writing as the ones that count. Document early and keep a log.", "Read: claim process step by step", "/guides/roof-insurance-claim-process"],
     [/photo|document|evidence/, "Every slope, close-ups with scale, interior spots, date stamps. Our free tool guides you; photos stay on your device.", "Open the claim photo tool", "/claim-photos/"],
     [/leak|dripping|wet ceiling|stain/, "Catch water, photograph stains and attic wet spots before drying, then decide repair vs claim with real numbers.", "Open the claim photo tool", "/claim-photos/"],
-    [/pack|kit|cheat|price|cost|how much|buy/, "Start free. Scripts/checklists: $9 Cheat Sheet, $47 Claim Kit, $97 Bundle, $19 Playbook. One-time PDFs.", "See the claim packs ($9–$97)", "/kit/"],
+    [/mini-?pack|checklist|first 48/, "Start free: the First 48 Hours mini-pack shows what to photograph, write down, and get in writing — download appears the moment you enter your email.", "Get the free mini-pack", "/mini-pack/?utm_source=maddie-chat&utm_medium=help&utm_campaign=first-48-hours"],
+    [/pack|kit|cheat|price|cost|how much|buy/, "Start free with the mini-pack and checklist. Paid packs add worksheets, scripts, and letters when you want them.", "See the claim packs", "/kit/"],
     [/estimate|xactimate|line item|paperwork/, "Read quantity, unit price, and what's missing — not just the total. Our guide translates the shorthand.", "Read: how to read your estimate", "/guides/how-to-read-roof-insurance-estimate"]
   ];
-  var TAPS = ["Storm just hit", "Claim denied / low offer", "Free roof measure", "What do I do first?", "Talk to a Preferred Provider"];
+  var TAPS = ["Free mini-pack", "Storm just hit", "Claim denied / low offer", "Free roof measure", "What do I do first?", "Talk to a Preferred Provider"];
 
   var css = document.createElement("style");
   css.textContent =
@@ -126,6 +127,7 @@
 
   /* ---- floating avatar + chat panel ---- */
   if (/\/(start|auth|checkout|admin)(\/|$)/.test(location.pathname)) return;
+  try { if (sessionStorage.getItem("amr-maddie-dismissed")) return; } catch (e) {}
   var btn = document.createElement("button");
   btn.type = "button"; btn.className = "amr-maddie-btn";
   btn.setAttribute("aria-label", "Ask Maddie — open the guide chat");
@@ -134,7 +136,7 @@
   dismiss.type = "button"; dismiss.className = "amr-maddie-x"; dismiss.textContent = "×";
   dismiss.setAttribute("aria-label", "Dismiss Maddie chat");
   document.body.appendChild(btn); document.body.appendChild(dismiss);
-  dismiss.onclick = function () { btn.remove(); dismiss.remove(); };
+  dismiss.onclick = function () { try { sessionStorage.setItem("amr-maddie-dismissed", "1"); } catch (e) {} btn.remove(); dismiss.remove(); };
 
   var panel = null, msgsEl = null, captureShown = false;
   function addMsg(text, who, actionLabel, actionHref) {
@@ -246,7 +248,7 @@
     document.body.appendChild(panel);
     msgsEl = panel.querySelector(".amr-msgs");
     panel.querySelector(".amr-close").onclick = function () { panel.style.display = "none"; };
-    addMsg("Hi, I'm Maddie, your guide. Ask me anything about your roof or claim — or tap a topic and I'll point you to the right step.", "m");
+    addMsg("Hi, I'm Maddie, your guide. Want the free First 48 Hours mini-pack? Tap below. Or ask me anything about your roof or claim — one step at a time.", "m");
     var taps = document.createElement("div"); taps.className = "amr-taps";
     TAPS.forEach(function (t) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = t;
