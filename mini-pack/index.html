@@ -2,6 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Storm Damage Mini-Pack — ApproveMyRoof</title>
+<link rel="canonical" href="https://approvemyroof.com/mini-pack/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Storm Damage Mini-Pack — ApproveMyRoof">
+<meta property="og:description" content="Free mini-pack: what to photograph after hail or wind, what to write down, and what to get in writing. Plus Claim Packet Pro worksheets and scripts.">
+<meta property="og:url" content="https://approvemyroof.com/mini-pack/">
 <meta name="description" content="Free mini-pack: what to photograph after hail or wind, what to write down, and what to get in writing. Plus Claim Packet Pro worksheets and scripts.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;background:#f6f8fb}
@@ -22,7 +27,7 @@ button.cta{width:100%;padding:16px;border:0;border-radius:12px;background:#c9a22
 .price{font-size:34px;font-weight:800;color:#0f2a4a}.price span{font-size:15px;color:#6b7280;font-weight:600}
 a.buy{display:block;text-align:center;text-decoration:none;padding:16px;border-radius:12px;background:#0f2a4a;color:#fff;font-size:18px;font-weight:800;margin-top:12px}
 footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-height:1.6}
-</style></head><body>
+</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script></head><body>
 <header class="hero">
 <div class="brand">APPROVEMYROOF.COM</div>
 <h1>Storm damage? The first 48 hours decide everything.</h1>
@@ -78,6 +83,7 @@ footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-h
   }).then(function(res){
    if(!res.ok) throw new Error(res.status);
    msg.textContent="✓ You're in — check your inbox for the free mini-pack.";
+   if(window.gtag)gtag('event','generate_lead',{source:'mini-pack'});
    btn.textContent="Mini-Pack Sent";
   }).catch(function(){
    btn.disabled=false;btn.textContent="Email Me the Free Mini-Pack";
