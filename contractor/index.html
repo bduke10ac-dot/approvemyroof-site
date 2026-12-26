@@ -27,7 +27,7 @@ header .t b{font-size:16px;letter-spacing:.1px;white-space:nowrap}
 header .t span{display:block;font-size:12px;color:#b9cadd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.07em;background:rgba(232,106,23,.18);color:#ffb27a;border:1px solid rgba(255,178,122,.45);padding:5px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 @media (max-width:430px){header .pill{display:none}}
-#install{display:none;margin:12px 12px 0;background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(13,42,74,.06)}
+#install{display:none;position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:650;margin:0;background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(13,42,74,.06)}
 #install h2{margin:0 0 6px;font-size:16px;color:var(--navy)}
 #install p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#33465e}
 #install ol{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55;color:#33465e}
@@ -41,41 +41,71 @@ header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.0
 #loading.off{opacity:0;pointer-events:none}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--orange);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-nav.tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(13,42,74,.07)}
-nav.tabs button{appearance:none;border:0;background:none;font-family:inherit;padding:9px 2px 8px;cursor:pointer;color:var(--mut);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:700;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);padding:8px 4px}
+nav.tabs button{appearance:none;border:0;background:none;font-family:inherit;padding:7px 0 5px;cursor:pointer;color:#c7d6e8;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;border-radius:18px}
+#scrim{position:fixed;inset:0;background:rgba(8,24,43,.45);z-index:800;opacity:0;pointer-events:none;transition:opacity .28s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);max-height:82dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#sheet.on{transform:none}
+.grab{padding:12px 0 4px;display:flex;justify-content:center}.grab i{width:46px;height:5px;border-radius:4px;background:#c3cfdd;display:block}
+#sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy)}#sheet p{margin:0 22px 14px;font-size:13.5px;color:var(--mut)}
+.tiles{overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px 26px}
+.tile{background:#fff;border:0;border-radius:22px;padding:17px 8px 14px;text-align:center;color:var(--ink);box-shadow:0 4px 16px rgba(13,42,74,.07);font:750 13px inherit;cursor:pointer}
+.tile .ic{width:50px;height:50px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.tile small{display:block;font-weight:600;color:var(--mut);font-size:11px;margin-top:3px}
+.burger{margin-left:auto;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.14);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;flex:0 0 auto}
+.burger i{display:block;width:19px;height:2.6px;border-radius:3px;background:#fff}
 nav.tabs button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav.tabs button[aria-selected="true"]{color:var(--orange-d)}
-nav.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--orange)}
+nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,.1)}
+
 </style>
 </head>
 <body>
 <header>
   <img src="icons/icon-192.png" alt="">
-  <div class="t"><b>ApproveMyRoof Contractor</b><span>CRM · Canvass · Estimator · Leads</span></div>
-  <span class="pill">STAYS SIGNED IN</span>
+  <div class="t" id="brandHome" style="cursor:pointer"><b>ApproveMyRoof Contractor</b><span>Map home · tap for map · ☰ everything</span></div>
+  <button class="burger" id="burger" aria-label="All modules"><i></i><i></i><i></i></button>
 </header>
 
 <section id="install" aria-label="Install the Contractor app">
   <h2>Put the Contractor app on your home screen</h2>
-  <p>Install it once, sign in once inside the app, and it <strong>stays signed in on this phone</strong> — no website login every time. Website leads land in the Leads tab automatically.</p>
+  <p>Install it once, sign in once inside the app, and it <strong>stays signed in on this phone</strong> — no website login every time. Website leads land in the Inbox automatically.</p>
   <ol id="install-steps"></ol>
   <div class="row">
     <button class="btn" id="install-btn" type="button" hidden>Install the app</button>
     <button class="btn alt" id="install-hide" type="button">I&rsquo;m in — hide this</button>
+  <button class="tile" data-go="team"><span class="ic" style="background:#e2f4e4">👥</span>Team Settings<small>roles + Lead Man</small></button>
   </div>
 </section>
 
 <div id="stage">
-  <iframe id="frame" title="ApproveMyRoof Contractor workspace" src="/crm/"></iframe>
+  <iframe id="frame" title="ApproveMyRoof Contractor workspace" src="/crm/modules/"></iframe>
   <div id="loading"><div class="spin" aria-hidden="true"></div><span id="loading-text">Opening your CRM…</span></div>
 </div>
 
 <nav class="tabs" role="tablist" aria-label="Contractor app">
-  <button role="tab" data-tab="crm" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5.5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5.5" height="10" rx="1.5"/><rect x="16" y="4" width="5.5" height="13" rx="1.5"/></svg>CRM</button>
+  <button role="tab" data-tab="inbox" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Inbox</button>
   <button role="tab" data-tab="canvass" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.3-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.7 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.4"/></svg>Canvass</button>
-  <button role="tab" data-tab="estimator" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Estimator</button>
-  <button role="tab" data-tab="leads" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H4z"/><path d="m4 6 8 6 8-6"/></svg>Leads</button>
+  <button role="tab" data-tab="mail" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Mail</button>
+  <button role="tab" data-tab="photos" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></svg>Photos</button>
+  <button role="tab" data-tab="estimator" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Estimator</button>
 </nav>
+<div id="scrim"></div>
+<section id="sheet" aria-label="All modules">
+  <div class="grab"><i></i></div><h2>Everything</h2><p>Scroll — tap a tile. Bottom bar keeps your daily five.</p>
+  <div class="tiles">
+    <button class="tile" data-go="map"><span class="ic" style="background:#d9eefb">🗺️</span>Map Home<small>GPS + pins</small></button>
+    <button class="tile" data-go="crm"><span class="ic" style="background:#e3ecf7">🗂️</span>CRM Board<small>jobs by stage</small></button>
+    <button class="tile" data-go="inbox"><span class="ic" style="background:#ffe9d6">📥</span>Lead Inbox<small>website leads</small></button>
+    <button class="tile" data-go="canvass"><span class="ic" style="background:#e2f4e4">🚪</span>Canvass<small>pins + territory</small></button>
+    <button class="tile" data-go="mail"><span class="ic" style="background:#fde7ef">📬</span>Neighbor Mail<small>postcards</small></button>
+    <button class="tile" data-go="photos"><span class="ic" style="background:#e8e4fb">📸</span>Job Photos<small>before / after</small></button>
+    <button class="tile" data-go="estimator"><span class="ic" style="background:#fff3cf">🧮</span>Estimator<small>price the job</small></button>
+    <button class="tile" data-go="followup"><span class="ic" style="background:#ffe3e0">⚡</span>Speed-to-Lead<small>5-minute timer</small></button>
+    <button class="tile" data-go="storm"><span class="ic" style="background:#d9eefb">⛈️</span>Storm &amp; Intent<small>hail attack plan</small></button>
+  <button class="tile" data-go="team"><span class="ic" style="background:#e2f4e4">👥</span>Team Settings<small>roles + Lead Man</small></button>
+  </div>
+</section>
 
 <script>
 (function(){
@@ -83,18 +113,18 @@ nav.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:0
   var frame=document.getElementById("frame"),loading=document.getElementById("loading"),
       loadingText=document.getElementById("loading-text"),
       tabs=[].slice.call(document.querySelectorAll("nav.tabs button"));
-  var PAGES={crm:"/crm/",canvass:"/crm/canvass/",estimator:"/estimator/",leads:"/crm/"};
-  var LABELS={crm:"Opening your CRM…",canvass:"Opening canvassing…",estimator:"Opening the estimator…",leads:"Opening your lead inbox…"};
-  var current="crm", loadedFor="";
+  var PAGES={map:"/crm/modules/",crm:"/crm/",inbox:"/crm/",canvass:"/crm/canvass/",mail:"/crm/mail/",photos:"/crm/photos/",estimator:"/estimator/",followup:"/crm/followup/",storm:"/crm/storm/",team:"/crm/team/"};
+  var LABELS={map:"Opening your map…",crm:"Opening your CRM…",inbox:"Opening your lead inbox…",canvass:"Opening canvassing…",mail:"Opening Neighbor Mail…",photos:"Opening job photos…",estimator:"Opening the estimator…",followup:"Opening Speed-to-Lead…",storm:"Opening Storm & Intent…",team:"Opening team settings…"};
+  var current="map", loadedFor="";
 
   function show(tab,extraHash){
-    if(!PAGES[tab]) tab="crm";
+    if(!PAGES[tab]) tab="map";
     current=tab;
     tabs.forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===tab));});
     try{history.replaceState(null,"","#"+tab);}catch(e){}
     var target=PAGES[tab]+(extraHash||"");
     // Leads reuses the CRM page: if it is already loaded, just scroll to the inbox.
-    if(tab==="leads"&&loadedFor==="/crm/"&&!extraHash){scrollToInbox();return;}
+    if(tab==="inbox"&&loadedFor==="/crm/"&&!extraHash){scrollToInbox();return;}
     if(tab==="crm"&&loadedFor==="/crm/"&&!extraHash){scrollFrameTop();return;}
     loadingText.textContent=LABELS[tab];
     loading.classList.remove("off");
@@ -112,7 +142,7 @@ nav.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:0
   frame.addEventListener("load",function(){
     loading.classList.add("off");
     try{loadedFor=frame.contentWindow.location.pathname;}catch(e){loadedFor=PAGES[current];}
-    if(current==="leads") setTimeout(scrollToInbox,350);
+    if(current==="inbox") setTimeout(scrollToInbox,350);
   });
   tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab);});});
 
@@ -123,8 +153,17 @@ nav.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:0
   if(hash.indexOf("access_token=")>-1||hash.indexOf("error_description=")>-1){
     show("crm",hash);
   }else{
-    show(hash.replace("#","")||"crm");
+    show(hash.replace("#","")||"map");
   }
+
+  // ---- Sheet ----
+  var sheet=document.getElementById("sheet"),scrim=document.getElementById("scrim");
+  function openSheet(o){sheet.classList.toggle("on",o);scrim.classList.toggle("on",o);}
+  document.getElementById("burger").addEventListener("click",function(){openSheet(true);});
+  scrim.addEventListener("click",function(){openSheet(false);});
+  document.getElementById("brandHome").addEventListener("click",function(){show("map");});
+  [].slice.call(document.querySelectorAll(".tile")).forEach(function(t){
+    t.addEventListener("click",function(){openSheet(false);show(t.dataset.go);});});
 
   // ---- Install prompt -------------------------------------------------
   var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
