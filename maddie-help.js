@@ -77,7 +77,7 @@
     ".amrh-pill img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 16%;background:#fff;display:block}" +
     ".amrh-pill b{display:block;color:#fff;font-size:14px;line-height:1.15;text-align:left}" +
     ".amrh-pill span{display:block;color:#dbe4f0;font-size:12px;text-align:left}" +
-    ".amrh-x{width:32px;min-width:32px;max-width:32px;flex:none;padding:0;box-sizing:border-box;position:fixed;right:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px);z-index:9997;height:32px;min-height:32px;max-height:32px;border-radius:50%;border:0;background:rgba(15,42,74,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease}" +
+    ".amrh-x{width:32px;min-width:32px;max-width:32px;flex:none;padding:0;box-sizing:border-box;position:fixed;right:6px;bottom:calc(max(14px,env(safe-area-inset-bottom)) - 6px);z-index:9997;height:32px;min-height:32px;max-height:32px;border-radius:50%;border:0;background:rgba(15,42,74,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease}" +
     ".amrh-x.on{opacity:1;pointer-events:auto}" +
     ".amrh-card{position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 68px);z-index:9998;width:min(322px,calc(100vw - 28px));background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(15,42,74,.35);padding:16px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;box-sizing:border-box}" +
     ".amrh-row{display:flex;align-items:center;gap:11px}" +
@@ -222,7 +222,7 @@
   });
   if (lift) {
     pill.style.bottom = "calc(max(14px,env(safe-area-inset-bottom)) + " + lift + "px)";
-    xBtn.style.bottom = "calc(max(14px,env(safe-area-inset-bottom)) + " + (lift + 48) + "px)";
+    xBtn.style.bottom = "calc(max(14px,env(safe-area-inset-bottom)) + " + (lift - 6) + "px)";
     pill.dataset.lift = lift;
   }
   }
@@ -238,6 +238,6 @@
     if (pill) pill.classList.add("on");
     if (xBtn) xBtn.classList.add("on");
   }, 1000);
-  setTimeout(function () { if (hasAskMaddie()) hideBubble(); }, 2800);
+  setTimeout(function () { if (hasAskMaddie()) hideBubble(); }, 2800);document.body.style.paddingBottom="110px";if("MutationObserver" in window){var mo3=new MutationObserver(function(){if(hasAskMaddie()){hideBubble();mo3.disconnect()}});mo3.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo3.disconnect()},20000);}
   setTimeout(applyLift, 2800);
 })();

@@ -37,7 +37,7 @@
     ".amr-maddie-btn img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}" +
     ".amr-maddie-btn b{display:block;color:#fff;font-size:14px;line-height:1.15;text-align:left}" +
     ".amr-maddie-btn span{display:block;color:rgba(255,255,255,.85);font-size:12px;text-align:left}" +
-    "@media (prefers-reduced-motion:no-preference){/* amr-visual-fix-2026-12-25: no infinite bob (distraction/layout) */@media(max-width:640px){.amr-maddie-btn{padding:4px 12px 4px 4px;gap:6px}.amr-maddie-btn img{width:40px;height:40px}.amr-maddie-btn b{font-size:13px}.amr-maddie-x{left:150px!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 46px)!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex:none!important;padding:0!important;font-size:15px!important}}body{padding-bottom:84px}@keyframes amrBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}}" +
+    "@media (prefers-reduced-motion:no-preference){/* amr-visual-fix-2026-12-25: no infinite bob (distraction/layout) */@media(max-width:640px){.amr-maddie-btn{padding:4px 12px 4px 4px;gap:6px}.amr-maddie-btn img{width:40px;height:40px}.amr-maddie-btn b{font-size:13px}.amr-maddie-x{left:118px!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) - 8px)!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex:none!important;padding:0!important;font-size:15px!important}}body{padding-bottom:84px}@keyframes amrBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}}" +
     ".amr-maddie-x{flex:none;padding:0;box-sizing:border-box;position:fixed;left:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px);z-index:9998;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}" +
     ".amr-panel{position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:86dvh;display:flex;flex-direction:column;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a2b38}" +
     "@media(min-width:640px){.amr-panel{left:20px;right:auto;bottom:20px;width:380px;border-radius:24px}}" +
@@ -136,7 +136,7 @@
   var dismiss = document.createElement("button");
   dismiss.type = "button"; dismiss.className = "amr-maddie-x"; dismiss.textContent = "×";
   dismiss.setAttribute("aria-label", "Dismiss Maddie chat");
-  document.body.appendChild(btn); document.body.appendChild(dismiss);
+  if(document.querySelector(".amrh-pill"))return; document.body.appendChild(btn); document.body.appendChild(dismiss);document.body.style.paddingBottom="96px";function placeX(){dismiss.style.left=(btn.offsetLeft+btn.offsetWidth-16)+"px";dismiss.style.bottom="calc(max(12px,env(safe-area-inset-bottom)) - 8px)"}placeX();addEventListener("resize",placeX);var mo2=new MutationObserver(function(){var others=document.querySelectorAll('[aria-label^="Ask Maddie"]');for(var i=0;i<others.length;i++){if(others[i]!==btn){btn.remove();dismiss.remove();mo2.disconnect();break}}});mo2.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo2.disconnect()},20000);
   dismiss.onclick = function () { try { sessionStorage.setItem("amr-maddie-dismissed", "1"); } catch (e) {} btn.remove(); dismiss.remove(); };
 
   var panel = null, msgsEl = null, captureShown = false;

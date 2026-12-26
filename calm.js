@@ -145,7 +145,7 @@
     '<div><dt>RCV (replacement cost)</dt><dd>The full cost to replace your roof with a new one, at today\'s prices.</dd></div>' +
     '<div><dt>ACV (actual cash value)</dt><dd>Replacement cost minus an amount for age and wear. The smaller first number.</dd></div>' +
     '<div><dt>Depreciation / holdback</dt><dd>The age-and-wear amount held back from the first check. On many policies you get it back after the work is done and you send proof.</dd></div>' +
-    '<div><dt>Deductible</dt><dd>The part you pay yourself before insurance pays. For wind/hail it is often a percentage of your home\'s insured value.</dd></div>' +
+    '<div><dt>Deductible</dt><dd>The part you pay yourself before insurance pays. For wind/hail it is often a percentage of your home\'s insured value, not a flat dollar amount.</dd></div>' +
     '<div><dt>Declarations page</dt><dd>The summary page of your policy — coverage amounts and deductibles on one page.</dd></div>' +
     '<div><dt>Square / pitch</dt><dd>Roofers measure in "squares" (1 square = 100 sq ft of roof). "Pitch" is just how steep the roof is.</dd></div>' +
     '<div><dt>Tear-off / underlayment / flashing</dt><dd>Taking the old roof off; the water-resistant layer under the shingles; the metal that seals edges and chimneys.</dd></div>' +
@@ -171,7 +171,7 @@
   var cfg = SPA[location.pathname];
   if (!cfg && /^\/guides\/[^/]+\/$/.test(location.pathname)) {
     cfg = [2, 'About 5 minutes', 'You can do this — read just the part you need.',
-      'Skim the headings, take the one step that fits your situation, and stop there. Insurance words are translated in plain English in the glossary on this page.', true];
+      'Skim the headings, take the one step that fits your situation, and stop there. Insurance words are translated in plain English below the headings and in the glossary on this page.', true];
   }
   if (cfg) {
     var tries = 0;
