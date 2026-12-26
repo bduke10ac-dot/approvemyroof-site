@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roof Valley Cost Explained — Where Two Slopes Meet</title>
+<title>Roof Valley Cost Explained — Where Two Slopes Meet | ApproveMyRoof</title>
 <meta name="description" content="Valleys concentrate water from two slopes into one channel. Why valley metal, underlayment, and cutting add cost — and why cheap valleys leak in Middle Tennessee rain.">
 <link rel="canonical" href="https://approvemyroof.com/guides/roof-valley-cost-explained/">
 <meta property="og:title" content="Roof Valley Cost Explained — Where Two Slopes Meet | ApproveMyRoof">
@@ -45,10 +45,10 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending…';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'guide-roof-valley-cost-explained',note:'Free storm checklist request from roof-valley-cost-explained Dec 2026'})})
- .then(function(r){msg.textContent=r.ok?'Got it — you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through — try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'guide-roof-valley-cost-explained'})})
+ .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it — you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through — try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through — try again, or use the free checklist page.';});
 });
 </script>

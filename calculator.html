@@ -582,7 +582,7 @@
           headers: {
             "apikey": AMR_SUPABASE_ANON_KEY,
             "Content-Type": "application/json",
-            "Prefer": "return=minimal,resolution=ignore-duplicates"
+            "Prefer": "return=minimal"
           },
           body: JSON.stringify(body)
         });
@@ -590,12 +590,12 @@
       postCapture(Object.assign({ email: email, source: "calculator" }, utm))
       .then(function(res){
         /* utm columns pending (migration 20261211030000): retry bare. */
-        if (!res.ok && Object.keys(utm).length)
+        if (!res.ok && res.status !== 409 && Object.keys(utm).length)
           return postCapture({ email: email, source: "calculator" });
         return res;
       }).then(function(res){
         if (timer) clearTimeout(timer);
-        if (!res.ok) throw new Error("save failed: " + res.status);
+        if (!res.ok && res.status !== 409) throw new Error("save failed: " + res.status);
         if (window.amrTrack) window.amrTrack("email_capture", { source: "calculator" });
         msg.textContent = "✓ You're on the list — we'll follow up by email with claim-season guidance.";
         $("captureEmail").disabled = true;
@@ -668,10 +668,10 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending\u2026';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'tool-calculator',note:'Free storm checklist request from tool-calculator Dec 2026'})})
- .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'tool-calculator'})})
+ .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
 });
 </script>

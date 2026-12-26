@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs</title>
+<title>Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs | ApproveMyRoof</title>
 <meta name="description" content="A layover skips tear-off cost today but hides deck damage and can shorten shingle life. When a roof-over makes sense in Middle Tennessee — and when it does not.">
 <link rel="canonical" href="https://approvemyroof.com/guides/tear-off-vs-layover-roof/">
 <meta property="og:title" content="Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs | ApproveMyRoof">
@@ -45,10 +45,10 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending…';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'guide-tear-off-vs-layover-roof',note:'Free storm checklist request from tear-off-vs-layover-roof Dec 2026'})})
- .then(function(r){msg.textContent=r.ok?'Got it — you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through — try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'guide-tear-off-vs-layover-roof'})})
+ .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it — you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through — try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through — try again, or use the free checklist page.';});
 });
 </script>

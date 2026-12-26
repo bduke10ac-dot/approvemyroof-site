@@ -838,24 +838,24 @@
               headers: {
                 "apikey": "sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca",
                 "Content-Type": "application/json",
-                "Prefer": "return=minimal,resolution=ignore-duplicates"
+                "Prefer": "return=minimal"
               },
               body: JSON.stringify(Object.assign({ email: email, source: "funnel" }, utmParams()))
             }).then(function (res) {
-              if (res.ok) return res;
+              if (res.ok || res.status === 409) return res;
               /* Fallback (Dec 24 2026): if email_captures is unavailable,
                  save to lead_captures (the table guide/tool captures use
                  and that is monitored) so a real signup is never lost. */
-              return fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures", {
+              return fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures", {
                 method: "POST",
                 headers: {
                   "apikey": "sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca",
                   "Content-Type": "application/json",
                   "Prefer": "return=minimal"
                 },
-                body: JSON.stringify({ email: email, source: "kit-checklist", note: "Free storm checklist email opt-in from /kit/ Dec 2026" })
+                body: JSON.stringify({ email: email, source: "funnel", utm_campaign: "kit-checklist" })
               }).then(function (res2) {
-                if (!res2.ok) throw new Error("save failed: " + res2.status);
+                if (!res2.ok && res2.status !== 409) throw new Error("save failed: " + res2.status);
                 return res2;
               });
             }).then(function (res) {
