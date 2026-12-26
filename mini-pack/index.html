@@ -49,7 +49,7 @@ footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-h
 <button class="cta" id="captureBtn" type="submit">Email Me the Free Mini-Pack</button>
 <p id="captureMsg" role="status"></p>
 </form>
-<p class="fine" style="font-weight:600;color:#0f2a4a">Instant PDF by email — usually within 2 minutes. No card, no checkout. One email with your pack; claim-season tips only, unsubscribe anytime.</p>
+<p class="fine" style="font-weight:600;color:#0f2a4a">Your download button appears right here the moment you submit — instant 4-page PDF, no card, no checkout. Claim-season tips by email only, unsubscribe anytime.</p>
 <p class="fine">If you ask for an inspection, we may share your details with a preferred provider in your area so they can contact you. Educational material, not legal or insurance advice.</p>
 </section>
 <section class="card pro">
@@ -83,7 +83,7 @@ footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-h
    body:JSON.stringify({email:email,source:"mini-pack"})
   }).then(function(res){
    if(!res.ok) throw new Error(res.status);
-   msg.textContent="✓ You're in — check your inbox for the free mini-pack.";
+   msg.innerHTML="✓ You're in. Download your free mini-pack now (4-page PDF) — we've also saved your email for claim-season tips."+'<a href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf" download style="display:block;text-align:center;background:#c9a227;color:#0f2a4a;font-weight:800;font-size:18px;padding:16px;border-radius:12px;text-decoration:none;margin-top:12px">Download the Free Mini-Pack (PDF)</a>';
    if(window.gtag)gtag('event','generate_lead',{source:'mini-pack'});
    btn.textContent="Mini-Pack Sent";
   }).catch(function(){

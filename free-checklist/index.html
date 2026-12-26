@@ -90,7 +90,7 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  function post(table,body){return fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/'+table,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});}
  post('email_captures',{email:email,source:'free-checklist'})
  .then(function(r){if(r.ok)return r;return post('lead_captures',{email:email,source:'free-checklist',note:'Free storm checklist request Dec 2026'});})
- .then(function(r){msg.textContent=r.ok?'Got it — you are on the list. Work the 6 steps below now, no waiting.':'That did not go through — work the 6 steps below and try again.';if(r.ok){ev.target.reset();if(window.gtag)gtag('event','generate_lead',{source:'free-checklist'});}})
+ .then(function(r){msg.innerHTML=r.ok?'Got it — you are on the list. Work the 6 steps below now, no waiting.<br><a href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf" download style="display:block;text-align:center;background:#c9a227;color:#0f2a4a;font-weight:800;font-size:18px;padding:16px;border-radius:12px;text-decoration:none;margin-top:12px">Download the Free Mini-Pack (PDF)</a>':'That did not go through — work the 6 steps below and try again.';if(r.ok){ev.target.reset();if(window.gtag)gtag('event','generate_lead',{source:'free-checklist'});}})
  .catch(function(){msg.textContent='That did not go through — work the 6 steps below and try again.';});
 });
 </script>

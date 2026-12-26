@@ -848,7 +848,7 @@
                 return res2;
               });
             }).then(function (res) {
-              msg.textContent = "✓ You're on the list — we'll follow up by email with claim-season guidance.";
+              msg.innerHTML = "✓ You're on the list — we'll follow up by email with claim-season guidance. Download the free First 48 Hours mini-pack now:<br>" + '<a href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf" download style="display:block;text-align:center;background:#c9a227;color:#0f2a4a;font-weight:800;font-size:18px;padding:16px;border-radius:12px;text-decoration:none;margin-top:12px">Download the Free Mini-Pack (PDF)</a>';
               document.getElementById("captureEmail").disabled = true;
               btn.textContent = "You're on the list";
             }).catch(function () {
