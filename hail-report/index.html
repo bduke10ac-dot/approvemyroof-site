@@ -29,10 +29,10 @@ canvas{width:100%;height:300px;background:#eaf3f9;border-radius:14px}
 .report b{font-size:19px}ul{line-height:1.6}a{color:#0b5f8a}
 @media print{.no-print{display:none}body{background:#fff}}
 </style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ApproveMyRoof Free Hail Report", "url": "https://approvemyroof.com/hail-report/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Check real hail reports filed near a Middle Tennessee home, with plain-English next steps. A nearby report is not proof of roof damage.", "provider": {"@type": "Organization", "name": "ApproveMyRoof"}, "areaServed": {"@type": "State", "name": "Tennessee"}}</script>
-<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><meta property="og:url" content="https://approvemyroof.com/hail-report/"/></head><body><main class="wrap">
+<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><meta property="og:url" content="https://approvemyroof.com/hail-report/"/><link rel="stylesheet" href="/calm.css"><meta name="referrer" content="strict-origin-when-cross-origin"/></head><body><main class="wrap">
 <section class="hero">
 <span class="badge">🐾 Maddie says: real reports, plain English</span>
-<h1>Were hail reports filed near your home?</h1>
+<h1>Were hail reports filed near your home?</h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 1 minute · no ladder · no pressure</span><h2>You can do this — only your address or ZIP is needed.</h2><p>Everything else below already has a sensible answer filled in — leave it as-is unless you want to change it. We check real government storm reports (NOAA / National Weather Service) and show you exactly what we found, and what it does and does not prove.</p><ol class="calm-steps" aria-label="Where you are in the process"><li class="done"><b>✓ Step 1 of 4</b>Document — Photos & proof</li><li aria-current="step"><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section>
 <p>Enter an address or ZIP. We check real NOAA Storm Prediction Center hail reports and live National Weather Service alerts for that location — and show the source, time, and distance for every result.</p>
 <p class="small" style="color:#bcd3e4">A nearby report does <b>not</b> prove hail hit your exact house or damaged your roof. Only an on-roof check can do that.</p>
 </section>
@@ -224,7 +224,7 @@ document.getElementById("go").onclick=async function(){
       "<a class='btn' href='/start/?src=hail-report&utm_source=approvemyroof&utm_medium=hail-report&utm_campaign=free-checklist'>Get my free inspection &amp; checklist →</a>";
     out.innerHTML=html;
   }catch(e){
-    out.innerHTML="<p class='warn'><b>Live data check failed:</b> "+esc(e.message)+". No report was generated and nothing was substituted. Please try again in a few minutes.</p>";
+    out.innerHTML="<p class='warn'><b>We could not reach the storm-report data just now:</b> "+esc(e.message)+". No report was generated and nothing was substituted. Your address is still typed in above — wait a minute and tap the button once more. Nothing was lost.</p>";
   }finally{btn.disabled=false}
 };
 document.getElementById("share").onclick=function(){var d={title:document.title,text:"Check real NOAA hail reports near your home:",url:location.href};
@@ -247,4 +247,4 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
 });
 </script>
 <script src="/analytics.js"></script>
-</body></html>
+<script src="/calm.js" defer></script><script src="/maddie-help.js" defer></script></body></html>

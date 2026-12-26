@@ -35,9 +35,9 @@ figure .row button{padding:10px;font-size:14px}
 .cta{background:#f5b301;color:#111;border-radius:16px;padding:18px;margin:22px 0}.cta p{color:#333}
 #report{display:none}
 @media print{body{background:#fff;color:#000}main>*{display:none!important}#report{display:block!important;color:#000}#report img{max-width:100%}}
-</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><style data-amr-visual-fix-2026-12-25="1">html,body{overflow-x:clip;max-width:100%}img,video,canvas,input,select,textarea{max-width:100%}.row>*{min-width:0}.chips .chip{max-width:100%}a,button{overflow-wrap:break-word}</style></head><body><main>
+</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><style data-amr-visual-fix-2026-12-25="1">html,body{overflow-x:clip;max-width:100%}img,video,canvas,input,select,textarea{max-width:100%}.row>*{min-width:0}.chips .chip{max-width:100%}a,button{overflow-wrap:break-word}</style><link rel="stylesheet" href="/calm.css"><meta name="referrer" content="strict-origin-when-cross-origin"/></head><body><main>
 <span class="badge">FREE · NO ACCOUNT</span>
-<h1>Every stage, stamped.</h1>
+<h1>Every stage, stamped.</h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 5 minutes · no ladder · no pressure</span><h2>You can do this — one photo at a time.</h2><p>Start with just one wide photo of your roof from the ground. That is enough to begin; you can add more later. Your photos stay on this phone — nothing is uploaded.</p><ol class="calm-steps" aria-label="Where you are in the process"><li aria-current="step"><b>Step 1 of 4</b>Document — Photos & proof</li><li><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section>
 <p><strong>Storm damage or a roof going on?</strong> Stamp each photo with the date, time and address, sort it by stage, then download one clean report you can hand to an adjuster, a roofer, or keep for your home record.</p>
 <p class="small">🔒 Your photos stay on this phone/browser. Nothing is uploaded. This free tool works right here — save your report before you clear your browser.</p>
 
@@ -214,7 +214,7 @@ function reportHTML(){
   '<p>Next steps: <a href="https://approvemyroof.com/start/?src=photo-proof&amp;utm_source=photo-proof-report&amp;utm_medium=report&amp;utm_campaign=stage-stamp">Start here — free checklist + next steps</a></p>';
 }
 $("downloadReport").addEventListener("click",function(){
-  var html="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Roof Photo Proof Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}img{border-radius:10px}</style></head><body>"+reportHTML()+"</body></html>";
+  var html="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Roof Photo Proof Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}img{border-radius:10px}</style></head><body>"+reportHTML()+"<script src="/calm.js" defer></script><script src="/maddie-help.js" defer></script></body></html>";
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
   a.download="roof-photo-proof-report.html";a.click();
