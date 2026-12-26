@@ -156,8 +156,11 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
   // Magic-link return: if a sign-in link lands on the app shell, hand the
   // tokens straight to the CRM page (same origin) so it completes sign-in
   // and stores the session in localStorage — persistent on this device.
+  var openParam=new URLSearchParams(location.search).get("open")||"";
   var hash=location.hash||"";
-  if(hash.indexOf("access_token=")>-1||hash.indexOf("error_description=")>-1){
+  if(openParam.indexOf("/crm/house/")===0){
+    current="house";loadingText.textContent="Opening house file…";frame.src=openParam;
+  }else if(hash.indexOf("access_token=")>-1||hash.indexOf("error_description=")>-1){
     show("crm",hash);
   }else{
     show(hash.replace("#","")||"map");
@@ -246,6 +249,91 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
     try{localStorage.setItem("amr-contractor-install-hide","1");localStorage.setItem("amr-contractor-install-seen","1")}catch(e){}}
   document.getElementById("install-hide").addEventListener("click",hideInstall);
   document.getElementById("install-x").addEventListener("click",hideInstall);
+
+  // ---- Follow-up phone notifications (Brian Dec 26) ----
+  // Android app: native exact alarms, sound + vibration, tap opens the
+  // house file, Snooze 1h / Done-update-pin actions. This shell syncs
+  // every follow-up to native and drains notification snoozes back into
+  // each file's activity history. iPhone PWA: alerts while the app is
+  // open (Apple gives web apps no scheduled local alarms) + calendar .ics.
+  function fuItems(){
+    var files=[];try{files=JSON.parse(localStorage.getItem("amr-house-files")||"[]")}catch(e){}
+    return files.filter(function(f){return f.followUpAt&&!f.followUpDone}).map(function(f){
+      var at=new Date(f.followUpAt).getTime();
+      if(f.snoozedUntil)at=Math.max(at,new Date(f.snoozedUntil).getTime());
+      return {id:String(f.id),address:f.address||"House file",
+        disposition:f.disposition||"Follow-up",agent:f.agent||"Me",at:at};
+    }).filter(function(x){return isFinite(x.at)});
+  }
+  function logMeta(fileId,text,by,atIso){
+    try{
+      var k="amr-house-meta-"+fileId;
+      var m=JSON.parse(localStorage.getItem(k)||"null")||{photos:[],docs:[],notes:[],calls:[],activity:[]};
+      m.activity=m.activity||[];
+      m.activity.unshift({id:"act-"+Date.now().toString(36),text:text,by:by||"Me",at:atIso||new Date().toISOString()});
+      localStorage.setItem(k,JSON.stringify(m));
+    }catch(e){}
+  }
+  function drainNativeActions(){
+    if(!window.AndroidPush||!AndroidPush.consumeActions)return;
+    var acts=[];try{acts=JSON.parse(AndroidPush.consumeActions()||"[]")}catch(e){}
+    if(!acts.length)return;
+    var files=[];try{files=JSON.parse(localStorage.getItem("amr-house-files")||"[]")}catch(e){}
+    var changed=false;
+    acts.forEach(function(a){
+      var f=files.find(function(x){return String(x.id)===String(a.id)});
+      if(!f)return;
+      if(a.type==="snooze"){
+        f.snoozedUntil=new Date(a.until).toISOString();changed=true;
+        logMeta(f.id,"Follow-up snoozed 1h from phone notification to "+
+          new Date(a.until).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),
+          f.agent||"Me",new Date(a.at).toISOString());
+      }
+    });
+    if(changed)try{localStorage.setItem("amr-house-files",JSON.stringify(files))}catch(e){}
+  }
+  function syncNotifications(){
+    drainNativeActions();
+    var items=fuItems();
+    if(window.AndroidPush&&AndroidPush.syncFollowUps){
+      try{AndroidPush.syncFollowUps(JSON.stringify(items))}catch(e){}
+      return;
+    }
+    // iPhone / browser PWA: fire while open (no scheduled web alarms on iOS)
+    if(!("Notification" in window)||Notification.permission!=="granted")return;
+    var seen=[];try{seen=JSON.parse(localStorage.getItem("amr-reminded")||"[]")}catch(e){}
+    items.filter(function(x){return x.at<=Date.now()}).forEach(function(x){
+      var key=x.id+"@"+x.at;if(seen.includes(key))return;
+      seen.push(key);
+      var opts={body:x.disposition+" · Tap to open the house file. Done requires updating the pin color + outcome.",
+        tag:key,data:{url:"/crm/house/?id="+encodeURIComponent(x.id)},
+        actions:[{action:"done",title:"✓ Done — update pin"},{action:"snooze",title:"Snooze 1h"}]};
+      if(navigator.serviceWorker&&navigator.serviceWorker.ready)
+        navigator.serviceWorker.ready.then(function(r){r.showNotification("⏰ Follow-up due — "+x.address,opts)}).catch(function(){});
+      else try{new Notification("⏰ Follow-up due — "+x.address,opts)}catch(e){}
+      if(navigator.vibrate)navigator.vibrate([450,180,450,180,700]);
+    });
+    try{localStorage.setItem("amr-reminded",JSON.stringify(seen.slice(-200)))}catch(e){}
+  }
+  window.__amrSyncNotifications=syncNotifications;
+  window.addEventListener("message",function(e){
+    if(!e.data||!e.data.amrNotify)return;
+    if(e.data.amrNotify==="sync")syncNotifications();
+    else if(e.data.amrNotify==="request"){
+      if(window.AndroidPush){
+        try{AndroidPush.requestPermission()}catch(err){}
+        try{AndroidPush.requestExactAlarm()}catch(err){}
+      }else if("Notification" in window&&Notification.permission==="default")
+        Notification.requestPermission().then(function(){syncNotifications()});
+    }
+    else if(e.data.amrNotify==="test"&&window.AndroidPush){
+      try{AndroidPush.testFollowUp()}catch(err){}
+    }
+  });
+  syncNotifications();
+  setInterval(syncNotifications,60000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible")syncNotifications()});
 
   if("serviceWorker" in navigator){
     window.addEventListener("load",function(){

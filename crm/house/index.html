@@ -131,6 +131,31 @@ select.agentSel option{color:var(--ink)}
     <p class="fileid" id="cmFileId" style="margin-top:12px"></p>
   </div>
 </div>
+<div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="sheet">
+    <div class="eyebrow" style="color:var(--orange)">Follow-up done — update the pin</div>
+    <h2 id="doneTitle">What happened at this house?</h2>
+    <p class="sub" id="doneSub">Done is never silent: pick the NEW pin color/reason and write the outcome. It all lands in this file's activity history.</p>
+    <label class="f">New disposition / pin color <span style="color:var(--red)">(required — must change)</span></label>
+    <div class="dispoGrid" id="doneDispoGrid"></div>
+    <label class="f" for="doneNote">Outcome note <span style="color:var(--red)">(required)</span></label>
+    <textarea id="doneNote" placeholder="e.g. Spoke with homeowner — wants estimate Friday, gate code in notes"></textarea>
+    <label class="f" for="doneNext">Next follow-up <span id="doneNextReq" style="color:var(--red)"></span></label>
+    <input id="doneNext" type="datetime-local">
+    <div class="quickChips" id="doneQuick">
+      <button type="button" data-dq="tomorrow">Tomorrow 9am</button>
+      <button type="button" data-dq="3days">In 3 days</button>
+      <button type="button" data-dq="week">Next week</button>
+      <button type="button" data-dq="clear">No next follow-up</button>
+    </div>
+    <p class="small" id="doneErr" style="color:var(--red);font-weight:800;margin-top:10px"></p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost" id="doneCancel">Not yet</button>
+      <button class="btn primary" id="doneSave">✓ Save outcome + new pin color</button>
+    </div>
+    <p class="fileid" id="doneFileId" style="margin-top:12px"></p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -343,12 +368,69 @@ function reminderHtml(){
     <h2>${over?"⏰ Follow-up overdue":"⏰ Follow-up due soon"}</h2>
     <p>${esc(file.customer?.name||"Homeowner")} · ${esc(file.address||"")} — was set for ${fmtDate(file.followUpAt)} (${relTime(file.followUpAt)}).</p>
     <div class="row">
-      <button class="btn solid" id="remDone">✓ Done</button>
+      <button class="btn solid" id="remDone">✓ Done — update pin</button>
       <button class="btn" id="remSnooze1">Snooze 1 day</button>
       <button class="btn" id="remSnooze7">Snooze 1 week</button>
     </div>
     <p class="fileid" style="color:rgba(255,255,255,.85);margin-top:10px">File ID: ${esc(file.id)}</p>
   </div>`}
+function syncNotify(){try{if(window.self!==window.top)window.parent.postMessage({amrNotify:"sync"},"*")}catch(e){}}
+/* Done flow (Brian Dec 26): never silent — new disposition/color + outcome
+   note required, everything logged with timestamp + agent, old → new. */
+const DISPO_CANON={"No answer":"Not home","Refused":"Refused / not interested","Follow-up":"Follow-up scheduled","Appointment":"Appointment","Lead":"Lead","Sold":"Sold","Do-not-knock":"Do not knock","Revisit":"Revisit","Talked":"Talked"};
+const DONE_NEEDS_NEXT=new Set(["Follow-up","Appointment","Revisit"]);
+let donePick=null;
+function openDoneFlow(){
+  if(!file)return;
+  donePick=null;
+  const cur=dispoOf(file)?.name||file.disposition||"none";
+  $("#doneSub").textContent=(file.address||"This house")+" · current pin: "+cur+
+    (file.followUpAt?" · follow-up was due "+fmtDate(file.followUpAt):"")+
+    ". Pick the NEW color/reason and write the outcome — logged in activity history.";
+  $("#doneDispoGrid").innerHTML=DISPOSITIONS.map(d=>{
+    const isCur=d.name===cur;
+    return `<button type="button" class="dispoBtn" data-done-dispo="${esc(d.name)}" ${isCur?"disabled style=\"opacity:.38\"":""}>
+      <span class="ddot" style="background:${d.color}"></span>${esc(d.name)}${isCur?" (current)":""}</button>`}).join("");
+  $$("#doneDispoGrid [data-done-dispo]").forEach(b=>b.onclick=()=>{
+    donePick=b.dataset.doneDispo;
+    $$("#doneDispoGrid [data-done-dispo]").forEach(x=>{
+      const d=DISPOSITIONS.find(y=>y.name===x.dataset.doneDispo);
+      const on=x===b;
+      x.classList.toggle("sel",on);
+      x.style.background=on?d.color:"";x.style.borderColor=on?d.color:"";
+      x.style.color=on?(d.name==="Talked"?"#422006":"#fff"):"";
+    });
+    $("#doneNextReq").textContent=DONE_NEEDS_NEXT.has(donePick)?"(required for "+donePick+")":"(optional)";
+    $("#doneErr").textContent="";
+  });
+  $("#doneNote").value="";$("#doneNext").value="";$("#doneErr").textContent="";
+  $("#doneNextReq").textContent="(optional)";
+  $("#doneFileId").textContent="File ID: "+file.id+" · Agent: "+actingAgent;
+  $("#doneModal").classList.add("on");
+}
+function closeDoneFlow(){$("#doneModal").classList.remove("on")}
+function saveDoneFlow(){
+  const note=$("#doneNote").value.trim();
+  const nextVal=$("#doneNext").value;
+  if(!donePick){$("#doneErr").textContent="⚠️ Pick the NEW pin color/reason first — Done can't keep the old one.";return}
+  if(note.length<3){$("#doneErr").textContent="⚠️ Write the outcome note — what happened, what's next.";$("#doneNote").focus();return}
+  if(DONE_NEEDS_NEXT.has(donePick)&&!nextVal){
+    $("#doneErr").textContent="⚠️ "+donePick+" needs a next follow-up date/time — pick one above.";return}
+  const oldName=dispoOf(file)?.name||file.disposition||"none";
+  const oldDue=file.followUpAt||null;
+  const nowIso=new Date().toISOString();
+  file.disposition=DISPO_CANON[donePick]||donePick;
+  file.stage=donePick;
+  meta.notes.unshift({id:uid("note"),text:"Outcome: "+note,by:actingAgent,at:nowIso});
+  if(nextVal){file.followUpAt=new Date(nextVal).toISOString();file.followUpDone=false;delete file.snoozedUntil}
+  else{file.followUpDone=true;file.doneAt=nowIso;delete file.followUpAt;delete file.snoozedUntil}
+  saveFiles();saveMeta();queueIfOffline("done-flow");
+  logActivity("Follow-up DONE via update flow"+(oldDue?" (was due "+fmtDate(oldDue)+")":"")+
+    " · pin "+oldName+" → "+donePick+" · outcome: "+note+
+    (nextVal?" · next follow-up "+fmtDate(file.followUpAt):" · no next follow-up"));
+  closeDoneFlow();syncNotify();renderFile();switchTab("activity");
+  toast("✓ Done logged — pin now "+donePick+(nextVal?", next alert "+fmtDate(file.followUpAt):""));
+}
 function setFollowUp(iso,how){
   const old=file.followUpAt;
   if(iso)file.followUpAt=iso;else delete file.followUpAt;
@@ -356,7 +438,7 @@ function setFollowUp(iso,how){
     :how==="clear"?"Follow-up cleared"
     :how&&how.startsWith("snooze")?"Follow-up snoozed to "+fmtDate(iso)
     :"Follow-up set to "+fmtDate(iso));
-  renderFile();toast(how==="done"?"Follow-up done ✓":iso?"Follow-up: "+fmtDate(iso):"Follow-up cleared")}
+  renderFile();syncNotify();toast(how==="done"?"Follow-up done ✓":iso?"Follow-up: "+fmtDate(iso)+" — 🔔 phone alert set":"Follow-up cleared")}
 function downloadIcs(){
   if(!file.followUpAt){toast("Set a follow-up first");return}
   const start=new Date(file.followUpAt),end=new Date(start.getTime()+30*6e4);
@@ -426,7 +508,7 @@ function renderFile(){
       ${file.followUpAt?`<div class="row" style="margin-top:10px">
         <button class="btn ghost" id="fuSnooze1">Snooze 1 day</button>
         <button class="btn ghost" id="fuSnooze7">Snooze 1 week</button>
-        <button class="btn green" id="fuDone">✓ Done</button>
+        <button class="btn green" id="fuDone">✓ Done — update pin</button>
       </div>`:""}
       ${fidLine()}
     </div>
@@ -594,7 +676,7 @@ function bindFile(){
     const old=dispoOf(file)?.name||file.disposition||"none";
     file.disposition=b.dataset.dispo;
     mutate("disposition","Disposition changed: "+old+" → "+file.disposition);
-    renderFile();toast("Disposition: "+file.disposition)});
+    syncNotify();renderFile();toast("Disposition: "+file.disposition)});
   const quickDate=k=>{const d=new Date();
     if(k==="tonight"){d.setHours(18,0,0,0);if(d<Date.now())d.setDate(d.getDate()+1)}
     else if(k==="tomorrow"){d.setDate(d.getDate()+1);d.setHours(9,0,0,0)}
@@ -612,7 +694,7 @@ function bindFile(){
     setFollowUp(new Date(base+days*864e5).toISOString(),"snooze"+days)};
   const bindSnoozeDone=(s1,s7,done)=>{const a=$(s1),b=$(s7),c=$(done);
     if(a)a.onclick=()=>snooze(1);if(b)b.onclick=()=>snooze(7);
-    if(c)c.onclick=()=>setFollowUp(null,"done")};
+    if(c)c.onclick=()=>openDoneFlow()};
   bindSnoozeDone("#fuSnooze1","#fuSnooze7","#fuDone");
   bindSnoozeDone("#remSnooze1","#remSnooze7","#remDone");
   const saveCustomer=()=>{file.customer={name:$("#cuName").value.trim(),phone:$("#cuPhone").value.trim(),email:$("#cuEmail").value.trim()};
@@ -664,12 +746,31 @@ $("#callModal").addEventListener("click",e=>{if(e.target.id==="callModal")e.targ
 $("#cmSave").onclick=()=>{saveCall({outcome:$("#cmOutcome").value,duration:$("#cmDuration").value,notes:$("#cmNotes").value.trim()});
   $("#callModal").classList.remove("on");renderFile();switchTab("calls");toast("Call logged on file")};
 
+$("#doneCancel").onclick=closeDoneFlow;
+$("#doneSave").onclick=saveDoneFlow;
+$("#doneModal").addEventListener("click",e=>{if(e.target.id==="doneModal")closeDoneFlow()});
+$$("#doneQuick [data-dq]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.dq==="clear"){$("#doneNext").value="";return}
+  const d=new Date();
+  if(b.dataset.dq==="tomorrow"){d.setDate(d.getDate()+1);d.setHours(9,0,0,0)}
+  else if(b.dataset.dq==="3days"){d.setDate(d.getDate()+3);d.setHours(9,0,0,0)}
+  else{d.setDate(d.getDate()+7);d.setHours(9,0,0,0)}
+  $("#doneNext").value=toLocalInput(d.toISOString());
+});
+
 /* ---------- boot ---------- */
 (async function boot(){
   paintNet();loadFiles();
   if(params.get("demo")==="1"){await createDemo(true);return}
   if(fileId){file=files.find(f=>String(f.id)===String(fileId))||null}
   if(file){file.customer=file.customer||{name:"",phone:"",email:""};loadMeta(file.id);renderFile();
+    if(params.get("snooze")==="1"){
+      const until=new Date(Date.now()+3600e3);
+      file.snoozedUntil=until.toISOString();saveFiles();
+      logActivity("Follow-up snoozed 1h from phone notification to "+fmtDate(until.toISOString()));
+      syncNotify();renderFile();toast("Snoozed 1h — phone will buzz again then.");
+    }
+    if(params.get("done")==="1")setTimeout(openDoneFlow,350);
     setTimeout(()=>maybePromptCallLog(false),600)}
   else{
     if(fileId)toast("That house file isn't on this device — showing all files");

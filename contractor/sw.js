@@ -2,7 +2,7 @@
    Caches ONLY the app shell (this folder). CRM / canvass / estimator /
    lead data live outside this scope and are always fetched live from
    the network — never cached, never stale. */
-var CACHE = "amr-contractor-shell-v1";
+var CACHE = "amr-contractor-shell-v2";
 var SHELL = [
   "./",
   "index.html",
@@ -51,4 +51,38 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(
     caches.match(e.request).then(function (hit) { return hit || fetch(e.request); })
   );
+});
+
+/* Follow-up alerts (iPhone PWA fires while open; push seam for later).
+   Tap opens the house file; Done opens the update-pin flow, never silent. */
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || "/crm/house/";
+  if (e.action === "done") url += (url.indexOf("?") >= 0 ? "&" : "?") + "done=1";
+  if (e.action === "snooze") url += (url.indexOf("?") >= 0 ? "&" : "?") + "snooze=1";
+  var target = "/contractor/?open=" + encodeURIComponent(url);
+  e.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].url.indexOf("/contractor/") >= 0 && "focus" in list[i]) {
+          list[i].navigate(target);
+          return list[i].focus();
+        }
+      }
+      return clients.openWindow(target);
+    })
+  );
+});
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) {}
+  e.waitUntil(self.registration.showNotification(d.title || "⏰ Follow-up due", {
+    body: d.body || "Tap to open the house file.",
+    tag: d.tag || "follow-up",
+    data: { url: d.url || "/crm/house/" },
+    actions: [
+      { action: "done", title: "✓ Done — update pin" },
+      { action: "snooze", title: "Snooze 1h" }
+    ]
+  }));
 });

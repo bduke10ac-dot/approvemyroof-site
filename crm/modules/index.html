@@ -417,7 +417,17 @@ function updateFile(id,patch){
   files[i]={...files[i],...patch};saveFiles(files);renderHousePin(files[i]);renderChips();renderFilters();
   return files[i];
 }
+function logActivity(id,text,by){
+  try{const k="amr-house-meta-"+id;
+    const m=JSON.parse(localStorage.getItem(k)||"null")||{photos:[],docs:[],notes:[],calls:[],activity:[]};
+    m.activity=m.activity||[];
+    m.activity.unshift({id:"act-"+Date.now().toString(36),text,by:by||"Me",at:new Date().toISOString()});
+    localStorage.setItem(k,JSON.stringify(m));}catch(e){}
+}
+function syncNotify(){try{if(window.self!==window.top)window.parent.postMessage({amrNotify:"sync"},"*")}catch(e){}}
 function notifyDue(f){
+  if(navigator.vibrate)navigator.vibrate([450,180,450,180,700]);
+  if(window.self!==window.top)return; /* shell/native fires the phone alert */
   if(!("Notification" in window)||Notification.permission!=="granted")return;
   let seen=[];try{seen=JSON.parse(localStorage.getItem("amr-reminded")||"[]")}catch(e){}
   const key=f.id+"@"+f.followUpAt;if(seen.includes(key))return;
@@ -437,18 +447,25 @@ function checkReminders(announce){
     '<div class="row"><a href="/crm/house/?id='+encodeURIComponent(f.id)+'">Open file</a>'+
     '<button type="button" data-r="snooze1">Snooze 1h</button>'+
     '<button type="button" data-r="tomorrow">Tomorrow</button>'+
-    '<button type="button" data-r="done">✓ Done</button>'+
-    (("Notification" in window)&&Notification.permission==="default"
-      ?'<button type="button" class="ghost" data-r="notify">🔔 Enable notifications</button>':"")+"</div>";
+    '<a href="/crm/house/?id='+encodeURIComponent(f.id)+'&done=1">✓ Done — update pin</a>'+
+    '<button type="button" class="ghost" data-r="notify">🔔 Phone alerts: sound + vibrate</button>'+"</div>";
   box.classList.add("on");
   box.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{
     const act=b.dataset.r;
-    if(act==="snooze1")updateFile(f.id,{snoozedUntil:new Date(Date.now()+3600e3).toISOString()});
+    if(act==="snooze1"){const u=new Date(Date.now()+3600e3);updateFile(f.id,{snoozedUntil:u.toISOString()});
+      logActivity(f.id,"Follow-up snoozed 1h to "+fmtWhen(u.toISOString()),f.agent);syncNotify();toast("Snoozed 1h — phone will buzz again then.")}
     else if(act==="tomorrow"){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);
-      updateFile(f.id,{snoozedUntil:d.toISOString()});toast("Snoozed to tomorrow 9am — "+(f.address||"house"))}
-    else if(act==="done"){updateFile(f.id,{followUpDone:true,doneAt:new Date().toISOString()});toast("Follow-up done ✓")}
-    else if(act==="notify"){try{const r=await Notification.requestPermission();
-      toast(r==="granted"?"Notifications on — we'll ping you when follow-ups are due.":"Notifications blocked in browser settings.");}catch(e){}}
+      updateFile(f.id,{snoozedUntil:d.toISOString()});
+      logActivity(f.id,"Follow-up snoozed to tomorrow 9am",f.agent);syncNotify();toast("Snoozed to tomorrow 9am — "+(f.address||"house"))}
+    else if(act==="notify"){
+      try{if(window.self!==window.top)window.parent.postMessage({amrNotify:"request"},"*")}catch(e){}
+      if(window.AndroidPush){try{AndroidPush.requestPermission();AndroidPush.requestExactAlarm()}catch(e){}}
+      else if("Notification" in window&&Notification.permission==="default"){
+        const r=await Notification.requestPermission();
+        toast(r==="granted"?"Alerts on. Android app buzzes even when closed; iPhone alerts while the app is open — add the calendar file for closed-phone alarms.":"Notifications blocked in browser settings.");
+      }else toast("Tap Allow on the phone prompt — alerts use sound + vibration. Android: also allow exact alarms so they fire on time.");
+      setTimeout(syncNotify,800);
+    }
     checkReminders(false);
   });
   due.forEach(notifyDue);
@@ -813,9 +830,12 @@ $("savePin").onclick=()=>{
   if(i>=0){files[i]={...files[i],...rec};if(!rec.followUpAt)delete files[i].followUpAt;delete files[i].snoozedUntil}
   else{if(!rec.followUpAt)delete rec.followUpAt;files.push(rec)}
   try{saveFiles(files)}catch(e){pinError("⚠️ Couldn't save on this phone ("+(e&&e.message||e)+"). Free up space / allow site storage, then tap Save again.");return}
-  renderHousePin(rec);renderChips();closeSheets();checkReminders(false);
+  renderHousePin(rec);renderChips();closeSheets();
+  logActivity(rec.id,(draft.id?"Pin updated":"House pinned")+" · "+(DISPO_LABEL[rec.disposition]||rec.disposition)+
+    (rec.followUpAt?" · follow-up "+fmtWhen(rec.followUpAt):""),rec.agent);
+  syncNotify();checkReminders(false);
   toast((offline?"Saved offline — queued to sync. ":"House file saved. ")+(rec.address||"Pin dropped.")+
-    (rec.followUpAt?" ⏰ Follow-up "+fmtWhen(rec.followUpAt)+".":""),
+    (rec.followUpAt?" ⏰ Follow-up "+fmtWhen(rec.followUpAt)+" — 🔔 phone alert set (sound + vibrate). Tap 🔔 Phone alerts on the due banner to allow notifications.":""),
     {href:"/crm/house/?id="+encodeURIComponent(rec.id),label:"Open file →"});
   map.flyTo({center:[rec.lng,rec.lat],zoom:Math.max(map.getZoom(),16),duration:700});
 };
