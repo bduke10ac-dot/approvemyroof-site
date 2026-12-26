@@ -24,7 +24,7 @@
 - [Attic Frost or Roof Leak? Free Guide](https://approvemyroof.com/guides/attic-frost-leak-or-condensation-middle-tennessee/): Free 5-clue test for Middle Tennessee homeowners with a ceiling stain after a freeze, plus the $9 diagnosis pack.
 - [Re-Inspection Prep Pack: Second Look, Done Right](https://approvemyroof.gumroad.com/l/npmamk): $19 pack for requesting a roof claim re-inspection — evidence packet, request letter, meeting-day script, escalation ladder. Educational only; no outcome guaranteed.
 - [Complete Pack — All 5 Claim Packs](https://approvemyroof.gumroad.com/l/iewhln): $47 bundle ($65 value) of Winter Freeze, Smart Leak, New-Roof Premium, Roof Credit, and Loss-Draft packs. Educational only; no outcome guaranteed.
-- [Calculator](https://approvemyroof.com/calculator/.html): Free deductible / ACV vs RCV / file-or-don't-file math.
+- [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
 - [Free roof estimate](https://approvemyroof.com/measure/): Address-only estimated roof area/squares; pitch where aerial data is available, otherwise a labeled range (estimate only, not a field measurement).
 - [Guides](https://approvemyroof.com/guides/): Plain-English roof claim guides.
 - [Free Storm Damage Checklist + Claim Kit](https://approvemyroof.com/kit/): Free checklist, $9 Adjuster Meeting Cheat Sheet, $47 Homeowner Storm-Claim Kit, $97 Complete Bundle. Educational PDFs only; no outcome guaranteed.
@@ -89,7 +89,7 @@
 © 2026 ApproveMyRoof. All rights reserved. Site content may not be copied, scraped, republished, or reused commercially without prior written permission. See https://approvemyroof.com/terms/
 
 - Free storm-damage checklist: https://approvemyroof.com/free-checklist/
-- Sitemap: https://approvemyroof.com/sitemap/.xml
+- Sitemap: https://approvemyroof.com/sitemap.xml
 
 - [Hail or wind claim — what to file and when](https://approvemyroof.com/guides/hail-or-wind-claim-what-to-file/): One storm is one claim; file hail and wind together when both damaged the home.
 - [Why a Two-Story Roof Costs More Than a One-Story](https://approvemyroof.com/guides/why-two-story-roof-costs-more/): Height is labor, staging, safety, and debris — not pricier shingles; compare squares, pitch, layers, and access.
