@@ -166,3 +166,11 @@ button[aria-label^="Ask Maddie"] span,button[aria-label^="Ask Maddie"] b,.amr-ma
 button[aria-label^="Ask Maddie"] img,.amr-maddie-btn img,.amrh-pill img{opacity:1!important;background:#fff}
 .amrh-pill.on{opacity:1!important}
 @media(max-width:640px){button[aria-label^="Ask Maddie"]{max-width:calc(100vw - 76px)}}
+
+/* Brian Dec 26b: Maddie pill must not cover X; subtitle full readable */
+.amrh-pill{right:66px!important;bottom:max(14px,env(safe-area-inset-bottom))!important;max-width:calc(100vw - 94px)!important;min-height:60px!important;height:auto!important;padding:6px 18px 6px 6px!important;overflow:visible!important;align-items:center!important}
+.amrh-pill>span{display:block!important;line-height:1.25!important;overflow:visible!important}
+.amrh-pill b{color:#fff!important;font-size:15px!important;line-height:1.2!important;opacity:1!important;white-space:nowrap!important}
+.amrh-pill>span>span{color:#ffe08a!important;font-size:13px!important;font-weight:700!important;line-height:1.25!important;opacity:1!important;white-space:nowrap!important}
+.amrh-x{right:14px!important;bottom:max(22px,calc(env(safe-area-inset-bottom) + 22px))!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;z-index:9999!important;background:#0f2a4a!important;color:#fff!important;border:2px solid #f5b921!important;border-radius:50%!important;font-size:20px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 8px 20px rgba(15,42,74,.45)!important}
+.amrh-x.on{opacity:1!important;pointer-events:auto!important}
