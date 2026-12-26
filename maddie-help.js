@@ -145,15 +145,37 @@
       });
     });
     card.querySelector(".amrh-close").onclick = function () { card.remove(); card = null; };
+    if (pill.dataset.lift) {
+      card.style.bottom = "calc(max(14px,env(safe-area-inset-bottom)) + " +
+        (parseInt(pill.dataset.lift, 10) + 68) + "px)";
+    }
     document.body.appendChild(card);
     track("maddie_bubble_open");
   };
 
   document.body.appendChild(pill);
   document.body.appendChild(xBtn);
+  /* Sit above any sticky bottom CTA bar (e.g. homepage) instead of under it */
+  function applyLift() {
+  var lift = 0;
+  document.querySelectorAll("body > *, body > * > *").forEach(function (el) {
+    if (el === pill || el === xBtn || lift) return;
+    var cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (cs.position === "fixed" && r.bottom >= innerHeight - 2 && r.height >= 40 &&
+        r.height <= 180 && r.width > innerWidth * 0.6) lift = Math.round(r.height) + 10;
+  });
+  if (lift) {
+    pill.style.bottom = "calc(max(14px,env(safe-area-inset-bottom)) + " + lift + "px)";
+    xBtn.style.bottom = "calc(max(14px,env(safe-area-inset-bottom)) + " + (lift + 48) + "px)";
+    pill.dataset.lift = lift;
+  }
+  }
+  applyLift();
   /* Gentle entrance after load — fixed position, so zero layout shift */
   setTimeout(function () {
+    applyLift();
     if (pill) pill.classList.add("on");
     if (xBtn) xBtn.classList.add("on");
   }, 1000);
+  setTimeout(applyLift, 2800);
 })();
