@@ -174,3 +174,11 @@ button[aria-label^="Ask Maddie"] img,.amr-maddie-btn img,.amrh-pill img{opacity:
 .amrh-pill>span>span{color:#ffe08a!important;font-size:13px!important;font-weight:700!important;line-height:1.25!important;opacity:1!important;white-space:nowrap!important}
 .amrh-x{right:14px!important;bottom:max(22px,calc(env(safe-area-inset-bottom) + 22px))!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;z-index:9999!important;background:#0f2a4a!important;color:#fff!important;border:2px solid #f5b921!important;border-radius:50%!important;font-size:20px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 8px 20px rgba(15,42,74,.45)!important}
 .amrh-x.on{opacity:1!important;pointer-events:auto!important}
+
+/* Brian Dec 26c: full Maddie pill layout in calm.css, X clear + tappable */
+button.amrh-pill{position:fixed!important;right:66px!important;bottom:max(14px,env(safe-area-inset-bottom))!important;z-index:9998!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;width:auto!important;max-width:calc(100vw - 94px)!important;min-height:60px!important;border-radius:999px!important;padding:6px 18px 6px 6px!important;overflow:visible!important}
+button.amrh-pill img{width:46px!important;height:46px!important;min-width:46px!important;border-radius:50%!important;object-fit:cover!important;flex:none!important}
+button.amrh-pill>span{display:block!important;text-align:left!important;line-height:1.25!important}
+button.amrh-pill b{display:block!important}
+button.amrh-pill>span>span{display:block!important}
+button.amrh-x{position:fixed!important;right:14px!important;bottom:max(22px,calc(env(safe-area-inset-bottom) + 22px))!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;z-index:9999!important}
