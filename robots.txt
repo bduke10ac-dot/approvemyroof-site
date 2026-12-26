@@ -1,6 +1,79 @@
+# ApproveMyRoof - robots.txt
+# (c) 2026 ApproveMyRoof. All rights reserved. See https://approvemyroof.com/terms/
+# Search engines and AI assistants that send homeowners here are welcome.
+# Bulk scrapers, SEO/content farms, and AI-training-only crawlers are not.
+# Note: robots.txt is a request, not a lock - see Terms sections 6-7.
+
 User-agent: *
 Allow: /
 Disallow: /tools/
 Disallow: /local615/
 Disallow: /porchlight/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /crm/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /checkout/
+Disallow: /sql/
+Disallow: /sql-v2/
+Disallow: /sql-v3/
+Disallow: /sql-v4/
+Disallow: /sql-v5/
+
+# Welcome: search + answer engines that cite/link back
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /crm/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /checkout/
+
+# Blocked: AI training / dataset harvesters (no referral value)
+User-agent: GPTBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: FacebookBot
+User-agent: Amazonbot
+User-agent: cohere-ai
+User-agent: Diffbot
+User-agent: ImagesiftBot
+User-agent: omgili
+User-agent: Timpibot
+Disallow: /
+
+# Blocked: SEO scrapers / content farms / bulk harvesters
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: serpstatbot
+User-agent: SEOkicks
+User-agent: ZoominfoBot
+User-agent: PetalBot
+User-agent: YandexBot
+User-agent: Baiduspider
+User-agent: Sogou
+User-agent: Scrapy
+User-agent: HTTrack
+Disallow: /
+
 Sitemap: https://approvemyroof.com/sitemap.xml
