@@ -288,18 +288,25 @@ button[aria-label*="info" i],button[aria-label*="tooltip" i]{min-width:44px;min-
 summary{min-height:44px;display:flex;align-items:center}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
 label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;display:flex;align-items:center;gap:10px;padding:6px 0}
-</style></head>
+</style><style data-amr-hdr="1">
+.amr-hdr{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;height:60px;padding:0 14px;background:#0f2a4a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.amr-hdr-logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:18px;white-space:nowrap;margin-right:auto}
+.amr-hdr-logo .my{color:#f5b921}
+.amr-hdr-dl{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:#f5b921;color:#0f2a4a;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.amr-hdr-menu{position:relative}
+.amr-hdr-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:22px;color:#fff;border-radius:10px}
+.amr-hdr-menu>summary::-webkit-details-marker{display:none}
+.amr-hdr-menu:not([open]) nav{display:none!important}.amr-hdr-menu nav{position:absolute;right:0;top:52px;min-width:230px;background:#fff;color:#0f2a4a;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:8px;display:flex;flex-direction:column}
+.amr-hdr-menu nav a{color:#0f2a4a;text-decoration:none;font-weight:600;padding:12px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.amr-hdr-menu nav a:hover{background:#eef3f9}
+.amr-jump{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#eef3f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;scrollbar-width:none}
+.amr-jump a{flex:0 0 auto;background:#fff;color:#0f2a4a;border:1px solid #c9d6e8;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.amr-steps{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#eef3f9;scrollbar-width:none}
+.amr-collapse>summary{cursor:pointer;font-weight:800;padding:14px;min-height:44px}
+@media(max-width:400px){.amr-hdr-logo{font-size:16px}.amr-hdr-dl{font-size:13px;padding:8px 11px}}
+.amr-hdr-menu>summary{background:transparent!important;color:#fff!important}.amr-jump{flex-wrap:nowrap!important}.amr-steps{flex-wrap:nowrap!important}.amr-hdr-menu nav a{color:#0f2a4a!important;background:transparent}.amr-jump a{color:#0f2a4a!important}.amr-hdr-menu{background:transparent!important;border:0!important;padding:0!important;margin:0!important}</style></head>
   <body>
-    <div class="funnelbar">
-      <div class="wrap">
-        <div class="brand">Approve<span>My</span>Roof</div>
-        <nav class="steps" aria-label="Funnel steps">
-          <button class="step-btn" data-goto="1" aria-current="step"><span class="num">1</span> Free Checklist</button>
-          <button class="step-btn" data-goto="2"><span class="num">2</span> Claim Kit · $47</button>
-          <button class="step-btn" data-goto="3"><span class="num">3</span> Bundle · $97</button>
-        </nav>
-      </div>
-    </div>
+    <header class="amr-hdr"><a class="amr-hdr-logo" href="/" aria-label="ApproveMyRoof home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 8 V19 C34 28 27.5 34.5 20 37 C12.5 34.5 6 28 6 19 V8 Z" fill="#f5b921"/><path d="M11 21 L20 13 L29 21" stroke="#0f2a4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M14 25 L18.5 29.5 L27 21" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Approve<span class="my">My</span>Roof</span></a><a class="amr-hdr-dl" data-amr-download-app href="/download/approvemyroof/">Download app</a><details class="amr-hdr-menu"><summary aria-label="Menu">☰</summary><nav aria-label="Site"><a href="/measure/">Free Estimate</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/free-checklist/">Free checklist</a><a href="/hail-report/">Free hail report</a><a href="/support/">Support</a></nav></details></header><nav class="amr-jump" aria-label="On this page"><a href="#amr-s1">Every step, pictured in order</a><a href="#amr-s2">Expected time frames — step by step, supplem…</a><a href="#amr-s3">Get the checklist — free</a><a href="#amr-s4">Document it like the adjuster is already ske…</a><a href="#amr-s5">The order matters more than the effort</a><a href="#amr-s6">Four mistakes that quietly kill claims</a></nav><nav class="amr-steps" aria-label="Funnel steps"><button class="step-btn" data-goto="1" aria-current="step"><span class="num">1</span> Free Checklist</button><button class="step-btn" data-goto="2"><span class="num">2</span> Claim Kit · $47</button><button class="step-btn" data-goto="3"><span class="num">3</span> Bundle · $97</button></nav>
 
     <main>
       <!-- ================= STEP 1 · LEAD MAGNET ================= -->
@@ -311,7 +318,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
             <div class="wrap" style="width:100%">
               <div class="hero-copy">
                 <p class="kicker">Free Storm Damage Checklist</p>
-                <h1>The storm did the damage. Let's document it together, one step at a time.</h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ Read it in pieces — about 20 minutes total · no ladder · no pressure</span><h2>You can do this — proof first, pressure never.</h2><p>This page is long because it holds everything in one place. You do not need it all today: start with the free checklist, and come back for the scripts and letters when you reach that step. You never have to sign anything at your door.</p><ol class="calm-steps" aria-label="Where you are in the process"><li class="done"><b>✓ Step 1 of 4</b>Document — Photos & proof</li><li class="done"><b>✓ Step 2 of 4</b>Understand — Reports & numbers</li><li aria-current="step"><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section><details class="calm-glossary" data-calm-glossary><summary>Words you may see — in plain English (tap to open)</summary><dl>
+                <h1>The storm did the damage. Let's document it together, one step at a time.</h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ Read it in pieces — about 20 minutes total · no ladder · no pressure</span><h2 id="amr-s0">You can do this — proof first, pressure never.</h2><p>This page is long because it holds everything in one place. You do not need it all today: start with the free checklist, and come back for the scripts and letters when you reach that step. You never have to sign anything at your door.</p><ol class="calm-steps" aria-label="Where you are in the process"><li class="done"><b>✓ Step 1 of 4</b>Document — Photos & proof</li><li class="done"><b>✓ Step 2 of 4</b>Understand — Reports & numbers</li><li aria-current="step"><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section><details class="calm-glossary" data-calm-glossary><summary>Words you may see — in plain English (tap to open)</summary><dl>
 <div><dt>Adjuster</dt><dd>The insurance company's inspector. They look at the damage and write the first estimate.</dd></div>
 <div><dt>Scope</dt><dd>The insurer's written list of what they agree to pay to fix. If it's not on the list, it's not in the check.</dd></div>
 <div><dt>Supplement</dt><dd>Asking the insurer to add missed items to that list, with proof. Normal, not a fight.</dd></div>
@@ -348,8 +355,8 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
             </div>
 
             <div class="card optin-card">
-              <section data-diag-steps="1"><h2>Every step, pictured in order</h2><p>Follow the numbers like a build manual — each panel is one step, in order. Ground only, no ladder, about two minutes a step.</p><p><img src="/images/diag-checklist-steps.jpg" alt="Instruction diagram: checklist steps steps in numbered panels" style="max-width:100%;height:auto;border-radius:12px" loading="lazy" width="1200" height="960"></p><p><img src="/images/diag-timeline.jpg" alt="Instruction diagram: timeline steps in numbered panels" style="max-width:100%;height:auto;border-radius:12px" loading="lazy" width="1200" height="960"></p><p><img src="/images/diag-contractor.jpg" alt="Instruction diagram: contractor steps in numbered panels" style="max-width:100%;height:auto;border-radius:12px" loading="lazy" width="1200" height="960"></p></section><section data-timeframes="1">
-<h2>⚠️ Expected time frames — step by step, supplement included</h2>
+              <section data-diag-steps="1"><h2 id="amr-s1">Every step, pictured in order</h2><p>Follow the numbers like a build manual — each panel is one step, in order. Ground only, no ladder, about two minutes a step.</p><p><img src="/images/diag-checklist-steps.jpg" alt="Instruction diagram: checklist steps steps in numbered panels" style="max-width:100%;height:auto;border-radius:12px" loading="lazy" width="1200" height="960"></p><p><img src="/images/diag-timeline.jpg" alt="Instruction diagram: timeline steps in numbered panels" style="max-width:100%;height:auto;border-radius:12px" loading="lazy" width="1200" height="960"></p><p><img src="/images/diag-contractor.jpg" alt="Instruction diagram: contractor steps in numbered panels" style="max-width:100%;height:auto;border-radius:12px" loading="lazy" width="1200" height="960"></p></section><section data-timeframes="1">
+<h2 id="amr-s2">⚠️ Expected time frames — step by step, supplement included</h2>
 <p><strong>Fair warning, homeowner to homeowner:</strong> a roof claim rarely moves in days. The ranges below are <em>typical for most claims</em>, not promises — they stretch with storm volume, your state, and your policy. After a big storm, every step below can run longer. Your policy and state law set the real deadlines, so check those first.</p>
 <p><img src="/images/diag-timeframes.jpg" alt="Diagram: expected time frames in 7 steps — file the claim, adjuster assigned and first call, field adjustment meeting, first scope, supplement submitted, desk adjuster supplement review approved denied or partial, payment depreciation and appraisal — typical ranges, not promises" style="max-width:100%;height:auto;border-radius:12px" loading="lazy" width="1240" height="3150"></p>
 <table>
@@ -393,7 +400,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
 </section>
 
 
-<h2>Get the checklist — free</h2>
+<h2 id="amr-s3">Get the checklist — free</h2>
               <p style="color:var(--muted);margin:8px 0 0">Free. No email needed — the full checklist is right here on this page, or grab a copy to keep.</p>
               <p style="margin-top:18px"><button class="cta wide" id="open-checklist" type="button">Show the Full Checklist ↓</button></p>
               <p class="fineprint">The full checklist opens right here on this page — the photo list, the 48-hour playbook, and the common mistakes that make claims harder.</p>
@@ -405,13 +412,13 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
                    Success is shown ONLY on a 2xx save. No email is SENT by
                    this page (no buyer-mail sender exists yet); "on the list"
                    means saved in the admin lead portal for follow-up. -->
-              <form id="captureForm" novalidate style="margin-top:18px;border-top:1px solid var(--line);padding-top:18px">
+              <form id="captureForm" novalidate style="margin-top:18px;border-top:1px solid var(--line);padding-top:18px" method="post">
                 <label for="captureEmail">Want claim-season guidance by email too? (optional)</label>
                 <input type="email" id="captureEmail" name="email" placeholder="you@example.com" autocomplete="email">
                 <p class="fineprint">We only use your email to follow up about your claim. No spam, never sold.</p>
                 <button class="cta wide" type="submit" id="captureBtn">Join the list</button>
                 <p class="fineprint" id="captureMsg" role="status" aria-live="polite"></p>
-              </form>
+              </form><noscript><div class="amr-nojs-fallback" role="note" style="max-width:640px;margin:16px auto;padding:16px 18px;background:#fff8e6;color:#1f2937;border:2px solid #c9a227;border-radius:12px;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left"><strong>JavaScript is off.</strong> The email form on this page needs JavaScript to send, so it will not submit with JavaScript off and nothing you type here is sent. No email needed for the free pack: <a style='color:#0b4f9e;text-decoration:underline' href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf">download the free First 48 Hours mini-pack (PDF)</a>, <a style='color:#0b4f9e;text-decoration:underline' href="/guides/">read the free guides</a>, or <a style='color:#0b4f9e;text-decoration:underline' href="/support/">contact support</a>.</div></noscript>
               <div class="unlocked" id="unlocked-note" hidden>
                 <b>✓ Here it is.</b>
                 <p>The full Storm Damage Checklist is open below — the photo list, the 48-hour playbook, and the common mistakes that make claims harder. Save a copy for your glove box.</p>
@@ -425,7 +432,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
             <section>
               <div class="section-head">
                 <p class="kicker">The full checklist</p>
-                <h2>Document it like the adjuster is already skeptical</h2>
+                <h2 id="amr-s4">Document it like the adjuster is already skeptical</h2>
                 <p>Because they are. Every photo below answers a specific objection before it's raised.</p>
               </div>
               <div class="card" style="padding:26px">
@@ -445,7 +452,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
             <section>
               <div class="section-head">
                 <p class="kicker">First 48 hours</p>
-                <h2>The order matters more than the effort</h2>
+                <h2 id="amr-s5">The order matters more than the effort</h2>
               </div>
               <div class="timeline">
                 <div class="t-card">
@@ -495,7 +502,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
 
           <div class="mistakes">
             <p class="kicker">From the checklist's last page</p>
-            <h2>Four mistakes that quietly kill claims</h2>
+            <h2 id="amr-s6">Four mistakes that quietly kill claims</h2>
             <div class="mistake-grid">
               <div class="mistake"><span class="x">✕</span><p><b>Filing blind.</b> A claim filed before your own inspection is a claim the adjuster defines for you — and a denied claim still counts on your record.</p></div>
               <div class="mistake"><span class="x">✕</span><p><b>Signing the door-knocker's contract.</b> The first crew on your street after a storm is rarely the one you want holding an assignment-of-benefits form.</p></div>
@@ -532,7 +539,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
               <li>If you're in the Middle Tennessee service area, the partner follows up within one business day.</li>
               <li>You schedule the inspection — no obligation to hire anyone.</li>
             </ol>
-            <form class="lead-form" data-lead-form novalidate>
+            <form class="lead-form" data-lead-form novalidate method="post">
               <div><label>Name</label><input type="text" name="name" autocomplete="name" maxlength="120" required></div>
               <div><label>Phone</label><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" required></div>
               <div><label>Email</label><input type="email" name="email" autocomplete="email" maxlength="254" required></div>
@@ -581,7 +588,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
               </div></div>
               <div class="module"><div class="mnum">02</div><div>
                 <h3>Read the Carrier's Scope</h3>
-                <p>Line-by-line translation of a real Xactimate-style estimate: what each line pays for, what the abbreviations hide, and how to spot a scope that's missing half the roof system.</p>
+                <p>Line-by-line translation of a real line-item carrier estimate: what each line pays for, what the abbreviations hide, and how to spot a scope that's missing half the roof system.</p>
                 <span class="inside">Annotated sample scope</span>
               </div></div>
               <div class="module"><div class="mnum">03</div><div>
@@ -751,7 +758,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
               <li>If you're in the Middle Tennessee service area, the partner follows up within one business day.</li>
               <li>You schedule the inspection — no obligation to hire anyone.</li>
             </ol>
-            <form class="lead-form" data-lead-form novalidate>
+            <form class="lead-form" data-lead-form novalidate method="post">
               <div><label>Name</label><input type="text" name="name" autocomplete="name" maxlength="120" required></div>
               <div><label>Phone</label><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" required></div>
               <div><label>Email</label><input type="email" name="email" autocomplete="email" maxlength="254" required></div>
@@ -777,7 +784,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
         <span><a href="https://approvemyroof.com/support">Support</a> · <a href="https://approvemyroof.com/privacy">Privacy</a> · <a href="https://approvemyroof.com/terms">Terms</a> · <a href="https://approvemyroof.com/refunds">Refunds</a></span>
         <span style="flex-basis:100%">ApproveMyRoof is only a tool to help homeowners understand the insurance process and use on their own to work through it. It does not guarantee any outcome, coverage, or payment. ApproveMyRoof is not an appraiser, attorney, or public adjuster, and it cannot act as one. We recommend hiring a qualified professional for advice or representation specific to your claim. In Middle Tennessee, our partner is a Middle Tennessee roofing professional. Nothing here is legal, tax, or insurance advice, and no professional relationship is created. Your policy and applicable state law control your claim. If you hire our Middle Tennessee partner for roofing work, they may earn revenue from that work.</span>
       </div>
-    </footer>
+    <p class="amr-xactimate-note" style="max-width:760px;margin:14px auto;padding:0 16px;font:13px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#5b6b7a;text-align:left">Xactimate® is a registered trademark of Xactware Solutions, Inc., a Verisk company. Mentioned here for education only; ApproveMyRoof is not affiliated with or endorsed by Xactware or Verisk.</p></footer>
 
     <script>
       (function () {

@@ -174,21 +174,31 @@ button[aria-label*="info" i],button[aria-label*="tooltip" i]{min-width:44px;min-
 summary{min-height:44px;display:flex;align-items:center}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
 label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;display:flex;align-items:center;gap:10px;padding:6px 0}
-</style></head>
+</style><style data-amr-hdr="1">
+.amr-hdr{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;height:60px;padding:0 14px;background:#0f2a4a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.amr-hdr-logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:18px;white-space:nowrap;margin-right:auto}
+.amr-hdr-logo .my{color:#f5b921}
+.amr-hdr-dl{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:#f5b921;color:#0f2a4a;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.amr-hdr-menu{position:relative}
+.amr-hdr-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:22px;color:#fff;border-radius:10px}
+.amr-hdr-menu>summary::-webkit-details-marker{display:none}
+.amr-hdr-menu:not([open]) nav{display:none!important}.amr-hdr-menu nav{position:absolute;right:0;top:52px;min-width:230px;background:#fff;color:#0f2a4a;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:8px;display:flex;flex-direction:column}
+.amr-hdr-menu nav a{color:#0f2a4a;text-decoration:none;font-weight:600;padding:12px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.amr-hdr-menu nav a:hover{background:#eef3f9}
+.amr-jump{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#eef3f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;scrollbar-width:none}
+.amr-jump a{flex:0 0 auto;background:#fff;color:#0f2a4a;border:1px solid #c9d6e8;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.amr-steps{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#eef3f9;scrollbar-width:none}
+.amr-collapse>summary{cursor:pointer;font-weight:800;padding:14px;min-height:44px}
+@media(max-width:400px){.amr-hdr-logo{font-size:16px}.amr-hdr-dl{font-size:13px;padding:8px 11px}}
+.amr-hdr-menu>summary{background:transparent!important;color:#fff!important}.amr-jump{flex-wrap:nowrap!important}.amr-steps{flex-wrap:nowrap!important}.amr-hdr-menu nav a{color:#0f2a4a!important;background:transparent}.amr-jump a{color:#0f2a4a!important}.amr-hdr-menu{background:transparent!important;border:0!important;padding:0!important;margin:0!important}</style></head>
 <body>
 
-<div class="site-header"><div class="bar-in">
-    <a class="logo" href="./" aria-label="ApproveMyRoof home"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 8 V19 C34 28 27.5 34.5 20 37 C12.5 34.5 6 28 6 19 V8 Z" fill="var(--accent)"/><path d="M11 21 L20 13 L29 21" stroke="var(--navy)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M14 25 L18.5 29.5 L27 21" stroke="var(--navy-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Approve<span class="my">My</span>Roof</span></a>
-    <nav class="site-nav" aria-label="Primary">
-      <a href="./measure/">Free Estimate</a><a href="./pricing">Pricing</a><a href="./sample-report">Sample Report</a><a href="./guides">Guides</a><a href="./about">About</a><a href="./support">Support</a>
-      <a class="cta-link" href="./measure/">Free Measure</a>
-    </nav>
-  </div></div>
+<header class="amr-hdr"><a class="amr-hdr-logo" href="/" aria-label="ApproveMyRoof home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 8 V19 C34 28 27.5 34.5 20 37 C12.5 34.5 6 28 6 19 V8 Z" fill="#f5b921"/><path d="M11 21 L20 13 L29 21" stroke="#0f2a4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M14 25 L18.5 29.5 L27 21" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Approve<span class="my">My</span>Roof</span></a><a class="amr-hdr-dl" data-amr-download-app href="/download/approvemyroof/">Download app</a><details class="amr-hdr-menu"><summary aria-label="Menu">☰</summary><nav aria-label="Site"><a href="/measure/">Free Estimate</a><a href="/pricing">Pricing</a><a href="/sample-report">Sample Report</a><a href="/guides">Guides</a><a href="/about">About</a><a href="/support">Support</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a></nav></details></header><nav class="amr-jump" aria-label="On this page"><a href="#amr-s1">Your numbers</a><a href="#amr-s2">Your estimated first check</a><a href="#amr-s3">Free: Storm Damage Checklist</a><a href="#amr-s4">Know what to say when the adjuster is in you…</a><a href="#amr-s5">In Middle Tennessee? Get a free roof inspect…</a><a href="#amr-s6">Quick answers</a></nav>
 
 <header>
   <div class="wrap">
     <div class="brand">ApproveMyRoof · Free Tool</div>
-    <h1>Why is your roof claim check <span class="hl">smaller than the estimate?</span></h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 1 minute · no ladder · no pressure</span><h2>You can do this — example numbers are already filled in.</h2><p>Just replace them with yours, one box at a time. In plain English: RCV is the full cost of a new roof, ACV is that cost minus age-and-wear, and the "holdback" is the part often paid later, after the work is done. Nothing you type is sent anywhere to calculate.</p><ol class="calm-steps" aria-label="Where you are in the process"><li class="done"><b>✓ Step 1 of 4</b>Document — Photos & proof</li><li aria-current="step"><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section><details class="calm-glossary" data-calm-glossary><summary>Words you may see — in plain English (tap to open)</summary><dl>
+    <h1>Why is your roof claim check <span class="hl">smaller than the estimate?</span></h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 1 minute · no ladder · no pressure</span><h2 id="amr-s0">You can do this — example numbers are already filled in.</h2><p>Just replace them with yours, one box at a time. In plain English: RCV is the full cost of a new roof, ACV is that cost minus age-and-wear, and the "holdback" is the part often paid later, after the work is done. Nothing you type is sent anywhere to calculate.</p><ol class="calm-steps" aria-label="Where you are in the process"><li class="done"><b>✓ Step 1 of 4</b>Document — Photos & proof</li><li aria-current="step"><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section><details class="calm-glossary" data-calm-glossary><summary>Words you may see — in plain English (tap to open)</summary><dl>
 <div><dt>Adjuster</dt><dd>The insurance company's inspector. They look at the damage and write the first estimate.</dd></div>
 <div><dt>Scope</dt><dd>The insurer's written list of what they agree to pay to fix. If it's not on the list, it's not in the check.</dd></div>
 <div><dt>Supplement</dt><dd>Asking the insurer to add missed items to that list, with proof. Normal, not a fight.</dd></div>
@@ -219,7 +229,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
 
     <!-- INPUTS -->
     <div class="card" aria-label="Calculator inputs">
-      <h2>Your numbers</h2>
+      <h2 id="amr-s1">Your numbers</h2>
       <p class="hint">Example numbers are prefilled — replace them with yours. Use the adjuster's estimate if you have one, or a roofer's replacement quote if you don't.</p>
 
       <label for="rcv">Replacement cost estimate (RCV) <span class="help">— full cost to replace/repair</span></label>
@@ -281,7 +291,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
     <!-- RESULTS -->
     <div class="card" aria-label="Calculator results">
       <span class="estimate-tag">Estimate only</span>
-      <h2>Your estimated first check</h2>
+      <h2 id="amr-s2">Your estimated first check</h2>
       <p class="hint">Estimate only — your policy, estimate, and carrier decide the real numbers.</p>
       <div class="big" id="firstCheck" aria-live="polite">$0</div>
       <div class="bar" aria-hidden="true"><i class="b-first" id="barFirst"></i><i class="b-hold" id="barHold"></i><i class="b-you" id="barYou"></i></div>
@@ -336,23 +346,23 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
        exists yet); "on the list" means saved in the admin lead portal
        for follow-up. -->
   <section class="card capture-card" aria-label="Free checklist">
-    <h2>Free: Storm Damage Checklist</h2>
+    <h2 id="amr-s3">Free: Storm Damage Checklist</h2>
     <p class="hint">The photo + paperwork checklist to use before the adjuster arrives. Grab it now — free instant download (checkout asks for an email to deliver the PDF).</p>
     <p><a class="btn navy" href="https://approvemyroof.gumroad.com/l/wrkkyu?wanted=true" data-gumroad-single-product="true">Get the free checklist →</a></p>
     <p class="note">Free instant PDF download — checkout asks for an email to deliver it. No spam. Educational tool only; no outcome is guaranteed.</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:20px 0 4px">
-    <form id="captureForm" novalidate>
+    <form id="captureForm" novalidate method="post">
       <label for="captureEmail">Want claim-season guidance by email? <span class="help">(optional)</span></label>
       <input type="email" id="captureEmail" name="email" placeholder="you@example.com" autocomplete="email">
       <p class="hint" style="margin:8px 0 12px">Claim-season guidance by email. No spam, never sold; unsubscribe anytime. See <a href="./privacy/">Privacy</a>.</p>
       <p style="margin:0"><button class="btn" type="submit" id="captureBtn">Join the list</button></p>
       <p class="note" id="captureMsg" role="status" aria-live="polite"></p>
-    </form>
+    </form><noscript><div class="amr-nojs-fallback" role="note" style="max-width:640px;margin:16px auto;padding:16px 18px;background:#fff8e6;color:#1f2937;border:2px solid #c9a227;border-radius:12px;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left"><strong>JavaScript is off.</strong> This tool needs JavaScript to calculate, so it will not run with JavaScript off and nothing you type here is sent. You can still <a style='color:#0b4f9e;text-decoration:underline' href="/guides/">read the free guides</a>, <a style='color:#0b4f9e;text-decoration:underline' href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf">download the free First 48 Hours mini-pack (PDF)</a>, or <a style='color:#0b4f9e;text-decoration:underline' href="/support/">contact support</a>.</div></noscript>
   </section>
 
   <!-- UPSELLS -->
   <section aria-label="Guides">
-    <h2 style="font-size:26px;margin:0 0 6px">Know what to say when the adjuster is in your yard</h2>
+    <h2 style="font-size:26px;margin:0 0 6px" id="amr-s4">Know what to say when the adjuster is in your yard</h2>
     <p style="color:var(--muted);margin:0 0 18px">Plain-English tools homeowners use on their own to work through the process. Instant PDF download.</p>
     <div class="upsells">
       <div class="up featured">
@@ -388,10 +398,10 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
 
   <!-- MIDDLE TN CTA -->
   <section class="cta" aria-label="Middle Tennessee inspection">
-    <h2>In Middle Tennessee? Get a free roof inspection first.</h2>
+    <h2 id="amr-s5">In Middle Tennessee? Get a free roof inspection first.</h2>
     <p>Before you file, know if there's real, claim-worthy damage. Our Middle Tennessee partner covers Middle Tennessee and the Nashville area — straight answer, including “don't file” when that's the honest call. A claim is filed only when it's truly needed.</p>
     
-      <form class="lead-form" data-lead-source="calculator" novalidate style="display:grid;gap:10px;margin-top:14px;text-align:left">
+      <form class="lead-form" data-lead-source="calculator" novalidate style="display:grid;gap:10px;margin-top:14px;text-align:left" method="post">
         <p style="margin:0"><b>Tell us how to reach you</b> — our Middle Tennessee partner will follow up. No obligation.</p>
         <label>Your name <input required name="name" autocomplete="name"></label>
         <label>Phone <input required name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
@@ -407,7 +417,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
 
   <!-- FAQ -->
   <section aria-label="Common questions">
-    <h2 style="font-size:24px;margin:0 0 8px">Quick answers</h2>
+    <h2 style="font-size:24px;margin:0 0 8px" id="amr-s6">Quick answers</h2>
     <details><summary>What is depreciation holdback?</summary>
       <p>On a replacement-cost policy, the carrier first pays ACV (replacement cost minus depreciation, minus deductible). The withheld depreciation — the holdback — is typically released after the work is completed and you send proof (final invoice, photos). Miss the deadline in your policy and you can lose it.</p></details>
     <details><summary>When should I NOT file?</summary>
@@ -669,7 +679,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
 </script>
 <section data-amr-minipack-cta="1" aria-label="Free storm damage mini-pack" style="background:#0f2a4a;color:#fff;padding:36px 20px;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><div style="max-width:680px;margin:0 auto"><p style="color:#f5b921;font-weight:800;letter-spacing:2px;font-size:13px;margin:0 0 10px">FREE MINI-PACK</p><h2 style="font-size:28px;line-height:1.2;margin:0 0 12px;color:#ffffff">Storm damage? The first 48 hours decide everything.</h2><p style="color:#dbe6f5;font-size:16px;line-height:1.55;margin:0 0 20px">Get the free 14-page mini-pack by email: the 15-minute photo walk, the 10-minute notes, hail-or-wind filing, and the questions to ask in the yard — word for word. No card, no checkout.</p><p style="margin:0 0 12px"><a href="/mini-pack/?utm_source=site&amp;utm_medium=cta-block&amp;utm_campaign=first-48-hours&amp;utm_content=calculator" style="display:inline-block;background:#f5b921;color:#14243d;font-weight:800;font-size:18px;padding:16px 28px;border-radius:12px;text-decoration:none">Email Me the Free Mini-Pack</a></p><p style="margin:0 0 10px"><a href="https://approvemyroof.gumroad.com/l/gyrkns?wanted=true&amp;utm_source=site&amp;utm_medium=cta-block&amp;utm_campaign=claim-packet-pro&amp;utm_content=calculator" style="display:inline-block;border:2px solid #f5b921;color:#fff;font-weight:700;font-size:16px;padding:13px 24px;border-radius:12px;text-decoration:none">Add Claim Packet Pro — $19 one time</a></p><p style="color:#9db4d0;font-size:13px;line-height:1.6;margin:0">Claim Packet Pro is the worksheets, scripts, and letters core of the $47 Homeowner Storm-Claim Kit. Educational material only — no claim outcome is guaranteed. <a href="/dmca/" style="color:#9db4d0">DMCA</a></p></div></section><nav aria-label="ApproveMyRoof free tools" data-seo-nav="1" style="max-width:760px;margin:32px auto;padding:20px;font-family:system-ui,sans-serif;line-height:1.9"><strong>Free Middle Tennessee roof-claim help:</strong><br><a href="/">ApproveMyRoof home</a> · <a href="/free-checklist/">Free storm-damage checklist</a> · <a href="/hail-report/">Free hail report</a> · <a href="/photo-proof/">Photo proof tool</a> · <a href="/guides/">Roof insurance claim guides</a> · <a href="/roof-inspection-middle-tennessee/">Roof inspection in Middle Tennessee</a> · <a href="/roof-inspection-nashville-tn/">Nashville</a> · <a href="/roof-inspection-hendersonville-tn/">Hendersonville</a> · <a href="/roof-inspection-murfreesboro-tn/">Murfreesboro</a> · <a href="/roof-inspection-franklin-tn/">Franklin</a> · <a href="/start/">Book a free roof inspection</a></nav><div style="max-width:760px;margin:24px auto;padding:20px;border:1px solid #d8e0e8;border-radius:14px;background:#fff;color:#14202e"><h2 style="margin-top:0">Email me the free storm checklist</h2>
 <p>Reading up before you sign? Get the free checklist and next steps by email. No checkout, no payment.</p>
-<form id="fc-form"><label>Email<br><input type="email" name="email" required placeholder="you@example.com" style="width:100%;padding:14px;border-radius:10px;border:1px solid #d8e0e8;font-size:17px;margin:8px 0;box-sizing:border-box"></label>
+<form id="fc-form" method="post"><label>Email<br><input type="email" name="email" required placeholder="you@example.com" style="width:100%;padding:14px;border-radius:10px;border:1px solid #d8e0e8;font-size:17px;margin:8px 0;box-sizing:border-box"></label>
 <button type="submit" style="width:100%;border:0;cursor:pointer;font-size:17px;padding:14px;border-radius:10px;background:#0b6e4f;color:#fff;font-weight:700">Send my free checklist</button>
 <p id="fc-msg" aria-live="polite"></p></form></div>
 <script>

@@ -45,10 +45,26 @@ button[aria-label*="info" i],button[aria-label*="tooltip" i]{min-width:44px;min-
 summary{min-height:44px;display:flex;align-items:center}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
 label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;display:flex;align-items:center;gap:10px;padding:6px 0}
-</style></head><body><div class="wrap">
+</style><style data-amr-hdr="1">
+.amr-hdr{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;height:60px;padding:0 14px;background:#0f2a4a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.amr-hdr-logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:18px;white-space:nowrap;margin-right:auto}
+.amr-hdr-logo .my{color:#f5b921}
+.amr-hdr-dl{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;background:#f5b921;color:#0f2a4a;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.amr-hdr-menu{position:relative}
+.amr-hdr-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:44px;height:44px;font-size:22px;color:#fff;border-radius:10px}
+.amr-hdr-menu>summary::-webkit-details-marker{display:none}
+.amr-hdr-menu:not([open]) nav{display:none!important}.amr-hdr-menu nav{position:absolute;right:0;top:52px;min-width:230px;background:#fff;color:#0f2a4a;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:8px;display:flex;flex-direction:column}
+.amr-hdr-menu nav a{color:#0f2a4a;text-decoration:none;font-weight:600;padding:12px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.amr-hdr-menu nav a:hover{background:#eef3f9}
+.amr-jump{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#eef3f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;scrollbar-width:none}
+.amr-jump a{flex:0 0 auto;background:#fff;color:#0f2a4a;border:1px solid #c9d6e8;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.amr-steps{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#eef3f9;scrollbar-width:none}
+.amr-collapse>summary{cursor:pointer;font-weight:800;padding:14px;min-height:44px}
+@media(max-width:400px){.amr-hdr-logo{font-size:16px}.amr-hdr-dl{font-size:13px;padding:8px 11px}}
+.amr-hdr-menu>summary{background:transparent!important;color:#fff!important}.amr-jump{flex-wrap:nowrap!important}.amr-steps{flex-wrap:nowrap!important}.amr-hdr-menu nav a{color:#0f2a4a!important;background:transparent}.amr-jump a{color:#0f2a4a!important}.amr-hdr-menu{background:transparent!important;border:0!important;padding:0!important;margin:0!important}</style></head><body><header class="amr-hdr"><a class="amr-hdr-logo" href="/" aria-label="ApproveMyRoof home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L34 8 V19 C34 28 27.5 34.5 20 37 C12.5 34.5 6 28 6 19 V8 Z" fill="#f5b921"/><path d="M11 21 L20 13 L29 21" stroke="#0f2a4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M14 25 L18.5 29.5 L27 21" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>Approve<span class="my">My</span>Roof</span></a><a class="amr-hdr-dl" data-amr-download-app href="/download/contractor/">Download app</a><details class="amr-hdr-menu"><summary aria-label="Menu">☰</summary><nav aria-label="Site"><a href="/measure/">Free Estimate</a><a href="/pricing/">Pricing</a><a href="/guides/">Guides</a><a href="/free-checklist/">Free checklist</a><a href="/hail-report/">Free hail report</a><a href="/support/">Support</a></nav></details></header><div class="wrap">
 <p class="kicker">ApproveMyRoof · Partner Estimator</p>
 <h1>Scope estimator</h1>
-<p class="warn">ESTIMATE only — an internal Xactimate-style worksheet for sales agents. This is <strong>not Xactimate</strong> and not a carrier estimate. Unit prices are editable starting points; verify against current local pricing, measurements, policy, and the carrier&rsquo;s scope before quoting or supplementing. Stored only on this device.</p>
+<p class="warn">ESTIMATE only — an internal line-item worksheet for sales agents. This is <strong>not Xactimate</strong> and not a carrier estimate. Unit prices are editable starting points; verify against current local pricing, measurements, policy, and the carrier&rsquo;s scope before quoting or supplementing. Stored only on this device.</p>
 
 <div class="card noprint"><h2>Job</h2>
 <div class="grid2">
@@ -115,7 +131,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
 <div id="checks"></div>
 </div>
 
-<p class="small">Internal partner tool. Educational only — not an appraiser, attorney, or public adjuster; no claim outcome is guaranteed. Xactimate is a trademark of its owner; this tool is not affiliated with or endorsed by it.</p>
+<p class="small">Internal partner tool. Educational only — not an appraiser, attorney, or public adjuster; no claim outcome is guaranteed. Xactimate® is a registered trademark of Xactware Solutions, Inc., a Verisk company. Mentioned here for education only; ApproveMyRoof is not affiliated with or endorsed by Xactware or Verisk. This tool is not Xactimate.</p>
 <footer><p class="small">© 2026 ApproveMyRoof™. All rights reserved. <a href="../">Home</a> · <a href="../crm/">Partner CRM</a> · <a href="../claim-photos/">Claim Photo Tool</a> · <a href="../terms/">Terms</a></p></footer>
 </div>
 <script>
@@ -334,4 +350,4 @@ api("/rest/v1/rpc/crm_me",{method:"POST",body:"{}"}).then(function(me){
 }).catch(function(e){if(note)note.textContent="⚠️ CRM cloud unavailable ("+e.message+"). Device jobs only.";});
 })();
 </script>
-</body></html>
+<noscript><div class="amr-nojs-fallback" role="note" style="max-width:640px;margin:16px auto;padding:16px 18px;background:#fff8e6;color:#1f2937;border:2px solid #c9a227;border-radius:12px;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left"><strong>JavaScript is off.</strong> This tool needs JavaScript to calculate, so it will not run with JavaScript off and nothing you type here is sent. You can still <a style='color:#0b4f9e;text-decoration:underline' href="/guides/">read the free guides</a>, <a style='color:#0b4f9e;text-decoration:underline' href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf">download the free First 48 Hours mini-pack (PDF)</a>, or <a style='color:#0b4f9e;text-decoration:underline' href="/support/">contact support</a>.</div></noscript></body></html>
