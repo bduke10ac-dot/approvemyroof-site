@@ -159,3 +159,10 @@ img,video,iframe{max-width:100%;height:auto}
 @media(max-width:640px){.topbar{flex-wrap:wrap!important}
 .topbar nav{flex-wrap:wrap!important;overflow-x:visible;margin-left:0;width:100%}
 }
+
+/* Brian Dec 26: floating Ask Maddie solid navy, readable, never translucent */
+button[aria-label^="Ask Maddie"],.amr-maddie-btn,.amrh-pill{background:#0f2a4a!important;background-color:#0f2a4a!important;color:#fff!important;opacity:1!important;border:2px solid #f5b921!important;box-shadow:0 10px 28px rgba(15,42,74,.45)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+button[aria-label^="Ask Maddie"] span,button[aria-label^="Ask Maddie"] b,.amr-maddie-btn span,.amrh-pill span,.amrh-pill b{color:#fff!important;opacity:1!important}
+button[aria-label^="Ask Maddie"] img,.amr-maddie-btn img,.amrh-pill img{opacity:1!important;background:#fff}
+.amrh-pill.on{opacity:1!important}
+@media(max-width:640px){button[aria-label^="Ask Maddie"]{max-width:calc(100vw - 76px)}}
