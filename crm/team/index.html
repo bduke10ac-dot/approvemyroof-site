@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Team Settings — ApproveMyRoof CRM</title>
+<style>
+:root{--navy:#0d2a4a;--orange:#e86a17;--orange-d:#c2410c;--ink:#12233d;--mut:#5b6b80;--line:#e2e9f1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f9;color:var(--ink);padding:calc(16px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:24px;color:var(--navy);margin:4px 2px 4px}
+.sub{color:var(--mut);font-size:14px;line-height:1.5;margin:0 2px 16px}
+.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 6px 22px rgba(13,42,74,.07);margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:16.5px;color:var(--navy)}
+.card p{margin:0;font-size:13.5px;line-height:1.55;color:#41546c}
+.member{display:flex;align-items:center;gap:13px;padding:14px 2px;border-top:1px solid var(--line)}
+.member:first-of-type{border-top:0}
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;flex:0 0 auto}
+.member .who{flex:1;min-width:0}.member b{display:block;font-size:15.5px}
+.role{font-size:12px;font-weight:750;color:var(--mut)}
+.role.lead{color:var(--orange-d)}
+.switch{display:block;position:relative;width:56px;height:32px;flex:0 0 auto}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#cfd9e4;border-radius:999px;transition:.25s}
+.switch i:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:.25s}
+.switch input:checked+i{background:var(--orange)}
+.switch input:checked+i:after{left:27px}
+.switch input:disabled{cursor:not-allowed}
+.lbl{font-size:11px;font-weight:800;color:var(--mut);text-align:center;margin-top:4px}
+nav.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:700;background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px}
+nav.bar a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#c7d6e8;text-decoration:none;font-size:11.5px;font-weight:700;padding:7px 0 5px;border-radius:18px}
+nav.bar a span{font-size:21px;line-height:1}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + env(safe-area-inset-bottom));z-index:950;background:rgba(13,42,74,.95);color:#fff;border-radius:999px;padding:11px 18px;font-size:13.5px;font-weight:650;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style></head><body>
+<h1>👥 Team Settings</h1>
+<p class="sub" id="mode">Roles decide what each person sees on the map and in the CRM.</p>
+
+<section class="card">
+  <h2>Who sees what</h2>
+  <p>👑 <b>Master</b> — everything, pricing, delete, seats.<br>
+  🧭 <b>Manager</b> — all zones/pins, assign anyone, grant Lead Man.<br>
+  ⭐ <b>Lead Man</b> — all team zones + pins, assign within the team. <b>No pricing, no delete.</b><br>
+  🧑‍💼 <b>Sales</b> — only their own zone, pins and assigned jobs.</p>
+</section>
+
+<section class="card"><h2>Team</h2><div id="members"><p>Loading…</p></div></section>
+
+<nav class="bar">
+  <a href="/crm/modules/"><span>🗺️</span>Map</a>
+  <a href="/crm/#inboxBox"><span>📥</span>Inbox</a>
+  <a href="/crm/canvass/"><span>🚪</span>Canvass</a>
+  <a href="/crm/mail/"><span>📬</span>Mail</a>
+  <a href="/crm/"><span>🗂️</span>CRM</a>
+</nav>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3600)};
+const PALETTE=["#e86a17","#175cd3","#12b76a","#9333ea","#e11d48","#0891b2"];
+const ROLE={owner:"👑 Master",admin:"🧭 Manager",member:"🧑‍💼 Sales"};
+const DEMO=new URLSearchParams(location.search).get("demo");
+let members=[],canGrant=false,session=null;
+function render(){
+  $("members").innerHTML=members.map((m,i)=>{
+    const lead=!!(m.privileges&&m.privileges.lead_man);
+    const name=m.display_name||m.email||"Team member";
+    return `<div class="member"><div class="av" style="background:${PALETTE[i%6]}">${name.trim()[0].toUpperCase()}</div>
+    <div class="who"><b>${name}</b><span class="role${lead?" lead":""}">${ROLE[m.role]||m.role}${lead?" · ⭐ Lead Man":""}</span></div>
+    <div><label class="switch"><input type="checkbox" data-i="${i}" ${lead?"checked":""} ${canGrant&&m.role==="member"?"":"disabled"}><i></i></label><div class="lbl">LEAD MAN</div></div></div>`;
+  }).join("")||"<p>No team members yet — invite seats from the CRM board.</p>";
+  document.querySelectorAll(".switch input").forEach(inp=>inp.onchange=()=>toggle(+inp.dataset.i,inp));
+}
+async function toggle(i,inp){
+  const m=members[i];m.privileges=Object.assign({},m.privileges,{lead_man:inp.checked});
+  if(DEMO){render();toast((inp.checked?"⭐ Lead Man granted to ":"Lead Man removed from ")+(m.display_name||m.email)+" (demo)");return}
+  try{
+    const r=await fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/crm_members?id=eq."+m.id,{
+      method:"PATCH",headers:{apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca",
+      Authorization:"Bearer "+session.access_token,"Content-Type":"application/json",Prefer:"return=representation"},
+      body:JSON.stringify({privileges:m.privileges})});
+    if(!r.ok)throw new Error(r.status);
+    render();toast(inp.checked?"⭐ Lead Man granted — they now see all team zones + pins.":"Lead Man removed — back to own zone only.");
+  }catch(e){inp.checked=!inp.checked;m.privileges.lead_man=inp.checked;
+    toast("Couldn't save — only Master/Manager can grant Lead Man, and the Lead Man update must be deployed.");}
+}
+(async()=>{
+  if(DEMO){
+    canGrant=true;$("mode").textContent="DEMO team — flip Lead Man to see how granting works.";
+    members=[
+      {display_name:"Brian (you)",role:"owner",privileges:{}},
+      {display_name:"Casey Manager",role:"admin",privileges:{}},
+      {display_name:"Jordan",role:"member",privileges:{lead_man:true}},
+      {display_name:"Alex",role:"member",privileges:{}},
+      {display_name:"Sam",role:"member",privileges:{}}];
+    render();return;
+  }
+  try{
+    const s=JSON.parse(localStorage.getItem("amr-crm-session")||"null");
+    session=s&&(s.access_token?s:s.currentSession);
+    if(!session||!session.access_token)throw 0;
+    const H={apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca",Authorization:"Bearer "+session.access_token};
+    const r=await fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/crm_members?select=*",{headers:H});
+    if(!r.ok)throw 0;
+    members=await r.json();
+    const me=members.find(m=>session.user&&m.user_id===session.user.id);
+    canGrant=!!me&&(me.role==="owner"||me.role==="admin");
+    if(!canGrant)$("mode").textContent="Only Master/Manager can grant Lead Man. Your view is read-only.";
+    render();
+  }catch(e){
+    $("members").innerHTML='<p>Sign in first: <a href="/crm/">open the CRM</a>, then come back. <a href="?demo=1">See the demo team →</a></p>';
+  }
+})();
+</script></body></html>

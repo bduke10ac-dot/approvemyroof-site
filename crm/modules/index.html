@@ -1,15 +1,273 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>🧰 CRM Modules — Contractor CRM</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1626;color:#eef3fa}header{padding:18px 16px 10px;background:linear-gradient(135deg,#0b1626,#14304f)}h1{margin:0;font-size:24px}h2{font-size:17px;margin:0 0 10px}.sub{color:#a9bdd4;font-size:13px;margin-top:4px}.wrap{padding:14px;max-width:860px;margin:auto}.card{background:#12233c;border:1px solid #21395c;border-radius:16px;padding:16px;margin-bottom:14px}label{font-size:12px;color:#a9bdd4;display:block;margin:10px 0 4px}input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #2a4568;background:#0d1c31;color:#fff;font-size:15px}button{background:#f97316;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}button.alt{background:#1d3557}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.pill{display:inline-block;background:#1d3557;border-radius:999px;padding:3px 10px;font-size:12px;margin:2px}a{color:#fdba74}.note{font-size:12px;color:#93a9c4}nav{display:flex;gap:8px;overflow:auto;padding:0 14px 12px}nav a{background:#1d3557;color:#fff;text-decoration:none;padding:8px 13px;border-radius:999px;font-size:13px;white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.grid img{width:100%;height:130px;object-fit:cover;border-radius:12px}.item{background:#0d1c31;border:1px solid #21395c;border-radius:12px;padding:12px;margin-bottom:10px}</style></head><body><header><h1>🧰 CRM Modules</h1><div class="sub">Every Mad Dog build, working inside the contractor CRM — one login, one app.</div></header><nav><a href="../">CRM</a><a href="../canvass/">🚪 Canvass</a><a href="../mail/">📬 Mail</a><a href="../photos/">📸 Photos</a><a href="../followup/">⚡ Follow-Up</a><a href="../storm/">⛈️ Storm</a><a href="../../estimator/">🧮 Estimator</a></nav><div class="wrap">
-<div class="card"><h2>Live modules</h2>
-<div class="item">🚪 <a href="../canvass/"><b>Canvass</b></a> — territories, pins, per-rep production</div>
-<div class="item">📬 <a href="../mail/"><b>Neighbor Mail</b></a> — postcards to job/storm streets (Neighbor Bid Mailer + EDDM)</div>
-<div class="item">📸 <a href="../photos/"><b>Job Photos</b></a> — FieldCam before/during/after + adjuster packet</div>
-<div class="item">⚡ <a href="../followup/"><b>Speed-to-Lead</b></a> — Lead Response timers + Intent Sweep queue</div>
-<div class="item">⛈️ <a href="../storm/"><b>Storm & Intent</b></a> — hail criteria → territory + mail attack plan</div>
-<div class="item">🧮 <a href="../../estimator/"><b>Estimator</b></a> — squares, line items, attach to job</div></div>
-<div class="card"><h2>Roadmap (ranked by contractor pain)</h2>
-<div class="item">📞 Missed-call text-back + call recording notes (Spam Shield tech)</div>
-<div class="item">⭐ Review engine — ask at job-complete, track per rep</div>
-<div class="item">🧾 Supplement tracker — scope vs carrier, desk-adjuster status</div>
-<div class="item">🚗 Mileage + drive log per rep (JoyRide)</div>
-<div class="item">💳 Payments + chargeback shield (Chargeback build)</div>
-<div class="item">🗓️ Production board — crew schedule, material orders, permits</div></div></div></body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ApproveMyRoof CRM — Map</title>
+<link rel="stylesheet" href="../canvass/vendor/leaflet-1.9.4.css">
+<style>
+:root{--navy:#0d2a4a;--orange:#e86a17;--orange-d:#c2410c;--ink:#12233d;--mut:#5b6b80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);overscroll-behavior:none}
+#map{position:fixed;inset:0;background:#dfe7ee;z-index:0}
+.leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.75)!important}
+.leaflet-control-zoom{display:none}
+/* floating glass header */
+.top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:600;display:flex;gap:9px;align-items:center;pointer-events:none}
+.brand{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(13,42,74,.92);backdrop-filter:blur(14px);color:#fff;border-radius:999px;padding:8px 16px 8px 9px;box-shadow:0 10px 30px rgba(13,42,74,.35);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:50%}
+.brand b{font-size:15px;line-height:1.1;display:block}
+.brand span{font-size:11px;color:#b9cadd;display:block}
+.burger{pointer-events:auto;margin-left:auto;width:50px;height:50px;border:0;border-radius:50%;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(13,42,74,.28);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px}
+.burger i{display:block;width:20px;height:2.6px;border-radius:3px;background:var(--navy)}
+.burger:active{transform:scale(.94)}
+/* stat chips */
+.chips{position:fixed;top:calc(72px + env(safe-area-inset-top));left:12px;z-index:600;display:flex;gap:7px;flex-wrap:wrap;max-width:78vw}
+.chip{background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--navy);box-shadow:0 6px 18px rgba(13,42,74,.18);text-decoration:none}
+.chip b{color:var(--orange-d)}
+/* layer + gps */
+.fabs{position:fixed;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:600;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.layer{border:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:999px;padding:10px 15px;font:700 13px inherit;color:var(--navy);box-shadow:0 8px 22px rgba(13,42,74,.25);cursor:pointer}
+.gps{width:58px;height:58px;border:0;border-radius:50%;background:var(--orange);color:#fff;font-size:25px;box-shadow:0 12px 28px rgba(232,106,23,.5);cursor:pointer}
+.gps:active{transform:scale(.93)}
+.gps.busy{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(232,106,23,.18)}}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.pinDot{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--orange);border:2.5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+/* bottom thumb bar */
+nav.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:700;background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px}
+nav.bar a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#c7d6e8;text-decoration:none;font-size:11.5px;font-weight:700;padding:7px 0 5px;border-radius:18px}
+nav.bar a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
+nav.bar a.hot{color:#ffb27a}
+/* slide-up sheet */
+#scrim{position:fixed;inset:0;background:rgba(8,24,43,.45);backdrop-filter:blur(3px);z-index:800;opacity:0;pointer-events:none;transition:opacity .28s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);max-height:82dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#sheet.on{transform:none}
+.grab{padding:12px 0 4px;display:flex;justify-content:center;cursor:grab;touch-action:none}
+.grab i{width:46px;height:5px;border-radius:4px;background:#c3cfdd;display:block}
+#sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy)}
+#sheet p{margin:0 22px 14px;font-size:13.5px;color:var(--mut)}
+.tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px 26px}
+.tile{background:#fff;border-radius:22px;padding:17px 8px 14px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 4px 16px rgba(13,42,74,.07);font-size:13px;font-weight:750;line-height:1.25}
+.tile:active{transform:scale(.96)}
+.tile .ic{width:50px;height:50px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.tile small{display:block;font-weight:600;color:var(--mut);font-size:11px;margin-top:3px;line-height:1.3}
+#legend{position:fixed;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:600;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:18px;padding:11px 14px;box-shadow:0 10px 28px rgba(13,42,74,.25);font-size:12.5px;font-weight:650;color:var(--navy);display:none;max-width:56vw}
+#legend b{display:block;font-size:11px;letter-spacing:.06em;color:var(--mut);margin-bottom:6px}
+#legend .row{display:flex;align-items:center;gap:8px;padding:2.5px 0}
+#legend .sw{width:15px;height:15px;border-radius:5px;flex:0 0 auto;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + env(safe-area-inset-bottom));z-index:950;background:rgba(13,42,74,.95);color:#fff;border-radius:999px;padding:11px 18px;font-size:13.5px;font-weight:650;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(13,42,74,.4)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){nav.bar{left:50%;right:auto;transform:translateX(-50%);width:520px}.tiles{grid-template-columns:repeat(4,1fr)}#sheet{left:50%;right:auto;transform:translate(-50%,105%);width:560px;border-radius:30px}#sheet.on{transform:translate(-50%,0)}}
+</style></head><body>
+<div id="map" aria-label="CRM map"></div>
+
+<div class="top">
+  <a class="brand" href="./" aria-label="CRM map home"><img src="/contractor/icons/icon-192.png" alt=""><span><b>CRM Map</b><span id="where">Middle Tennessee</span></span></a>
+  <button class="burger" id="burger" aria-label="All modules"><i></i><i></i><i></i></button>
+</div>
+
+<div class="chips" id="chips"></div>
+
+<div class="fabs">
+  <button class="layer" id="layer">🛰 Satellite</button>
+  <button class="gps" id="compass" aria-label="Toggle north-up or heading-up" style="background:#fff;color:#0d2a4a;font-size:15px;font-weight:800"><span id="needle" style="display:inline-block;transition:transform .25s">⬆<br><small style="font-size:11px">N</small></span></button>
+  <button class="gps" id="gps" aria-label="Recenter on my location">◎</button>
+</div>
+
+<nav class="bar" aria-label="Most used">
+  <a href="/crm/#inboxBox"><svg viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Inbox</a>
+  <a href="/crm/canvass/"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.3-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.7 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.4"/></svg>Canvass</a>
+  <a href="/crm/mail/"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Mail</a>
+  <a href="/crm/photos/"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></svg>Photos</a>
+  <a href="/estimator/"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Estimator</a>
+</nav>
+
+<div id="scrim"></div>
+<section id="sheet" aria-label="All modules">
+  <div class="grab" id="grab"><i></i></div>
+  <h2>Everything</h2><p>Scroll — tap a tile. Bottom bar keeps your daily five.</p>
+  <div class="tiles">
+    <a class="tile" href="/crm/"><span class="ic" style="background:#e3ecf7">🗂️</span>CRM Board<small>jobs by stage</small></a>
+    <a class="tile" href="/crm/#inboxBox"><span class="ic" style="background:#ffe9d6">📥</span>Lead Inbox<small>website leads</small></a>
+    <a class="tile" href="/crm/canvass/"><span class="ic" style="background:#e2f4e4">🚪</span>Canvass<small>pins + territory</small></a>
+    <a class="tile" href="/crm/mail/"><span class="ic" style="background:#fde7ef">📬</span>Neighbor Mail<small>postcards</small></a>
+    <a class="tile" href="/crm/photos/"><span class="ic" style="background:#e8e4fb">📸</span>Job Photos<small>before / after</small></a>
+    <a class="tile" href="/estimator/"><span class="ic" style="background:#fff3cf">🧮</span>Estimator<small>price the job</small></a>
+    <a class="tile" href="/crm/followup/"><span class="ic" style="background:#ffe3e0">⚡</span>Speed-to-Lead<small>5-minute timer</small></a>
+    <a class="tile" href="/crm/storm/"><span class="ic" style="background:#d9eefb">⛈️</span>Storm &amp; Intent<small>hail attack plan</small></a>
+    <a class="tile" href="/contractor/"><span class="ic" style="background:#e3ecf7">📱</span>Contractor App<small>stays signed in</small></a>
+    <a class="tile" href="/download/contractor/"><span class="ic" style="background:#e2f4e4">⬇️</span>Download App<small>Android + iPhone</small></a>
+    <a class="tile" href="/crm/team/"><span class="ic" style="background:#e2f4e4">👥</span>Team Settings<small>roles + Lead Man</small></a>
+    <a class="tile" href="/crm/ops/"><span class="ic" style="background:#e6f6e9">🛡️</span>CRM Ops<small>export · offline · locks</small></a>
+    <a class="tile" href="/partners/"><span class="ic" style="background:#fff3cf">🤝</span>Partners<small>pricing + seats</small></a>
+    <a class="tile" href="/"><span class="ic" style="background:#fde7ef">🏠</span>Website<small>homeowner side</small></a>
+  </div>
+</section>
+<div id="legend" aria-label="Territory legend"></div>
+<div id="toast" role="status"></div>
+
+<script src="../canvass/vendor/leaflet-1.9.4.js"></script>
+<script src="leaflet-rotate.js"></script>
+<script>
+"use strict";
+if(window.self!==window.top){ /* inside Contractor app shell: shell owns header+bottom bar */
+  document.querySelector(".top").style.display="none";
+  document.querySelector("nav.bar").style.display="none";
+  document.querySelector(".chips").style.top="calc(12px + env(safe-area-inset-top))";
+  document.querySelector(".fabs").style.bottom="calc(104px + env(safe-area-inset-bottom))";
+}
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3400)};
+const map=L.map("map",{zoomControl:false,attributionControl:true,rotate:true,touchRotate:false,rotateControl:false,bearing:0}).setView([36.1627,-86.7816],11);
+const streets=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
+const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri World Imagery"});
+streets.addTo(map);
+let isSat=false;
+$("layer").onclick=()=>{isSat=!isSat;if(isSat){map.removeLayer(streets);sat.addTo(map);$("layer").textContent="🗺 Streets"}else{map.removeLayer(sat);streets.addTo(map);$("layer").textContent="🛰 Satellite"}};
+
+/* pins: this device's canvass pins + signed-in cloud pins/jobs when available */
+const pinIcon=L.divIcon({className:"",html:'<div class="pinDot"></div>',iconSize:[26,26],iconAnchor:[13,24]});
+let pinCount=0;const bounds=[];
+function addPin(lat,lng,label){lat=+lat;lng=+lng;if(!isFinite(lat)||!isFinite(lng)||!lat||!lng)return;
+  L.marker([lat,lng],{icon:pinIcon}).addTo(map).bindPopup(label||"Pin");bounds.push([lat,lng]);pinCount++}
+function walk(o,label){if(!o||typeof o!=="object")return;
+  if(Array.isArray(o)){o.forEach(v=>walk(v,label));return}
+  const lat=o.lat??o.latitude,lng=o.lng??o.lon??o.longitude;
+  if(lat!=null&&lng!=null)addPin(lat,lng,o.address||o.name||o.disposition||label);
+  Object.values(o).forEach(v=>{if(v&&typeof v==="object")walk(v,label)})}
+try{walk(JSON.parse(localStorage.getItem("amr-canvass-v1")||"null"),"Canvass pin")}catch(e){}
+(async()=>{try{
+  const s=JSON.parse(localStorage.getItem("amr-crm-session")||"null");
+  const tok=s&&(s.access_token||s.currentSession&&s.currentSession.access_token);
+  if(!tok)return;
+  const H={apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca",Authorization:"Bearer "+tok};
+  const tr=await fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/crm_territories?select=*&archived=eq.false&limit=200",{headers:H});
+  if(tr.ok)drawZones(await tr.json());
+  for(const t of["crm_canvass_pins","crm_jobs"]){
+    const r=await fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/"+t+"?select=*&limit=500",{headers:H});
+    if(r.ok)walk(await r.json(),t==="crm_jobs"?"Job":"Canvass pin");
+  }
+  finishPins();
+}catch(e){}})();
+function finishPins(){
+  if(bounds.length>1)map.fitBounds(bounds,{padding:[70,70]});
+  else if(bounds.length===1)map.setView(bounds[0],14);
+  renderChips();
+}
+/* chips: real counts only */
+function count(key){try{const v=JSON.parse(localStorage.getItem(key)||"null");
+  if(Array.isArray(v))return v.length;
+  if(v&&typeof v==="object")return Object.values(v).filter(Array.isArray).reduce((a,x)=>a+x.length,0);
+}catch(e){}return 0}
+function renderChips(){
+  const mail=count("amr-mail-queue"),fu=count("amr-followup");
+  $("chips").innerHTML=
+    `<a class="chip" href="/crm/canvass/">📍 <b>${pinCount}</b> pin${pinCount===1?"":"s"}${pinCount?"":" — tap Canvass to drop one"}</a>`+
+    (mail?`<a class="chip" href="/crm/mail/">📬 <b>${mail}</b> mail queued</a>`:"")+
+    (fu?`<a class="chip" href="/crm/followup/">⚡ <b>${fu}</b> follow-up${fu===1?"":"s"}</a>`:"");
+}
+renderChips();finishPins();
+/* territories: RLS decides what arrives — master/manager/lead get every
+   zone, sales only their own. Colors per rep + legend. */
+const PALETTE=["#e86a17","#175cd3","#12b76a","#9333ea","#e11d48","#0891b2","#ca8a04","#4d7c0f"];
+function drawZones(zones){
+  if(!zones||!zones.length)return;
+  const reps={};let i=0;const zb=[];
+  zones.forEach(z=>{
+    const key=z.assigned_to||z.rep||z.name;
+    if(!(key in reps))reps[key]={color:z.color&&z.color!=="#175cd3"?z.color:PALETTE[i++%PALETTE.length],name:z.rep_name||z.name};
+    const c=reps[key].color;
+    const ring=z.polygon&&z.polygon.coordinates&&z.polygon.coordinates[0];
+    if(ring){const ll=ring.map(p=>[p[1],p[0]]);
+      L.polygon(ll,{color:c,weight:2.5,fillColor:c,fillOpacity:.22}).addTo(map)
+        .bindPopup("<b>"+(z.name||"Territory")+"</b>"+(z.target_doors?"<br>"+z.target_doors+" target doors":""));
+      ll.forEach(p=>zb.push(p));}
+  });
+  if(zb.length)map.fitBounds(zb,{padding:[60,60]});
+  const rows=Object.values(reps).map(r=>'<div class="row"><span class="sw" style="background:'+r.color+'"></span>'+r.name+"</div>").join("");
+  const lg=$("legend");lg.innerHTML="<b>TERRITORIES</b>"+rows;lg.style.display="block";
+}
+/* demo views: ?demo=master|manager|lead|sales — labeled sample zones */
+const DEMO=new URLSearchParams(location.search).get("demo");
+if(DEMO){
+  const Z=(name,rep,color,pts)=>({name,rep_name:rep,color,polygon:{type:"Polygon",coordinates:[pts]}});
+  const all=[
+    Z("Hendersonville North","Alex (Sales)","#e86a17",[[-86.66,36.36],[-86.58,36.36],[-86.58,36.30],[-86.66,36.30],[-86.66,36.36]]),
+    Z("Gallatin East","Sam (Sales)","#2563eb",[[-86.56,36.42],[-86.44,36.42],[-86.44,36.34],[-86.56,36.34],[-86.56,36.42]]),
+    Z("Goodlettsville","Jordan (Lead Man)","#12b76a",[[-86.78,36.36],[-86.68,36.36],[-86.68,36.28],[-86.78,36.28],[-86.78,36.36]])];
+  drawZones(DEMO==="sales"?all.slice(0,1):all);
+  $("where").textContent="DEMO · viewing as "+DEMO+(DEMO==="sales"?" — own zone only":" — all zones");
+  if(DEMO==="sales")toast("Sales view: only your zone. Other reps' turf is hidden by permissions.");
+  if(DEMO==="lead")toast("Lead Man view: all team zones + pins, assign within team — no pricing/delete.");
+}
+
+/* GPS: tap-only, one fix, never tracked */
+let meMarker=null,meCircle=null;
+$("gps").onclick=()=>{
+  if(!navigator.geolocation){toast("GPS isn't available in this browser.");return}
+  const b=$("gps");b.classList.add("busy");toast("Finding you…");
+  navigator.geolocation.getCurrentPosition(p=>{
+    b.classList.remove("busy");
+    const ll=[p.coords.latitude,p.coords.longitude];lastFix=ll;if(p.coords.heading!=null&&isFinite(p.coords.heading)){heading=p.coords.heading;if(headingUp)applyBearing()}
+    if(meMarker)meMarker.setLatLng(ll);else meMarker=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
+    if(meCircle)meCircle.setLatLng(ll).setRadius(p.coords.accuracy||30);
+    else meCircle=L.circle(ll,{radius:p.coords.accuracy||30,color:"#1a73e8",weight:1,fillOpacity:.12}).addTo(map);
+    map.flyTo(ll,16,{duration:1.1});
+    $("where").textContent="You're here · ±"+Math.round(p.coords.accuracy||0)+"m";
+    toast("That's you. Tap Canvass to work this street.");
+  },err=>{b.classList.remove("busy");
+    toast(err.code===1?"Location is off — allow it in your browser settings, then tap ◎ again.":"Couldn't get a GPS fix. Try again outside.");
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+};
+
+/* orientation: north-up fixed vs heading-up (compass/GPS heading rotates map) */
+let headingUp=false,heading=null,lastFix=null,compassOn=false;
+function applyBearing(){
+  const b=(headingUp&&heading!=null)?-heading:0;
+  if(map.setBearing)map.setBearing(b);
+  $("needle").style.transform="rotate("+(-b)+"deg)";
+  $("compass").style.background=headingUp?"#e86a17":"#fff";
+  $("compass").style.color=headingUp?"#fff":"#0d2a4a";
+}
+function onOrient(e){
+  let h=null;
+  if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
+  else if(e.alpha!=null)h=(360-e.alpha)%360;
+  if(h!=null&&isFinite(h)){heading=h;if(headingUp)applyBearing()}
+}
+async function startCompass(){
+  if(compassOn)return true;
+  try{
+    if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=="granted")return false;
+    }
+    window.addEventListener("deviceorientationabsolute",onOrient,true);
+    window.addEventListener("deviceorientation",onOrient,true);
+    compassOn=true;return true;
+  }catch(e){return false}
+}
+$("compass").onclick=async()=>{
+  headingUp=!headingUp;
+  if(headingUp){
+    const ok=await startCompass();
+    if(lastFix)map.flyTo(lastFix,Math.max(map.getZoom(),16),{duration:.8});
+    toast(ok?"Heading-up: map turns the way you're facing. Tap 🧭 again for north-up."
+            :"Heading-up on — compass permission denied, map will turn from GPS heading while you move.");
+  }else toast("North-up: map stays fixed, north at the top.");
+  applyBearing();
+};
+
+/* sheet */
+const sheet=$("sheet"),scrim=$("scrim");
+const openSheet=o=>{sheet.classList.toggle("on",o);scrim.classList.toggle("on",o)};
+$("burger").onclick=()=>openSheet(true);
+scrim.onclick=()=>openSheet(false);
+let startY=null;
+$("grab").addEventListener("touchstart",e=>startY=e.touches[0].clientY,{passive:true});
+$("grab").addEventListener("touchmove",e=>{if(startY!=null&&e.touches[0].clientY-startY>55){openSheet(false);startY=null}},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")openSheet(false)});
+if(location.hash==="#more")openSheet(true);
+</script></body></html>
