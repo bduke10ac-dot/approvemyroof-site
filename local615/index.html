@@ -70,7 +70,7 @@ const days=Math.ceil((new Date(ct.getFullYear(),11,25)-new Date(ct.getFullYear()
 document.getElementById('today').textContent=ct.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
  +(days>0?` · 🎅 ${days} day${days==1?'':'s'} to Christmas`:' · 🎄 Merry Christmas!');
 document.getElementById('share').onclick=async()=>{
- const data={title:'Beyond the Local 🎄',text:'Nashville Christmas Weekend Edition — lights, Santa, markets, shows. Always up to date:',url:'https://bduke10ac-dot.github.io/approvemyroof-site/local615/app/'};
+ const data={title:'Beyond the Local 🎄',text:'Nashville Christmas Weekend Edition — lights, Santa, markets, shows. Always up to date:',url:'https://approvemyroof.com/local615/app/'};
  if(navigator.share){try{await navigator.share(data)}catch(e){}}
  else{await navigator.clipboard.writeText(data.url);alert('Link copied — paste it anywhere. It is always current.')}};
 const snow=document.getElementById('snow');
@@ -79,7 +79,7 @@ for(let i=0;i<36;i++){const f=document.createElement('i'),s=3+Math.random()*5;
  snow.appendChild(f);}
 
 
-const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://bduke10ac-dot.github.io/approvemyroof-site/local615/app/'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
+const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://approvemyroof.com/local615/app/'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
 function setCity(k){const c=CITIES[k];document.getElementById('cityName').textContent=c.name;
  const st=document.getElementById('citySt');
  if(c.url){st.innerHTML='<small>'+c.name+' edition is live — buttons above open it.</small>';

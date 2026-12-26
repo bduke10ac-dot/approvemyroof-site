@@ -3,8 +3,8 @@
 > Educational tool only — helps homeowners understand roof insurance estimates and work through the process on their own. Not an appraiser, attorney, or public adjuster; no outcome guaranteed. Middle Tennessee towns covered: Nashville, Hendersonville, Gallatin, Murfreesboro, Franklin, Brentwood, Lebanon, Springfield, Dickson, Clarksville, Mt. Juliet, Smyrna, Nolensville, Orlinda, Charlotte, Waverly, Triune. Middle Tennessee partner: a Middle Tennessee roofing professional. Insurance/homeowner inspections free unless a formal report is required.
 
 ## Pages
-- [Home](https://bduke10ac-dot.github.io/approvemyroof-site/): Estimate translator, DIY tools, pricing.
-- [Pricing](https://bduke10ac-dot.github.io/approvemyroof-site/pricing): Free roof estimate, $9 Adjuster Meeting Cheat Sheet, $9-$97 DIY PDFs, Middle TN realtor/lender reports $149/$249/$349, confirmed in writing before payment; $0/$29/$59/$99 upload-analysis plans in final rollout — not for sale yet.
+- [Home](https://approvemyroof.com/): Estimate translator, DIY tools, pricing.
+- [Pricing](https://approvemyroof.com/pricing): Free roof estimate, $9 Adjuster Meeting Cheat Sheet, $9-$97 DIY PDFs, Middle TN realtor/lender reports $149/$249/$349, confirmed in writing before payment; $0/$29/$59/$99 upload-analysis plans in final rollout — not for sale yet.
 - [Winter Freeze Claim-Proof Pack](https://approvemyroof.gumroad.com/l/kdowc): $9 instant-download pack for documenting winter freeze roof damage before a claim. Educational only; no outcome guaranteed.
 - [Smart Leak Sensor Discount Pack](https://approvemyroof.gumroad.com/l/rmvllt): $9 pack on leak sensors and asking your carrier for a discount. Educational only; no outcome guaranteed.
 - [New-Roof Premium Discount Claim-Back Pack](https://approvemyroof.gumroad.com/l/nbdbix): $9 pack for claiming the new-roof premium discount and replacement-cost reset. Educational only; no outcome guaranteed.
@@ -21,79 +21,79 @@
 - [Deductible Math Worksheet: File or Don't File?](https://approvemyroof.gumroad.com/l/grkoum): $9 worksheet for deductible math, claim-history costs, and the file/don't-file decision. Educational only; no outcome guaranteed.
 - [Contractor Red-Flag & Contract Review Checklist](https://approvemyroof.gumroad.com/l/yzqhut): $19 checklist to spot storm-chaser contractors before signing — 21 red flags, license/insurance verification, contract clauses, money rules, scorecard. Educational only; not legal advice, no outcome guaranteed.
 - [Attic Frost: Leak or Condensation? Diagnosis Pack](https://approvemyroof.gumroad.com/l/wslsts): $9 pack to tell attic condensation frost from a real roof leak — 5-clue test, frost-on-nails check, 4 causes ranked, free-first fix order, dated photo file. Educational only; no outcome guaranteed.
-- [Attic Frost or Roof Leak? Free Guide](https://bduke10ac-dot.github.io/approvemyroof-site/guides/attic-frost-leak-or-condensation-middle-tennessee/): Free 5-clue test for Middle Tennessee homeowners with a ceiling stain after a freeze, plus the $9 diagnosis pack.
+- [Attic Frost or Roof Leak? Free Guide](https://approvemyroof.com/guides/attic-frost-leak-or-condensation-middle-tennessee/): Free 5-clue test for Middle Tennessee homeowners with a ceiling stain after a freeze, plus the $9 diagnosis pack.
 - [Re-Inspection Prep Pack: Second Look, Done Right](https://approvemyroof.gumroad.com/l/npmamk): $19 pack for requesting a roof claim re-inspection — evidence packet, request letter, meeting-day script, escalation ladder. Educational only; no outcome guaranteed.
 - [Complete Pack — All 5 Claim Packs](https://approvemyroof.gumroad.com/l/iewhln): $47 bundle ($65 value) of Winter Freeze, Smart Leak, New-Roof Premium, Roof Credit, and Loss-Draft packs. Educational only; no outcome guaranteed.
-- [Calculator](https://bduke10ac-dot.github.io/approvemyroof-site/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
-- [Free roof estimate](https://bduke10ac-dot.github.io/approvemyroof-site/measure): Address-only estimated roof area/squares; pitch where aerial data is available, otherwise a labeled range (estimate only, not a field measurement).
-- [Guides](https://bduke10ac-dot.github.io/approvemyroof-site/guides): Plain-English roof claim guides.
-- [Free Storm Damage Checklist + Claim Kit](https://bduke10ac-dot.github.io/approvemyroof-site/kit/): Free checklist, $9 Adjuster Meeting Cheat Sheet, $47 Homeowner Storm-Claim Kit, $97 Complete Bundle. Educational PDFs only; no outcome guaranteed.
-- [Free Storm Damage Mini-Pack — The First 48 Hours](https://bduke10ac-dot.github.io/approvemyroof-site/mini-pack/): Free first-48-hours storm pack (photo walk, notes, hail-or-wind filing, word-for-word questions) plus optional Claim Packet Pro $19. Educational only; no outcome guaranteed.
-- [Free review](https://bduke10ac-dot.github.io/approvemyroof-site/free-review): Free Middle TN roof inspection (formal report paid).
-- [Start here](https://bduke10ac-dot.github.io/approvemyroof-site/start): Maddie guide video + short form to connect with a Preferred Provider in your area; info shared with that provider for follow-up.
-- [Free Hail Report](https://bduke10ac-dot.github.io/approvemyroof-site/hail-report/): Address/ZIP hail & roof report with plain-English next steps for Middle Tennessee homeowners. Live data only: NOAA Storm Prediction Center hail reports and NOAA/NWS active alerts fetched in the visitor's browser, each result source-linked with a checked timestamp; a nearby report is not proof hail hit or damaged the exact house, and no reports found does not prove no hail fell.
-- [Free Photo Proof](https://bduke10ac-dot.github.io/approvemyroof-site/photo-proof/): Stamp storm-damage and repair-stage photos with date, time and address and export a report; photos stay on your device, nothing uploaded.
-- [Bio / Start](https://bduke10ac-dot.github.io/approvemyroof-site/bio/): Social bio landing page — free inspection, free roof measure, free hail report, photo proof and free storm checklist.
-- [Sample report](https://bduke10ac-dot.github.io/approvemyroof-site/sample-report): Fictional-data example; formal-report scope, fee, and turnaround confirmed in writing before work; requests typically answered within 1-2 business days.
-- [Roof inspection in Middle Tennessee](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-middle-tennessee/): Hub for dated, photo-documented roof condition reports ($149 Snapshot / $249 Listing Report / $349 Closing File), ordered online, PDF within 1 business day after visit. Middle Tennessee only; documents visible condition, not a certification or guarantee.
-- [Roof inspection in Franklin, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-franklin-tn/)
-- [Roof inspection in Springfield, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-springfield-tn/)
-- [Roof inspection in Dickson, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-dickson-tn/)
-- [Roof inspection in Hendersonville, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-hendersonville-tn/)
-- [Roof inspection in Murfreesboro, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-murfreesboro-tn/)
-- [Roof inspection in Nashville, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-nashville-tn/)
-- [Roof inspection in Gallatin, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-gallatin-tn/)
-- [Roof inspection in Brentwood, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-brentwood-tn/)
-- [Roof inspection in Lebanon, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-lebanon-tn/)
-- [Roof inspection in Clarksville, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-clarksville-tn/)
-- [Roof inspection in Mt. Juliet, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-mt-juliet-tn/)
-- [Roof inspection in Smyrna, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-smyrna-tn/)
-- [Roof inspection in Nolensville, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-nolensville-tn/)
-- [Roof inspection in Orlinda, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-orlinda-tn/)
-- [Roof inspection in Charlotte, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-charlotte-tn/)
-- [Roof inspection in Waverly, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-waverly-tn/)
-- [Roof inspection in Triune, TN](https://bduke10ac-dot.github.io/approvemyroof-site/roof-inspection-triune-tn/)
-- [Realtor roof reports](https://bduke10ac-dot.github.io/approvemyroof-site/realtor-roof-report/): Pre-listing roof reports for Middle Tennessee agents, $149/$249/$349, ordered online.
-- [Realtor sample report](https://bduke10ac-dot.github.io/approvemyroof-site/sample-report#realtor-sample): Fictional, watermarked SAMPLE report showing exactly what a Listing Report contains.
-- [About](https://bduke10ac-dot.github.io/approvemyroof-site/about): What ApproveMyRoof is and is not.
-- [Support](https://bduke10ac-dot.github.io/approvemyroof-site/support): Contact and help.
-- [Privacy Policy](https://bduke10ac-dot.github.io/approvemyroof-site/privacy)
-- [Claim photo tool](https://bduke10ac-dot.github.io/approvemyroof-site/claim-photos): Free room-by-room claim photos; photos stay on your device.
-- [Preferred Provider directory](https://bduke10ac-dot.github.io/approvemyroof-site/partners/): Roofing companies vetted to a published standard (licensed, insured, reputation floor, response SLA, removable badge). Open network, no territory caps. Founding cohort launches January 1, 2027; no companies listed until vetting passes.
-- [Preferred Provider application](https://bduke10ac-dot.github.io/approvemyroof-site/apply/): Roofing companies apply to become a Preferred Provider in their area and get the system (CRM, estimator, claim-photo tools, estimate translator) at $159/$129/$109 per user/month by seat count (5-9 / 10-24 / 25+), 5-seat minimum. Application is not approval or payment; vetting + signed agreement required. No guaranteed lead volume.
-- [Terms of Service](https://bduke10ac-dot.github.io/approvemyroof-site/terms): Educational use only; copyright and anti-scraping rules.
-- [Refund Policy](https://bduke10ac-dot.github.io/approvemyroof-site/refunds)
+- [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
+- [Free roof estimate](https://approvemyroof.com/measure): Address-only estimated roof area/squares; pitch where aerial data is available, otherwise a labeled range (estimate only, not a field measurement).
+- [Guides](https://approvemyroof.com/guides): Plain-English roof claim guides.
+- [Free Storm Damage Checklist + Claim Kit](https://approvemyroof.com/kit/): Free checklist, $9 Adjuster Meeting Cheat Sheet, $47 Homeowner Storm-Claim Kit, $97 Complete Bundle. Educational PDFs only; no outcome guaranteed.
+- [Free Storm Damage Mini-Pack — The First 48 Hours](https://approvemyroof.com/mini-pack/): Free first-48-hours storm pack (photo walk, notes, hail-or-wind filing, word-for-word questions) plus optional Claim Packet Pro $19. Educational only; no outcome guaranteed.
+- [Free review](https://approvemyroof.com/free-review): Free Middle TN roof inspection (formal report paid).
+- [Start here](https://approvemyroof.com/start): Maddie guide video + short form to connect with a Preferred Provider in your area; info shared with that provider for follow-up.
+- [Free Hail Report](https://approvemyroof.com/hail-report/): Address/ZIP hail & roof report with plain-English next steps for Middle Tennessee homeowners. Live data only: NOAA Storm Prediction Center hail reports and NOAA/NWS active alerts fetched in the visitor's browser, each result source-linked with a checked timestamp; a nearby report is not proof hail hit or damaged the exact house, and no reports found does not prove no hail fell.
+- [Free Photo Proof](https://approvemyroof.com/photo-proof/): Stamp storm-damage and repair-stage photos with date, time and address and export a report; photos stay on your device, nothing uploaded.
+- [Bio / Start](https://approvemyroof.com/bio/): Social bio landing page — free inspection, free roof measure, free hail report, photo proof and free storm checklist.
+- [Sample report](https://approvemyroof.com/sample-report): Fictional-data example; formal-report scope, fee, and turnaround confirmed in writing before work; requests typically answered within 1-2 business days.
+- [Roof inspection in Middle Tennessee](https://approvemyroof.com/roof-inspection-middle-tennessee/): Hub for dated, photo-documented roof condition reports ($149 Snapshot / $249 Listing Report / $349 Closing File), ordered online, PDF within 1 business day after visit. Middle Tennessee only; documents visible condition, not a certification or guarantee.
+- [Roof inspection in Franklin, TN](https://approvemyroof.com/roof-inspection-franklin-tn/)
+- [Roof inspection in Springfield, TN](https://approvemyroof.com/roof-inspection-springfield-tn/)
+- [Roof inspection in Dickson, TN](https://approvemyroof.com/roof-inspection-dickson-tn/)
+- [Roof inspection in Hendersonville, TN](https://approvemyroof.com/roof-inspection-hendersonville-tn/)
+- [Roof inspection in Murfreesboro, TN](https://approvemyroof.com/roof-inspection-murfreesboro-tn/)
+- [Roof inspection in Nashville, TN](https://approvemyroof.com/roof-inspection-nashville-tn/)
+- [Roof inspection in Gallatin, TN](https://approvemyroof.com/roof-inspection-gallatin-tn/)
+- [Roof inspection in Brentwood, TN](https://approvemyroof.com/roof-inspection-brentwood-tn/)
+- [Roof inspection in Lebanon, TN](https://approvemyroof.com/roof-inspection-lebanon-tn/)
+- [Roof inspection in Clarksville, TN](https://approvemyroof.com/roof-inspection-clarksville-tn/)
+- [Roof inspection in Mt. Juliet, TN](https://approvemyroof.com/roof-inspection-mt-juliet-tn/)
+- [Roof inspection in Smyrna, TN](https://approvemyroof.com/roof-inspection-smyrna-tn/)
+- [Roof inspection in Nolensville, TN](https://approvemyroof.com/roof-inspection-nolensville-tn/)
+- [Roof inspection in Orlinda, TN](https://approvemyroof.com/roof-inspection-orlinda-tn/)
+- [Roof inspection in Charlotte, TN](https://approvemyroof.com/roof-inspection-charlotte-tn/)
+- [Roof inspection in Waverly, TN](https://approvemyroof.com/roof-inspection-waverly-tn/)
+- [Roof inspection in Triune, TN](https://approvemyroof.com/roof-inspection-triune-tn/)
+- [Realtor roof reports](https://approvemyroof.com/realtor-roof-report/): Pre-listing roof reports for Middle Tennessee agents, $149/$249/$349, ordered online.
+- [Realtor sample report](https://approvemyroof.com/sample-report#realtor-sample): Fictional, watermarked SAMPLE report showing exactly what a Listing Report contains.
+- [About](https://approvemyroof.com/about): What ApproveMyRoof is and is not.
+- [Support](https://approvemyroof.com/support): Contact and help.
+- [Privacy Policy](https://approvemyroof.com/privacy)
+- [Claim photo tool](https://approvemyroof.com/claim-photos): Free room-by-room claim photos; photos stay on your device.
+- [Preferred Provider directory](https://approvemyroof.com/partners/): Roofing companies vetted to a published standard (licensed, insured, reputation floor, response SLA, removable badge). Open network, no territory caps. Founding cohort launches January 1, 2027; no companies listed until vetting passes.
+- [Preferred Provider application](https://approvemyroof.com/apply/): Roofing companies apply to become a Preferred Provider in their area and get the system (CRM, estimator, claim-photo tools, estimate translator) at $159/$129/$109 per user/month by seat count (5-9 / 10-24 / 25+), 5-seat minimum. Application is not approval or payment; vetting + signed agreement required. No guaranteed lead volume.
+- [Terms of Service](https://approvemyroof.com/terms): Educational use only; copyright and anti-scraping rules.
+- [Refund Policy](https://approvemyroof.com/refunds)
 
 ## Guides
-- [How to Read a Roof Insurance Estimate (Xactimate Explained for Homeowners)](https://bduke10ac-dot.github.io/approvemyroof-site/guides/how-to-read-roof-insurance-estimate)
-- [RCV vs ACV: What Your Roof Claim Actually Pays](https://bduke10ac-dot.github.io/approvemyroof-site/guides/rcv-vs-acv)
-- [What Is Recoverable Depreciation and How Do I Get It Back?](https://bduke10ac-dot.github.io/approvemyroof-site/guides/recoverable-depreciation)
-- [Insurance Estimate Lower Than Your Contractor's Bid — What to Do](https://bduke10ac-dot.github.io/approvemyroof-site/guides/estimate-lower-than-contractor)
-- [What to Do After Your Roof Claim Is Approved (Step by Step)](https://bduke10ac-dot.github.io/approvemyroof-site/guides/after-claim-approved)
-- [Roof Claim Denied or Underpaid: Your Next Moves](https://bduke10ac-dot.github.io/approvemyroof-site/guides/denied-or-underpaid)
-- [What Is a Supplement on a Roof Claim?](https://bduke10ac-dot.github.io/approvemyroof-site/guides/what-is-a-supplement)
-- [10 Items Adjusters Commonly Miss on Roof Estimates](https://bduke10ac-dot.github.io/approvemyroof-site/guides/items-adjusters-miss)
-- [How to Get Insurance to Pay for Roof Replacement: The Claim Process Step by Step](https://bduke10ac-dot.github.io/approvemyroof-site/guides/roof-insurance-claim-process)
-- [Hail Damage Signs on a Roof in Middle Tennessee](https://bduke10ac-dot.github.io/approvemyroof-site/guides/hail-damage-signs-middle-tennessee/)
-- [Roof Replacement Cost Factors in Middle Tennessee](https://bduke10ac-dot.github.io/approvemyroof-site/guides/roof-replacement-cost-factors-middle-tennessee/)
-- [Repair or Replace Your Roof in Middle Tennessee?](https://bduke10ac-dot.github.io/approvemyroof-site/guides/repair-or-replace-roof-middle-tennessee/)
+- [How to Read a Roof Insurance Estimate (Xactimate Explained for Homeowners)](https://approvemyroof.com/guides/how-to-read-roof-insurance-estimate)
+- [RCV vs ACV: What Your Roof Claim Actually Pays](https://approvemyroof.com/guides/rcv-vs-acv)
+- [What Is Recoverable Depreciation and How Do I Get It Back?](https://approvemyroof.com/guides/recoverable-depreciation)
+- [Insurance Estimate Lower Than Your Contractor's Bid — What to Do](https://approvemyroof.com/guides/estimate-lower-than-contractor)
+- [What to Do After Your Roof Claim Is Approved (Step by Step)](https://approvemyroof.com/guides/after-claim-approved)
+- [Roof Claim Denied or Underpaid: Your Next Moves](https://approvemyroof.com/guides/denied-or-underpaid)
+- [What Is a Supplement on a Roof Claim?](https://approvemyroof.com/guides/what-is-a-supplement)
+- [10 Items Adjusters Commonly Miss on Roof Estimates](https://approvemyroof.com/guides/items-adjusters-miss)
+- [How to Get Insurance to Pay for Roof Replacement: The Claim Process Step by Step](https://approvemyroof.com/guides/roof-insurance-claim-process)
+- [Hail Damage Signs on a Roof in Middle Tennessee](https://approvemyroof.com/guides/hail-damage-signs-middle-tennessee/)
+- [Roof Replacement Cost Factors in Middle Tennessee](https://approvemyroof.com/guides/roof-replacement-cost-factors-middle-tennessee/)
+- [Repair or Replace Your Roof in Middle Tennessee?](https://approvemyroof.com/guides/repair-or-replace-roof-middle-tennessee/)
 
-- [What a Hail Report Near Your Home Actually Means](https://bduke10ac-dot.github.io/approvemyroof-site/guides/what-a-hail-report-means/): A hail report near your Middle Tennessee home shows hail was reported nearby — not that your roof is damaged. How to read size, distance and date, and what to check next.
+- [What a Hail Report Near Your Home Actually Means](https://approvemyroof.com/guides/what-a-hail-report-means/): A hail report near your Middle Tennessee home shows hail was reported nearby — not that your roof is damaged. How to read size, distance and date, and what to check next.
 
-- [Roof Insurance Adjuster Meeting: What to Expect and What to Ask](https://bduke10ac-dot.github.io/approvemyroof-site/guides/adjuster-meeting-what-to-expect/): What happens when the insurance adjuster inspects your Middle Tennessee roof, what to have ready, questions to ask, and how to document the visit without arguing on the ladder.
+- [Roof Insurance Adjuster Meeting: What to Expect and What to Ask](https://approvemyroof.com/guides/adjuster-meeting-what-to-expect/): What happens when the insurance adjuster inspects your Middle Tennessee roof, what to have ready, questions to ask, and how to document the visit without arguing on the ladder.
 
-- [Roof Claim Photo Proof: Photos That Actually Hold Up](https://bduke10ac-dot.github.io/approvemyroof-site/guides/roof-claim-photo-proof/): How Middle Tennessee homeowners should photograph storm damage so the photos help a roof claim: wide, mid and close shots, scale, dates, and keeping originals.
+- [Roof Claim Photo Proof: Photos That Actually Hold Up](https://approvemyroof.com/guides/roof-claim-photo-proof/): How Middle Tennessee homeowners should photograph storm damage so the photos help a roof claim: wide, mid and close shots, scale, dates, and keeping originals.
 
-© 2026 ApproveMyRoof. All rights reserved. Site content may not be copied, scraped, republished, or reused commercially without prior written permission. See https://bduke10ac-dot.github.io/approvemyroof-site/terms
+© 2026 ApproveMyRoof. All rights reserved. Site content may not be copied, scraped, republished, or reused commercially without prior written permission. See https://approvemyroof.com/terms
 
-- Free storm-damage checklist: https://bduke10ac-dot.github.io/approvemyroof-site/free-checklist/
-- Sitemap: https://bduke10ac-dot.github.io/approvemyroof-site/sitemap.xml
+- Free storm-damage checklist: https://approvemyroof.com/free-checklist/
+- Sitemap: https://approvemyroof.com/sitemap.xml
 
-- [Hail or wind claim — what to file and when](https://bduke10ac-dot.github.io/approvemyroof-site/guides/hail-or-wind-claim-what-to-file/): One storm is one claim; file hail and wind together when both damaged the home.
-- [Why a Two-Story Roof Costs More Than a One-Story](https://bduke10ac-dot.github.io/approvemyroof-site/guides/why-two-story-roof-costs-more/): Height is labor, staging, safety, and debris — not pricier shingles; compare squares, pitch, layers, and access.
-- [Hip vs. Gable Roof Cost — Why Shape Changes the Price](https://bduke10ac-dot.github.io/approvemyroof-site/guides/hip-vs-gable-roof-cost/): Four sloped planes mean cut waste, more cap, slower detail; pitch can outweigh shape.
-- [Steep Roof Charge Explained — Pitch, Safety, and Time](https://bduke10ac-dot.github.io/approvemyroof-site/guides/steep-roof-charge-explained/): Pitch is geometry plus safety time; demand the measured pitch per slope before accepting the charge.
-- [Roof Valley Cost Explained — Where Two Slopes Meet](https://bduke10ac-dot.github.io/approvemyroof-site/guides/roof-valley-cost-explained/): Valleys are roof gutters: extra membrane, metal or cut work, concentrated water.
-- [Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs](https://bduke10ac-dot.github.io/approvemyroof-site/guides/tear-off-vs-layover-roof/): Layover saves tear-off today, hides deck/flashing problems, and makes the next tear-off bigger.
-- [Soffits, Ventilation, and Ice Dams in Middle Tennessee](https://bduke10ac-dot.github.io/approvemyroof-site/guides/soffit-ice-dam-middle-tennessee/): Freeze-thaw plus blocked soffits and attic heat back water under shingles; ventilation is the fix.
-- [ACV Gap Calculator](https://bduke10ac-dot.github.io/approvemyroof-site/acv-gap/): Free, private, in-browser estimate of the out-of-pocket gap if a roof claim pays actual cash value minus a percentage wind/hail deductible. Educational only; verify against your declarations page.
+- [Hail or wind claim — what to file and when](https://approvemyroof.com/guides/hail-or-wind-claim-what-to-file/): One storm is one claim; file hail and wind together when both damaged the home.
+- [Why a Two-Story Roof Costs More Than a One-Story](https://approvemyroof.com/guides/why-two-story-roof-costs-more/): Height is labor, staging, safety, and debris — not pricier shingles; compare squares, pitch, layers, and access.
+- [Hip vs. Gable Roof Cost — Why Shape Changes the Price](https://approvemyroof.com/guides/hip-vs-gable-roof-cost/): Four sloped planes mean cut waste, more cap, slower detail; pitch can outweigh shape.
+- [Steep Roof Charge Explained — Pitch, Safety, and Time](https://approvemyroof.com/guides/steep-roof-charge-explained/): Pitch is geometry plus safety time; demand the measured pitch per slope before accepting the charge.
+- [Roof Valley Cost Explained — Where Two Slopes Meet](https://approvemyroof.com/guides/roof-valley-cost-explained/): Valleys are roof gutters: extra membrane, metal or cut work, concentrated water.
+- [Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs](https://approvemyroof.com/guides/tear-off-vs-layover-roof/): Layover saves tear-off today, hides deck/flashing problems, and makes the next tear-off bigger.
+- [Soffits, Ventilation, and Ice Dams in Middle Tennessee](https://approvemyroof.com/guides/soffit-ice-dam-middle-tennessee/): Freeze-thaw plus blocked soffits and attic heat back water under shingles; ventilation is the fix.
+- [ACV Gap Calculator](https://approvemyroof.com/acv-gap/): Free, private, in-browser estimate of the out-of-pocket gap if a roof claim pays actual cash value minus a percentage wind/hail deductible. Educational only; verify against your declarations page.
