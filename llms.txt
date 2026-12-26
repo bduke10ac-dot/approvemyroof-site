@@ -97,3 +97,4 @@
 - [Tear-Off vs. Layover (Roof-Over) — Honest Trade-Offs](https://approvemyroof.com/guides/tear-off-vs-layover-roof/): Layover saves tear-off today, hides deck/flashing problems, and makes the next tear-off bigger.
 - [Soffits, Ventilation, and Ice Dams in Middle Tennessee](https://approvemyroof.com/guides/soffit-ice-dam-middle-tennessee/): Freeze-thaw plus blocked soffits and attic heat back water under shingles; ventilation is the fix.
 - [ACV Gap Calculator](https://approvemyroof.com/acv-gap/): Free, private, in-browser estimate of the out-of-pocket gap if a roof claim pays actual cash value minus a percentage wind/hail deductible. Educational only; verify against your declarations page.
+- [Copyright & DMCA Notices](https://approvemyroof.com/dmca/): How to send a copyright notice or permission request.
