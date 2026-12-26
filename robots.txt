@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /approvemyroof-site/tools/
-Disallow: /approvemyroof-site/local615/
-Disallow: /approvemyroof-site/porchlight/
-Sitemap: https://bduke10ac-dot.github.io/approvemyroof-site/sitemap.xml
+Disallow: /tools/
+Disallow: /local615/
+Disallow: /porchlight/
+Sitemap: https://approvemyroof.com/sitemap.xml
