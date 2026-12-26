@@ -27,7 +27,7 @@ button.cta{width:100%;padding:16px;border:0;border-radius:12px;background:#c9a22
 .price{font-size:34px;font-weight:800;color:#0f2a4a}.price span{font-size:15px;color:#6b7280;font-weight:600}
 a.buy{display:block;text-align:center;text-decoration:none;padding:16px;border-radius:12px;background:#0f2a4a;color:#fff;font-size:18px;font-weight:800;margin-top:12px}
 footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-height:1.6}
-</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script></head><body>
+</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><meta name="referrer" content="strict-origin-when-cross-origin"/><script data-amr-schema-g="1" type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Claim Packet Pro", "description": "Worksheets, scripts, and letter templates that keep a storm-damage roof claim organized and in writing. Educational material; no claim outcome is guaranteed.", "brand": {"@type": "Brand", "name": "ApproveMyRoof"}, "url": "https://approvemyroof.com/mini-pack/", "offers": {"@type": "Offer", "price": "19.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://approvemyroof.com/mini-pack/"}}</script></head><body>
 <header class="hero">
 <div class="brand">APPROVEMYROOF.COM</div>
 <h1>Storm damage? The first 48 hours decide everything.</h1>
@@ -47,7 +47,7 @@ footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-h
 <form id="captureForm">
 <label for="captureEmail">Where should we send your free mini-pack?</label>
 <input type="email" id="captureEmail" placeholder="you@email.com" autocomplete="email" required>
-<button class="cta" id="captureBtn" type="submit">Email Me the Free Mini-Pack</button>
+<input type="text" name="amr_hp_field" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="cta" id="captureBtn" type="submit">Email Me the Free Mini-Pack</button>
 <p id="captureMsg" role="status"></p>
 </form>
 <p class="fine" style="font-weight:600;color:#0f2a4a">Your download button appears right here the moment you submit — instant 4-page PDF, no card, no checkout. Claim-season tips by email only, unsubscribe anytime.</p>
@@ -76,6 +76,7 @@ footer{text-align:center;color:#6b7280;font-size:13px;padding:0 20px 36px;line-h
   ev.preventDefault();
   var msg=document.getElementById("captureMsg"),btn=document.getElementById("captureBtn");
   var email=document.getElementById("captureEmail").value.trim().toLowerCase();
+  var hp=form.querySelector("[name=amr_hp_field]"); if(hp&&hp.value){msg.textContent="You are in — check your inbox.";return;}
   if(!RE.test(email)){msg.textContent="Enter a valid email address.";return;}
   btn.disabled=true;btn.textContent="Sending…";msg.textContent="";
   fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures",{

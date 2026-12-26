@@ -1,9 +1,10 @@
+# NOTE: GitHub Pages ignores this file (Netlify/Cloudflare format). Kept ready for a future host/CDN move; live headers are GitHub defaults until then.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
