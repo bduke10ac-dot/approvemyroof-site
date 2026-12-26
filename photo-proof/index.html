@@ -217,7 +217,7 @@ function reportHTML(){
   '<p>Next steps: <a href="https://approvemyroof.com/start/?src=photo-proof&amp;utm_source=photo-proof-report&amp;utm_medium=report&amp;utm_campaign=stage-stamp">Start here — free checklist + next steps</a></p>';
 }
 $("downloadReport").addEventListener("click",function(){
-  var html="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Roof Photo Proof Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}img{border-radius:10px}</style></head><body>"+reportHTML()+"<script src="/calm.js?v=maddieblue4" defer></script><script src="/maddie-help.js?v=maddieblue4" defer></script><script src="/attribution.js" defer></script></body></html>";
+  var html="<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Roof Photo Proof Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}img{border-radius:10px}</style></head><body>"+reportHTML()+"<script src=\"/calm.js?v=maddieblue4\" defer><\/script><script src=\"/maddie-help.js?v=maddieblue4\" defer><\/script><script src=\"/attribution.js\" defer><\/script></body></html>";
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
   a.download="roof-photo-proof-report.html";a.click();
