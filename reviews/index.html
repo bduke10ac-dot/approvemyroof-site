@@ -114,9 +114,9 @@ document.getElementById("reviewForm").addEventListener("submit",function(ev){
  post("reviews",payload).then(function(r){
   if(r.ok||r.status===409)return r;
   /* Fallback until reviews table migration lands: lead_captures, moderated, never auto-published */
-  return post("lead_captures",{name:payload.name||"Review",email:payload.email||"review@approvemyroof.com",
-   city:payload.city||"",property_address:"REVIEW pending moderation | "+rating+" stars | ease: "+(ease||"n/a")+" | publish_ok: "+payload.publish_ok+" | "+helped,
-   source:"funnel",utm_campaign:"review-pending"+(heard?"__heard-"+heard:"")});
+  return post("lead_captures",{name:payload.name||"Review",phone:"615-555-0100",email:payload.email||"review@approvemyroof.com",
+   city:payload.city||"Review",zip:"37075",property_address:"REVIEW pending moderation | "+rating+" stars | ease: "+(ease||"n/a")+" | publish_ok: "+payload.publish_ok+" | "+helped,
+   note:"Review pending moderation (not an inspection request)",source:"funnel",consent_follow_up:true,utm_campaign:"review-pending"+(heard?"__heard-"+heard:"")});
  }).then(function(r){
   if(!r.ok&&r.status!==409)throw new Error(r.status);
   msg.textContent="✓ Thank you — your review was received and will be read before publishing. That helps the next homeowner more than you know.";
