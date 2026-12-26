@@ -1,31 +1,31 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
-<title>Beyond the Local 2.6 — Android App Download</title>
+<title>Beyond the Local 2.7 — Android App Download</title>
 <meta name="description" content="Free Android app: Beyond the Local, Nashville Christmas Weekend Edition. Self-updates daily, no forced updates.">
 <link rel="icon" href="../../local615/icon.svg" type="image/svg+xml">
 <style>body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#072040,#085c6e);color:#fff;margin:0;padding:32px 20px;text-align:center}
 a.btn{display:block;max-width:440px;margin:18px auto;padding:18px;background:#ffc107;color:#072040;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
 a.plain{color:#ffd66e}img{border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.45)}</style></head>
 <body><img src="../../local615/icon.svg" alt="Beyond the Local icon" width="116" height="116">
-<h1>🎄 Beyond the Local 2.6</h1>
-<p>BeyondTheLocal-2.6.apk · 5.9 MB · free · standard skyline + hidden-locals-pin icon, no city number — scales city to city (seasonal themes live inside the app).<br>
-NEW in 2.6 — Christmas Day depth (35 picks, 8 free) + Jan 5 lane: Preds Pride Night, A Beautiful Noise, Bluebird. One-city rule: Nashville and San Antonio cards never mix; only your GPS or typed city shows. Self-updates every day — no forced updates, no ads.</p>
+<h1>🎄 Beyond the Local 2.7</h1>
+<p>BeyondTheLocal-2.7.apk · 5.9 MB · free · standard skyline + hidden-locals-pin icon, no city number — scales city to city (seasonal themes live inside the app).<br>
+NEW in 2.7 — Dec 26 After-Christmas edition (41 picks, 18 free) thru Jan 9 lane: Monster Jam, Hayes Carll, Opry at Ryman. One-city rule: Nashville and San Antonio cards never mix; only your GPS or typed city shows. Self-updates every day — no forced updates, no ads.</p>
 <a class="btn" href="#" id="dl2">📱 Install Beyond the Local</a>
 <p><small>Download starts automatically. Then open the file → Install.</small></p>
-<p id="st">Tap install above → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-2.6.apk</b> → <b>Install</b>. Installs over 2.5 — Christmas Day + Dec 26–Jan 5 lanes inside, city search suggestions “City, ST” only, compact photo cards, 12-hour times, any typed city builds live for that city, NYE/date planning, details links + pricing, casinos + theme parks inside — same app, standard icon, nothing to uninstall.</p><details><summary>Download not starting? Backup download</summary><a class="btn" href="#" id="dl">Backup download</a><p>Tap download → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-2.6.apk</b> → <b>Install</b>. Installs over 2.5 — Christmas Day + Dec 26–Jan 5 lanes inside, city search suggestions “City, ST” only, compact photo cards, 12-hour times, any typed city builds live for that city, NYE/date planning, details links + pricing, casinos + theme parks inside — same app, standard icon, nothing to uninstall.</p>
-<p><small>Build check: 33ff0b · SHA-256 ca3b56b6d3f58c2814e9aa2197be1953da7074584c5972577c591700030f7b28</small></p>
+<p id="st">Tap install above → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-2.7.apk</b> → <b>Install</b>. Installs over 2.6 — Dec 26–Jan 9 lanes inside, city search suggestions “City, ST” only, compact photo cards, 12-hour times, any typed city builds live for that city, NYE/date planning, details links + pricing, casinos + theme parks inside — same app, standard icon, nothing to uninstall.</p><details><summary>Download not starting? Backup download</summary><a class="btn" href="#" id="dl">Backup download</a><p>Tap download → <b>Download anyway</b> if Chrome warns → open <b>BeyondTheLocal-2.7.apk</b> → <b>Install</b>. Installs over 2.6 — Dec 26–Jan 9 lanes inside, city search suggestions “City, ST” only, compact photo cards, 12-hour times, any typed city builds live for that city, NYE/date planning, details links + pricing, casinos + theme parks inside — same app, standard icon, nothing to uninstall.</p>
+<p><small>Build check: 55c881 · SHA-256 55c88110ade7aee052f5948e738e600669e11e3e474dc72e9b331e264bbaf87a</small></p>
 <p>On iPhone instead? <a class="plain" href="../../local615/">Open Beyond the Local in Safari → Share → Add to Home Screen</a></p>
 <p><a class="plain" href="../../local615/app/">Just open today's edition →</a></p>
 <script>
 const startDl=async e=>{if(e)e.preventDefault();const st=document.getElementById('st');
 try{let b='';for(let i=0;i<12;i++){st.textContent='Preparing '+(i+1)+'/12…';
-const r=await fetch('p-'+i+'.txt?v=2.6',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
+const r=await fetch('p-'+i+'.txt?v=2.7',{cache:'no-store'});if(!r.ok)throw new Error(r.status);b+=await r.text()}
 const bin=atob(b.trim()),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
 const h=await crypto.subtle.digest('SHA-256',bytes),hex=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(hex!=='ca3b56b6d3f58c2814e9aa2197be1953da7074584c5972577c591700030f7b28')throw new Error('hash');
+if(hex!=='55c88110ade7aee052f5948e738e600669e11e3e474dc72e9b331e264bbaf87a')throw new Error('hash');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
-a.download='BeyondTheLocal-2.6.apk';a.click();st.textContent='Downloaded + verified — open BeyondTheLocal-2.6.apk to install.';}
+a.download='BeyondTheLocal-2.7.apk';a.click();st.textContent='Downloaded + verified — open BeyondTheLocal-2.7.apk to install.';}
 catch(err){st.textContent='Download failed — tap Install to try again.'}};
 document.getElementById('dl').onclick=startDl;document.getElementById('dl2').onclick=startDl;startDl();
 </script></details></body></html>
