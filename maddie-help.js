@@ -16,12 +16,12 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".amrh-pill{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:9997;display:flex;align-items:center;gap:9px;background:#0f2a4a;border:2px solid #c9a227;border-radius:999px;padding:5px 16px 5px 5px;box-shadow:0 10px 28px rgba(15,42,74,.35);cursor:pointer;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}" +
+    ".amrh-pill{width:auto;max-width:calc(100vw - 28px);position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:9997;display:flex;align-items:center;gap:9px;background:#0f2a4a;border:2px solid #c9a227;border-radius:999px;padding:5px 16px 5px 5px;box-shadow:0 10px 28px rgba(15,42,74,.35);cursor:pointer;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}" +
     ".amrh-pill.on{opacity:1;transform:none;pointer-events:auto}" +
     ".amrh-pill img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 16%;background:#fff;display:block}" +
     ".amrh-pill b{display:block;color:#fff;font-size:14px;line-height:1.15;text-align:left}" +
     ".amrh-pill span{display:block;color:#dbe4f0;font-size:12px;text-align:left}" +
-    ".amrh-x{position:fixed;right:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px);z-index:9997;width:30px;height:30px;border-radius:50%;border:0;background:rgba(15,42,74,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease}" +
+    ".amrh-x{width:30px;position:fixed;right:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px);z-index:9997;height:30px;border-radius:50%;border:0;background:rgba(15,42,74,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease}" +
     ".amrh-x.on{opacity:1;pointer-events:auto}" +
     ".amrh-card{position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 68px);z-index:9998;width:min(322px,calc(100vw - 28px));background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(15,42,74,.35);padding:16px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;box-sizing:border-box}" +
     ".amrh-row{display:flex;align-items:center;gap:11px}" +
