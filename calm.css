@@ -144,3 +144,13 @@ nav button{min-height:56px}
 .kit-diagram{margin:0 auto;max-width:760px;padding:0 16px}
 .kit-diagram img{width:100%;height:auto;border-radius:16px;display:block;box-shadow:0 12px 32px rgba(15,42,74,.25)}
 .kit-diagram figcaption{font-size:14px;color:#43566b;margin-top:8px;text-align:center}
+
+/* App 2.7 / hero width safeguard Dec 26, 2026: flex hero + calm card can never shrink to a narrow column or blow out the page. */
+html,body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%;height:auto}
+.hero{width:100%;max-width:100%;box-sizing:border-box}
+.hero-inner{flex:1 1 auto;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+.calm-card{width:min(760px,calc(100% - 24px));max-width:calc(100% - 24px);min-width:0}
+.calm-steps li{min-width:0}
+.card,.peek-card{min-width:0;max-width:100%;box-sizing:border-box}
+.overlap{grid-template-columns:minmax(0,1fr)}
