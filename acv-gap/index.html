@@ -19,9 +19,20 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td{padding:8px 4px;bor
 button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px 18px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;margin-top:14px}
 .small{font-size:.88rem;color:var(--mut)} .err{color:var(--warn);font-weight:600;min-height:1.4em}
 @media print{button{display:none}body{background:#fff}}
-</style></head><body><main>
+</style><link rel="stylesheet" href="/calm.css"></head><body><main>
 <p class="small"><strong>January renewal check · free · private</strong> — calculator runs entirely in your browser — the numbers you enter are not sent or stored. The optional email form below is separate.</p>
-<h1>ACV Gap Calculator: what would your roof claim actually pay?</h1>
+<h1>ACV Gap Calculator: what would your roof claim actually pay?</h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 2 minutes · no ladder · no pressure</span><h2>You can do this — example numbers are already filled in.</h2><p>In plain English: ACV is what the insurer values your older roof at today (replacement cost minus age-and-wear), and your deductible is the part you pay first. Replace the examples with your numbers, one box at a time — nothing is sent or stored.</p><ol class="calm-steps" aria-label="Where you are in the process"><li class="done"><b>✓ Step 1 of 4</b>Document — Photos & proof</li><li aria-current="step"><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section><details class="calm-glossary" data-calm-glossary><summary>Words you may see — in plain English (tap to open)</summary><dl>
+<div><dt>Adjuster</dt><dd>The insurance company's inspector. They look at the damage and write the first estimate.</dd></div>
+<div><dt>Scope</dt><dd>The insurer's written list of what they agree to pay to fix. If it's not on the list, it's not in the check.</dd></div>
+<div><dt>Supplement</dt><dd>Asking the insurer to add missed items to that list, with proof. Normal, not a fight.</dd></div>
+<div><dt>RCV (replacement cost)</dt><dd>The full cost to replace your roof with a new one, at today's prices.</dd></div>
+<div><dt>ACV (actual cash value)</dt><dd>Replacement cost minus an amount for age and wear. The smaller first number.</dd></div>
+<div><dt>Depreciation / holdback</dt><dd>The age-and-wear amount held back from the first check. On many policies you get it back after the work is done and you send proof.</dd></div>
+<div><dt>Deductible</dt><dd>The part you pay yourself before insurance pays. For wind/hail it is often a percentage of your home's insured value, not a flat dollar amount.</dd></div>
+<div><dt>Declarations page</dt><dd>The summary page of your policy — coverage amounts and deductibles on one page.</dd></div>
+<div><dt>Square / pitch</dt><dd>Roofers measure in "squares" (1 square = 100 sq ft of roof). "Pitch" is just how steep the roof is.</dd></div>
+<div><dt>Tear-off / underlayment / flashing</dt><dd>Taking the old roof off; the water-resistant layer under the shingles; the metal that seals edges and chimneys.</dd></div>
+</dl></details>
 <p class="sub">Many renewals quietly move older roofs from replacement cost (RCV) to actual cash value (ACV) — a percentage of replacement cost based on roof age — while the wind/hail deductible is a percentage of your home's insured value. Example numbers are prefilled so you can see it work — replace them with yours and see the gap you'd cover yourself.</p>
 
 <section class="card" aria-label="Calculator">
@@ -30,9 +41,9 @@ button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px
 <label for="rcv">2. Full roof replacement cost ($) <span class="hint">— from a recent quote or your policy paperwork; leave blank if unknown and use an estimate you trust</span></label>
 <input id="rcv" type="number" inputmode="decimal" min="0" step="100" value="18000">
 <div class="row">
-<div><label for="acv">3. ACV percentage (%) <span class="hint">— from your policy's roof schedule for your roof's age; 100 = full replacement cost</span></label>
+<div><label for="acv">3. ACV percentage (%) <span class="hint">— from your policy's roof schedule for your roof's age; 100 = full replacement cost. ACV = value after age-and-wear is subtracted</span></label>
 <input id="acv" type="number" inputmode="decimal" min="0" max="100" step="1" value="55"></div>
-<div><label for="ded">4. Wind/hail deductible (%) <span class="hint">— % of dwelling value on your declarations page (often 1–2%); use 0 and see note if yours is a flat $ amount</span></label>
+<div><label for="ded">4. Wind/hail deductible (%) <span class="hint">— % of dwelling value on your declarations page — the summary page of your policy (often 1–2%); use 0 and see note if yours is a flat $ amount</span></label>
 <input id="ded" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="1"></div>
 </div>
 <label for="dwelling">Your home's insured (dwelling) value ($) <span class="hint">— needed because a % deductible is a % of this, not of the roof</span></label>
@@ -78,10 +89,10 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending\u2026';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'tool-acv-gap'})})
- .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'tool-acv-gap',note:'Free storm checklist request from ACV gap calculator Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
 });
 </script>
@@ -101,7 +112,7 @@ function run(){
         acvPct=parseFloat($("acv").value),dedPct=parseFloat($("ded").value),
         dwelling=parseFloat($("dwelling").value);
   const bad=[age,rcv,acvPct,dedPct,dwelling].some(v=>!isFinite(v)||v<0)||acvPct>100||rcv===0;
-  $("err").textContent=bad?"Please enter numbers in every field (ACV % between 0 and 100, replacement cost above $0).":"";
+  $("err").textContent=bad?"Almost there — every box needs a number (ACV % between 0 and 100, replacement cost above $0). Your other answers are safe; nothing was sent.":"";
   if(bad)return;
   const r=calc(age,rcv,acvPct,dedPct,dwelling);
   $("gap").textContent=money(r.gap);
@@ -118,4 +129,4 @@ function run(){
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(window._summary||"");$("copied").textContent="Copied — paste it into a note or message to your agent.";}catch(e){$("copied").textContent=window._summary||"";}});
 run();
 if(typeof module!=="undefined")module.exports={calc};
-</script><section data-amr-minipack-cta="1" aria-label="Free storm damage mini-pack" style="background:#0f2a4a;color:#fff;padding:36px 20px;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><div style="max-width:680px;margin:0 auto"><p style="color:#f5b921;font-weight:800;letter-spacing:2px;font-size:13px;margin:0 0 10px">FREE MINI-PACK</p><h2 style="font-size:28px;line-height:1.2;margin:0 0 12px">Storm damage? The first 48 hours decide everything.</h2><p style="color:#dbe6f5;font-size:16px;line-height:1.55;margin:0 0 20px">Get the free 4-page mini-pack by email: the 15-minute photo walk, the 10-minute notes, hail-or-wind filing, and the questions to ask in the yard — word for word. No card, no checkout.</p><p style="margin:0 0 12px"><a href="/mini-pack/?utm_source=site&amp;utm_medium=cta-block&amp;utm_campaign=first-48-hours&amp;utm_content=acv-gap" style="display:inline-block;background:#f5b921;color:#14243d;font-weight:800;font-size:18px;padding:16px 28px;border-radius:12px;text-decoration:none">Email Me the Free Mini-Pack</a></p><p style="margin:0 0 10px"><a href="https://approvemyroof.gumroad.com/l/gyrkns?wanted=true&amp;utm_source=site&amp;utm_medium=cta-block&amp;utm_campaign=claim-packet-pro&amp;utm_content=acv-gap" style="display:inline-block;border:2px solid #f5b921;color:#fff;font-weight:700;font-size:16px;padding:13px 24px;border-radius:12px;text-decoration:none">Add Claim Packet Pro — $19 one time</a></p><p style="color:#9db4d0;font-size:13px;line-height:1.6;margin:0">Claim Packet Pro is the worksheets, scripts, and letters core of the $47 Homeowner Storm-Claim Kit. Educational material only — no claim outcome is guaranteed. <a href="/dmca/" style="color:#9db4d0">DMCA</a></p></div></section></body></html>
+</script><section data-amr-minipack-cta="1" aria-label="Free storm damage mini-pack" style="background:#0f2a4a;color:#fff;padding:36px 20px;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif"><div style="max-width:680px;margin:0 auto"><p style="color:#f5b921;font-weight:800;letter-spacing:2px;font-size:13px;margin:0 0 10px">FREE MINI-PACK</p><h2 style="font-size:28px;line-height:1.2;margin:0 0 12px">Storm damage? The first 48 hours decide everything.</h2><p style="color:#dbe6f5;font-size:16px;line-height:1.55;margin:0 0 20px">Get the free 4-page mini-pack by email: the 15-minute photo walk, the 10-minute notes, hail-or-wind filing, and the questions to ask in the yard — word for word. No card, no checkout.</p><p style="margin:0 0 12px"><a href="/mini-pack/?utm_source=site&amp;utm_medium=cta-block&amp;utm_campaign=first-48-hours&amp;utm_content=acv-gap" style="display:inline-block;background:#f5b921;color:#14243d;font-weight:800;font-size:18px;padding:16px 28px;border-radius:12px;text-decoration:none">Email Me the Free Mini-Pack</a></p><p style="margin:0 0 10px"><a href="https://approvemyroof.gumroad.com/l/gyrkns?wanted=true&amp;utm_source=site&amp;utm_medium=cta-block&amp;utm_campaign=claim-packet-pro&amp;utm_content=acv-gap" style="display:inline-block;border:2px solid #f5b921;color:#fff;font-weight:700;font-size:16px;padding:13px 24px;border-radius:12px;text-decoration:none">Add Claim Packet Pro — $19 one time</a></p><p style="color:#9db4d0;font-size:13px;line-height:1.6;margin:0">Claim Packet Pro is the worksheets, scripts, and letters core of the $47 Homeowner Storm-Claim Kit. Educational material only — no claim outcome is guaranteed. <a href="/dmca/" style="color:#9db4d0">DMCA</a></p></div></section><script src="/calm.js" defer></script><script src="/maddie-help.js" defer></script></body></html>

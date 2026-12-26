@@ -40,11 +40,11 @@ a{color:#ffd45e}.links{color:#b9c9df;line-height:2;text-align:center}.footer{tex
 @media(max-width:430px){.hero{min-height:94svh}.eyebrow{margin-top:34px}.capture{padding:18px}.step{padding:15px}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script>
-</head><body>
+<link rel="stylesheet" href="/calm.css"></head><body>
 <header class="hero"><div class="hero-in">
 <a class="brand" href="/"><i>⌂</i>ApproveMyRoof</a>
 <p class="eyebrow">Middle Tennessee · After the storm</p>
-<h1>Free storm-damage <em>roof checklist</em></h1>
+<h1>Free storm-damage <em>roof checklist</em></h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 15 minutes, or spread it out · no ladder · no pressure</span><h2>You can do this — 6 small steps, in order.</h2><p>Work one step, tap its box, take a break if you need one. Your checkmarks save on this phone. Photos from the ground only — never climb a wet or damaged roof.</p><ol class="calm-steps" aria-label="Where you are in the process"><li aria-current="step"><b>Step 1 of 4</b>Document — Photos & proof</li><li><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section>
 <p class="lede">After hail or high wind, do these in order. About 15 minutes — and it protects you whether or not you file a claim.</p>
 <div class="trust"><span>✓ Free</span><span>✓ No checkout</span><span>✓ 6 steps, in order</span><span>✓ Proof first</span></div>
 <section class="capture" aria-labelledby="capture-title">
@@ -89,10 +89,10 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  var key='sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca';
  msg.textContent='Sending…';
  function post(table,body){return fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/'+table,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});}
- post('email_captures',{email:email,source:'funnel',utm_campaign:'free-checklist'})
- .then(function(r){if(r.ok||r.status===409)return r;return post('email_captures',{email:email,source:'funnel',utm_campaign:'free-checklist'});})
- .then(function(r){msg.innerHTML=(r.ok||r.status===409)?'Got it — you are on the list. Work the 6 steps below now, no waiting.<br><a href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf" download style="display:block;text-align:center;background:#c9a227;color:#0f2a4a;font-weight:800;font-size:18px;padding:16px;border-radius:12px;text-decoration:none;margin-top:12px">Download the Free Mini-Pack (PDF)</a>':'That did not go through — work the 6 steps below and try again.';if(r.ok){ev.target.reset();if(window.gtag)gtag('event','generate_lead',{source:'free-checklist'});}})
- .catch(function(){msg.textContent='That did not go through — work the 6 steps below and try again.';});
+ post('email_captures',{email:email,source:'free-checklist'})
+ .then(function(r){if(r.ok)return r;return post('lead_captures',{email:email,source:'free-checklist',note:'Free storm checklist request Dec 2026'});})
+ .then(function(r){msg.innerHTML=r.ok?'Got it — you are on the list. Work the 6 steps below now, no waiting.<br><a href="/mini-pack/Storm-Damage-First-48-Hours-Free-Mini-Pack.pdf" download style="display:block;text-align:center;background:#c9a227;color:#0f2a4a;font-weight:800;font-size:18px;padding:16px;border-radius:12px;text-decoration:none;margin-top:12px">Download the Free Mini-Pack (PDF)</a>':'That did not go through — no harm done. The 6 steps below are yours right now, no email needed; try the button once more when ready.';if(r.ok){ev.target.reset();if(window.gtag)gtag('event','generate_lead',{source:'free-checklist'});}})
+ .catch(function(){msg.textContent='That did not go through — no harm done. The 6 steps below are yours right now, no email needed; try the button once more when ready.';});
 });
 </script>
-<script src="/maddie-help.js" defer></script></body></html>
+<script src="/maddie-help.js" defer></script><a class="calm-sticky" data-calm-sticky="#fc-form" href="#fc-form">Email me the free checklist ↓</a><script src="/calm.js" defer></script></body></html>

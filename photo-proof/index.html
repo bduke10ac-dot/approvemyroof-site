@@ -35,9 +35,9 @@ figure .row button{padding:10px;font-size:14px}
 .cta{background:#f5b301;color:#111;border-radius:16px;padding:18px;margin:22px 0}.cta p{color:#333}
 #report{display:none}
 @media print{body{background:#fff;color:#000}main>*{display:none!important}#report{display:block!important;color:#000}#report img{max-width:100%}}
-</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script></head><body><main>
+</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><link rel="stylesheet" href="/calm.css"></head><body><main>
 <span class="badge">FREE · NO ACCOUNT</span>
-<h1>Every stage, stamped.</h1>
+<h1>Every stage, stamped.</h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 5 minutes · no ladder · no pressure</span><h2>You can do this — one photo at a time.</h2><p>Start with just one wide photo of your roof from the ground. That is enough to begin; you can add more later. Your photos stay on this phone — nothing is uploaded.</p><ol class="calm-steps" aria-label="Where you are in the process"><li aria-current="step"><b>Step 1 of 4</b>Document — Photos & proof</li><li><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section>
 <p><strong>Storm damage or a roof going on?</strong> Stamp each photo with the date, time and address, sort it by stage, then download one clean report you can hand to an adjuster, a roofer, or keep for your home record.</p>
 <p class="small">🔒 Your photos stay on this phone/browser. Nothing is uploaded. This free tool works right here — save your report before you clear your browser.</p>
 
@@ -224,15 +224,15 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending\u2026';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'tool-photo-proof'})})
- .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'tool-photo-proof',note:'Free storm checklist request from tool-photo-proof Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
 });
 </script>
 <script src="/analytics.js"></script>
-</body></html>";
+<script src="/calm.js" defer></script><script src="/maddie-help.js" defer></script></body></html>";
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));
   a.download="roof-photo-proof-report.html";a.click();

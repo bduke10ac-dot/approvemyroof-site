@@ -165,7 +165,7 @@
   @media print{.site-header,header,.upsells,.cta,.capture-card,.share{display:none}body{background:#fff}}
 </style>
 <script src="./analytics.js"></script>
-<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script></head>
+<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><link rel="stylesheet" href="/calm.css"></head>
 <body>
 
 <div class="site-header"><div class="bar-in">
@@ -179,8 +179,19 @@
 <header>
   <div class="wrap">
     <div class="brand">ApproveMyRoof · Free Tool</div>
-    <h1>Why is your roof claim check <span class="hl">smaller than the estimate?</span></h1>
-    <p class="sub">Run the deductible math before you file. See your estimated first check, the depreciation holdback, what comes out of your pocket — and whether filing even makes sense.</p>
+    <h1>Why is your roof claim check <span class="hl">smaller than the estimate?</span></h1><section class="calm-card" data-calm-card aria-label="You can do this, one step at a time"><span class="calm-time">⏱ About 1 minute · no ladder · no pressure</span><h2>You can do this — example numbers are already filled in.</h2><p>Just replace them with yours, one box at a time. In plain English: RCV is the full cost of a new roof, ACV is that cost minus age-and-wear, and the "holdback" is the part often paid later, after the work is done. Nothing you type is sent anywhere to calculate.</p><ol class="calm-steps" aria-label="Where you are in the process"><li class="done"><b>✓ Step 1 of 4</b>Document — Photos & proof</li><li aria-current="step"><b>Step 2 of 4</b>Understand — Reports & numbers</li><li><b>Step 3 of 4</b>Decide — Your pace</li><li><b>Step 4 of 4</b>Get help — Only if you want it</li></ol></section><details class="calm-glossary" data-calm-glossary><summary>Words you may see — in plain English (tap to open)</summary><dl>
+<div><dt>Adjuster</dt><dd>The insurance company's inspector. They look at the damage and write the first estimate.</dd></div>
+<div><dt>Scope</dt><dd>The insurer's written list of what they agree to pay to fix. If it's not on the list, it's not in the check.</dd></div>
+<div><dt>Supplement</dt><dd>Asking the insurer to add missed items to that list, with proof. Normal, not a fight.</dd></div>
+<div><dt>RCV (replacement cost)</dt><dd>The full cost to replace your roof with a new one, at today's prices.</dd></div>
+<div><dt>ACV (actual cash value)</dt><dd>Replacement cost minus an amount for age and wear. The smaller first number.</dd></div>
+<div><dt>Depreciation / holdback</dt><dd>The age-and-wear amount held back from the first check. On many policies you get it back after the work is done and you send proof.</dd></div>
+<div><dt>Deductible</dt><dd>The part you pay yourself before insurance pays. For wind/hail it is often a percentage of your home's insured value, not a flat dollar amount.</dd></div>
+<div><dt>Declarations page</dt><dd>The summary page of your policy — coverage amounts and deductibles on one page.</dd></div>
+<div><dt>Square / pitch</dt><dd>Roofers measure in "squares" (1 square = 100 sq ft of roof). "Pitch" is just how steep the roof is.</dd></div>
+<div><dt>Tear-off / underlayment / flashing</dt><dd>Taking the old roof off; the water-resistant layer under the shingles; the metal that seals edges and chimneys.</dd></div>
+</dl></details>
+    <p class="sub">Run the deductible math before you file. See your estimated first check, the amount held back for age-and-wear (the "depreciation holdback"), and what comes out of your pocket — and whether filing even makes sense.</p>
     <div class="pills">
       <span class="pill">✓ 60 seconds</span>
       <span class="pill">✓ No sign-up to calculate</span>
@@ -275,7 +286,7 @@
         <div class="line total"><span>Estimated first check</span><b id="rFirst">—</b></div>
         <div class="line"><span id="holdLabel">Recoverable holdback (after work is done + proof sent)</span><b id="rHold">—</b></div>
         <div class="line total"><span id="totalLabel">Total insurer pays if completed</span><b id="rTotal">—</b></div>
-        <div class="line supp-row"><span>⚠ Supplement opportunity — first estimates often miss items</span><b><a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-row&amp;utm_campaign=supplement-request-pack" data-gumroad-single-product="true">Check 12 commonly missed items →</a></b></div>
+        <div class="line supp-row"><span>Good to know — first estimates often miss items, and asking to add them (a "supplement") is normal</span><b><a href="https://approvemyroof.gumroad.com/l/supplement-request-pack?utm_source=calculator&amp;utm_medium=supplement-row&amp;utm_campaign=supplement-request-pack" data-gumroad-single-product="true">Check 12 commonly missed items →</a></b></div>
         <div class="line"><span>Out of your pocket</span><b id="rPocket">—</b></div>
       </div>
 
@@ -571,7 +582,7 @@
           headers: {
             "apikey": AMR_SUPABASE_ANON_KEY,
             "Content-Type": "application/json",
-            "Prefer": "return=minimal"
+            "Prefer": "return=minimal,resolution=ignore-duplicates"
           },
           body: JSON.stringify(body)
         });
@@ -579,12 +590,12 @@
       postCapture(Object.assign({ email: email, source: "calculator" }, utm))
       .then(function(res){
         /* utm columns pending (migration 20261211030000): retry bare. */
-        if (!res.ok && res.status !== 409 && Object.keys(utm).length)
+        if (!res.ok && Object.keys(utm).length)
           return postCapture({ email: email, source: "calculator" });
         return res;
       }).then(function(res){
         if (timer) clearTimeout(timer);
-        if (!res.ok && res.status !== 409) throw new Error("save failed: " + res.status);
+        if (!res.ok) throw new Error("save failed: " + res.status);
         if (window.amrTrack) window.amrTrack("email_capture", { source: "calculator" });
         msg.textContent = "✓ You're on the list — we'll follow up by email with claim-season guidance.";
         $("captureEmail").disabled = true;
@@ -657,12 +668,12 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending\u2026';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'tool-calculator'})})
- .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'tool-calculator',note:'Free storm checklist request from tool-calculator Dec 2026'})})
+ .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
 });
 </script>
-</body>
+<script src="/calm.js" defer></script><script src="/maddie-help.js" defer></script></body>
 </html>
