@@ -72,12 +72,12 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".amrh-pill{width:auto;max-width:calc(100vw - 28px);position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:9997;display:flex;align-items:center;gap:9px;background:#0f2a4a;border:2px solid #c9a227;border-radius:999px;padding:5px 16px 5px 5px;box-shadow:0 10px 28px rgba(15,42,74,.35);cursor:pointer;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}" +
+    ".amrh-pill{width:auto;max-width:calc(100vw - 94px);position:fixed;right:66px;bottom:max(14px,env(safe-area-inset-bottom));z-index:9997;display:flex;align-items:center;gap:9px;background:#0f2a4a;border:2px solid #f5b921;border-radius:999px;padding:6px 18px 6px 6px;min-height:60px;box-sizing:border-box;box-shadow:0 10px 28px rgba(15,42,74,.35);cursor:pointer;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}" +
     ".amrh-pill.on{opacity:1;transform:none;pointer-events:auto}" +
     ".amrh-pill img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 16%;background:#fff;display:block}" +
-    ".amrh-pill b{display:block;color:#fff;font-size:14px;line-height:1.15;text-align:left}" +
-    ".amrh-pill span{display:block;color:#dbe4f0;font-size:12px;text-align:left}" +
-    ".amrh-x{width:32px;min-width:32px;max-width:32px;flex:none;padding:0;box-sizing:border-box;position:fixed;right:6px;bottom:calc(max(14px,env(safe-area-inset-bottom)) - 6px);z-index:9997;height:32px;min-height:32px;max-height:32px;border-radius:50%;border:0;background:rgba(15,42,74,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease}" +
+    ".amrh-pill b{display:block;color:#fff;font-size:15px;white-space:nowrap;line-height:1.15;text-align:left}" +
+    ".amrh-pill span{display:block;color:#ffe08a;font-size:13px;font-weight:700;white-space:nowrap;text-align:left}" +
+    ".amrh-x{width:44px;min-width:44px;max-width:44px;flex:none;padding:0;box-sizing:border-box;position:fixed;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 22px));z-index:9999;height:44px;min-height:44px;max-height:44px;border-radius:50%;border:2px solid #f5b921;background:#0f2a4a;color:#fff;font-size:20px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,42,74,.45)}" +
     ".amrh-x.on{opacity:1;pointer-events:auto}" +
     ".amrh-card{position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 68px);z-index:9998;width:min(322px,calc(100vw - 28px));background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(15,42,74,.35);padding:16px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;box-sizing:border-box}" +
     ".amrh-row{display:flex;align-items:center;gap:11px}" +
@@ -90,7 +90,7 @@
     ".amrh-thanks{display:flex;align-items:center;gap:11px;text-align:left;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:11px 13px;margin:0 0 12px}" +
     ".amrh-thanks img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 16%;border:2px solid #c9a227;background:#fff;flex:none}" +
     ".amrh-thanks p{margin:0;font-size:14.5px;line-height:1.45;color:#0f2a4a}" +
-    "@media (prefers-reduced-motion:reduce){.amrh-pill,.amrh-x{transition:none}}";
+    "@media (prefers-reduced-motion:reduce){.amrh-pill,.amrh-x{width:44px;min-width:44px;max-width:44px;flex:none;padding:0;box-sizing:border-box;position:fixed;right:14px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 22px));z-index:9999;height:44px;min-height:44px;max-height:44px;border-radius:50%;border:2px solid #f5b921;background:#0f2a4a;color:#fff;font-size:20px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,42,74,.45)}";
   document.head.appendChild(css);
 
   /* Fill any static step-guide avatar slots (reserved size = no shift) */
