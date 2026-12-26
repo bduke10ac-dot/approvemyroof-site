@@ -58,6 +58,9 @@ nav.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-ins
 nav.bar a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#c7d6e8;text-decoration:none;font-size:11.5px;font-weight:700;padding:7px 0 5px;border-radius:18px}
 nav.bar a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
+nav.bar{transition:transform .34s cubic-bezier(.32,.9,.3,1),opacity .25s}
+body.sheet-open nav.bar{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+@media(min-width:700px){body.sheet-open nav.bar{transform:translate(-50%,calc(100% + 28px))}}
 /* slide-up sheets */
 #scrim{position:fixed;inset:0;background:rgba(8,24,43,.45);backdrop-filter:blur(3px);z-index:800;opacity:0;pointer-events:none;transition:opacity .28s}
 #scrim.on{opacity:1;pointer-events:auto}
@@ -67,7 +70,7 @@ nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
 .grab i{width:46px;height:5px;border-radius:4px;background:#c3cfdd;display:block}
 .sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy);flex:0 0 auto}
 .sheet p{margin:0 22px 10px;font-size:13.5px;color:var(--mut);flex:0 0 auto}
-.tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px calc(120px + env(safe-area-inset-bottom));align-content:start}
+.tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px calc(30px + env(safe-area-inset-bottom));align-content:start}
 .tile{background:#fff;border-radius:22px;padding:17px 8px 14px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 4px 16px rgba(13,42,74,.07);font-size:13px;font-weight:750;line-height:1.25}
 .tile:active{transform:scale(.96)}
 .tile .ic{width:50px;height:50px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px}
@@ -83,7 +86,7 @@ nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .coords{font-size:12px;color:var(--mut);margin-top:5px}
 .sheetFoot{flex:0 0 auto;background:#f7f9fc;border-top:1px solid #e2eaf3;box-shadow:0 -10px 26px rgba(13,42,74,.10);padding:12px 20px calc(16px + env(safe-area-inset-bottom));z-index:2}
-body.embedded .sheetFoot{padding-bottom:calc(108px + env(safe-area-inset-bottom))} /* clears Contractor app bottom bar (~84px) + margin */
+body.embedded .sheetFoot{padding-bottom:calc(16px + env(safe-area-inset-bottom))} /* shell bottom bar auto-hides when sheet open (Brian Dec 26) — Save at true bottom */
 #pinError{display:none;background:#fef2f2;border:2px solid #fca5a5;color:#991b1b;border-radius:14px;padding:11px 13px;font-size:14px;font-weight:750;line-height:1.4;margin:0 0 10px}
 #pinError.on{display:block}
 .actions{display:flex;gap:10px;margin:0}
@@ -824,8 +827,9 @@ window.addEventListener("online",()=>{
 
 /* ---------- sheets ---------- */
 const scrim=$("scrim");
-function openSheetEl(el){document.querySelectorAll(".sheet").forEach(s=>s.classList.toggle("on",s===el));scrim.classList.add("on")}
-function closeSheets(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));scrim.classList.remove("on")}
+function navSignal(open){document.body.classList.toggle("sheet-open",open);try{if(window.self!==window.top)window.parent.postMessage({amrNav:"sheet",open:open},"*")}catch(e){}}
+function openSheetEl(el){document.querySelectorAll(".sheet").forEach(s=>s.classList.toggle("on",s===el));scrim.classList.add("on");navSignal(true)}
+function closeSheets(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));scrim.classList.remove("on");navSignal(false)}
 $("burger").onclick=()=>openSheetEl($("sheet"));
 scrim.onclick=closeSheets;
 document.querySelectorAll("[data-close]").forEach(g=>{

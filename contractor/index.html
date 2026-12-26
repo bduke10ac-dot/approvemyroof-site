@@ -43,7 +43,11 @@ header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.0
 #loading.off{opacity:0;pointer-events:none}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--orange);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:700;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);padding:8px 4px}
+nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:700;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);padding:8px 4px;transition:transform .34s cubic-bezier(.32,.9,.3,1),opacity .25s}
+/* Brian Dec 26: bottom bar disappears/minimizes on sheet/modal/other screens so it never blocks content or Save */
+nav.tabs.mini{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+#navPill{position:fixed;right:0;bottom:34dvh;z-index:710;border:0;background:rgba(13,42,74,.92);backdrop-filter:blur(12px);color:#ffb27a;font:800 13px inherit;padding:11px 13px 11px 17px;border-radius:999px 0 0 999px;box-shadow:0 10px 28px rgba(13,42,74,.4);cursor:pointer;opacity:0;transform:translateX(110%);pointer-events:none;transition:transform .34s cubic-bezier(.32,.9,.3,1),opacity .25s}
+#navPill.on{opacity:1;transform:none;pointer-events:auto}
 nav.tabs button{appearance:none;border:0;background:none;font-family:inherit;padding:7px 0 5px;cursor:pointer;color:#c7d6e8;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;border-radius:18px}
 #scrim{position:fixed;inset:0;background:rgba(8,24,43,.45);z-index:800;opacity:0;pointer-events:none;transition:opacity .28s}
 #scrim.on{opacity:1;pointer-events:auto}
@@ -92,6 +96,7 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
   <button role="tab" data-tab="photos" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.6"/></svg>Photos</button>
   <button role="tab" data-tab="estimator" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Estimator</button>
 </nav>
+<button id="navPill" type="button" aria-label="Show bottom menu">☰ Menu</button>
 <div id="scrim"></div>
 <section id="sheet" aria-label="All modules">
   <div class="grab"><i></i></div><h2>Everything</h2><p>Scroll — tap a tile. Bottom bar keeps your daily five.</p>
@@ -158,9 +163,43 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
     show(hash.replace("#","")||"map");
   }
 
+  // ---- Bottom bar auto-minimize (Brian Dec 26) ----
+  // Full bar only on map home with nothing open. Pin sheet / any modal /
+  // any other screen (house file, inbox, canvass...) => bar slides away,
+  // small ☰ Menu edge pill remains; tap it to bring the bar back.
+  var navBar=document.querySelector("nav.tabs"),navPill=document.getElementById("navPill");
+  var manualExpand=false,lastCond="",expandTimer=null;
+  function updateNav(){
+    var path="",sheetOpen=false;
+    try{
+      path=frame.contentWindow.location.pathname;
+      sheetOpen=!!frame.contentDocument.querySelector(".sheet.on,#sheet.on,.modal.on,.modal.open,dialog[open],[role='dialog'].on,#scrim.on");
+    }catch(e){path=PAGES[current];}
+    var shellSheet=document.getElementById("sheet").classList.contains("on");
+    var wantMini=shellSheet||sheetOpen||path!=="/crm/modules/";
+    var cond=path+"|"+(sheetOpen?1:0)+"|"+(shellSheet?1:0);
+    if(cond!==lastCond){lastCond=cond;manualExpand=false;clearTimeout(expandTimer);}
+    var mini=wantMini&&!manualExpand;
+    navBar.classList.toggle("mini",mini);
+    navPill.classList.toggle("on",mini);
+    navBar.setAttribute("aria-hidden",String(mini));
+  }
+  navPill.addEventListener("click",function(){
+    manualExpand=true;updateNav();
+    clearTimeout(expandTimer);
+    expandTimer=setTimeout(function(){manualExpand=false;updateNav();},5000);
+  });
+  tabs.forEach(function(b){b.addEventListener("click",function(){manualExpand=false;clearTimeout(expandTimer);});});
+  frame.addEventListener("load",function(){setTimeout(updateNav,60);});
+  window.addEventListener("message",function(e){
+    if(e.data&&e.data.amrNav==="sheet")setTimeout(updateNav,30);
+  });
+  setInterval(updateNav,250);
+  updateNav();
+
   // ---- Sheet ----
   var sheet=document.getElementById("sheet"),scrim=document.getElementById("scrim");
-  function openSheet(o){sheet.classList.toggle("on",o);scrim.classList.toggle("on",o);}
+  function openSheet(o){sheet.classList.toggle("on",o);scrim.classList.toggle("on",o);updateNav();}
   document.getElementById("burger").addEventListener("click",function(){openSheet(true);});
   scrim.addEventListener("click",function(){openSheet(false);});
   document.getElementById("brandHome").addEventListener("click",function(){show("map");});
