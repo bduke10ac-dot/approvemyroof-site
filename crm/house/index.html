@@ -352,7 +352,7 @@ function mapThumb(f){
   if(typeof f.lat!=="number"||typeof f.lng!=="number")return `<div class="mapthumb"><div class="maplabel">No map pin coordinates on this file yet</div></div>`;
   const z=16,{x,y}=tileXY(f.lat,f.lng,z);let imgs="";
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)
-    imgs+=`<img alt="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x+dx}/${y+dy}.png" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://tile.openstreetmap.org/${z}/${x+dx}/${y+dy}.png'}else{this.style.visibility='hidden'}">`;
+    imgs+=`<img alt="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://tile.openstreetmap.org/${z}/${x+dx}/${y+dy}.png" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x+dx}/${y+dy}.png'}else{this.style.visibility='hidden'}">`;
   return `<div class="mapthumb"><div class="maptiles">${imgs}</div>
     <svg class="mappin" width="40" height="52" viewBox="0 0 40 52"><path d="M20 0C9 0 0 9 0 20c0 14 20 32 20 32s20-18 20-32C40 9 31 0 20 0z" fill="#ff7a1a"/><circle cx="20" cy="20" r="8" fill="#fff"/></svg>
     <div class="maplabel">${f.lat.toFixed(5)}, ${f.lng.toFixed(5)} · © OpenStreetMap © CARTO</div></div>`}
