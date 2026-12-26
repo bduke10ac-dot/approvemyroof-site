@@ -280,7 +280,7 @@
       footer { border-top: 1px solid var(--line); margin-top: 70px; padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
       footer .wrap { display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
     </style>
-  <!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><meta name="referrer" content="strict-origin-when-cross-origin"/></head>
+  <!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script></head>
   <body>
     <div class="funnelbar">
       <div class="wrap">
@@ -827,11 +827,11 @@
               headers: {
                 "apikey": "sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca",
                 "Content-Type": "application/json",
-                "Prefer": "return=minimal,resolution=ignore-duplicates"
+                "Prefer": "return=minimal"
               },
               body: JSON.stringify(Object.assign({ email: email, source: "funnel" }, utmParams()))
             }).then(function (res) {
-              if (res.ok) return res;
+              if (res.ok || res.status === 409) return res;
               /* Fallback (Dec 24 2026): if email_captures is unavailable,
                  save to lead_captures (the table guide/tool captures use
                  and that is monitored) so a real signup is never lost. */
@@ -842,9 +842,9 @@
                   "Content-Type": "application/json",
                   "Prefer": "return=minimal"
                 },
-                body: JSON.stringify({ email: email, source: "kit-checklist", note: "Free storm checklist email opt-in from /kit/ Dec 2026" })
+                body: JSON.stringify({ email: email, source: "funnel", utm_campaign: "kit-checklist" })
               }).then(function (res2) {
-                if (!res2.ok) throw new Error("save failed: " + res2.status);
+                if (!res2.ok && res2.status !== 409) throw new Error("save failed: " + res2.status);
                 return res2;
               });
             }).then(function (res) {

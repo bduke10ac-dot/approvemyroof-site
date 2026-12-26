@@ -45,7 +45,7 @@ footer .wrap{max-width:980px}footer a{display:inline-flex;align-items:center;min
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 <script src="../../analytics.js"></script>
-<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><meta name="referrer" content="strict-origin-when-cross-origin"/></head>
+<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="brand" href="../../">ApproveMyRoof</a>
@@ -91,10 +91,10 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending\u2026';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'guide-adjuster-meeting-what-to-expect',note:'Free storm checklist request from adjuster-meeting-what-to-expect Dec 2026'})})
- .then(function(r){msg.textContent=r.ok?'Got it \u2014 you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'guide-adjuster-meeting-what-to-expect'})})
+ .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it \u2014 you are on the list. Start with the free checklist steps now, no waiting.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
 });
 </script>

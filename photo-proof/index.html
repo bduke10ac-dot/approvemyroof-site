@@ -35,7 +35,7 @@ figure .row button{padding:10px;font-size:14px}
 .cta{background:#f5b301;color:#111;border-radius:16px;padding:18px;margin:22px 0}.cta p{color:#333}
 #report{display:none}
 @media print{body{background:#fff;color:#000}main>*{display:none!important}#report{display:block!important;color:#000}#report img{max-width:100%}}
-</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script><meta name="referrer" content="strict-origin-when-cross-origin"/></head><body><main>
+</style><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script></head><body><main>
 <span class="badge">FREE · NO ACCOUNT</span>
 <h1>Every stage, stamped.</h1>
 <p><strong>Storm damage or a roof going on?</strong> Stamp each photo with the date, time and address, sort it by stage, then download one clean report you can hand to an adjuster, a roofer, or keep for your home record.</p>
@@ -224,10 +224,10 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  ev.preventDefault();
  var email=ev.target.email.value.trim(),msg=document.getElementById('fc-msg');
  msg.textContent='Sending\u2026';
- fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures',{method:'POST',
+ fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'tool-photo-proof',note:'Free storm checklist request from tool-photo-proof Dec 2026'})})
- .then(function(r){msg.textContent=r.ok?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok)ev.target.reset();})
+  body:JSON.stringify({email:email,source:'funnel',utm_campaign:'tool-photo-proof'})})
+ .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
 });
 </script>
