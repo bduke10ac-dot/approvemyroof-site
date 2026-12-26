@@ -39,3 +39,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   body{padding-bottom:150px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Contrast fix Dec 25 night: light page text must never sit on cream/white cards.
+   Dark navy on light, white/light only on navy. */
+.calm-card p,.calm-card li,.calm-card span,.calm-card div{color:#0f2a4a}
+.calm-card .calm-time{color:#ffe08a}
+.calm-steps li{color:#33475e}
+.calm-steps li b{color:#43566b}
+.calm-steps li[aria-current="step"]{color:#fff}
+.calm-steps li[aria-current="step"] b{color:#ffe08a}
+.calm-steps li.done{color:#1d4d2b}
+.calm-steps li.done b{color:#1d4d2b}
+.calm-glossary p,.calm-glossary li,.calm-glossary dd{color:#24384f}
+.calm-saved,.calm-progress{background:#fff8e6;color:#0f2a4a;border:1.5px solid #c9a227;border-radius:12px;padding:10px 12px}
+.calm-saved button{color:#0f2a4a}
+.card p,.card li{color:#24384f}
+.card .small,.card small{color:#43566b}
+[data-seo-nav]{color:#dbe6f5}
+[data-seo-nav] strong{color:#fff}
+[data-seo-nav] a{color:#8ec9ee}
+@media(max-width:760px){body{padding-bottom:180px}}
