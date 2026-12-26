@@ -61,19 +61,19 @@ nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
 /* slide-up sheets */
 #scrim{position:fixed;inset:0;background:rgba(8,24,43,.45);backdrop-filter:blur(3px);z-index:800;opacity:0;pointer-events:none;transition:opacity .28s}
 #scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);max-height:86dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);height:min(88dvh,880px);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden}
 .sheet.on{transform:none}
 .grab{padding:12px 0 4px;display:flex;justify-content:center;cursor:grab;touch-action:none;flex:0 0 auto}
 .grab i{width:46px;height:5px;border-radius:4px;background:#c3cfdd;display:block}
-.sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy)}
-.sheet p{margin:0 22px 14px;font-size:13.5px;color:var(--mut)}
-.tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px 26px}
+.sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy);flex:0 0 auto}
+.sheet p{margin:0 22px 10px;font-size:13.5px;color:var(--mut);flex:0 0 auto}
+.tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px calc(120px + env(safe-area-inset-bottom));align-content:start}
 .tile{background:#fff;border-radius:22px;padding:17px 8px 14px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 4px 16px rgba(13,42,74,.07);font-size:13px;font-weight:750;line-height:1.25}
 .tile:active{transform:scale(.96)}
 .tile .ic{width:50px;height:50px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px}
 .tile small{display:block;font-weight:600;color:var(--mut);font-size:11px;margin-top:3px;line-height:1.3}
 /* pin / house-file form */
-.form{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 22px}
+.form{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1 1 auto;min-height:0;padding:0 20px 30px;scroll-padding-bottom:30px}
 .form label{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px;text-transform:uppercase}
 .form input,.form select{width:100%;border:2px solid #d7e0ec;border-radius:15px;padding:13px 14px;font:600 16px inherit;color:var(--ink);background:#fff;outline:none}
 .form input:focus,.form select:focus{border-color:var(--orange)}
@@ -82,7 +82,11 @@ nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
 .dispo button.sel{background:var(--orange);border-color:var(--orange);color:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .coords{font-size:12px;color:var(--mut);margin-top:5px}
-.actions{display:flex;gap:10px;margin-top:20px}
+.sheetFoot{flex:0 0 auto;background:#f7f9fc;border-top:1px solid #e2eaf3;box-shadow:0 -10px 26px rgba(13,42,74,.10);padding:12px 20px calc(16px + env(safe-area-inset-bottom));z-index:2}
+body.embedded .sheetFoot{padding-bottom:calc(108px + env(safe-area-inset-bottom))} /* clears Contractor app bottom bar (~84px) + margin */
+#pinError{display:none;background:#fef2f2;border:2px solid #fca5a5;color:#991b1b;border-radius:14px;padding:11px 13px;font-size:14px;font-weight:750;line-height:1.4;margin:0 0 10px}
+#pinError.on{display:block}
+.actions{display:flex;gap:10px;margin:0}
 #savePin{flex:1;border:0;background:linear-gradient(180deg,#f47a20,var(--orange-d));color:#fff;border-radius:17px;padding:16px;font:800 17px inherit;cursor:pointer;box-shadow:0 10px 26px rgba(232,106,23,.4)}
 #openFile{flex:1;display:none;align-items:center;justify-content:center;background:var(--navy);color:#fff;border-radius:17px;padding:16px;font:800 17px inherit;text-decoration:none}
 #filters{position:fixed;top:calc(110px + env(safe-area-inset-top));left:0;right:0;z-index:590;display:flex;gap:7px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -208,6 +212,9 @@ body.embedded #overduePanel{bottom:calc(176px + env(safe-area-inset-bottom))}
     </div>
     <label for="fEmail">Email <span style="text-transform:none;font-weight:600">(optional)</span></label>
     <input id="fEmail" type="email" autocomplete="email" placeholder="name@email.com">
+  </div>
+  <div class="sheetFoot">
+    <div id="pinError" role="alert"></div>
     <div class="actions">
       <button id="savePin" type="button">Save house file</button>
       <a id="openFile" href="/crm/house/">Open file →</a>
@@ -659,7 +666,7 @@ const dispoWrap=$("fDispo");
 DISPOSITIONS.forEach(d=>{
   const b=document.createElement("button");b.type="button";b.dataset.d=d.value;
   b.innerHTML='<span style="display:inline-block;width:11px;height:11px;border-radius:50% 50% 50% 3px;transform:rotate(-45deg);background:'+d.color+';margin-right:6px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>'+esc(d.label);
-  b.onclick=()=>{selDispo=d.value;syncDispo()};dispoWrap.appendChild(b);
+  b.onclick=()=>{selDispo=d.value;pinError("");syncDispo()};dispoWrap.appendChild(b);
 });
 function syncDispo(){
   [...dispoWrap.children].forEach(b=>{
@@ -671,6 +678,7 @@ function syncDispo(){
   $("followReq").style.display=FOLLOW_REQUIRED.has(selDispo)?"inline":"none";
   syncIcsBtn();
 }
+function pinError(msg){const e=$("pinError");if(!e)return;e.textContent=msg||"";e.classList.toggle("on",!!msg)}
 /* follow-up picker */
 function toLocalInput(d){const p=n=>String(n).padStart(2,"0");
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
@@ -678,9 +686,9 @@ document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{
   const days=+b.dataset.quick;
   if(!days){$("fFollow").value="";syncIcsBtn();return}
   const d=new Date();d.setDate(d.getDate()+days);d.setHours(10,0,0,0);
-  $("fFollow").value=toLocalInput(d);syncIcsBtn();
+  $("fFollow").value=toLocalInput(d);$("fFollow").style.borderColor="";pinError("");syncIcsBtn();
 });
-$("fFollow").addEventListener("change",syncIcsBtn);
+$("fFollow").addEventListener("change",()=>{$("fFollow").style.borderColor="";pinError("");syncIcsBtn()});
 function syncIcsBtn(){$("icsBtn").style.display=$("fFollow").value?"block":"none"}
 function icsEscape(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
 $("icsBtn").onclick=()=>{
@@ -754,6 +762,8 @@ async function openPinSheet(pt,existing){
   const addr=$("fAddress");
   addr.value=existing?existing.address||"":"";
   addr.placeholder="Looking up address…";
+  pinError("");$("fFollow").style.borderColor="";
+  const formEl=document.querySelector("#pinSheet .form");if(formEl)formEl.scrollTop=0;
   openSheetEl($("pinSheet"));
   if(!existing||!existing.address){
     const found=await reverseGeocode(draft.lat,draft.lng);
@@ -765,13 +775,22 @@ async function openPinSheet(pt,existing){
   }
 }
 $("savePin").onclick=()=>{
-  if(!draft)return;
+  if(!draft){pinError("No house picked yet — close this, tap 📍 Pin house, then tap the house on the map.");return}
   const followVal=$("fFollow").value;
   if(FOLLOW_REQUIRED.has(selDispo)&&!followVal){
-    toast("Pick a follow-up date/time — required for "+(DISPO_LABEL[selDispo]||selDispo)+". Tap Tomorrow, +3 days or +1 week.");
-    $("fFollow").focus();$("fFollow").style.borderColor="#b91c1c";return;
+    const msg="⚠️ Pick a follow-up date/time first — required for "+(DISPO_LABEL[selDispo]||selDispo)+". Tap Tomorrow, +3 days or +1 week above, then Save.";
+    pinError(msg);
+    $("fFollow").style.borderColor="#b91c1c";
+    $("fFollow").scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(()=>{try{$("fFollow").focus({preventScroll:true})}catch(e){}},350);
+    return;
   }
-  $("fFollow").style.borderColor="";
+  if(followVal&&isNaN(new Date(followVal).getTime())){
+    pinError("⚠️ That follow-up date/time isn't valid — pick it again, then Save.");
+    $("fFollow").style.borderColor="#b91c1c";
+    $("fFollow").scrollIntoView({behavior:"smooth",block:"center"});return;
+  }
+  pinError("");$("fFollow").style.borderColor="";
   const files=loadFiles();
   const offline=!navigator.onLine;
   const rec={
@@ -790,7 +809,8 @@ $("savePin").onclick=()=>{
   const i=files.findIndex(f=>f.id===rec.id);
   if(i>=0){files[i]={...files[i],...rec};if(!rec.followUpAt)delete files[i].followUpAt;delete files[i].snoozedUntil}
   else{if(!rec.followUpAt)delete rec.followUpAt;files.push(rec)}
-  saveFiles(files);renderHousePin(rec);renderChips();closeSheets();checkReminders(false);
+  try{saveFiles(files)}catch(e){pinError("⚠️ Couldn't save on this phone ("+(e&&e.message||e)+"). Free up space / allow site storage, then tap Save again.");return}
+  renderHousePin(rec);renderChips();closeSheets();checkReminders(false);
   toast((offline?"Saved offline — queued to sync. ":"House file saved. ")+(rec.address||"Pin dropped.")+
     (rec.followUpAt?" ⏰ Follow-up "+fmtWhen(rec.followUpAt)+".":""),
     {href:"/crm/house/?id="+encodeURIComponent(rec.id),label:"Open file →"});
