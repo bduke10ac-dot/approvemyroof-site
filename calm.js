@@ -175,20 +175,29 @@
   }
   if (cfg) {
     var tries = 0;
-    var iv2 = setInterval(function () {
-      tries++;
-      if (document.querySelector('[data-calm-card]')) { if (tries > 6) clearInterval(iv2); return; }
+    var insertCalm = function () {
+      if (document.querySelector('[data-calm-card]')) return true;
       var h1 = document.querySelector('h1');
-      if (!h1) { if (tries > 20) clearInterval(iv2); return; }
+      if (!h1) return false;
       var wrap = document.createElement('div');
       wrap.innerHTML = '<section class="calm-card" data-calm-card aria-label="You can do this, one step at a time">' +
         '<span class="calm-time">⏱ ' + cfg[1] + ' · no ladder · no pressure</span>' +
         '<h2>' + cfg[2] + '</h2><p>' + cfg[3] + '</p>' + stepsHtml(cfg[0]) + '</section>' + (cfg[4] ? GLOSS : '');
       var tools = location.pathname === '/' ? document.querySelector('section[aria-label="Free homeowner tools"]') : null;
+      if (location.pathname === '/' && !tools) return false; /* never drop the card inside the hero; observer retries */
       if (tools && tools.parentNode) { while (wrap.firstChild) tools.parentNode.insertBefore(wrap.firstChild, tools); }
       else { var ref = h1; while (wrap.firstChild) { var node = wrap.firstChild; ref.parentNode.insertBefore(node, ref.nextSibling); ref = node; } }
-      if (tries > 20) clearInterval(iv2);
-    }, 500);
+      return true;
+    };
+    /* Insert immediately, then watch for React hydration wiping the static
+       card and re-insert in the same frame — no layout-shift gap. */
+    insertCalm();
+    if ("MutationObserver" in window) {
+      var mo = new MutationObserver(function () { if (!document.querySelector('[data-calm-card]')) insertCalm(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { mo.disconnect(); }, 15000);
+    }
+    var iv2 = setInterval(function () { tries++; insertCalm(); if (tries > 20) clearInterval(iv2); }, 500);
   }
 
 })();

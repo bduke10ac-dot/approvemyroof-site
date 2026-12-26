@@ -15,7 +15,6 @@
     [/storm|hail|wind|tornado/, "Safety first, stop any active leak if you safely can, then date-stamped photos of every slope before anything is moved. Don't rush to file until damage beats your deductible.", "Open the claim photo tool", "/claim-photos/"],
     [/denied|denial|low offer|underpaid|rejected/, "A denial or low first number is not always final. Compare their estimate line by line, look for missing items, and ask in writing what would change the decision.", "Read: denied or underpaid", "/guides/denied-or-underpaid"],
     [/measure|how big|squares|roof size/, "Put in your address and we estimate area and squares in about a minute. Estimate range, not a field measurement.", "Start my free roof measure", "/measure/"],
-    [/first|start|not sure|help|checking/, "Start simple: free measure, guided photos if there's damage, plain-English guides before you talk numbers. One step at a time.", "Start my free roof measure", "/measure/"],
     [/provider|contractor|roofer|inspection|talk to|call me/, "I can connect you with a Preferred Provider in your area — leave your info below and they'll contact you. Your info is shared with that provider so they can reach you.", "Talk to a Preferred Provider", "/start/"],
     [/deductible/, "Your deductible is what you pay first. If repairs barely beat it, filing may not help — run the math first.", "Try the free calculator", "/calculator.html"],
     [/acv|rcv|actual cash|replacement cost/, "RCV is new-roof cost today. ACV is RCV minus depreciation — usually the first check. Withheld depreciation may be recoverable after repairs.", "Read: RCV vs ACV", "/guides/rcv-vs-acv"],
@@ -25,19 +24,21 @@
     [/photo|document|evidence/, "Every slope, close-ups with scale, interior spots, date stamps. Our free tool guides you; photos stay on your device.", "Open the claim photo tool", "/claim-photos/"],
     [/leak|dripping|wet ceiling|stain/, "Catch water, photograph stains and attic wet spots before drying, then decide repair vs claim with real numbers.", "Open the claim photo tool", "/claim-photos/"],
     [/mini-?pack|checklist|first 48/, "Start free: the First 48 Hours mini-pack shows what to photograph, write down, and get in writing — download appears the moment you enter your email.", "Get the free mini-pack", "/mini-pack/?utm_source=maddie-chat&utm_medium=help&utm_campaign=first-48-hours"],
-    [/pack|kit|cheat|price|cost|how much|buy/, "Start free with the mini-pack and checklist. Paid packs add worksheets, scripts, and letters when you want them.", "See the claim packs", "/kit/"],
+    [/pack|kit|cheat|price|cost|how much|buy/, "Start free: the First 48 Hours mini-pack and checklist are free by email. Claim Packet Pro is $19 one time, and the complete Homeowner Storm-Claim Kit is $47 one time — worksheets, scripts, and letters. No subscription.", "See the claim packs", "/kit/"],
     [/estimate|xactimate|line item|paperwork/, "Read quantity, unit price, and what's missing — not just the total. Our guide translates the shorthand.", "Read: how to read your estimate", "/guides/how-to-read-roof-insurance-estimate"]
+  ,
+    [/first|start|not sure|help|checking/, "Start simple: free measure, guided photos if there's damage, plain-English guides before you talk numbers. One step at a time.", "Start my free roof measure", "/measure/"]
   ];
   var TAPS = ["Free mini-pack", "Storm just hit", "Claim denied / low offer", "Free roof measure", "What do I do first?", "Talk to a Preferred Provider"];
 
   var css = document.createElement("style");
   css.textContent =
     ".amr-maddie-btn{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9998;display:flex;align-items:center;gap:8px;background:#12222F;border:2px solid #e86a17;border-radius:999px;padding:6px 16px 6px 6px;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer;font-family:inherit}" +
-    ".amr-maddie-btn img{width:52px;height:52px;border-radius:50%;object-fit:cover}" +
+    ".amr-maddie-btn img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}" +
     ".amr-maddie-btn b{display:block;color:#fff;font-size:14px;line-height:1.15;text-align:left}" +
     ".amr-maddie-btn span{display:block;color:rgba(255,255,255,.85);font-size:12px;text-align:left}" +
-    "@media (prefers-reduced-motion:no-preference){/* amr-visual-fix-2026-12-25: no infinite bob (distraction/layout) */@media(max-width:640px){.amr-maddie-btn{padding:4px 12px 4px 4px;gap:6px}.amr-maddie-btn img{width:40px;height:40px}.amr-maddie-btn b{font-size:13px}.amr-maddie-x{left:150px!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 42px)!important;width:26px!important;height:26px!important;font-size:13px!important}}body{padding-bottom:84px}@keyframes amrBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}}" +
-    ".amr-maddie-x{position:fixed;left:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px);z-index:9998;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}" +
+    "@media (prefers-reduced-motion:no-preference){/* amr-visual-fix-2026-12-25: no infinite bob (distraction/layout) */@media(max-width:640px){.amr-maddie-btn{padding:4px 12px 4px 4px;gap:6px}.amr-maddie-btn img{width:40px;height:40px}.amr-maddie-btn b{font-size:13px}.amr-maddie-x{left:150px!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 46px)!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex:none!important;padding:0!important;font-size:15px!important}}body{padding-bottom:84px}@keyframes amrBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}}" +
+    ".amr-maddie-x{flex:none;padding:0;box-sizing:border-box;position:fixed;left:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px);z-index:9998;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}" +
     ".amr-panel{position:fixed;left:0;right:0;bottom:0;z-index:9999;max-height:86dvh;display:flex;flex-direction:column;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a2b38}" +
     "@media(min-width:640px){.amr-panel{left:20px;right:auto;bottom:20px;width:380px;border-radius:24px}}" +
     ".amr-head{display:flex;align-items:center;gap:12px;background:#12222F;color:#fff;padding:12px 16px;border-radius:24px 24px 0 0}" +

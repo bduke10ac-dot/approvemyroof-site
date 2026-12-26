@@ -35,9 +35,49 @@ function buildChips(container){
  });
  container.appendChild(wrap);
 }
+
+/* --- Lane B Dec 26: honeypot + time-trap for capture forms ---
+   attribution.js is loaded sitewide, so this one guard covers every
+   email/lead capture form (incl. dynamically injected town forms).
+   Bot fill or instant no-interaction submit = silently fake-success:
+   the fetch wrapper returns a fake 201 and NO insert is made, so the
+   form's own success UI shows and no welcome email/alert fires. */
+var AMR_LOAD_T = Date.now(), AMR_INTERACTED = false;
+["pointerdown","keydown","touchstart"].forEach(function(ev){
+  document.addEventListener(ev, function(){ AMR_INTERACTED = true; }, {capture:true, passive:true});
+});
+function amrHoneypot(f){
+  if(!f.querySelector("input[type='email']") && !f.hasAttribute("data-lead-form")) return;
+  if(f.querySelector("input[name='amr_hp_field']")) return;
+  var hp = document.createElement("input");
+  hp.type = "text"; hp.name = "amr_hp_field"; hp.value = "";
+  hp.setAttribute("tabindex","-1"); hp.setAttribute("autocomplete","off");
+  hp.setAttribute("aria-hidden","true");
+  hp.style.cssText = "position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;opacity:0;pointer-events:none";
+  var lab = document.createElement("label");
+  lab.setAttribute("aria-hidden","true");
+  lab.style.cssText = "position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden";
+  lab.textContent = "Leave this field empty";
+  lab.appendChild(hp); f.appendChild(lab);
+}
+function amrIsBot(){
+  var filled = false;
+  document.querySelectorAll("input[name='amr_hp_field']").forEach(function(el){
+    if(el.value && el.value.trim() !== "") filled = true;
+  });
+  if(filled) return true;
+  /* time-trap: submit <2.5s after load with zero human interaction */
+  if(!AMR_INTERACTED && (Date.now() - AMR_LOAD_T) < 2500) return true;
+  return false;
+}
+function amrFakeOk(){
+  return Promise.resolve(new Response("{}", {status:201, headers:{"Content-Type":"application/json"}}));
+}
+
 function injectForms(){
  document.querySelectorAll("form").forEach(function(f){
   if(!f.querySelector("input[type='email']")&&!f.hasAttribute("data-lead-form"))return;
+  amrHoneypot(f);
   if(f.querySelector(".amr-heard"))return;
   var holder=document.createElement("div");
   var btn=f.querySelector("button[type='submit'],input[type='submit'],button.cta");
@@ -65,6 +105,7 @@ window.fetch=function(input,init){
  var url=typeof input==="string"?input:(input&&input.url)||"";
  var isCapture=/supabase\.co\/rest\/v1\/(email_captures|lead_captures)/.test(url)&&init&&init.method==="POST"&&init.body;
  if(!isCapture)return origFetch(input,init);
+ if(amrIsBot())return amrFakeOk(); /* honeypot/time-trap: fake success, no insert */
  var h=current();if(!h)return origFetch(input,init).then(function(r){maybePrompt(r);return r});
  var body;try{body=JSON.parse(init.body)}catch(e){return origFetch(input,init)}
  if(body.utm_campaign&&/__heard-/.test(body.utm_campaign))return origFetch(input,init);
@@ -87,7 +128,18 @@ function maybePrompt(r){
  d.innerHTML="<strong>One more thing — did this help?</strong><br><a href='/reviews/?src=capture'>Leave a quick review for the next homeowner</a>";
  anchor.appendChild(d);
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){injectForms();tagBuyLinks()});
-else{injectForms();tagBuyLinks()}
+function amrInit(){injectForms();tagBuyLinks();
+ if("MutationObserver" in window&&document.body){
+  var pending=false;
+  var mo=new MutationObserver(function(){
+   if(pending)return;pending=true;
+   setTimeout(function(){pending=false;injectForms()},250);
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+  setTimeout(function(){mo.disconnect()},30000);
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",amrInit);
+else{amrInit()}
 window.AMR_HEARD={current:current,options:OPTS};
 })();

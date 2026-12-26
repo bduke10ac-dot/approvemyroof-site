@@ -32,7 +32,8 @@
       function areaHasMaddie(el,except){
         var a=areaOf(el); if(!a)return false;
         var imgs=a.querySelectorAll('img');
-        for(var i=0;i<imgs.length;i++){if(imgs[i]!==except&&isMaddieImg(imgs[i]))return true;}
+        var btnArea=/^(BUTTON|A)$/.test(a.tagName)||a.getAttribute('role')==='button';
+        for(var i=0;i<imgs.length;i++){if(imgs[i]!==except&&(btnArea||isMaddieImg(imgs[i])))return true;}
         return false;
       }
       /* Cleanup pass: remove decorator pics that duplicate a Maddie pic
@@ -40,7 +41,7 @@
       var seen=[];
       document.querySelectorAll('img.maddie-pic').forEach(function(img){
         var a=areaOf(img);
-        var others=a?Array.prototype.filter.call(a.querySelectorAll('img'),function(o){return o!==img&&isMaddieImg(o)&&!o.classList.contains('maddie-pic');}):[];
+        var btnA=a&&(/^(BUTTON|A)$/.test(a.tagName)||a.getAttribute('role')==='button');var others=a?Array.prototype.filter.call(a.querySelectorAll('img'),function(o){return o!==img&&!o.classList.contains('maddie-pic')&&(btnA||isMaddieImg(o));}):[];
         if(others.length||seen.indexOf(a)>-1){img.remove();return;}
         if(a)seen.push(a);
       });
@@ -76,7 +77,7 @@
     ".amrh-pill img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 16%;background:#fff;display:block}" +
     ".amrh-pill b{display:block;color:#fff;font-size:14px;line-height:1.15;text-align:left}" +
     ".amrh-pill span{display:block;color:#dbe4f0;font-size:12px;text-align:left}" +
-    ".amrh-x{width:30px;position:fixed;right:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px);z-index:9997;height:30px;border-radius:50%;border:0;background:rgba(15,42,74,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease}" +
+    ".amrh-x{width:32px;min-width:32px;max-width:32px;flex:none;padding:0;box-sizing:border-box;position:fixed;right:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px);z-index:9997;height:32px;min-height:32px;max-height:32px;border-radius:50%;border:0;background:rgba(15,42,74,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s ease}" +
     ".amrh-x.on{opacity:1;pointer-events:auto}" +
     ".amrh-card{position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 68px);z-index:9998;width:min(322px,calc(100vw - 28px));background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(15,42,74,.35);padding:16px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;box-sizing:border-box}" +
     ".amrh-row{display:flex;align-items:center;gap:11px}" +

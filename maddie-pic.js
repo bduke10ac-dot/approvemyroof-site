@@ -22,7 +22,8 @@
       function areaHasMaddie(el,except){
         var a=areaOf(el); if(!a)return false;
         var imgs=a.querySelectorAll('img');
-        for(var i=0;i<imgs.length;i++){if(imgs[i]!==except&&isMaddieImg(imgs[i]))return true;}
+        var btnArea=/^(BUTTON|A)$/.test(a.tagName)||a.getAttribute('role')==='button';
+        for(var i=0;i<imgs.length;i++){if(imgs[i]!==except&&(btnArea||isMaddieImg(imgs[i])))return true;}
         return false;
       }
       /* Cleanup pass: remove decorator pics that duplicate a Maddie pic
@@ -30,7 +31,7 @@
       var seen=[];
       document.querySelectorAll('img.maddie-pic').forEach(function(img){
         var a=areaOf(img);
-        var others=a?Array.prototype.filter.call(a.querySelectorAll('img'),function(o){return o!==img&&isMaddieImg(o)&&!o.classList.contains('maddie-pic');}):[];
+        var btnA=a&&(/^(BUTTON|A)$/.test(a.tagName)||a.getAttribute('role')==='button');var others=a?Array.prototype.filter.call(a.querySelectorAll('img'),function(o){return o!==img&&!o.classList.contains('maddie-pic')&&(btnA||isMaddieImg(o));}):[];
         if(others.length||seen.indexOf(a)>-1){img.remove();return;}
         if(a)seen.push(a);
       });

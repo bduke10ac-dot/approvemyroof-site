@@ -93,3 +93,54 @@ a.cta,button.cta{color:#fff!important}
 .bg-caution-ink.text-caution{color:#0f2a4a!important}
 section[data-amr-capture] h2{color:#fff!important}
 .bg-caution-ink{background-color:#ffd400!important}
+
+/* ===== Lane A visual fix Dec 26, 2026 (Jeff presentation) ===== */
+/* Kicker contrast: dark orange on light (>=6.5:1), light orange only on navy */
+.kicker{color:#9a3d00!important}
+section[class*="bg-[#12222F]"] .kicker,.trust-band .kicker,.hero .kicker,.banner .kicker,header .kicker,.bg-navy .kicker{color:#ff9a3d!important}
+.eyebrow{color:#9a3d00!important}
+.hero .eyebrow,[class*="hero"] .eyebrow{color:#ffd45e!important}
+.tag{color:#9a3d00!important}
+.banner .tag,.hero .tag,.mistakes .kicker{color:#ff9a3d!important}
+/* Maddie dismiss X: true 32x32 circle, never stretched by button min-height */
+button[aria-label^="Dismiss Maddie"],.amr-maddie-x,.amrh-x{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex:none!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+/* Tap targets: footer/town/legal links >=40px, logo >=44px */
+footer a,nav[aria-label="Legal"] a,[data-seo-nav] a{min-height:40px;display:inline-flex;align-items:center;padding-top:8px;padding-bottom:8px}
+a[aria-label="ApproveMyRoof home"],.brand-logo{min-height:44px;display:inline-flex;align-items:center}
+.topbar .brand,.brand{min-height:44px;display:inline-flex;align-items:center}
+a[href="/"]{min-height:40px}
+/* Overflow: tables/cards never exceed viewport */
+table{max-width:100%}
+td,th{overflow-wrap:break-word}
+.table-wrap{max-width:100%;overflow-x:auto}
+.peek-card,.card{max-width:100%;box-sizing:border-box}
+.optin-grid>*{min-width:0}
+@media(max-width:640px){table{font-size:14px}th,td{padding:8px 6px}}
+/* Sticky stack: slimmer calm-sticky, sits above Maddie pill zone */
+@media(max-width:760px){
+  .calm-sticky{padding:12px 14px;font-size:16px;bottom:calc(72px + env(safe-area-inset-bottom));border-radius:12px}
+  body{padding-bottom:150px}
+}
+/* Spot contrast fails */
+.cta .btn.dark,.btn.dark{background:#0f2a4a!important;color:#fff!important}
+.stars button{color:#8a6d14!important}
+.stars button.on{color:#b44a02!important}
+.trust{color:#33475e!important}
+.hero .trust,.banner .trust{color:#eef4fb!important}
+.tab-note{color:#33475e!important}
+/* Town nav: one row, scrollable, no 2-row wrap */
+.topbar{flex-wrap:nowrap!important}
+.topbar nav{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav a{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;padding:0 6px}
+.town-figure{margin:18px auto;max-width:760px}
+.town-figure img{width:100%;height:auto;border-radius:16px;display:block}
+.town-figure figcaption{font-size:14px;color:#43566b;margin-top:8px;text-align:center}
+/* App: WEBSITE pill >=44px, premium SVG bottom nav */
+header .pill{min-height:44px;display:inline-flex;align-items:center;padding:8px 16px}
+nav button svg{width:24px;height:24px;display:block;margin:0 auto 2px}
+nav button{min-height:56px}
+/* Kit hero diagram card (not stretched background) */
+.kit-diagram{margin:0 auto;max-width:760px;padding:0 16px}
+.kit-diagram img{width:100%;height:auto;border-radius:16px;display:block;box-shadow:0 12px 32px rgba(15,42,74,.25)}
+.kit-diagram figcaption{font-size:14px;color:#43566b;margin-top:8px;text-align:center}
