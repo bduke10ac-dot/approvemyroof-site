@@ -172,10 +172,16 @@
   }
   applyLift();
   /* Gentle entrance after load — fixed position, so zero layout shift */
+  /* amr-visual-fix-2026-12-25: one Maddie per surface */
+  function hasAskMaddie() {
+    return !!document.querySelector('[aria-label^="Ask Maddie"],.amr-maddie-btn');
+  }
   setTimeout(function () {
+    if (hasAskMaddie()) { hideBubble(); return; }
     applyLift();
     if (pill) pill.classList.add("on");
     if (xBtn) xBtn.classList.add("on");
   }, 1000);
+  setTimeout(function () { if (hasAskMaddie()) hideBubble(); }, 2800);
   setTimeout(applyLift, 2800);
 })();
