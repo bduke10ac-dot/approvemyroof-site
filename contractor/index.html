@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ApproveMyRoof Contractor</title>
+<meta name="description" content="The ApproveMyRoof Contractor app: CRM, canvassing, estimator and website leads in one place. Sign in once — it stays signed in on your phone.">
+<link rel="canonical" href="https://approvemyroof.com/contractor/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d2a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AMR Contractor">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+:root{--navy:#0d2a4a;--navy2:#122f52;--orange:#e86a17;--orange-d:#c2410c;--ink:#12233d;--mut:#5b6b80;--line:#d8e0e8;--bg:#f4f6f9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:11px;flex:0 0 auto}
+header img{width:38px;height:38px;border-radius:10px;flex:0 0 auto}
+header .t{line-height:1.2;flex:1 1 auto;min-width:0}
+header .t b{font-size:16px;letter-spacing:.1px;white-space:nowrap}
+header .t span{display:block;font-size:12px;color:#b9cadd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.07em;background:rgba(232,106,23,.18);color:#ffb27a;border:1px solid rgba(255,178,122,.45);padding:5px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+@media (max-width:430px){header .pill{display:none}}
+#install{display:none;margin:12px 12px 0;background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(13,42,74,.06)}
+#install h2{margin:0 0 6px;font-size:16px;color:var(--navy)}
+#install p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#33465e}
+#install ol{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55;color:#33465e}
+#install .row{display:flex;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 18px;border-radius:12px;border:0;background:var(--orange-d);color:#fff;font-size:15px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn[hidden]{display:none}
+#stage{flex:1 1 auto;position:relative;min-height:0}
+#frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:var(--bg);color:var(--mut);font-size:14px;font-weight:600;transition:opacity .25s}
+#loading.off{opacity:0;pointer-events:none}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--orange);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+nav.tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(13,42,74,.07)}
+nav.tabs button{appearance:none;border:0;background:none;font-family:inherit;padding:9px 2px 8px;cursor:pointer;color:var(--mut);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav.tabs button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{color:var(--orange-d)}
+nav.tabs button[aria-selected="true"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--orange)}
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon-192.png" alt="">
+  <div class="t"><b>ApproveMyRoof Contractor</b><span>CRM · Canvass · Estimator · Leads</span></div>
+  <span class="pill">STAYS SIGNED IN</span>
+</header>
+
+<section id="install" aria-label="Install the Contractor app">
+  <h2>Put the Contractor app on your home screen</h2>
+  <p>Install it once, sign in once inside the app, and it <strong>stays signed in on this phone</strong> — no website login every time. Website leads land in the Leads tab automatically.</p>
+  <ol id="install-steps"></ol>
+  <div class="row">
+    <button class="btn" id="install-btn" type="button" hidden>Install the app</button>
+    <button class="btn alt" id="install-hide" type="button">I&rsquo;m in — hide this</button>
+  </div>
+</section>
+
+<div id="stage">
+  <iframe id="frame" title="ApproveMyRoof Contractor workspace" src="/crm/"></iframe>
+  <div id="loading"><div class="spin" aria-hidden="true"></div><span id="loading-text">Opening your CRM…</span></div>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Contractor app">
+  <button role="tab" data-tab="crm" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5.5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5.5" height="10" rx="1.5"/><rect x="16" y="4" width="5.5" height="13" rx="1.5"/></svg>CRM</button>
+  <button role="tab" data-tab="canvass" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.3-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.7 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.4"/></svg>Canvass</button>
+  <button role="tab" data-tab="estimator" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Estimator</button>
+  <button role="tab" data-tab="leads" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H4z"/><path d="m4 6 8 6 8-6"/></svg>Leads</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  var frame=document.getElementById("frame"),loading=document.getElementById("loading"),
+      loadingText=document.getElementById("loading-text"),
+      tabs=[].slice.call(document.querySelectorAll("nav.tabs button"));
+  var PAGES={crm:"/crm/",canvass:"/crm/canvass/",estimator:"/estimator/",leads:"/crm/"};
+  var LABELS={crm:"Opening your CRM…",canvass:"Opening canvassing…",estimator:"Opening the estimator…",leads:"Opening your lead inbox…"};
+  var current="crm", loadedFor="";
+
+  function show(tab,extraHash){
+    if(!PAGES[tab]) tab="crm";
+    current=tab;
+    tabs.forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===tab));});
+    try{history.replaceState(null,"","#"+tab);}catch(e){}
+    var target=PAGES[tab]+(extraHash||"");
+    // Leads reuses the CRM page: if it is already loaded, just scroll to the inbox.
+    if(tab==="leads"&&loadedFor==="/crm/"&&!extraHash){scrollToInbox();return;}
+    if(tab==="crm"&&loadedFor==="/crm/"&&!extraHash){scrollFrameTop();return;}
+    loadingText.textContent=LABELS[tab];
+    loading.classList.remove("off");
+    loadedFor="";
+    frame.src=target;
+  }
+  function scrollFrameTop(){try{frame.contentWindow.scrollTo({top:0,behavior:"smooth"});}catch(e){}}
+  function scrollToInbox(){
+    try{
+      var box=frame.contentDocument.getElementById("inboxBox");
+      if(box&&!box.hidden){box.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    }catch(e){}
+    scrollFrameTop(); // signed out: the sign-in box at the top is the next step
+  }
+  frame.addEventListener("load",function(){
+    loading.classList.add("off");
+    try{loadedFor=frame.contentWindow.location.pathname;}catch(e){loadedFor=PAGES[current];}
+    if(current==="leads") setTimeout(scrollToInbox,350);
+  });
+  tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab);});});
+
+  // Magic-link return: if a sign-in link lands on the app shell, hand the
+  // tokens straight to the CRM page (same origin) so it completes sign-in
+  // and stores the session in localStorage — persistent on this device.
+  var hash=location.hash||"";
+  if(hash.indexOf("access_token=")>-1||hash.indexOf("error_description=")>-1){
+    show("crm",hash);
+  }else{
+    show(hash.replace("#","")||"crm");
+  }
+
+  // ---- Install prompt -------------------------------------------------
+  var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  var box=document.getElementById("install"),steps=document.getElementById("install-steps"),
+      installBtn=document.getElementById("install-btn"),deferred=null;
+  var ua=navigator.userAgent||"";
+  var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var isAndroid=/Android/.test(ua);
+  if(!standalone&&localStorage.getItem("amr-contractor-install-hide")!=="1"){
+    box.style.display="block";
+    if(isIOS){
+      steps.innerHTML="<li>Tap the <strong>Share</strong> button in Safari (square with the arrow).</li>"+
+        "<li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>"+
+        "<li>Open <strong>AMR Contractor</strong> from your home screen and sign in once inside the app.</li>";
+    }else if(isAndroid){
+      steps.innerHTML="<li>Tap <strong>Install the app</strong> below — or use the Android download page for the full app file.</li>"+
+        "<li>Open <strong>AMR Contractor</strong> from your home screen and sign in once inside the app.</li>";
+      var a=document.createElement("a");a.className="btn alt";a.href="/download/contractor/";
+      a.textContent="Android app download";installBtn.parentNode.insertBefore(a,installBtn.nextSibling);
+    }else{
+      steps.innerHTML="<li>On your phone, open <strong>approvemyroof.com/contractor/</strong>.</li>"+
+        "<li>iPhone: Share → <strong>Add to Home Screen</strong>. Android: <strong>Install app</strong>, or the Android download page.</li>"+
+        "<li>Sign in once inside the app — it stays signed in on that phone.</li>";
+    }
+  }
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();deferred=e;
+    if(!isIOS) installBtn.hidden=false; // iPhone installs via Share → Add to Home Screen
+    if(!standalone) box.style.display="block";
+  });
+  installBtn.addEventListener("click",function(){
+    if(!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){deferred=null;installBtn.hidden=true;});
+  });
+  document.getElementById("install-hide").addEventListener("click",function(){
+    box.style.display="none";
+    try{localStorage.setItem("amr-contractor-install-hide","1");}catch(e){}
+  });
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
