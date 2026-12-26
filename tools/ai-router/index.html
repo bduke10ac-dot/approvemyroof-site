@@ -9,7 +9,7 @@ table{width:100%;border-collapse:collapse;background:#fff;color:#111;border-radi
 td,th{padding:10px;text-align:left}tr.best{background:#bbf7d0;font-weight:800}
 a{color:#fde68a}.dog{font-size:54px;display:inline-block;animation:b 2s ease-in-out infinite}
 @keyframes b{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
-small{opacity:.85}</style><meta name="robots" content="noindex,nofollow"/></head><body><main>
+small{opacity:.85}</style></head><body><main>
 <a href="../">← Toolbox</a><div class="dog">🐾</div>
 <h1>Cheap AI Router</h1><p class="sub">Paste a job, see what each AI would cost (estimate), and which one Mad Dog should use. Built by Mad Dog — no paid router, no trial pitch.</p>
 
@@ -31,7 +31,7 @@ const MODELS=[
 {name:"Mid model (typical)",pin:1.25,pout:5,tier:2,note:"typical rate, est."},
 {name:"Big brain (typical)",pin:5,pout:15,tier:3,note:"typical rate, est."}];
 const NEED={caption:1,draft:2,summary:2,hard:3};
-function calc(){const chars=prompt.value.length||400,tokIn=Math.max(50,Math.round(chars/4)),tokOut=tokIn,need=NEED[job.value],runsV=+runs.value||1;
+function calc(){const chars=document.getElementById('prompt').value.length||400,tokIn=Math.max(50,Math.round(chars/4)),tokOut=tokIn,need=NEED[job.value],runsV=+runs.value||1;
 const rows=MODELS.map(m=>({...m,cost:(tokIn*m.pin+tokOut*m.pout)/1e6,ok:m.tier>=need})).sort((a,b)=>a.cost-b.cost);
 const best=rows.find(r=>r.ok);
 verdict.innerHTML=best?`🐾 Use <b>${best.name}</b> — est. $${best.cost.toFixed(4)} per run, $${(best.cost*runsV).toFixed(2)}/month at ${runsV} runs.`:"";
