@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Safe-area floor (Brian Dec 26): Android WebView reports env(safe-area-inset-bottom)=0 and targetSdk35 draws under the phone nav. APK <=1.6 has no native inset padding, so give it a 34px floor; 1.7+ pads natively and uses the real env() value. iPhone/browser: env() as-is. */(function(){var m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);if(m&&(+m[1]*100+ +m[2])<107)document.documentElement.style.setProperty('--sab','34px');})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>House File · ApproveMyRoof CRM</title>
 <meta name="theme-color" content="#07182e">
 <style>
@@ -76,7 +76,7 @@ textarea{min-height:84px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:800;padding:13px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:90;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(7,24,46,.62);z-index:80;display:none;align-items:flex-end;justify-content:center}
-.modal.on{display:flex}.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--sab,env(safe-area-inset-bottom,0px)));max-height:92vh;overflow:auto}
+.modal.on{display:flex}.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .sheet h2{margin:0 0 4px}
 .foot{margin-top:18px;text-align:center;color:var(--mut);font-size:12px;line-height:1.6}
 .hidden{display:none!important}
@@ -172,7 +172,7 @@ select.agentSel option{color:var(--ink)}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=p=>p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
-const AGENTS=[{name:"Brian Duke",team:"Team North"},{name:"Alex Morgan",team:"Team North"},{name:"Jordan Lee",team:"Team North"},{name:"Sam Carter",team:"Team South"},{name:"Taylor Reed",team:"Team South"}];
+const AGENTS=[{name:"Demo Agent",team:"Team North"},{name:"Alex Morgan",team:"Team North"},{name:"Jordan Lee",team:"Team North"},{name:"Sam Carter",team:"Team South"},{name:"Taylor Reed",team:"Team South"}];
 const STAGES=["New pin","Contacted","Inspection set","Inspected","Estimate sent","Claim filed","Adjuster meeting","Approved","Scheduled","In progress","Complete","Lost / not interested"];
 /* Dispositions — colors match the map pins */
 const DISPOSITIONS=[
@@ -197,9 +197,9 @@ const fuBadge=f=>{const st=fuState(f);if(!st)return "";
 const toLocalInput=iso=>{const d=new Date(iso);if(isNaN(d))return "";d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 const params=new URLSearchParams(location.search);
 let fileId=params.get("id")||"";
-let role=localStorage.getItem("amr-demo-role")||"master";
-let actingAgent=localStorage.getItem("amr-acting-agent")||"Brian Duke";
-if(!AGENTS.some(a=>a.name===actingAgent))actingAgent="Brian Duke";
+let role=localStorage.getItem("amr-demo-role")||"sales";
+let actingAgent=localStorage.getItem("amr-acting-agent")||"Demo Agent";
+if(!AGENTS.some(a=>a.name===actingAgent))actingAgent="Demo Agent";
 let files=[], file=null, meta=null, objectUrls={};
 
 /* ---------- storage ---------- */
@@ -274,7 +274,7 @@ async function createDemo(open=true){
   let demo=files.find(f=>f.id==="DEMO-house-001");
   if(!demo){
     demo={id:"DEMO-house-001",lat:36.3128,lng:-86.5829,address:"DEMO — 123 Example Oak Dr, Hendersonville, TN 37075",
-      disposition:"Follow-up",followUpAt:new Date(Date.now()-2*36e5).toISOString(),agent:"Brian Duke",customer:{name:"Demo Homeowner",phone:"6155550142",email:"demo@example.com"},
+      disposition:"Follow-up",followUpAt:new Date(Date.now()+2*864e5).toISOString(),agent:"Demo Agent",customer:{name:"Demo Homeowner",phone:"6155550142",email:"demo@example.com"},
       created:new Date().toISOString(),stage:"Inspected",estimate:{amount:14850,notes:"DEMO estimate"},claim:{number:"DEMO-CLM-0001",carrier:"Demo Insurance Co.",status:"Filed — awaiting adjuster"}};
     files.unshift(demo);saveFiles();
     file=demo;meta=blankMeta();
@@ -286,8 +286,8 @@ async function createDemo(open=true){
     const docBlob=new Blob(["DEMO DOCUMENT\nThis is a clearly labeled demo estimate attached to DEMO-house-001.\nNo real customer data.\n"],{type:"text/plain"});
     const d1={id:uid("doc"),name:"DEMO-estimate.txt",label:"estimate",size:docBlob.size,type:"text/plain",added:new Date().toISOString()};
     await storeBlob(d1,docBlob);meta.docs=[d1];
-    meta.notes=[{id:uid("note"),text:"DEMO note: homeowner prefers texts after 5pm. Gate code on file with office (demo).",by:"Brian Duke",at:new Date().toISOString()}];
-    meta.calls=[{id:uid("call"),outcome:"Spoke with homeowner",duration:8,notes:"DEMO call: walked through inspection findings, adjuster meeting next.",by:"Brian Duke",at:new Date().toISOString()}];
+    meta.notes=[{id:uid("note"),text:"DEMO note: homeowner prefers texts after 5pm. Gate code on file with office (demo).",by:"Demo Agent",at:new Date().toISOString()}];
+    meta.calls=[{id:uid("call"),outcome:"Spoke with homeowner",duration:8,notes:"DEMO call: walked through inspection findings, adjuster meeting next.",by:"Demo Agent",at:new Date().toISOString()}];
     meta.activity=[{id:uid("act"),text:"DEMO house file created from the demo button",by:actingAgent,at:new Date().toISOString()}];
     saveMeta();
   }
@@ -352,7 +352,7 @@ function mapThumb(f){
   if(typeof f.lat!=="number"||typeof f.lng!=="number")return `<div class="mapthumb"><div class="maplabel">No map pin coordinates on this file yet</div></div>`;
   const z=16,{x,y}=tileXY(f.lat,f.lng,z);let imgs="";
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)
-    imgs+=`<img alt="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x+dx}/${y+dy}.png" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://tile.openstreetmap.org/${z}/${x+dx}/${y+dy}.png'}else{this.style.visibility='hidden'}">`;
+    imgs+=`<img alt="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://tile.openstreetmap.org/${z}/${x+dx}/${y+dy}.png" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x+dx}/${y+dy}.png'}else{this.style.visibility='hidden'}">`;
   return `<div class="mapthumb"><div class="maptiles">${imgs}</div>
     <svg class="mappin" width="40" height="52" viewBox="0 0 40 52"><path d="M20 0C9 0 0 9 0 20c0 14 20 32 20 32s20-18 20-32C40 9 31 0 20 0z" fill="#ff7a1a"/><circle cx="20" cy="20" r="8" fill="#fff"/></svg>
     <div class="maplabel">${f.lat.toFixed(5)}, ${f.lng.toFixed(5)} · © OpenStreetMap © CARTO</div></div>`}
