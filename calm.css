@@ -61,3 +61,35 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 [data-seo-nav]{background:#0f2a4a;border-radius:16px}
 .calm-saved,.calm-progress{color:#0f2a4a!important}
 div[style*="background:#fff"] p,div[style*="background: #fff"] p,div[style*="background:#ffffff"] p{color:#24384f}
+/* Contrast fix Dec 26: dark-on-dark missed Dec 25. React/main CSS injects after
+   calm.css and was painting calm cards + scope section navy under dark text.
+   !important so load order can never re-break readability. */
+.calm-card{background:#fff8e6!important;color:#0f2a4a!important}
+.calm-card h2,.calm-card h3,.calm-card p,.calm-card li,.calm-card span,.calm-card div,.calm-card strong{color:#0f2a4a!important}
+.calm-card .calm-time{background:#0f2a4a!important;color:#ffe08a!important}
+.calm-steps li{background:#fff!important;color:#33475e!important}
+.calm-steps li b{color:#43566b!important}
+.calm-steps li[aria-current="step"]{background:#0f2a4a!important;color:#fff!important}
+.calm-steps li[aria-current="step"] b{color:#ffe08a!important}
+.calm-steps li.done{background:#e7f4ea!important;color:#1d4d2b!important}
+.calm-steps li.done b{color:#1d4d2b!important}
+.calm-glossary{background:#f2f6fb!important;color:#0f2a4a!important}
+/* Scope Translator section: light section, dark ink (was navy + dark ink) */
+.amr-scope{background:#eef3f8!important;color:#0f2a4a!important;padding-top:30px!important;padding-bottom:38px!important}
+.amr-scope h2,.amr-scope h3,.amr-scope p,.amr-scope li,.amr-scope strong{color:#0f2a4a!important}
+.amr-scope .kicker{color:#b44a02!important}
+/* Dead white gap above scope section */
+section[aria-label="Choose where to start"]{padding-bottom:18px!important}
+/* Yellow caution buttons/pills: dark text, never white on yellow */
+.bg-caution-ink{color:#0f2a4a!important}
+[class*="bg-caution"]{color:#0f2a4a!important}
+/* Orange CTA buttons: darken so white text passes 4.5:1 */
+.cta,.btn,button.step-btn{background-color:#b44a02!important;color:#fff!important}
+a.cta,button.cta{color:#fff!important}
+/* Kit hero: stronger shade so white hero text reads over photo */
+.hero-shade{background:linear-gradient(90deg,rgba(10,20,29,.93) 0%,rgba(10,20,29,.82) 55%,rgba(10,20,29,.55) 100%)!important}
+.pack .cta,.pack a.cta{background:#0f2a4a!important;color:#ffe08a!important}
+/* Supplement pill + capture sections */
+.bg-caution-ink.text-caution{color:#0f2a4a!important}
+section[data-amr-capture] h2{color:#fff!important}
+.bg-caution-ink{background-color:#ffd400!important}
