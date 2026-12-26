@@ -3,14 +3,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>ApproveMyRoof CRM — Map</title>
-<link rel="stylesheet" href="../canvass/vendor/leaflet-1.9.4.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--navy:#0d2a4a;--orange:#e86a17;--orange-d:#c2410c;--ink:#12233d;--mut:#5b6b80}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);overscroll-behavior:none}
 #map{position:fixed;inset:0;background:#dfe7ee;z-index:0}
-.leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.75)!important}
-.leaflet-control-zoom{display:none}
+.maplibregl-ctrl-attrib{font-size:9px!important;background:rgba(255,255,255,.75)!important}
+.maplibregl-ctrl-bottom-right{bottom:calc(92px + env(safe-area-inset-bottom))!important;right:4px}
+.maplibregl-canvas{outline:none}
 /* floating glass header */
 .top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:600;display:flex;gap:9px;align-items:center;pointer-events:none}
 .brand{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(13,42,74,.92);backdrop-filter:blur(14px);color:#fff;border-radius:999px;padding:8px 16px 8px 9px;box-shadow:0 10px 30px rgba(13,42,74,.35);text-decoration:none}
@@ -24,42 +25,100 @@ html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Ro
 .chips{position:fixed;top:calc(72px + env(safe-area-inset-top));left:12px;z-index:600;display:flex;gap:7px;flex-wrap:wrap;max-width:78vw}
 .chip{background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--navy);box-shadow:0 6px 18px rgba(13,42,74,.18);text-decoration:none}
 .chip b{color:var(--orange-d)}
-/* layer + gps */
+/* layer + compass + gps + pin */
 .fabs{position:fixed;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:600;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .layer{border:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:999px;padding:10px 15px;font:700 13px inherit;color:var(--navy);box-shadow:0 8px 22px rgba(13,42,74,.25);cursor:pointer}
-.gps{width:58px;height:58px;border:0;border-radius:50%;background:var(--orange);color:#fff;font-size:25px;box-shadow:0 12px 28px rgba(232,106,23,.5);cursor:pointer}
-.gps:active{transform:scale(.93)}
-.gps.busy{animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(232,106,23,.18)}}
-.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-.pinDot{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--orange);border:2.5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.round{width:58px;height:58px;border:0;border-radius:50%;background:#fff;color:var(--navy);font-size:25px;box-shadow:0 10px 26px rgba(13,42,74,.3);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.round:active{transform:scale(.93)}
+#gps{background:#fff;color:#1a73e8}
+#gps.busy{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(26,115,232,.22)}}
+#compass{font-size:15px;font-weight:800;line-height:1.05}
+#compass small{font-size:11px;display:block}
+#needle{display:inline-block;will-change:transform}
+#compass.heading{background:var(--orange);color:#fff}
+#pinBtn{border:0;background:linear-gradient(180deg,#f47a20,var(--orange-d));color:#fff;border-radius:999px;padding:17px 22px;font:800 18px inherit;box-shadow:0 14px 34px rgba(232,106,23,.55);cursor:pointer;touch-action:manipulation}
+#pinBtn:active{transform:scale(.95)}
+.me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);position:relative}
+.me::after{content:"";position:absolute;inset:-13px;border-radius:50%;background:rgba(26,115,232,.18);animation:pulse 1.8s infinite}
+.housePin{width:34px;height:34px;border-radius:50% 50% 50% 5px;transform:rotate(-45deg);background:var(--orange);border:3px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.housePin i{transform:rotate(45deg);font-style:normal;font-size:15px;line-height:1}
+.pinDot{width:22px;height:22px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#175cd3;border:2.5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer}
+/* pin mode */
+#pinBanner{position:fixed;top:calc(156px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-16px);z-index:650;background:rgba(13,42,74,.95);color:#fff;border-radius:999px;padding:11px 12px 11px 18px;font-size:15px;font-weight:800;box-shadow:0 14px 34px rgba(13,42,74,.45);display:none;align-items:center;gap:12px;white-space:nowrap}
+#pinBanner.on{display:flex;transform:translate(-50%,0)}
+#pinBanner button{border:0;border-radius:999px;padding:8px 13px;font:800 13px inherit;background:#fff;color:var(--navy);cursor:pointer}
+#crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);z-index:640;font-size:44px;pointer-events:none;display:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+#crosshair.on{display:block}
+#pinHere{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:650;border:0;background:var(--orange);color:#fff;border-radius:999px;padding:15px 26px;font:800 17px inherit;box-shadow:0 14px 34px rgba(232,106,23,.55);cursor:pointer;display:none}
+#pinHere.on{display:block}
+body.pinmode #pinBtn{display:none}
 /* bottom thumb bar */
 nav.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:700;background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px}
 nav.bar a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#c7d6e8;text-decoration:none;font-size:11.5px;font-weight:700;padding:7px 0 5px;border-radius:18px}
 nav.bar a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
-nav.bar a.hot{color:#ffb27a}
-/* slide-up sheet */
+/* slide-up sheets */
 #scrim{position:fixed;inset:0;background:rgba(8,24,43,.45);backdrop-filter:blur(3px);z-index:800;opacity:0;pointer-events:none;transition:opacity .28s}
 #scrim.on{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);max-height:82dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-#sheet.on{transform:none}
-.grab{padding:12px 0 4px;display:flex;justify-content:center;cursor:grab;touch-action:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);max-height:86dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet.on{transform:none}
+.grab{padding:12px 0 4px;display:flex;justify-content:center;cursor:grab;touch-action:none;flex:0 0 auto}
 .grab i{width:46px;height:5px;border-radius:4px;background:#c3cfdd;display:block}
-#sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy)}
-#sheet p{margin:0 22px 14px;font-size:13.5px;color:var(--mut)}
+.sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy)}
+.sheet p{margin:0 22px 14px;font-size:13.5px;color:var(--mut)}
 .tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px 26px}
 .tile{background:#fff;border-radius:22px;padding:17px 8px 14px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 4px 16px rgba(13,42,74,.07);font-size:13px;font-weight:750;line-height:1.25}
 .tile:active{transform:scale(.96)}
 .tile .ic{width:50px;height:50px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px}
 .tile small{display:block;font-weight:600;color:var(--mut);font-size:11px;margin-top:3px;line-height:1.3}
-#legend{position:fixed;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:600;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:18px;padding:11px 14px;box-shadow:0 10px 28px rgba(13,42,74,.25);font-size:12.5px;font-weight:650;color:var(--navy);display:none;max-width:56vw}
+/* pin / house-file form */
+.form{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 20px 22px}
+.form label{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px;text-transform:uppercase}
+.form input,.form select{width:100%;border:2px solid #d7e0ec;border-radius:15px;padding:13px 14px;font:600 16px inherit;color:var(--ink);background:#fff;outline:none}
+.form input:focus,.form select:focus{border-color:var(--orange)}
+.dispo{display:flex;flex-wrap:wrap;gap:8px}
+.dispo button{border:2px solid #d7e0ec;background:#fff;color:var(--navy);border-radius:999px;padding:10px 14px;font:750 14px inherit;cursor:pointer}
+.dispo button.sel{background:var(--orange);border-color:var(--orange);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.coords{font-size:12px;color:var(--mut);margin-top:5px}
+.actions{display:flex;gap:10px;margin-top:20px}
+#savePin{flex:1;border:0;background:linear-gradient(180deg,#f47a20,var(--orange-d));color:#fff;border-radius:17px;padding:16px;font:800 17px inherit;cursor:pointer;box-shadow:0 10px 26px rgba(232,106,23,.4)}
+#openFile{flex:1;display:none;align-items:center;justify-content:center;background:var(--navy);color:#fff;border-radius:17px;padding:16px;font:800 17px inherit;text-decoration:none}
+#filters{position:fixed;top:calc(110px + env(safe-area-inset-top));left:0;right:0;z-index:590;display:flex;gap:7px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#filters::-webkit-scrollbar{display:none}
+#filters button{flex:0 0 auto;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-radius:999px;padding:8px 13px;font:750 12.5px inherit;color:var(--navy);box-shadow:0 6px 18px rgba(13,42,74,.18);cursor:pointer;display:flex;align-items:center;gap:6px}
+#filters button.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+#filters .dot{width:12px;height:12px;border-radius:50% 50% 50% 3px;transform:rotate(-45deg);border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#filters button.overdue.sel{background:#b91c1c;border-color:#b91c1c}
+#legend{position:fixed;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:600;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:18px;padding:11px 14px;box-shadow:0 10px 28px rgba(13,42,74,.25);font-size:12px;font-weight:650;color:var(--navy);max-width:62vw}
+#legend .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#legendToggle{border:0;background:none;font:800 11px inherit;letter-spacing:.06em;color:var(--mut);padding:0;cursor:pointer}
+#legend.closed .grid,#legend.closed .terr,#legend.closed b{display:none}
+#reminder{position:fixed;top:calc(152px + env(safe-area-inset-top));left:12px;right:12px;z-index:660;background:rgba(185,28,28,.96);color:#fff;border-radius:20px;padding:13px 15px;box-shadow:0 16px 38px rgba(185,28,28,.45);display:none}
+#reminder.on{display:block}
+#reminder b{font-size:15px;display:block}
+#reminder span{font-size:13px;opacity:.92;display:block;margin:2px 0 10px}
+#reminder .row{display:flex;gap:7px;flex-wrap:wrap}
+#reminder button,#reminder a{border:0;border-radius:999px;padding:9px 13px;font:800 13px inherit;background:#fff;color:#991b1b;cursor:pointer;text-decoration:none}
+#reminder button.ghost{background:rgba(255,255,255,.2);color:#fff}
+#overduePanel{position:fixed;bottom:calc(158px + env(safe-area-inset-bottom));left:12px;z-index:655;width:252px;max-width:72vw;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-radius:20px;padding:13px 15px;box-shadow:0 16px 38px rgba(13,42,74,.35);display:none;max-height:46dvh;overflow-y:auto}
+#overduePanel.on{display:block}
+#overduePanel b{color:#b91c1c;font-size:14px}
+#overduePanel .item{display:block;width:100%;text-align:left;border:0;border-top:1px solid #e5ebf3;background:none;padding:10px 0;font:650 13px inherit;color:var(--ink);cursor:pointer}
+#overduePanel .item small{display:block;color:var(--mut);font-weight:600;margin-top:2px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.quick button{border:2px solid #d7e0ec;background:#fff;color:var(--navy);border-radius:999px;padding:9px 14px;font:750 13.5px inherit;cursor:pointer}
+.quick button:active{background:#ffe9d6}
+.req{color:#b91c1c}
+#icsBtn{width:100%;margin-top:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:15px;padding:13px;font:800 15px inherit;cursor:pointer;display:none}
 #legend b{display:block;font-size:11px;letter-spacing:.06em;color:var(--mut);margin-bottom:6px}
 #legend .row{display:flex;align-items:center;gap:8px;padding:2.5px 0}
 #legend .sw{width:15px;height:15px;border-radius:5px;flex:0 0 auto;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
-#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + env(safe-area-inset-bottom));z-index:950;background:rgba(13,42,74,.95);color:#fff;border-radius:999px;padding:11px 18px;font-size:13.5px;font-weight:650;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(13,42,74,.4)}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-@media(min-width:700px){nav.bar{left:50%;right:auto;transform:translateX(-50%);width:520px}.tiles{grid-template-columns:repeat(4,1fr)}#sheet{left:50%;right:auto;transform:translate(-50%,105%);width:560px;border-radius:30px}#sheet.on{transform:translate(-50%,0)}}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + env(safe-area-inset-bottom));z-index:950;background:rgba(13,42,74,.96);color:#fff;border-radius:22px;padding:12px 16px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(13,42,74,.4);display:flex;align-items:center;gap:12px}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast a{background:var(--orange);color:#fff;text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:800;white-space:nowrap}
+@media(min-width:700px){nav.bar{left:50%;right:auto;transform:translateX(-50%);width:520px}.tiles{grid-template-columns:repeat(4,1fr)}.sheet{left:50%;right:auto;transform:translate(-50%,105%);width:560px;border-radius:30px}.sheet.on{transform:translate(-50%,0)}}
 </style></head><body>
 <div id="map" aria-label="CRM map"></div>
 
@@ -69,11 +128,18 @@ nav.bar a.hot{color:#ffb27a}
 </div>
 
 <div class="chips" id="chips"></div>
+<div id="filters" aria-label="Filter pins by disposition"></div>
+<div id="reminder" role="alert"></div>
+<div id="overduePanel" aria-label="Overdue follow-ups"></div>
+<div id="pinBanner">📍 Tap the house <button id="pinCancel" type="button">Cancel</button></div>
+<div id="crosshair">📍</div>
+<button id="pinHere" type="button">📌 Pin here</button>
 
 <div class="fabs">
-  <button class="layer" id="layer">🛰 Satellite</button>
-  <button class="gps" id="compass" aria-label="Toggle north-up or heading-up" style="background:#fff;color:#0d2a4a;font-size:15px;font-weight:800"><span id="needle" style="display:inline-block;transition:transform .25s">⬆<br><small style="font-size:11px">N</small></span></button>
-  <button class="gps" id="gps" aria-label="Recenter on my location">◎</button>
+  <button class="layer" id="layer" type="button">🛰 Satellite</button>
+  <button class="round" id="compass" type="button" aria-label="Compass: tap for north, long-press or double-tap for heading-up" title="Tap: north-up · Long-press / double-tap: heading-up"><span id="needle">⬆<small>N</small></span></button>
+  <button class="round" id="gps" type="button" aria-label="Recenter on my location">◎</button>
+  <button id="pinBtn" type="button">📍 Pin house</button>
 </div>
 
 <nav class="bar" aria-label="Most used">
@@ -85,8 +151,9 @@ nav.bar a.hot{color:#ffb27a}
 </nav>
 
 <div id="scrim"></div>
-<section id="sheet" aria-label="All modules">
-  <div class="grab" id="grab"><i></i></div>
+
+<section class="sheet" id="sheet" aria-label="All modules">
+  <div class="grab" data-close><i></i></div>
   <h2>Everything</h2><p>Scroll — tap a tile. Bottom bar keeps your daily five.</p>
   <div class="tiles">
     <a class="tile" href="/crm/"><span class="ic" style="background:#e3ecf7">🗂️</span>CRM Board<small>jobs by stage</small></a>
@@ -100,45 +167,321 @@ nav.bar a.hot{color:#ffb27a}
     <a class="tile" href="/contractor/"><span class="ic" style="background:#e3ecf7">📱</span>Contractor App<small>stays signed in</small></a>
     <a class="tile" href="/download/contractor/"><span class="ic" style="background:#e2f4e4">⬇️</span>Download App<small>Android + iPhone</small></a>
     <a class="tile" href="/crm/team/"><span class="ic" style="background:#e2f4e4">👥</span>Team Settings<small>roles + Lead Man</small></a>
-    <a class="tile" href="/crm/day/"><span class="ic" style="background:#fff3cf">☀️</span>CRM Day<small>tally · calendar · team</small></a>
-    <a class="tile" href="/crm/ops/"><span class="ic" style="background:#e6f6e9">🛡️</span>CRM Ops<small>export · offline · locks</small></a>
     <a class="tile" href="/partners/"><span class="ic" style="background:#fff3cf">🤝</span>Partners<small>pricing + seats</small></a>
     <a class="tile" href="/"><span class="ic" style="background:#fde7ef">🏠</span>Website<small>homeowner side</small></a>
   </div>
 </section>
-<div id="legend" aria-label="Territory legend"></div>
+
+<section class="sheet" id="pinSheet" aria-label="Pin house">
+  <div class="grab" data-close><i></i></div>
+  <h2 id="pinTitle">📍 Pin this house</h2>
+  <p id="pinSub">Save it as a house file — photos, notes and follow-ups live there.</p>
+  <div class="form">
+    <label for="fAddress">Address</label>
+    <input id="fAddress" type="text" autocomplete="street-address" placeholder="Looking up address…">
+    <div class="coords" id="fCoords"></div>
+    <label>What happened?</label>
+    <div class="dispo" id="fDispo"></div>
+    <label for="fFollow">Follow-up <span id="followReq" class="req" style="display:none">— required for this status</span></label>
+    <div class="quick">
+      <button type="button" data-quick="1">Tomorrow</button>
+      <button type="button" data-quick="3">+3 days</button>
+      <button type="button" data-quick="7">+1 week</button>
+      <button type="button" data-quick="0">Clear</button>
+    </div>
+    <input id="fFollow" type="datetime-local">
+    <button id="icsBtn" type="button">📅 Add to calendar (.ics)</button>
+    <label for="fAgent">Tag sales agent</label>
+    <select id="fAgent"></select>
+    <div class="two">
+      <div><label for="fName">Customer name <span style="text-transform:none;font-weight:600">(optional)</span></label>
+      <input id="fName" type="text" autocomplete="name" placeholder="Name"></div>
+      <div><label for="fPhone">Phone <span style="text-transform:none;font-weight:600">(optional)</span></label>
+      <input id="fPhone" type="tel" autocomplete="tel" placeholder="615-555-0100"></div>
+    </div>
+    <label for="fEmail">Email <span style="text-transform:none;font-weight:600">(optional)</span></label>
+    <input id="fEmail" type="email" autocomplete="email" placeholder="name@email.com">
+    <div class="actions">
+      <button id="savePin" type="button">Save house file</button>
+      <a id="openFile" href="/crm/house/">Open file →</a>
+    </div>
+  </div>
+</section>
+
+<div id="legend" class="closed" aria-label="Pin color legend"></div>
 <div id="toast" role="status"></div>
 
-<script src="../canvass/vendor/leaflet-1.9.4.js"></script>
-<script src="leaflet-rotate.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 "use strict";
 if(window.self!==window.top){ /* inside Contractor app shell: shell owns header+bottom bar */
   document.querySelector(".top").style.display="none";
   document.querySelector("nav.bar").style.display="none";
   document.querySelector(".chips").style.top="calc(12px + env(safe-area-inset-top))";
-  document.querySelector(".fabs").style.bottom="calc(104px + env(safe-area-inset-bottom))";
 }
 const $=id=>document.getElementById(id);
-const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3400)};
-const map=L.map("map",{zoomControl:false,attributionControl:true,rotate:true,touchRotate:false,rotateControl:false,bearing:0}).setView([36.1627,-86.7816],11);
-const streets=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
-const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri World Imagery"});
-streets.addTo(map);
-let isSat=false;
-$("layer").onclick=()=>{isSat=!isSat;if(isSat){map.removeLayer(streets);sat.addTo(map);$("layer").textContent="🗺 Streets"}else{map.removeLayer(sat);streets.addTo(map);$("layer").textContent="🛰 Satellite"}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEMO=new URLSearchParams(location.search).get("demo");
+let toastTimer=null;
+function toast(msg,action){
+  const t=$("toast");t.innerHTML="<span>"+esc(msg)+"</span>"+(action?'<a href="'+esc(action.href)+'">'+esc(action.label)+"</a>":"");
+  t.classList.add("on");clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("on"),action?7000:3400);
+}
+if(!window.maplibregl){toast("Map didn't load — check your connection and refresh.");throw new Error("maplibre missing")}
 
-/* pins: this device's canvass pins + signed-in cloud pins/jobs when available */
-const pinIcon=L.divIcon({className:"",html:'<div class="pinDot"></div>',iconSize:[26,26],iconAnchor:[13,24]});
+/* ---------- MapLibre: real rotate / pitch / smooth zoom ---------- */
+const STYLE={version:8,
+  sources:{
+    osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© OpenStreetMap contributors"},
+    esri:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Esri World Imagery"}
+  },
+  layers:[
+    {id:"streets",type:"raster",source:"osm"},
+    {id:"satellite",type:"raster",source:"esri",layout:{visibility:"none"}}
+  ]};
+const map=new maplibregl.Map({
+  container:"map",style:STYLE,center:[-86.7816,36.1627],zoom:11,
+  maxZoom:19.5,maxPitch:70,pitch:0,bearing:0,
+  dragRotate:true,          /* right-drag / ctrl-drag rotate */
+  touchPitch:true,          /* two-finger tilt */
+  touchZoomRotate:true,     /* pinch zoom + two-finger rotate */
+  pitchWithRotate:true,
+  attributionControl:{compact:true},
+  fadeDuration:120
+});
+map.touchZoomRotate.enableRotation();
+map.dragRotate.enable();
+map.keyboard.enable();
+function whenStyleReady(cb){ /* retry until style accepts new source/layer (tiles may lag) */
+  let done=false;
+  const go=()=>{if(done)return;try{if(cb()!==false)done=true}catch(e){}};
+  map.on("styledata",go);const iv=setInterval(()=>{go();if(done)clearInterval(iv)},600);
+  setTimeout(()=>clearInterval(iv),30000);go();
+}
+let isSat=false;
+$("layer").onclick=()=>{
+  isSat=!isSat;
+  map.setLayoutProperty("satellite","visibility",isSat?"visible":"none");
+  map.setLayoutProperty("streets","visibility",isSat?"none":"visible");
+  $("layer").textContent=isSat?"🗺 Streets":"🛰 Satellite";
+  if(isSat&&map.getPitch()<25)map.easeTo({pitch:40,duration:700});
+};
+
+/* ---------- house files (localStorage amr-house-files) ---------- */
+/* Brian's pin colors — one glance tells the whole street */
+const DISPOSITIONS=[
+ {value:"Not home",label:"No answer / no one home",color:"#6b7280"},
+ {value:"Refused / not interested",label:"Refused / not interested",color:"#dc2626"},
+ {value:"Follow-up scheduled",label:"Follow-up scheduled",color:"#9333ea"},
+ {value:"Appointment",label:"Appointment",color:"#175cd3"},
+ {value:"Lead",label:"Lead",color:"#e86a17"},
+ {value:"Sold",label:"Sold / customer",color:"#16a34a"},
+ {value:"Do not knock",label:"Do-not-knock",color:"#111827"},
+ {value:"Revisit",label:"Revisit",color:"#0d9488"},
+ {value:"Talked",label:"Talked",color:"#eab308"}];
+const DISPO_COLOR=Object.fromEntries(DISPOSITIONS.map(d=>[d.value,d.color]));
+const DISPO_LABEL=Object.fromEntries(DISPOSITIONS.map(d=>[d.value,d.label]));
+const FOLLOW_REQUIRED=new Set(["Follow-up scheduled","Appointment","Revisit"]);
+function normDispo(v){if(v==="Not interested")return "Refused / not interested";return DISPO_COLOR[v]?v:"Lead"}
+function loadFiles(){try{const v=JSON.parse(localStorage.getItem("amr-house-files")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveFiles(a){try{localStorage.setItem("amr-house-files",JSON.stringify(a))}catch(e){toast("Couldn't save on this device — storage full?")}}
+const houseMarkers=new Map();
+let filterDispo="All",filterOverdue=false,terrLegendRows="";
 let pinCount=0;const bounds=[];
-function addPin(lat,lng,label){lat=+lat;lng=+lng;if(!isFinite(lat)||!isFinite(lng)||!lat||!lng)return;
-  L.marker([lat,lng],{icon:pinIcon}).addTo(map).bindPopup(label||"Pin");bounds.push([lat,lng]);pinCount++}
-function walk(o,label){if(!o||typeof o!=="object")return;
+function isOverdue(f){return !!(f.followUpAt&&!f.followUpDone&&new Date(f.followUpAt).getTime()<=Date.now())}
+function houseEl(f){
+  const el=document.createElement("div");el.className="housePin";
+  el.style.background=DISPO_COLOR[normDispo(f.disposition)];
+  if(isOverdue(f))el.style.boxShadow="0 0 0 4px rgba(220,38,38,.85),0 5px 14px rgba(0,0,0,.4)";
+  el.innerHTML="<i>🏠</i>";el.title=(f.address||"House file")+" — tap: sheet · double-tap: open file";
+  let tapT=null;
+  el.addEventListener("click",ev=>{ev.stopPropagation();
+    if(tapT){clearTimeout(tapT);tapT=null;location.href="/crm/house/?id="+encodeURIComponent(f.id);return}
+    tapT=setTimeout(()=>{tapT=null;const cur=loadFiles().find(x=>x.id===f.id)||f;
+      openPinSheet({lat:+cur.lat,lng:+cur.lng},cur)},280);
+  });
+  return el;
+}
+function renderHousePin(f){
+  if(!isFinite(+f.lat)||!isFinite(+f.lng))return;
+  const old=houseMarkers.get(f.id);if(old)old.remove();
+  const m=new maplibregl.Marker({element:houseEl(f),anchor:"bottom"}).setLngLat([+f.lng,+f.lat]);
+  houseMarkers.set(f.id,m);applyFilters();
+}
+loadFiles().forEach(f=>{renderHousePin(f);bounds.push([+f.lng,+f.lat])});
+
+/* other real pins: this device's canvass pins + signed-in cloud pins/jobs */
+function addPin(lat,lng,label){
+  lat=+lat;lng=+lng;if(!isFinite(lat)||!isFinite(lng)||!lat||!lng)return;
+  const el=document.createElement("div");el.className="pinDot";el.title=label||"Pin";
+  el.addEventListener("click",()=>toast(label||"Pin"));
+  new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([lng,lat]).addTo(map);
+  bounds.push([lng,lat]);pinCount++;
+}
+function walk(o,label){
+  if(!o||typeof o!=="object")return;
   if(Array.isArray(o)){o.forEach(v=>walk(v,label));return}
   const lat=o.lat??o.latitude,lng=o.lng??o.lon??o.longitude;
   if(lat!=null&&lng!=null)addPin(lat,lng,o.address||o.name||o.disposition||label);
-  Object.values(o).forEach(v=>{if(v&&typeof v==="object")walk(v,label)})}
+  Object.values(o).forEach(v=>{if(v&&typeof v==="object")walk(v,label)});
+}
 try{walk(JSON.parse(localStorage.getItem("amr-canvass-v1")||"null"),"Canvass pin")}catch(e){}
+function fitPins(){
+  const pts=bounds.filter(p=>isFinite(p[0])&&isFinite(p[1]));
+  if(pts.length>1){const b=pts.reduce((a,p)=>a.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));map.fitBounds(b,{padding:70,maxZoom:16,duration:800})}
+  else if(pts.length===1)map.flyTo({center:pts[0],zoom:15,duration:800});
+  renderChips();
+}
+/* chips: real counts only, no fake data */
+function count(key){try{const v=JSON.parse(localStorage.getItem(key)||"null");
+  if(Array.isArray(v))return v.length;
+  if(v&&typeof v==="object")return Object.values(v).filter(Array.isArray).reduce((a,x)=>a+x.length,0);
+}catch(e){}return 0}
+function renderChips(){
+  const houses=loadFiles().length,mail=count("amr-mail-queue"),fu=count("amr-followup");
+  $("chips").innerHTML=
+    '<a class="chip" href="#" id="chipPin">🏠 <b>'+houses+"</b> house file"+(houses===1?"":"s")+(houses?"":" — tap 📍 Pin house")+"</a>"+
+    (pinCount?'<a class="chip" href="/crm/canvass/">📍 <b>'+pinCount+"</b> canvass pin"+(pinCount===1?"":"s")+"</a>":"")+
+    (mail?'<a class="chip" href="/crm/mail/">📬 <b>'+mail+"</b> mail queued</a>":"")+
+    (fu?'<a class="chip" href="/crm/followup/">⚡ <b>'+fu+"</b> follow-up"+(fu===1?"":"s")+"</a>":"");
+  const c=$("chipPin");if(c)c.onclick=e=>{e.preventDefault();setPinMode(true)};
+  renderFilters();
+}
+renderChips();fitPins();
+
+/* ---------- pin filters + color legend ---------- */
+function applyFilters(){
+  const files=loadFiles();
+  houseMarkers.forEach((m,id)=>{
+    const f=files.find(x=>x.id===id);
+    const show=f&&(filterDispo==="All"||normDispo(f.disposition)===filterDispo)&&(!filterOverdue||isOverdue(f));
+    if(show){if(!m.getElement().parentNode)m.addTo(map)}
+    else m.remove();
+  });
+}
+function renderFilters(){
+  const files=loadFiles(),wrap=$("filters");
+  const mk=(label,value,color,count,cls)=>{
+    const b=document.createElement("button");b.type="button";if(cls)b.className=cls;
+    b.classList.toggle("sel",cls==="overdue"?filterOverdue:filterDispo===value&&!filterOverdue);
+    b.innerHTML=(color?'<span class="dot" style="background:'+color+'"></span>':"")+esc(label)+(count!=null?" · "+count:"");
+    b.onclick=()=>{if(cls==="overdue"){filterOverdue=!filterOverdue;if(filterOverdue)filterDispo="All"}else{filterDispo=value;filterOverdue=false}
+      renderFilters();applyFilters()};
+    return b;
+  };
+  wrap.innerHTML="";
+  wrap.appendChild(mk("All pins","All",null,files.length));
+  DISPOSITIONS.forEach(d=>wrap.appendChild(mk(d.label,d.value,d.color,
+    files.filter(f=>normDispo(f.disposition)===d.value).length)));
+  wrap.appendChild(mk("⏰ Overdue only","",null,files.filter(isOverdue).length,"overdue"));
+}
+function renderLegend(){
+  const rows=DISPOSITIONS.map(d=>'<div class="row"><span class="sw" style="background:'+d.color+'"></span>'+esc(d.label)+"</div>").join("");
+  const lg=$("legend");
+  lg.innerHTML='<button id="legendToggle" type="button">PIN COLORS ▾</button><div class="grid">'+rows+"</div>"+
+    (terrLegendRows?'<b style="margin-top:9px">TERRITORIES</b><div class="terr">'+terrLegendRows+"</div>":"");
+  $("legendToggle").textContent="PIN COLORS "+(lg.classList.contains("closed")?"▸":"▾");
+  $("legendToggle").onclick=()=>{lg.classList.toggle("closed");renderLegend()};
+}
+renderLegend();
+
+/* ---------- follow-up reminders ---------- */
+const fmtWhen=iso=>new Date(iso).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+function dueFiles(){
+  const now=Date.now();
+  return loadFiles().filter(f=>f.followUpAt&&!f.followUpDone&&
+    new Date(f.followUpAt).getTime()<=now&&!(f.snoozedUntil&&new Date(f.snoozedUntil).getTime()>now))
+    .sort((a,b)=>new Date(a.followUpAt)-new Date(b.followUpAt));
+}
+function updateFile(id,patch){
+  const files=loadFiles(),i=files.findIndex(f=>f.id===id);if(i<0)return null;
+  files[i]={...files[i],...patch};saveFiles(files);renderHousePin(files[i]);renderChips();renderFilters();
+  return files[i];
+}
+function notifyDue(f){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  let seen=[];try{seen=JSON.parse(localStorage.getItem("amr-reminded")||"[]")}catch(e){}
+  const key=f.id+"@"+f.followUpAt;if(seen.includes(key))return;
+  seen.push(key);try{localStorage.setItem("amr-reminded",JSON.stringify(seen.slice(-200)))}catch(e){}
+  try{new Notification("⏰ Follow-up due — "+(f.address||"House file"),
+    {body:(DISPO_LABEL[normDispo(f.disposition)]||f.disposition)+" · was due "+fmtWhen(f.followUpAt),
+     tag:key})}catch(e){}
+}
+function checkReminders(announce){
+  const due=dueFiles(),box=$("reminder");
+  renderOverduePanel();
+  if(!due.length){box.classList.remove("on");box.innerHTML="";return due}
+  const f=due[0];
+  box.innerHTML="<b>⏰ "+due.length+" follow-up"+(due.length===1?"":"s")+" due</b>"+
+    "<span>"+esc(f.address||"House file")+" · "+esc(DISPO_LABEL[normDispo(f.disposition)]||"")+
+    " · due "+esc(fmtWhen(f.followUpAt))+(f.agent&&f.agent!=="Me"?" · "+esc(f.agent):"")+"</span>"+
+    '<div class="row"><a href="/crm/house/?id='+encodeURIComponent(f.id)+'">Open file</a>'+
+    '<button type="button" data-r="snooze1">Snooze 1h</button>'+
+    '<button type="button" data-r="tomorrow">Tomorrow</button>'+
+    '<button type="button" data-r="done">✓ Done</button>'+
+    (("Notification" in window)&&Notification.permission==="default"
+      ?'<button type="button" class="ghost" data-r="notify">🔔 Enable notifications</button>':"")+"</div>";
+  box.classList.add("on");
+  box.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{
+    const act=b.dataset.r;
+    if(act==="snooze1")updateFile(f.id,{snoozedUntil:new Date(Date.now()+3600e3).toISOString()});
+    else if(act==="tomorrow"){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);
+      updateFile(f.id,{snoozedUntil:d.toISOString()});toast("Snoozed to tomorrow 9am — "+(f.address||"house"))}
+    else if(act==="done"){updateFile(f.id,{followUpDone:true,doneAt:new Date().toISOString()});toast("Follow-up done ✓")}
+    else if(act==="notify"){try{const r=await Notification.requestPermission();
+      toast(r==="granted"?"Notifications on — we'll ping you when follow-ups are due.":"Notifications blocked in browser settings.");}catch(e){}}
+    checkReminders(false);
+  });
+  due.forEach(notifyDue);
+  if(announce)toast("⏰ "+due.length+" follow-up"+(due.length===1?"":"s")+" due — see the red banner.");
+  return due;
+}
+function renderOverduePanel(){
+  const panel=$("overduePanel");
+  if(!(DEMO==="manager"||DEMO==="master")){panel.classList.remove("on");return}
+  const due=dueFiles();
+  panel.innerHTML="<b>⏰ OVERDUE FOLLOW-UPS · "+due.length+"</b>"+
+    (due.length?due.map(f=>'<button type="button" class="item" data-id="'+esc(f.id)+'">'+
+      esc(f.address||"House file")+"<small>"+esc(DISPO_LABEL[normDispo(f.disposition)]||"")+
+      " · due "+esc(fmtWhen(f.followUpAt))+" · "+esc(f.agent||"Me")+"</small></button>").join("")
+      :'<div class="item">Nothing overdue. 🎉</div>');
+  panel.classList.add("on");
+  panel.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{
+    const f=loadFiles().find(x=>x.id===b.dataset.id);if(f)openPinSheet({lat:+f.lat,lng:+f.lng},f)});
+}
+
+/* ---------- territories: Supabase (RLS decides) + labeled demo ---------- */
+const PALETTE=["#e86a17","#175cd3","#12b76a","#9333ea","#e11d48","#0891b2","#ca8a04","#4d7c0f"];
+let zonesDrawn=false;
+function drawZones(zones){
+  if(!zones||!zones.length)return;
+  const reps={};let i=0;const feats=[];const zb=[];
+  zones.forEach(z=>{
+    const key=z.assigned_to||z.rep||z.name;
+    if(!(key in reps))reps[key]={color:z.color&&z.color!=="#175cd3"?z.color:PALETTE[i++%PALETTE.length],name:z.rep_name||z.name};
+    const ring=z.polygon&&z.polygon.coordinates&&z.polygon.coordinates[0];
+    if(ring){feats.push({type:"Feature",properties:{color:reps[key].color,name:z.name||"Territory",doors:z.target_doors||""},
+      geometry:{type:"Polygon",coordinates:z.polygon.coordinates}});
+      ring.forEach(p=>zb.push(p));}
+  });
+  const add=()=>{
+    if(zonesDrawn)return true;
+    if(!map.getStyle()||!map.getStyle().layers)return false;
+    zonesDrawn=true;
+    map.addSource("territories",{type:"geojson",data:{type:"FeatureCollection",features:feats}});
+    map.addLayer({id:"terr-fill",type:"fill",source:"territories",paint:{"fill-color":["get","color"],"fill-opacity":0.22}});
+    map.addLayer({id:"terr-line",type:"line",source:"territories",paint:{"line-color":["get","color"],"line-width":2.5}});
+    map.on("click","terr-fill",e=>{if(pinMode)return;const p=e.features[0].properties;
+      new maplibregl.Popup({closeButton:false,offset:8}).setLngLat(e.lngLat)
+        .setHTML("<b>"+esc(p.name)+"</b>"+(p.doors?"<br>"+esc(p.doors)+" target doors":"")).addTo(map);});
+    if(zb.length){const b=zb.reduce((a,p)=>a.extend(p),new maplibregl.LngLatBounds(zb[0],zb[0]));map.fitBounds(b,{padding:60,duration:800})}
+    return true;
+  };
+  whenStyleReady(add);
+  terrLegendRows=Object.values(reps).map(r=>'<div class="row"><span class="sw" style="background:'+esc(r.color)+'"></span>'+esc(r.name)+"</div>").join("");
+  renderLegend();
+}
 (async()=>{try{
   const s=JSON.parse(localStorage.getItem("amr-crm-session")||"null");
   const tok=s&&(s.access_token||s.currentSession&&s.currentSession.access_token);
@@ -150,48 +493,8 @@ try{walk(JSON.parse(localStorage.getItem("amr-canvass-v1")||"null"),"Canvass pin
     const r=await fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/"+t+"?select=*&limit=500",{headers:H});
     if(r.ok)walk(await r.json(),t==="crm_jobs"?"Job":"Canvass pin");
   }
-  finishPins();
+  fitPins();
 }catch(e){}})();
-function finishPins(){
-  if(bounds.length>1)map.fitBounds(bounds,{padding:[70,70]});
-  else if(bounds.length===1)map.setView(bounds[0],14);
-  renderChips();
-}
-/* chips: real counts only */
-function count(key){try{const v=JSON.parse(localStorage.getItem(key)||"null");
-  if(Array.isArray(v))return v.length;
-  if(v&&typeof v==="object")return Object.values(v).filter(Array.isArray).reduce((a,x)=>a+x.length,0);
-}catch(e){}return 0}
-function renderChips(){
-  const mail=count("amr-mail-queue"),fu=count("amr-followup");
-  $("chips").innerHTML=
-    `<a class="chip" href="/crm/canvass/">📍 <b>${pinCount}</b> pin${pinCount===1?"":"s"}${pinCount?"":" — tap Canvass to drop one"}</a>`+
-    (mail?`<a class="chip" href="/crm/mail/">📬 <b>${mail}</b> mail queued</a>`:"")+
-    (fu?`<a class="chip" href="/crm/followup/">⚡ <b>${fu}</b> follow-up${fu===1?"":"s"}</a>`:"");
-}
-renderChips();finishPins();
-/* territories: RLS decides what arrives — master/manager/lead get every
-   zone, sales only their own. Colors per rep + legend. */
-const PALETTE=["#e86a17","#175cd3","#12b76a","#9333ea","#e11d48","#0891b2","#ca8a04","#4d7c0f"];
-function drawZones(zones){
-  if(!zones||!zones.length)return;
-  const reps={};let i=0;const zb=[];
-  zones.forEach(z=>{
-    const key=z.assigned_to||z.rep||z.name;
-    if(!(key in reps))reps[key]={color:z.color&&z.color!=="#175cd3"?z.color:PALETTE[i++%PALETTE.length],name:z.rep_name||z.name};
-    const c=reps[key].color;
-    const ring=z.polygon&&z.polygon.coordinates&&z.polygon.coordinates[0];
-    if(ring){const ll=ring.map(p=>[p[1],p[0]]);
-      L.polygon(ll,{color:c,weight:2.5,fillColor:c,fillOpacity:.22}).addTo(map)
-        .bindPopup("<b>"+(z.name||"Territory")+"</b>"+(z.target_doors?"<br>"+z.target_doors+" target doors":""));
-      ll.forEach(p=>zb.push(p));}
-  });
-  if(zb.length)map.fitBounds(zb,{padding:[60,60]});
-  const rows=Object.values(reps).map(r=>'<div class="row"><span class="sw" style="background:'+r.color+'"></span>'+r.name+"</div>").join("");
-  const lg=$("legend");lg.innerHTML="<b>TERRITORIES</b>"+rows;lg.style.display="block";
-}
-/* demo views: ?demo=master|manager|lead|sales — labeled sample zones */
-const DEMO=new URLSearchParams(location.search).get("demo");
 if(DEMO){
   const Z=(name,rep,color,pts)=>({name,rep_name:rep,color,polygon:{type:"Polygon",coordinates:[pts]}});
   const all=[
@@ -204,39 +507,59 @@ if(DEMO){
   if(DEMO==="lead")toast("Lead Man view: all team zones + pins, assign within team — no pricing/delete.");
 }
 
-/* GPS: tap-only, one fix, never tracked */
-let meMarker=null,meCircle=null;
+/* ---------- GPS blue dot + recenter ---------- */
+let meMarker=null,lastFix=null,heading=null,watchId=null;
+function showMe(lat,lng,accuracy){
+  lastFix=[lng,lat];
+  if(!meMarker){const el=document.createElement("div");el.className="me";
+    meMarker=new maplibregl.Marker({element:el}).setLngLat([lng,lat]).addTo(map);}
+  else meMarker.setLngLat([lng,lat]);
+  const circle=accCircle(lng,lat,accuracy||30);
+  const apply=()=>{
+    if(map.getSource("me-acc"))map.getSource("me-acc").setData(circle);
+    else{map.addSource("me-acc",{type:"geojson",data:circle});
+      map.addLayer({id:"me-acc-fill",type:"fill",source:"me-acc",paint:{"fill-color":"#1a73e8","fill-opacity":0.13}});
+      map.addLayer({id:"me-acc-line",type:"line",source:"me-acc",paint:{"line-color":"#1a73e8","line-width":1}});}
+  };
+  whenStyleReady(apply);
+}
+function accCircle(lng,lat,rMeters){
+  const pts=[],dLat=rMeters/111320,dLng=rMeters/(111320*Math.cos(lat*Math.PI/180)||1);
+  for(let i=0;i<=40;i++){const a=i/40*2*Math.PI;pts.push([lng+Math.cos(a)*dLng,lat+Math.sin(a)*dLat])}
+  return{type:"Feature",geometry:{type:"Polygon",coordinates:[pts]},properties:{}};
+}
+function onFix(p,fly){
+  const{latitude:lat,longitude:lng,accuracy,heading:h}=p.coords;
+  showMe(lat,lng,accuracy);
+  if(h!=null&&isFinite(h)&&h>=0){heading=h;if(headingUp)applyHeading()}
+  if(fly)map.flyTo({center:[lng,lat],zoom:Math.max(map.getZoom(),16),pitch:Math.max(map.getPitch(),35),duration:1100});
+  $("where").textContent="You're here · ±"+Math.round(accuracy||0)+"m";
+}
 $("gps").onclick=()=>{
   if(!navigator.geolocation){toast("GPS isn't available in this browser.");return}
   const b=$("gps");b.classList.add("busy");toast("Finding you…");
   navigator.geolocation.getCurrentPosition(p=>{
-    b.classList.remove("busy");
-    const ll=[p.coords.latitude,p.coords.longitude];lastFix=ll;if(p.coords.heading!=null&&isFinite(p.coords.heading)){heading=p.coords.heading;if(headingUp)applyBearing()}
-    if(meMarker)meMarker.setLatLng(ll);else meMarker=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
-    if(meCircle)meCircle.setLatLng(ll).setRadius(p.coords.accuracy||30);
-    else meCircle=L.circle(ll,{radius:p.coords.accuracy||30,color:"#1a73e8",weight:1,fillOpacity:.12}).addTo(map);
-    map.flyTo(ll,16,{duration:1.1});
-    $("where").textContent="You're here · ±"+Math.round(p.coords.accuracy||0)+"m";
-    toast("That's you. Tap Canvass to work this street.");
+    b.classList.remove("busy");onFix(p,true);
+    toast("That's you. Tap 📍 Pin house to save a house.");
   },err=>{b.classList.remove("busy");
     toast(err.code===1?"Location is off — allow it in your browser settings, then tap ◎ again.":"Couldn't get a GPS fix. Try again outside.");
   },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
 };
 
-/* orientation: north-up fixed vs heading-up (compass/GPS heading rotates map) */
-let headingUp=false,heading=null,lastFix=null,compassOn=false;
-function applyBearing(){
-  const b=(headingUp&&heading!=null)?-heading:0;
-  if(map.setBearing)map.setBearing(b);
-  $("needle").style.transform="rotate("+(-b)+"deg)";
-  $("compass").style.background=headingUp?"#e86a17":"#fff";
-  $("compass").style.color=headingUp?"#fff":"#0d2a4a";
+/* ---------- compass: tap = north · long-press / double-tap = heading-up ---------- */
+let headingUp=false,compassOn=false,lastHeadingApplied=0;
+function syncNeedle(){$("needle").style.transform="rotate("+(-map.getBearing())+"deg)"}
+map.on("rotate",syncNeedle);map.on("load",syncNeedle);
+function applyHeading(){
+  if(!headingUp||heading==null)return;
+  const now=Date.now();if(now-lastHeadingApplied<350)return;lastHeadingApplied=now;
+  map.easeTo({bearing:heading,duration:450});
 }
 function onOrient(e){
   let h=null;
   if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
   else if(e.alpha!=null)h=(360-e.alpha)%360;
-  if(h!=null&&isFinite(h)){heading=h;if(headingUp)applyBearing()}
+  if(h!=null&&isFinite(h)){heading=h;applyHeading()}
 }
 async function startCompass(){
   if(compassOn)return true;
@@ -250,25 +573,230 @@ async function startCompass(){
     compassOn=true;return true;
   }catch(e){return false}
 }
-$("compass").onclick=async()=>{
-  headingUp=!headingUp;
-  if(headingUp){
+async function setHeadingUp(on){
+  headingUp=on;$("compass").classList.toggle("heading",on);
+  if(on){
     const ok=await startCompass();
-    if(lastFix)map.flyTo(lastFix,Math.max(map.getZoom(),16),{duration:.8});
-    toast(ok?"Heading-up: map turns the way you're facing. Tap 🧭 again for north-up."
-            :"Heading-up on — compass permission denied, map will turn from GPS heading while you move.");
-  }else toast("North-up: map stays fixed, north at the top.");
-  applyBearing();
-};
+    if(navigator.geolocation&&watchId==null)
+      watchId=navigator.geolocation.watchPosition(p=>onFix(p,false),()=>{},{enableHighAccuracy:true,maximumAge:5000});
+    if(lastFix)map.flyTo({center:lastFix,zoom:Math.max(map.getZoom(),16),duration:800});
+    applyHeading();
+    toast(ok?"Heading-up: map turns the way you're facing. Long-press 🧭 again for north-up."
+            :"Heading-up on — compass permission denied, map turns from GPS heading while you move.");
+  }else{
+    if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
+    map.easeTo({bearing:0,duration:650});
+    toast("North-up: north at the top.");
+  }
+}
+(function(){
+  const btn=$("compass");let pressT=null,longFired=false,tapTimer=null,lastTap=0;
+  btn.addEventListener("pointerdown",()=>{
+    longFired=false;
+    pressT=setTimeout(()=>{longFired=true;clearTimeout(tapTimer);setHeadingUp(!headingUp)},550);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,()=>{
+    clearTimeout(pressT);
+    if(ev!=="pointerup"||longFired)return;
+    const now=Date.now();
+    if(now-lastTap<330){ /* double-tap */
+      lastTap=0;clearTimeout(tapTimer);setHeadingUp(!headingUp);return;
+    }
+    lastTap=now;
+    tapTimer=setTimeout(()=>{ /* single tap: reset north (keeps pitch) */
+      if(headingUp)setHeadingUp(false);
+      else{map.easeTo({bearing:0,duration:650});toast("North-up: north at the top. Long-press 🧭 for heading-up.");}
+    },340);
+  }));
+  btn.addEventListener("contextmenu",e=>e.preventDefault());
+})();
 
-/* sheet */
-const sheet=$("sheet"),scrim=$("scrim");
-const openSheet=o=>{sheet.classList.toggle("on",o);scrim.classList.toggle("on",o)};
-$("burger").onclick=()=>openSheet(true);
-scrim.onclick=()=>openSheet(false);
-let startY=null;
-$("grab").addEventListener("touchstart",e=>startY=e.touches[0].clientY,{passive:true});
-$("grab").addEventListener("touchmove",e=>{if(startY!=null&&e.touches[0].clientY-startY>55){openSheet(false);startY=null}},{passive:true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")openSheet(false)});
-if(location.hash==="#more")openSheet(true);
+/* ---------- pin mode: tap house / crosshair Pin here / long-press map ---------- */
+let pinMode=false;
+function setPinMode(on){
+  pinMode=on;document.body.classList.toggle("pinmode",on);
+  $("pinBanner").classList.toggle("on",on);
+  $("crosshair").classList.toggle("on",on);
+  $("pinHere").classList.toggle("on",on);
+  if(on){closeSheets();toast("Tap the house — or line up the 📍 and tap Pin here.");}
+}
+$("pinBtn").onclick=()=>setPinMode(true);
+$("pinCancel").onclick=()=>setPinMode(false);
+$("pinHere").onclick=()=>{const c=map.getCenter();openPinSheet({lat:c.lat,lng:c.lng},null)};
+let lastPinOpen=0;
+map.on("click",e=>{if(pinMode)openPinSheet({lat:e.lngLat.lat,lng:e.lngLat.lng},null)});
+map.on("contextmenu",e=>{ /* long-press (touch) / right-click pins anywhere */
+  const now=Date.now();if(now-lastPinOpen<800)return;
+  openPinSheet({lat:e.lngLat.lat,lng:e.lngLat.lng},null);
+});
+
+/* ---------- pin sheet / house-file form ---------- */
+let draft=null; /* {lat,lng,id?} */
+let selDispo="Lead";
+const dispoWrap=$("fDispo");
+DISPOSITIONS.forEach(d=>{
+  const b=document.createElement("button");b.type="button";b.dataset.d=d.value;
+  b.innerHTML='<span style="display:inline-block;width:11px;height:11px;border-radius:50% 50% 50% 3px;transform:rotate(-45deg);background:'+d.color+';margin-right:6px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></span>'+esc(d.label);
+  b.onclick=()=>{selDispo=d.value;syncDispo()};dispoWrap.appendChild(b);
+});
+function syncDispo(){
+  [...dispoWrap.children].forEach(b=>{
+    const on=b.dataset.d===selDispo;b.classList.toggle("sel",on);
+    b.style.background=on?DISPO_COLOR[b.dataset.d]:"#fff";
+    b.style.borderColor=on?DISPO_COLOR[b.dataset.d]:"#d7e0ec";
+    b.style.color=on?(b.dataset.d==="Talked"?"#111827":"#fff"):"var(--navy)";
+  });
+  $("followReq").style.display=FOLLOW_REQUIRED.has(selDispo)?"inline":"none";
+  syncIcsBtn();
+}
+/* follow-up picker */
+function toLocalInput(d){const p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
+document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{
+  const days=+b.dataset.quick;
+  if(!days){$("fFollow").value="";syncIcsBtn();return}
+  const d=new Date();d.setDate(d.getDate()+days);d.setHours(10,0,0,0);
+  $("fFollow").value=toLocalInput(d);syncIcsBtn();
+});
+$("fFollow").addEventListener("change",syncIcsBtn);
+function syncIcsBtn(){$("icsBtn").style.display=$("fFollow").value?"block":"none"}
+function icsEscape(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
+$("icsBtn").onclick=()=>{
+  const v=$("fFollow").value;if(!v){toast("Pick a follow-up date/time first.");return}
+  const start=new Date(v),end=new Date(start.getTime()+3600e3);
+  const z=d=>d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const addr=$("fAddress").value.trim()||"House file";
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ApproveMyRoof CRM//EN","BEGIN:VEVENT",
+    "UID:"+(draft&&draft.id?draft.id:"house")+"-"+start.getTime()+"@approvemyroof.com",
+    "DTSTAMP:"+z(new Date()),"DTSTART:"+z(start),"DTEND:"+z(end),
+    "SUMMARY:"+icsEscape("Follow-up: "+addr),
+    "LOCATION:"+icsEscape(addr),
+    "DESCRIPTION:"+icsEscape((DISPO_LABEL[selDispo]||selDispo)+" · Agent: "+$("fAgent").value+
+      ($("fName").value.trim()?" · "+$("fName").value.trim():"")+
+      ($("fPhone").value.trim()?" · "+$("fPhone").value.trim():"")+
+      (draft?" · https://approvemyroof.com/crm/house/"+(draft.id?"?id="+draft.id:""):"")),
+    "BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:Follow-up in 30 minutes","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download="follow-up-"+addr.replace(/[^a-z0-9]+/gi,"-").slice(0,40)+".ics";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Calendar file downloaded — tap it to add the follow-up.");
+};
+function agentOptions(selected){
+  let names=[];
+  try{
+    const t=JSON.parse(localStorage.getItem("amr-team")||"null");
+    const arr=Array.isArray(t)?t:(t&&Array.isArray(t.members)?t.members:t&&Array.isArray(t.team)?t.team:[]);
+    names=arr.map(m=>typeof m==="string"?m:(m&&(m.name||m.display_name||m.email))||"").filter(Boolean);
+  }catch(e){}
+  if(!names.length&&DEMO)names=["Alex (Sales) — demo","Sam (Sales) — demo","Jordan (Lead Man) — demo"];
+  const all=["Me",...names.filter(n=>n!=="Me")];
+  if(selected&&!all.includes(selected))all.push(selected);
+  $("fAgent").innerHTML=all.map(n=>'<option value="'+esc(n)+'"'+(n===(selected||"Me")?" selected":"")+">"+esc(n)+"</option>").join("");
+}
+async function reverseGeocode(lat,lng){
+  try{
+    const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+lat+"&lon="+lng+"&zoom=18&addressdetails=1",
+      {headers:{Accept:"application/json"}});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json(),a=j.address||{};
+    const line=[a.house_number,a.road].filter(Boolean).join(" ");
+    const city=a.city||a.town||a.village||a.suburb||a.county||"";
+    const short=[line,city,a.state,a.postcode].filter(Boolean).join(", ");
+    return short||j.display_name||"";
+  }catch(e){return ""}
+}
+async function openPinSheet(pt,existing){
+  lastPinOpen=Date.now();setPinMode(false);
+  draft={lat:+pt.lat,lng:+pt.lng,id:existing?existing.id:null};
+  selDispo=existing?normDispo(existing.disposition):"Lead";
+  syncDispo();agentOptions(existing?existing.agent:"Me");
+  $("pinTitle").textContent=existing?"🏠 House file":"📍 Pin this house";
+  $("fFollow").value=existing&&existing.followUpAt?toLocalInput(new Date(existing.followUpAt)):"";
+  $("pinSub").textContent=existing
+    ?(DISPO_LABEL[normDispo(existing.disposition)]||"")+(existing.agent?" · tagged to "+existing.agent:"")+
+     (existing.followUpAt&&!existing.followUpDone?" · ⏰ follow-up "+fmtWhen(existing.followUpAt):"")+
+     (existing.queued?" · ⏳ queued offline":"")+" · double-tap pin opens file"
+    :"Save it as a house file — photos, notes and follow-ups live there.";
+  $("fCoords").textContent=draft.lat.toFixed(6)+", "+draft.lng.toFixed(6);
+  $("fName").value=existing&&existing.customer?existing.customer.name||"":"";
+  $("fPhone").value=existing&&existing.customer?existing.customer.phone||"":"";
+  $("fEmail").value=existing&&existing.customer?existing.customer.email||"":"";
+  $("savePin").textContent=existing?"Save changes":"Save house file";
+  const of=$("openFile");
+  if(existing){of.href="/crm/house/?id="+encodeURIComponent(existing.id);of.style.display="flex"}
+  else of.style.display="none";
+  syncDispo();
+  const addr=$("fAddress");
+  addr.value=existing?existing.address||"":"";
+  addr.placeholder="Looking up address…";
+  openSheetEl($("pinSheet"));
+  if(!existing||!existing.address){
+    const found=await reverseGeocode(draft.lat,draft.lng);
+    if(draft&&draft.lat===+pt.lat){ /* still the same pin */
+      addr.value=found||addr.value;
+      addr.placeholder=found?"Address":"Type the address (lookup didn't answer)";
+      if(!found&&!navigator.onLine)toast("Offline — type the address, it'll save queued.");
+    }
+  }
+}
+$("savePin").onclick=()=>{
+  if(!draft)return;
+  const followVal=$("fFollow").value;
+  if(FOLLOW_REQUIRED.has(selDispo)&&!followVal){
+    toast("Pick a follow-up date/time — required for "+(DISPO_LABEL[selDispo]||selDispo)+". Tap Tomorrow, +3 days or +1 week.");
+    $("fFollow").focus();$("fFollow").style.borderColor="#b91c1c";return;
+  }
+  $("fFollow").style.borderColor="";
+  const files=loadFiles();
+  const offline=!navigator.onLine;
+  const rec={
+    id:draft.id||("hf-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)),
+    lat:draft.lat,lng:draft.lng,
+    address:$("fAddress").value.trim(),
+    disposition:selDispo,
+    agent:$("fAgent").value||"Me",
+    customer:{name:$("fName").value.trim(),phone:$("fPhone").value.trim(),email:$("fEmail").value.trim()},
+    created:draft.id?(files.find(f=>f.id===draft.id)||{}).created||new Date().toISOString():new Date().toISOString(),
+    stage:selDispo,
+    followUpAt:followVal?new Date(followVal).toISOString():null,
+    followUpDone:false
+  };
+  if(offline)rec.queued=true;
+  const i=files.findIndex(f=>f.id===rec.id);
+  if(i>=0){files[i]={...files[i],...rec};if(!rec.followUpAt)delete files[i].followUpAt;delete files[i].snoozedUntil}
+  else{if(!rec.followUpAt)delete rec.followUpAt;files.push(rec)}
+  saveFiles(files);renderHousePin(rec);renderChips();closeSheets();checkReminders(false);
+  toast((offline?"Saved offline — queued to sync. ":"House file saved. ")+(rec.address||"Pin dropped.")+
+    (rec.followUpAt?" ⏰ Follow-up "+fmtWhen(rec.followUpAt)+".":""),
+    {href:"/crm/house/?id="+encodeURIComponent(rec.id),label:"Open file →"});
+  map.flyTo({center:[rec.lng,rec.lat],zoom:Math.max(map.getZoom(),16),duration:700});
+};
+window.addEventListener("online",()=>{
+  const files=loadFiles();let n=0;
+  files.forEach(f=>{if(f.queued){delete f.queued;n++}});
+  if(n){saveFiles(files);toast(n+" queued house file"+(n===1?"":"s")+" back online — saved on this device.");}
+});
+
+/* ---------- sheets ---------- */
+const scrim=$("scrim");
+function openSheetEl(el){document.querySelectorAll(".sheet").forEach(s=>s.classList.toggle("on",s===el));scrim.classList.add("on")}
+function closeSheets(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));scrim.classList.remove("on")}
+$("burger").onclick=()=>openSheetEl($("sheet"));
+scrim.onclick=closeSheets;
+document.querySelectorAll("[data-close]").forEach(g=>{
+  let startY=null;
+  g.addEventListener("touchstart",e=>startY=e.touches[0].clientY,{passive:true});
+  g.addEventListener("touchmove",e=>{if(startY!=null&&e.touches[0].clientY-startY>55){closeSheets();startY=null}},{passive:true});
+  g.addEventListener("click",closeSheets);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheets();setPinMode(false)}});
+if(location.hash==="#more")openSheetEl($("sheet"));
+/* reminders: on load + every minute */
+checkReminders(true);
+setInterval(()=>checkReminders(false),60000);
+/* test hooks (harmless in prod) */
+window.__amrMap=map;window.__amrPin={openPinSheet,setPinMode,loadFiles,checkReminders,dueFiles};
 </script></body></html>

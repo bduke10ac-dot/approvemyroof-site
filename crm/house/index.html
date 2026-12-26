@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>House File · ApproveMyRoof CRM</title>
+<meta name="theme-color" content="#07182e">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#07182e;--navy2:#0d2a4a;--orange:#ff7a1a;--orange2:#ff9a3d;--ink:#13243a;--mut:#64748b;--line:#e2e8f0;--bg:#eef2f7;--card:#fff;--green:#16a34a;--red:#dc2626;--amber:#d97706;--radius:20px;--shadow:0 10px 30px rgba(7,24,46,.12)}
+html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit}button,input,select,textarea{font:inherit}
+.top{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#123a63);color:#fff;padding:14px 16px 12px;box-shadow:0 8px 24px rgba(7,24,46,.35)}
+.toprow{display:flex;align-items:center;gap:10px;max-width:860px;margin:0 auto}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--orange),#ffb347);display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;flex:none;box-shadow:0 6px 16px rgba(255,122,26,.45)}
+.brand{font-weight:900;letter-spacing:.2px;line-height:1.05}.brand small{display:block;font-weight:600;color:#bcd2ea;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;margin-top:2px}
+.sp{flex:1}.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80}.dot.off{background:#f87171}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 110px}
+.hero{background:linear-gradient(140deg,var(--navy) 0%,var(--navy2) 55%,#17406e 100%);color:#fff;border-radius:24px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,26,.55),rgba(255,122,26,0) 70%)}
+.hero h1{margin:6px 0 4px;font-size:27px;line-height:1.12;position:relative;z-index:1}
+.hero p{margin:0;color:#c7d9ee;position:relative;z-index:1}
+.eyebrow{font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--orange2);position:relative;z-index:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 4px 18px rgba(7,24,46,.06);margin-top:14px}
+.card h2{margin:0 0 4px;font-size:18px}.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 16px;font-weight:900;cursor:pointer;text-decoration:none;font-size:15px;min-height:48px}
+.btn.primary{background:linear-gradient(135deg,var(--orange),#ff8f2e);color:#fff;box-shadow:0 8px 20px rgba(255,122,26,.35)}
+.btn.navy{background:var(--navy);color:#fff}.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.green{background:var(--green);color:#fff}.btn.danger{background:#fef2f2;color:var(--red);border:1px solid #fecaca}
+.btn.small{padding:9px 12px;min-height:40px;font-size:13px;border-radius:11px}.btn:active{transform:scale(.98)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=datetime-local],select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;background:#fbfdff;color:var(--ink);font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,122,26,.18)}
+textarea{min-height:84px;resize:vertical}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:900;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.chip.navy{background:#e8eff8;color:var(--navy2);border-color:#cbdcec}.chip.green{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}.chip.grey{background:#f1f5f9;color:#475569;border-color:var(--line)}
+.fileid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--mut);word-break:break-all}
+.filecard{display:block;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 4px 16px rgba(7,24,46,.06)}
+.filecard:active{transform:scale(.99)}.filecard h3{margin:6px 0 2px;font-size:18px}
+.meta{color:var(--mut);font-size:13px}
+.demoBanner{background:repeating-linear-gradient(45deg,#fff7ed,#fff7ed 14px,#ffedd5 14px,#ffedd5 28px);border:1.5px dashed var(--orange);color:#9a3412;border-radius:16px;padding:12px 14px;font-weight:800;margin-top:14px;font-size:14px}
+.tabs{position:sticky;top:66px;z-index:40;display:flex;gap:8px;overflow-x:auto;padding:12px 2px 10px;background:linear-gradient(var(--bg) 82%,transparent);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--navy2);font-weight:900;padding:10px 15px;border-radius:999px;cursor:pointer;font-size:14px}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 6px 16px rgba(7,24,46,.3)}
+.tab .n{background:var(--orange);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:5px}
+.panel{display:none}.panel.on{display:block;animation:fade .18s ease}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.mapthumb{position:relative;height:190px;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-top:14px;background:linear-gradient(90deg,transparent 49%,rgba(255,255,255,.85) 49%,rgba(255,255,255,.85) 51%,transparent 51%),linear-gradient(0deg,transparent 63%,rgba(255,255,255,.7) 63%,rgba(255,255,255,.7) 65%,transparent 65%),linear-gradient(35deg,transparent 78%,rgba(255,255,255,.55) 78%,rgba(255,255,255,.55) 80%,transparent 80%),linear-gradient(140deg,#d7e8d0,#cfe0ef 55%,#e6e2cf)}
+.maptiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.maptiles img{width:100%;height:100%;object-fit:cover;display:block}
+.mappin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:2;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.maplabel{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(7,24,46,.88);color:#fff;padding:7px 10px;border-radius:10px;font-size:12px;font-weight:800;max-width:86%}
+.contactBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.contactBtns a{text-decoration:none;text-align:center;padding:14px 6px;border-radius:15px;font-weight:900;color:#fff;font-size:15px}
+.cb-call{background:var(--green)}.cb-text{background:#2563eb}.cb-mail{background:var(--navy2)}
+.contactBtns a.off{opacity:.4;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:11px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:640px){.gallery{grid-template-columns:repeat(3,1fr)}}
+.ph{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.ph img{width:100%;height:150px;object-fit:cover;display:block;background:#e2e8f0}
+.ph .pb{padding:10px}.ph input{padding:9px 10px;font-size:14px}
+.doc,.item{border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px;background:#fbfdff}
+.docTop{display:flex;gap:11px;align-items:flex-start}.docIco{width:44px;height:44px;flex:none;border-radius:12px;background:#fff7ed;color:#c2410c;display:grid;place-items:center;font-weight:900;font-size:12px;border:1px solid #fed7aa}
+.docName{font-weight:900;word-break:break-word}.small{font-size:12px;color:var(--mut)}
+.tl{position:relative;margin-top:8px;padding-left:22px}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tlItem{position:relative;padding:10px 0;border-bottom:1px solid #eef2f7}.tlItem:last-child{border:0}
+.tlItem:before{content:"";position:absolute;left:-20px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--orange);border:2px solid #fff;box-shadow:0 0 0 2px #fed7aa}
+.tlItem b{display:block}.when{font-size:12px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:26px 14px;border:1.5px dashed var(--line);border-radius:16px;background:#fbfdff}
+.empty b{color:var(--navy);display:block;font-size:16px;margin-bottom:4px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 14px;font-size:13px;color:#92400e;margin-top:12px}
+.roleNote{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:14px;padding:12px 14px;font-size:13px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:800;padding:13px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:90;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(7,24,46,.62);z-index:80;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 4px}
+.foot{margin-top:18px;text-align:center;color:var(--mut);font-size:12px;line-height:1.6}
+.hidden{display:none!important}
+.dispoGrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dispoBtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-weight:900;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.dispoBtn .ddot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.18)}
+.dispoBtn.sel{color:#fff;box-shadow:0 6px 16px rgba(7,24,46,.25)}
+.dispoChip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:900;color:#fff;border:1px solid rgba(0,0,0,.15)}
+.dispoChip .ddot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.9);flex:none}
+.quickChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quickChips button{border:1.5px solid #fed7aa;background:#fff7ed;color:#c2410c;border-radius:999px;padding:9px 13px;font-weight:900;font-size:13px;cursor:pointer}
+.remind{border-radius:18px;padding:15px 16px;margin-top:14px;font-weight:800;box-shadow:var(--shadow)}
+.remind.overdue{background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff}
+.remind.due{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff}
+.remind h2{margin:0 0 3px;font-size:19px}.remind p{margin:0;opacity:.94;font-size:14px}
+.remind .row{margin-top:12px}.remind .btn{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55);min-height:44px;padding:10px 8px;font-size:14px}
+.remind .btn.solid{background:#fff;color:#991b1b;border-color:#fff}
+.overdueCard{border:1.5px solid #fecaca;background:#fff7f7}
+.overdueRow{display:block;text-decoration:none;border:1px solid #fecaca;background:#fff;border-radius:15px;padding:12px 13px;margin-top:10px}
+.fuBadge{display:inline-flex;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.fuBadge.over{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.fuBadge.due{background:#fffbeb;color:#b45309;border-color:#fde68a}
+.search{margin-top:14px}
+select.agentSel{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);padding:9px 10px;border-radius:11px;font-size:14px;width:auto}
+select.agentSel option{color:var(--ink)}
+</style></head>
+<body>
+<header class="top"><div class="toprow">
+  <div class="logo">⌂</div>
+  <div class="brand">ApproveMyRoof<small>CRM · House File</small></div>
+  <div class="sp"></div>
+  <span class="pill" id="netPill" title="Offline queue on this device"><span class="dot" id="netDot"></span><span id="netTxt">Online</span></span>
+</div></header>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<div class="modal" id="callModal" role="dialog" aria-modal="true" aria-labelledby="callModalTitle">
+  <div class="sheet">
+    <div class="eyebrow" style="color:var(--orange)">Call finished?</div>
+    <h2 id="callModalTitle">Log this call</h2>
+    <p class="sub" id="callModalSub">Attach the outcome to this house file.</p>
+    <label class="f" for="cmOutcome">Outcome</label>
+    <select id="cmOutcome"><option>Spoke with homeowner</option><option>Left voicemail</option><option>No answer</option><option>Busy</option><option>Wrong number</option><option>Appointment set</option><option>Callback requested</option></select>
+    <label class="f" for="cmDuration">Duration (minutes)</label>
+    <input id="cmDuration" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 6">
+    <label class="f" for="cmNotes">Notes</label>
+    <textarea id="cmNotes" placeholder="What was said? Next step?"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" id="cmSkip">Skip</button>
+      <button class="btn primary" id="cmSave">Save call log</button>
+    </div>
+    <p class="fileid" id="cmFileId" style="margin-top:12px"></p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ House / Project File — single file ============
+   Data contract (shared with map pin page):
+   localStorage "amr-house-files": [{id,lat,lng,address,disposition,agent,
+     customer:{name,phone,email},created,stage,estimate,claim}]
+   Per-file metadata: localStorage "amr-house-meta-<id>"
+   Photo/doc blobs: IndexedDB "amr-house-files-store", store "blobs",
+     key "<fileId>+<itemId>" (dataURL fallback inside meta if IDB unavailable)
+   Offline queue count: localStorage "amr-offline-queue" (array)
+============================================================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=p=>p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+const AGENTS=[{name:"Brian Duke",team:"Team North"},{name:"Alex Morgan",team:"Team North"},{name:"Jordan Lee",team:"Team North"},{name:"Sam Carter",team:"Team South"},{name:"Taylor Reed",team:"Team South"}];
+const STAGES=["New pin","Contacted","Inspection set","Inspected","Estimate sent","Claim filed","Adjuster meeting","Approved","Scheduled","In progress","Complete","Lost / not interested"];
+/* Dispositions — colors match the map pins */
+const DISPOSITIONS=[
+ {name:"No answer",color:"#64748b"},{name:"Refused",color:"#dc2626"},
+ {name:"Follow-up",color:"#9333ea"},{name:"Appointment",color:"#2563eb"},
+ {name:"Lead",color:"#ff7a1a"},{name:"Sold",color:"#16a34a"},
+ {name:"Do-not-knock",color:"#111827"},{name:"Revisit",color:"#0d9488"},
+ {name:"Talked",color:"#eab308"}];
+const DISPO_ALIAS={"Not home":"No answer","Not interested":"Refused","Do not knock":"Do-not-knock","Follow up":"Follow-up","Demo file":"Follow-up"};
+const dispoOf=f=>{const d=DISPO_ALIAS[f?.disposition]||f?.disposition;return DISPOSITIONS.find(x=>x.name===d)||null};
+const dispoChip=f=>{const d=dispoOf(f);if(!d)return f?.disposition?`<span class="chip grey">${esc(f.disposition)}</span>`:"";
+  return `<span class="dispoChip" style="background:${d.color};${d.name==="Talked"?"color:#422006":""}"><span class="ddot"></span>${esc(d.name)}</span>`};
+const fuTime=f=>{const t=f?.followUpAt?new Date(f.followUpAt).getTime():NaN;return isNaN(t)?null:t};
+const fuState=f=>{const t=fuTime(f);if(t===null)return null;const now=Date.now();
+  return t<now?"overdue":(t-now<=864e5?"due":"upcoming")};
+function relTime(iso){const t=new Date(iso).getTime(),diff=t-Date.now(),abs=Math.abs(diff);
+  const mins=Math.round(abs/6e4),hrs=Math.round(abs/36e5),days=Math.round(abs/864e5);
+  const core=mins<60?mins+" min":hrs<48?hrs+" hr":days+" day"+(days===1?"":"s");
+  return diff<0?core+" overdue":"in "+core}
+const fuBadge=f=>{const st=fuState(f);if(!st)return "";
+  return `<span class="fuBadge ${st==="overdue"?"over":st==="due"?"due":""}">⏰ Follow-up ${fmtDate(f.followUpAt)} · ${relTime(f.followUpAt)}</span>`};
+const toLocalInput=iso=>{const d=new Date(iso);if(isNaN(d))return "";d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const params=new URLSearchParams(location.search);
+let fileId=params.get("id")||"";
+let role=localStorage.getItem("amr-demo-role")||"master";
+let actingAgent=localStorage.getItem("amr-acting-agent")||"Brian Duke";
+if(!AGENTS.some(a=>a.name===actingAgent))actingAgent="Brian Duke";
+let files=[], file=null, meta=null, objectUrls={};
+
+/* ---------- storage ---------- */
+function loadFiles(){try{files=JSON.parse(localStorage.getItem("amr-house-files")||"[]");if(!Array.isArray(files))files=[]}catch(e){files=[]}return files}
+function saveFiles(){try{localStorage.setItem("amr-house-files",JSON.stringify(files))}catch(e){toast("Storage full — delete some photos/docs")}}
+function blankMeta(){return{photos:[],docs:[],notes:[],calls:[],activity:[]}}
+function loadMeta(id){try{const m=JSON.parse(localStorage.getItem("amr-house-meta-"+id)||"null");meta=m&&typeof m==="object"?Object.assign(blankMeta(),m):blankMeta()}catch(e){meta=blankMeta()}return meta}
+function saveMeta(){if(!file)return;try{localStorage.setItem("amr-house-meta-"+file.id,JSON.stringify(meta))}catch(e){toast("Storage full — blob fallback limit hit")}}
+function queue(){try{return JSON.parse(localStorage.getItem("amr-offline-queue")||"[]")}catch(e){return[]}}
+function queueIfOffline(action){if(navigator.onLine)return;const q=queue();q.push({action,fileId:file?file.id:fileId,at:new Date().toISOString()});try{localStorage.setItem("amr-offline-queue",JSON.stringify(q))}catch(e){}paintNet()}
+function paintNet(){const q=queue().length,on=navigator.onLine;$("#netDot").className="dot"+(on?"":" off");$("#netTxt").textContent=(on?"Online":"Offline")+(q?" · "+q+" queued":"")}
+addEventListener("online",()=>{const q=queue().length;if(q){localStorage.setItem("amr-offline-queue","[]");toast("Back online — "+q+" queued change"+(q>1?"s":"")+" synced on this device")}paintNet()});
+addEventListener("offline",()=>{paintNet();toast("You're offline — changes queue on this device")});
+
+/* ---------- IndexedDB blobs ---------- */
+let idbPromise=null;
+function idb(){if(idbPromise)return idbPromise;idbPromise=new Promise((res,rej)=>{
+  if(!window.indexedDB)return rej(new Error("no idb"));
+  const r=indexedDB.open("amr-house-files-store",1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("blobs"))r.result.createObjectStore("blobs")};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return idbPromise}
+async function blobPut(key,blob){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction("blobs","readwrite");tx.objectStore("blobs").put(blob,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function blobGet(key){const db=await idb();return new Promise((res,rej)=>{const rq=db.transaction("blobs").objectStore("blobs").get(key);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>rej(rq.error)})}
+async function blobDel(key){try{const db=await idb();await new Promise(res=>{const tx=db.transaction("blobs","readwrite");tx.objectStore("blobs").delete(key);tx.oncomplete=res;tx.onerror=res})}catch(e){}}
+const blobKey=itemId=>file.id+"+"+itemId;
+function fileToDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+async function storeBlob(item,f){try{await blobPut(blobKey(item.id),f);item.stored="indexeddb"}catch(e){item.stored="dataurl";item.dataUrl=await fileToDataURL(f)}}
+async function blobUrl(item){if(objectUrls[item.id])return objectUrls[item.id];
+  if(item.dataUrl)return item.dataUrl;
+  try{const b=await blobGet(blobKey(item.id));if(b){objectUrls[item.id]=URL.createObjectURL(b);return objectUrls[item.id]}}catch(e){}
+  return ""}
+
+/* ---------- helpers ---------- */
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
+const fmtDate=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?"—":d.toLocaleString([],{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})};
+const fmtSize=n=>{if(!n&&n!==0)return"—";if(n<1024)return n+" B";if(n<1048576)return(n/1024).toFixed(1)+" KB";return(n/1048576).toFixed(1)+" MB"};
+const money=n=>{const v=parseFloat(n);return isNaN(v)?"—":"$"+v.toLocaleString(undefined,{maximumFractionDigits:2})};
+function normEstimate(f){if(f.estimate&&typeof f.estimate==="object")return f.estimate;return{amount:(f.estimate??""),notes:""}}
+function normClaim(f){if(f.claim&&typeof f.claim==="object")return f.claim;return{number:(f.claim??""),carrier:"",status:"Not filed"}}
+function logActivity(text){meta.activity.unshift({id:uid("act"),text,by:actingAgent,at:new Date().toISOString()});saveMeta()}
+function mutate(action,activityText){saveFiles();saveMeta();queueIfOffline(action);if(activityText)logActivity(activityText)}
+function visibleFiles(){const me=AGENTS.find(a=>a.name===actingAgent);
+  if(role==="sales")return files.filter(f=>f.agent===actingAgent);
+  if(role==="lead"){const team=AGENTS.filter(a=>a.team===(me?me.team:"")).map(a=>a.name);return files.filter(f=>team.includes(f.agent))}
+  return files} /* master + manager see all */
+function roleNoteText(){return{master:"Master role: sees every house file, every agent, every team.",
+  manager:"Manager role: sees every house file across all teams.",
+  lead:"Lead role: sees only their team's files ("+(AGENTS.find(a=>a.name===actingAgent)?.team||"")+" — acting as "+actingAgent+").",
+  sales:"Sales role: sees only files tagged to "+actingAgent+". Other agents' houses are hidden."}[role]}
+function roleControls(){return `<div class="card"><h2>Demo role &amp; visibility</h2>
+  <p class="sub">Preview who can see what. This is a demo switch on this device — real logins enforce it server-side later.</p>
+  <div class="grid2">
+    <div><label class="f" for="roleSel">Role</label><select id="roleSel">
+      ${["master","manager","lead","sales"].map(r=>`<option value="${r}" ${r===role?"selected":""}>${r[0].toUpperCase()+r.slice(1)}</option>`).join("")}</select></div>
+    <div><label class="f" for="actingSel">Acting as (agent)</label><select id="actingSel">
+      ${AGENTS.map(a=>`<option ${a.name===actingAgent?"selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+  </div><div class="roleNote">${esc(roleNoteText())}</div></div>`}
+function bindRoleControls(rerender){const r=$("#roleSel"),a=$("#actingSel");if(!r)return;
+  r.onchange=()=>{role=r.value;localStorage.setItem("amr-demo-role",role);rerender()};
+  a.onchange=()=>{actingAgent=a.value;localStorage.setItem("amr-acting-agent",actingAgent);rerender()}}
+
+/* ---------- DEMO file ---------- */
+async function makeDemoPhoto(label,c1,c2){const c=document.createElement("canvas");c.width=800;c.height=560;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,800,560);
+  x.fillStyle="rgba(255,255,255,.16)";for(let i=0;i<9;i++)x.fillRect(0,60+i*56,800,3);
+  x.fillStyle="#07182e";x.beginPath();x.moveTo(90,430);x.lineTo(400,190);x.lineTo(710,430);x.closePath();x.fill();
+  x.fillStyle="#ff7a1a";x.fillRect(90,430,620,16);x.fillStyle="#fff";x.textAlign="center";x.font="900 44px sans-serif";x.fillText(label,400,86);
+  x.font="700 26px sans-serif";x.fillStyle="rgba(255,255,255,.9)";x.fillText("DEMO PHOTO — not a real house",400,126);
+  return new Promise(res=>c.toBlob(res,"image/jpeg",.85))}
+async function createDemo(open=true){
+  loadFiles();
+  let demo=files.find(f=>f.id==="DEMO-house-001");
+  if(!demo){
+    demo={id:"DEMO-house-001",lat:36.3128,lng:-86.5829,address:"DEMO — 123 Example Oak Dr, Hendersonville, TN 37075",
+      disposition:"Follow-up",followUpAt:new Date(Date.now()-2*36e5).toISOString(),agent:"Brian Duke",customer:{name:"Demo Homeowner",phone:"6155550142",email:"demo@example.com"},
+      created:new Date().toISOString(),stage:"Inspected",estimate:{amount:14850,notes:"DEMO estimate"},claim:{number:"DEMO-CLM-0001",carrier:"Demo Insurance Co.",status:"Filed — awaiting adjuster"}};
+    files.unshift(demo);saveFiles();
+    file=demo;meta=blankMeta();
+    const p1={id:uid("ph"),name:"demo-front-elevation.jpg",caption:"DEMO — front elevation",size:0,type:"image/jpeg",added:new Date().toISOString()};
+    const b1=await makeDemoPhoto("Front elevation","#2b6cb0","#90cdf4");p1.size=b1.size;await storeBlob(p1,b1);
+    const p2={id:uid("ph"),name:"demo-rear-slope.jpg",caption:"DEMO — rear slope, hail hits circled on site",size:0,type:"image/jpeg",added:new Date().toISOString()};
+    const b2=await makeDemoPhoto("Rear slope","#975a16","#fbd38d");p2.size=b2.size;await storeBlob(p2,b2);
+    meta.photos=[p1,p2];
+    const docBlob=new Blob(["DEMO DOCUMENT\nThis is a clearly labeled demo estimate attached to DEMO-house-001.\nNo real customer data.\n"],{type:"text/plain"});
+    const d1={id:uid("doc"),name:"DEMO-estimate.txt",label:"estimate",size:docBlob.size,type:"text/plain",added:new Date().toISOString()};
+    await storeBlob(d1,docBlob);meta.docs=[d1];
+    meta.notes=[{id:uid("note"),text:"DEMO note: homeowner prefers texts after 5pm. Gate code on file with office (demo).",by:"Brian Duke",at:new Date().toISOString()}];
+    meta.calls=[{id:uid("call"),outcome:"Spoke with homeowner",duration:8,notes:"DEMO call: walked through inspection findings, adjuster meeting next.",by:"Brian Duke",at:new Date().toISOString()}];
+    meta.activity=[{id:uid("act"),text:"DEMO house file created from the demo button",by:actingAgent,at:new Date().toISOString()}];
+    saveMeta();
+  }
+  if(open){location.search="?id="+encodeURIComponent(demo.id)}
+  return demo}
+
+function managerOverdueHtml(vis){
+  const over=vis.filter(f=>fuState(f)==="overdue").sort((a,b)=>fuTime(a)-fuTime(b));
+  const due=vis.filter(f=>fuState(f)==="due").sort((a,b)=>fuTime(a)-fuTime(b));
+  return `<div class="card overdueCard"><h2>⏰ Overdue follow-ups <span class="chip" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca">${over.length} overdue</span> <span class="chip" style="background:#fffbeb;color:#b45309;border-color:#fde68a">${due.length} due in 24h</span></h2>
+    <p class="sub">Manager view — every visible house whose follow-up time has passed, oldest first. Tap to open the file and snooze, reschedule, or mark done.</p>
+    ${over.length?over.map(f=>`<a class="overdueRow" href="?id=${encodeURIComponent(f.id)}">
+      ${dispoChip(f)} <span class="fuBadge over">⏰ ${relTime(f.followUpAt)}</span>
+      <div style="font-weight:900;margin-top:7px">${esc(f.address||"Address not set")}</div>
+      <div class="meta">${esc(f.customer?.name||"No customer yet")}${f.customer?.phone?" · "+esc(f.customer.phone):""} · Agent: <b>${esc(f.agent||"Unassigned")}</b> · Was due ${fmtDate(f.followUpAt)}</div>
+      <div class="fileid">File ID: ${esc(f.id)}</div></a>`).join("")
+      :`<div class="empty"><b>No overdue follow-ups 🎉</b>Every visible house is caught up.</div>`}
+  </div>`}
+
+/* ---------- LIST view ---------- */
+function renderList(){
+  loadFiles();const vis=visibleFiles();
+  $("#app").innerHTML=`
+  <section class="hero"><div class="eyebrow">House / Project Files</div>
+    <h1>Every house.<br>One file.</h1>
+    <p>Photos, documents, notes, calls, estimate &amp; claim — all attached to the pinned house.</p></section>
+  <div class="row" style="margin-top:14px">
+    <a class="btn primary" href="/crm/modules/" style="font-size:14px;padding:13px 8px">📍 Pin a house on map</a>
+    <button class="btn navy" id="demoBtn">▶ DEMO file</button>
+  </div>
+  <p class="small" style="margin:8px 2px 0">The DEMO button creates/opens a clearly labeled demo house so you can tap through everything safely.</p>
+  ${roleControls()}
+  ${(role==="manager"||role==="master")?managerOverdueHtml(vis):""}
+  <div class="card"><h2>House files <span class="chip navy">${vis.length} visible</span> <span class="chip grey">${files.length} total on device</span></h2>
+    <p class="sub">${esc(roleNoteText())}</p>
+    <input class="search" id="q" type="text" placeholder="Search address, customer, agent, file ID…" autocomplete="off">
+    <div id="list"></div>
+  </div>
+  <p class="foot">Files live on this device (localStorage + IndexedDB) until sync is wired.<br>Offline changes queue and show in the pill up top.</p>`;
+  bindRoleControls(renderList);
+  $("#demoBtn").onclick=async()=>{toast("Opening DEMO file…");await createDemo(true)};
+  const paint=()=>{const q=($("#q").value||"").toLowerCase();
+    const rows=vis.filter(f=>!q||JSON.stringify(f).toLowerCase().includes(q));
+    $("#list").innerHTML=rows.length?rows.map(f=>`
+      <a class="filecard" href="?id=${encodeURIComponent(f.id)}">
+        ${dispoChip(f)} <span class="chip navy">${esc(f.stage||"New pin")}</span>
+        ${String(f.id).startsWith("DEMO")?'<span class="chip green">DEMO</span>':""}
+        ${fuBadge(f)?`<div style="margin-top:8px">${fuBadge(f)}</div>`:""}
+        <h3>${esc(f.address||"Address not set")}</h3>
+        <div class="meta">${esc(f.customer?.name||"No customer yet")}${f.customer?.phone?" · "+esc(f.customer.phone):""}</div>
+        <div class="meta">Agent: <b>${esc(f.agent||"Unassigned")}</b> · Pinned ${fmtDate(f.created)}</div>
+        <div class="fileid">File ID: ${esc(f.id)}</div>
+      </a>`).join("")
+      :`<div class="empty" style="margin-top:14px"><b>No house files visible</b>${files.length?"Your demo role hides the files on this device — switch role above, or pin a new house.":"Pin a house on the map to start its file, or tap DEMO file to look around."}</div>`};
+  $("#q").oninput=paint;paint();paintNet();
+}
+
+/* ---------- FILE view ---------- */
+function tileXY(lat,lng,z){const n=2**z,x=Math.floor((lng+180)/360*n),
+  y=Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n);return{x,y}}
+function mapThumb(f){
+  if(typeof f.lat!=="number"||typeof f.lng!=="number")return `<div class="mapthumb"><div class="maplabel">No map pin coordinates on this file yet</div></div>`;
+  const z=16,{x,y}=tileXY(f.lat,f.lng,z);let imgs="";
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)
+    imgs+=`<img alt="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://basemaps.cartocdn.com/rastertiles/voyager/${z}/${x+dx}/${y+dy}.png" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://tile.openstreetmap.org/${z}/${x+dx}/${y+dy}.png'}else{this.style.visibility='hidden'}">`;
+  return `<div class="mapthumb"><div class="maptiles">${imgs}</div>
+    <svg class="mappin" width="40" height="52" viewBox="0 0 40 52"><path d="M20 0C9 0 0 9 0 20c0 14 20 32 20 32s20-18 20-32C40 9 31 0 20 0z" fill="#ff7a1a"/><circle cx="20" cy="20" r="8" fill="#fff"/></svg>
+    <div class="maplabel">${f.lat.toFixed(5)}, ${f.lng.toFixed(5)} · © OpenStreetMap © CARTO</div></div>`}
+function tabsHtml(){const c={photos:meta.photos.length,docs:meta.docs.length,notes:meta.notes.length,calls:meta.calls.length,activity:meta.activity.length};
+  return `<nav class="tabs" id="tabs">${[["overview","Overview"],["photos","Photos"],["docs","Documents"],["notes","Notes"],["calls","Call log"],["activity","Activity"]]
+    .map(([k,l],i)=>`<button class="tab ${i===0?"on":""}" data-tab="${k}">${l}${c[k]?`<span class="n">${c[k]}</span>`:""}</button>`).join("")}</nav>`}
+const fidLine=()=>`<p class="fileid" style="margin-top:12px">Attached to File ID: ${esc(file.id)}</p>`;
+
+function reminderHtml(){
+  const st=fuState(file);if(st!=="overdue"&&st!=="due")return "";
+  const over=st==="overdue";
+  return `<div class="remind ${over?"overdue":"due"}" role="alert">
+    <h2>${over?"⏰ Follow-up overdue":"⏰ Follow-up due soon"}</h2>
+    <p>${esc(file.customer?.name||"Homeowner")} · ${esc(file.address||"")} — was set for ${fmtDate(file.followUpAt)} (${relTime(file.followUpAt)}).</p>
+    <div class="row">
+      <button class="btn solid" id="remDone">✓ Done</button>
+      <button class="btn" id="remSnooze1">Snooze 1 day</button>
+      <button class="btn" id="remSnooze7">Snooze 1 week</button>
+    </div>
+    <p class="fileid" style="color:rgba(255,255,255,.85);margin-top:10px">File ID: ${esc(file.id)}</p>
+  </div>`}
+function setFollowUp(iso,how){
+  const old=file.followUpAt;
+  if(iso)file.followUpAt=iso;else delete file.followUpAt;
+  mutate("followup",how==="done"?"Follow-up marked done"+(old?" (was "+fmtDate(old)+")":"")
+    :how==="clear"?"Follow-up cleared"
+    :how&&how.startsWith("snooze")?"Follow-up snoozed to "+fmtDate(iso)
+    :"Follow-up set to "+fmtDate(iso));
+  renderFile();toast(how==="done"?"Follow-up done ✓":iso?"Follow-up: "+fmtDate(iso):"Follow-up cleared")}
+function downloadIcs(){
+  if(!file.followUpAt){toast("Set a follow-up first");return}
+  const start=new Date(file.followUpAt),end=new Date(start.getTime()+30*6e4);
+  const z=d=>d.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const escI=t=>String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ApproveMyRoof CRM//House File//EN","BEGIN:VEVENT",
+    "UID:"+file.id+"-followup@approvemyroof.com","DTSTAMP:"+z(new Date()),"DTSTART:"+z(start),"DTEND:"+z(end),
+    "SUMMARY:"+escI("Follow up: "+(file.address||"house file")),
+    "DESCRIPTION:"+escI("Customer: "+(file.customer?.name||"")+"\nPhone: "+(file.customer?.phone||"")+"\nDisposition: "+(dispoOf(file)?.name||file.disposition||"")+"\nAgent: "+(file.agent||"")+"\nFile ID: "+file.id),
+    "LOCATION:"+escI(file.address||""),"BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Follow-up in 15 minutes","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download="followup-"+file.id+".ics";document.body.appendChild(a);a.click();a.remove();
+  logActivity("Follow-up added to calendar (.ics) for "+fmtDate(file.followUpAt));paintActivity();
+  toast("Calendar file downloaded — open it to add the reminder")}
+function renderFile(){
+  const c=file.customer||{},est=normEstimate(file),clm=normClaim(file),isDemo=String(file.id).startsWith("DEMO");
+  const tel=(c.phone||"").replace(/[^+\d]/g,"");
+  $("#app").innerHTML=`
+  <a href="?" class="btn ghost small">← All house files</a>
+  ${isDemo?`<div class="demoBanner">DEMO FILE — sample house, sample customer, sample numbers. Nothing here is a real job.</div>`:""}
+  ${reminderHtml()}
+  <section class="hero" style="margin-top:14px"><div class="eyebrow">House / Project File</div>
+    <h1>${esc(file.address||"Address not set")}</h1>
+    <p>${esc(c.name||"Customer not set yet")} · Pinned ${fmtDate(file.created)}</p>
+    <div style="margin-top:10px;position:relative;z-index:1">${dispoChip(file)} ${fuBadge(file)}</div>
+    <div class="row" style="margin-top:14px;position:relative;z-index:1">
+      <div><label class="f" style="color:#bcd2ea;margin-top:0" for="stageSel">Stage</label>
+        <select id="stageSel" class="agentSel" style="width:100%">${STAGES.map(s=>`<option ${s===(file.stage||"New pin")?"selected":""}>${s}</option>`).join("")}</select></div>
+      <div><label class="f" style="color:#bcd2ea;margin-top:0" for="agentSel">Tagged agent</label>
+        <select id="agentSel" class="agentSel" style="width:100%">
+          <option value="" ${!file.agent?"selected":""}>Unassigned</option>
+          ${AGENTS.map(a=>`<option ${a.name===file.agent?"selected":""}>${esc(a.name)}</option>`).join("")}
+          ${file.agent&&!AGENTS.some(a=>a.name===file.agent)?`<option selected>${esc(file.agent)}</option>`:""}
+        </select></div>
+    </div>
+    <p class="fileid" style="color:#9db8d6;margin-top:12px;position:relative;z-index:1">File ID: ${esc(file.id)}</p>
+  </section>
+  ${mapThumb(file)}
+  <div class="stats">
+    <div class="stat"><b>${meta.photos.length}</b><span>Photos</span></div>
+    <div class="stat"><b>${meta.docs.length}</b><span>Docs</span></div>
+    <div class="stat"><b>${meta.calls.length}</b><span>Calls</span></div>
+    <div class="stat"><b>${money(est.amount)}</b><span>Estimate</span></div>
+  </div>
+  ${tabsHtml()}
+
+  <section class="panel on" data-panel="overview">
+    <div class="card"><h2>Disposition &amp; follow-up</h2><p class="sub">Same colors as the map pins. Tap a disposition to set it on this house.</p>
+      <div class="dispoGrid" id="dispoGrid">
+        ${DISPOSITIONS.map(d=>{const on=dispoOf(file)?.name===d.name;
+          return `<button type="button" class="dispoBtn ${on?"sel":""}" data-dispo="${esc(d.name)}" style="${on?`background:${d.color};border-color:${d.color};${d.name==="Talked"?"color:#422006":""}`:""}"><span class="ddot" style="background:${d.color}"></span>${esc(d.name)}</button>`}).join("")}
+      </div>
+      <label class="f" for="fuInput">Follow-up date &amp; time</label>
+      <input id="fuInput" type="datetime-local" value="${file.followUpAt?toLocalInput(file.followUpAt):""}">
+      <div class="quickChips">
+        <button type="button" data-quick="tonight">Tonight 6pm</button>
+        <button type="button" data-quick="tomorrow">Tomorrow 9am</button>
+        <button type="button" data-quick="3days">In 3 days</button>
+        <button type="button" data-quick="week">Next week</button>
+      </div>
+      <p class="small" id="fuStatus" style="margin-top:10px">${file.followUpAt?`⏰ Follow-up set: <b>${fmtDate(file.followUpAt)}</b> · ${relTime(file.followUpAt)}`:"No follow-up set for this house."}</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="fuSave">Save follow-up</button>
+        <button class="btn navy" id="fuIcs" ${file.followUpAt?"":"disabled style=\"opacity:.45\""}>📅 Add to calendar (.ics)</button>
+      </div>
+      ${file.followUpAt?`<div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="fuSnooze1">Snooze 1 day</button>
+        <button class="btn ghost" id="fuSnooze7">Snooze 1 week</button>
+        <button class="btn green" id="fuDone">✓ Done</button>
+      </div>`:""}
+      ${fidLine()}
+    </div>
+    <div class="card"><h2>Customer contact</h2><p class="sub">Editable — saves to this house file as you type.</p>
+      <label class="f" for="cuName">Customer name</label><input id="cuName" type="text" value="${esc(c.name||"")}" placeholder="Homeowner name" autocomplete="name">
+      <div class="grid2">
+        <div><label class="f" for="cuPhone">Phone</label><input id="cuPhone" type="tel" value="${esc(c.phone||"")}" placeholder="615-555-0100" autocomplete="tel"></div>
+        <div><label class="f" for="cuEmail">Email</label><input id="cuEmail" type="email" value="${esc(c.email||"")}" placeholder="name@email.com" autocomplete="email"></div>
+      </div>
+      <label class="f" for="cuAddr">House address</label><input id="cuAddr" type="text" value="${esc(file.address||"")}" placeholder="Street, City, ST ZIP" autocomplete="street-address">
+      <div class="contactBtns">
+        <a class="cb-call ${tel?"":"off"}" id="callBtn" href="tel:${esc(tel)}">📞 Call</a>
+        <a class="cb-text ${tel?"":"off"}" href="sms:${esc(tel)}">💬 Text</a>
+        <a class="cb-mail ${c.email?"":"off"}" href="mailto:${esc(c.email||"")}">✉️ Email</a>
+      </div>
+      <p class="small" style="margin-top:10px">Tapping Call opens your dialer — when you come back, we'll prompt you to log the call on this file.</p>
+      ${fidLine()}
+    </div>
+    <div class="card"><h2>Estimate &amp; claim</h2><p class="sub">The money side of this house, on the same file.</p>
+      <div class="grid2">
+        <div><label class="f" for="estAmt">Estimate amount ($)</label><input id="estAmt" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(est.amount??"")}" placeholder="14850"></div>
+        <div><label class="f" for="clmStatus">Claim status</label><select id="clmStatus">
+          ${["Not filed","Filed — awaiting adjuster","Adjuster scheduled","Supplement sent","Approved","Partially approved","Denied","Paid","Closed"].map(s=>`<option ${s===clm.status?"selected":""}>${s}</option>`).join("")}</select></div>
+        <div><label class="f" for="clmNum">Claim #</label><input id="clmNum" type="text" value="${esc(clm.number||"")}" placeholder="Claim number"></div>
+        <div><label class="f" for="clmCarrier">Carrier</label><input id="clmCarrier" type="text" value="${esc(clm.carrier||"")}" placeholder="Insurance carrier"></div>
+      </div>
+      <label class="f" for="estNotes">Estimate notes</label><textarea id="estNotes" placeholder="Scope notes, supplements, what's included…">${esc(est.notes||"")}</textarea>
+      <button class="btn primary" id="saveEst" style="width:100%;margin-top:14px">Save estimate &amp; claim</button>
+      ${fidLine()}
+    </div>
+    ${roleControls()}
+  </section>
+
+  <section class="panel" data-panel="photos">
+    <div class="card"><h2>Photos</h2><p class="sub">Roof, damage, elevations, progress — stored on this device, attached to this file.</p>
+      <div class="row">
+        <label class="btn primary" for="camIn">📷 Take photo</label>
+        <label class="btn navy" for="phIn">⬆ Upload photos</label>
+      </div>
+      <input id="camIn" type="file" accept="image/*" capture="environment" multiple class="hidden">
+      <input id="phIn" type="file" accept="image/*" multiple class="hidden">
+      <div id="gallery" style="margin-top:14px"></div>
+      ${fidLine()}
+    </div>
+  </section>
+
+  <section class="panel" data-panel="docs">
+    <div class="card"><h2>Documents</h2><p class="sub">Estimates, claim letters, contracts, scopes — any file type.</p>
+      <label class="f" for="docLabel">Label for next upload</label>
+      <select id="docLabel"><option value="estimate">Estimate</option><option value="claim">Claim</option><option value="contract">Contract</option><option value="other" selected>Other</option></select>
+      <label class="btn primary" for="docIn" style="width:100%;margin-top:12px">⬆ Upload documents</label>
+      <input id="docIn" type="file" multiple class="hidden">
+      <div id="docList"></div>
+      ${fidLine()}
+    </div>
+  </section>
+
+  <section class="panel" data-panel="notes">
+    <div class="card"><h2>Internal notes</h2><p class="sub">Team-only. Never shown to the homeowner.</p>
+      <textarea id="noteIn" placeholder="Gate code, dog in yard, best time to call, adjuster quirks…"></textarea>
+      <button class="btn primary" id="addNote" style="width:100%;margin-top:12px">Add note</button>
+      <div id="noteList"></div>
+      ${fidLine()}
+    </div>
+  </section>
+
+  <section class="panel" data-panel="calls">
+    <div class="card"><h2>Call log</h2><p class="sub">Every call on this house, in one place.</p>
+      <div class="contactBtns" style="grid-template-columns:1fr;margin-top:0">
+        <a class="cb-call ${tel?"":"off"}" id="callBtn2" href="tel:${esc(tel)}">📞 Call ${esc(c.name||"homeowner")}${c.phone?" · "+esc(c.phone):""}</a>
+      </div>
+      <label class="f" for="callOutcome">Outcome</label>
+      <select id="callOutcome"><option>Spoke with homeowner</option><option>Left voicemail</option><option>No answer</option><option>Busy</option><option>Wrong number</option><option>Appointment set</option><option>Callback requested</option></select>
+      <div class="grid2">
+        <div><label class="f" for="callDur">Duration (minutes)</label><input id="callDur" type="number" min="0" step="1" inputmode="numeric" placeholder="6"></div>
+        <div><label class="f" for="callWhen">When</label><input id="callWhen" type="datetime-local"></div>
+      </div>
+      <label class="f" for="callNotes">Call notes</label><textarea id="callNotes" placeholder="What was said? Agreed next step?"></textarea>
+      <button class="btn primary" id="addCall" style="width:100%;margin-top:12px">Log call</button>
+      <div id="callList"></div>
+      ${fidLine()}
+    </div>
+  </section>
+
+  <section class="panel" data-panel="activity">
+    <div class="card"><h2>Activity timeline</h2><p class="sub">Everything that happened on this file, newest first.</p>
+      <div id="actList"></div>
+      ${fidLine()}
+    </div>
+  </section>
+  <p class="foot">ApproveMyRoof CRM · House File<br>Metadata on this device · photos/docs in IndexedDB · offline changes queue up top.</p>`;
+  bindFile();paintNet();
+}
+
+async function paintPhotos(){
+  const g=$("#gallery");if(!g)return;
+  if(!meta.photos.length){g.innerHTML=`<div class="empty"><b>No photos yet</b>Take or upload the first roof photo for this house.</div>`;return}
+  g.innerHTML=`<div class="gallery">${meta.photos.map(p=>`
+    <div class="ph"><img alt="${esc(p.caption||p.name)}" data-ph="${esc(p.id)}">
+      <div class="pb">
+        <input type="text" value="${esc(p.caption||"")}" placeholder="Add a caption…" data-cap="${esc(p.id)}" aria-label="Photo caption">
+        <div class="small" style="margin:7px 0">${esc(p.name)} · ${fmtSize(p.size)}<br>${fmtDate(p.added)}</div>
+        <button class="btn danger small" data-delph="${esc(p.id)}" style="width:100%">Delete photo</button>
+        <div class="fileid" style="margin-top:7px">File ID: ${esc(file.id)}</div>
+      </div></div>`).join("")}</div>`;
+  for(const p of meta.photos){const img=g.querySelector(`[data-ph="${CSS.escape(p.id)}"]`);const u=await blobUrl(p);if(img&&u)img.src=u}
+  $$("[data-cap]").forEach(inp=>inp.onchange=()=>{const p=meta.photos.find(x=>x.id===inp.dataset.cap);if(p){p.caption=inp.value.trim();mutate("photo-caption","Photo caption updated: "+(p.caption||p.name));toast("Caption saved");paintActivity()}});
+  $$("[data-delph]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this photo from the house file?"))return;
+    const p=meta.photos.find(x=>x.id===b.dataset.delph);meta.photos=meta.photos.filter(x=>x.id!==b.dataset.delph);
+    await blobDel(blobKey(b.dataset.delph));mutate("photo-delete","Photo deleted: "+(p?.name||""));renderFile();switchTab("photos");toast("Photo deleted")});
+}
+async function paintDocs(){
+  const el=$("#docList");if(!el)return;
+  if(!meta.docs.length){el.innerHTML=`<div class="empty" style="margin-top:14px"><b>No documents yet</b>Upload the estimate, claim letter, or signed contract.</div>`;return}
+  el.innerHTML=meta.docs.map(d=>`
+    <div class="doc"><div class="docTop">
+      <div class="docIco">${esc((d.name.split(".").pop()||"FILE").slice(0,4).toUpperCase())}</div>
+      <div style="flex:1;min-width:0"><div class="docName">${esc(d.name)}</div>
+        <div class="small">${fmtSize(d.size)} · ${fmtDate(d.added)} · <span class="chip navy" style="padding:2px 8px">${esc(d.label||"other")}</span></div>
+        <div class="fileid" style="margin-top:4px">File ID: ${esc(file.id)}</div></div>
+    </div>
+    <div class="row" style="margin-top:11px">
+      <select data-doclabel="${esc(d.id)}" aria-label="Document label" style="flex:1.2">
+        ${["estimate","claim","contract","other"].map(l=>`<option value="${l}" ${l===d.label?"selected":""}>${l[0].toUpperCase()+l.slice(1)}</option>`).join("")}</select>
+      <button class="btn navy small" data-open="${esc(d.id)}">Open</button>
+      <button class="btn ghost small" data-dl="${esc(d.id)}">Download</button>
+      <button class="btn danger small" data-deldoc="${esc(d.id)}">Delete</button>
+    </div></div>`).join("");
+  const openDoc=async(id,download)=>{const d=meta.docs.find(x=>x.id===id);const u=await blobUrl(d);
+    if(!u){toast("File blob missing on this device");return}
+    const a=document.createElement("a");a.href=u;if(download)a.download=d.name;else a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
+  $$("[data-open]").forEach(b=>b.onclick=()=>openDoc(b.dataset.open,false));
+  $$("[data-dl]").forEach(b=>b.onclick=()=>openDoc(b.dataset.dl,true));
+  $$("[data-doclabel]").forEach(s=>s.onchange=()=>{const d=meta.docs.find(x=>x.id===s.dataset.doclabel);if(d){d.label=s.value;mutate("doc-label","Document relabeled "+s.value+": "+d.name);paintDocs();paintActivity();toast("Label saved")}});
+  $$("[data-deldoc]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this document from the house file?"))return;
+    const d=meta.docs.find(x=>x.id===b.dataset.deldoc);meta.docs=meta.docs.filter(x=>x.id!==b.dataset.deldoc);
+    await blobDel(blobKey(b.dataset.deldoc));mutate("doc-delete","Document deleted: "+(d?.name||""));renderFile();switchTab("docs");toast("Document deleted")});
+}
+function paintNotes(){const el=$("#noteList");if(!el)return;
+  el.innerHTML=meta.notes.length?`<div class="tl">${meta.notes.map(n=>`
+    <div class="tlItem"><b>${esc(n.text)}</b><span class="when">Internal · ${esc(n.by||"")} · ${fmtDate(n.at)}</span>
+    <div class="fileid">File ID: ${esc(file.id)}</div></div>`).join("")}</div>`
+    :`<div class="empty" style="margin-top:14px"><b>No internal notes yet</b>Add the stuff only the team should see.</div>`}
+function paintCalls(){const el=$("#callList");if(!el)return;
+  el.innerHTML=meta.calls.length?`<div class="tl">${meta.calls.map(c=>`
+    <div class="tlItem"><b>📞 ${esc(c.outcome)}${c.duration?" · "+esc(c.duration)+" min":""}</b>
+    ${c.notes?`<div>${esc(c.notes)}</div>`:""}<span class="when">${esc(c.by||"")} · ${fmtDate(c.at)}</span>
+    <div class="fileid">File ID: ${esc(file.id)}</div></div>`).join("")}</div>`
+    :`<div class="empty" style="margin-top:14px"><b>No calls logged yet</b>Tap Call above — we'll prompt you to log it when you're back.</div>`}
+function paintActivity(){const el=$("#actList");if(!el)return;
+  el.innerHTML=meta.activity.length?`<div class="tl">${meta.activity.map(a=>`
+    <div class="tlItem"><b>${esc(a.text)}</b><span class="when">${esc(a.by||"")} · ${fmtDate(a.at)}</span>
+    <div class="fileid">File ID: ${esc(file.id)}</div></div>`).join("")}</div>`
+    :`<div class="empty"><b>No activity yet</b>Photos, notes, calls and edits will land here.</div>`}
+function switchTab(k){$$("#tabs .tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===k));
+  $$(".panel").forEach(p=>p.classList.toggle("on",p.dataset.panel===k));
+  if(k==="photos")paintPhotos();if(k==="docs")paintDocs();if(k==="notes")paintNotes();if(k==="calls")paintCalls();if(k==="activity")paintActivity()}
+
+function bindFile(){
+  bindRoleControls(()=>{renderFile()});
+  $$("#tabs .tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+  $("#stageSel").onchange=e=>{file.stage=e.target.value;mutate("stage","Stage changed to "+file.stage);paintActivity();toast("Stage: "+file.stage)};
+  $("#agentSel").onchange=e=>{file.agent=e.target.value;mutate("agent","Tagged agent set to "+(file.agent||"Unassigned"));paintActivity();toast(file.agent?"Tagged to "+file.agent:"Agent unassigned")};
+  $$("#dispoGrid .dispoBtn").forEach(b=>b.onclick=()=>{
+    const old=dispoOf(file)?.name||file.disposition||"none";
+    file.disposition=b.dataset.dispo;
+    mutate("disposition","Disposition changed: "+old+" → "+file.disposition);
+    renderFile();toast("Disposition: "+file.disposition)});
+  const quickDate=k=>{const d=new Date();
+    if(k==="tonight"){d.setHours(18,0,0,0);if(d<Date.now())d.setDate(d.getDate()+1)}
+    else if(k==="tomorrow"){d.setDate(d.getDate()+1);d.setHours(9,0,0,0)}
+    else if(k==="3days"){d.setDate(d.getDate()+3);d.setHours(9,0,0,0)}
+    else{d.setDate(d.getDate()+7);d.setHours(9,0,0,0)}
+    return d};
+  $$("[data-quick]").forEach(b=>b.onclick=()=>{const d=quickDate(b.dataset.quick);
+    $("#fuInput").value=toLocalInput(d.toISOString());
+    $("#fuStatus").innerHTML="⏰ Ready to save: <b>"+fmtDate(d.toISOString())+"</b> · "+relTime(d.toISOString())});
+  $("#fuSave").onclick=()=>{const v=$("#fuInput").value;
+    if(!v){toast("Pick a date & time, or tap a quick chip");return}
+    setFollowUp(new Date(v).toISOString(),"set")};
+  const icsBtn=$("#fuIcs");if(icsBtn)icsBtn.onclick=downloadIcs;
+  const snooze=days=>{const base=Math.max(fuTime(file)||0,Date.now());
+    setFollowUp(new Date(base+days*864e5).toISOString(),"snooze"+days)};
+  const bindSnoozeDone=(s1,s7,done)=>{const a=$(s1),b=$(s7),c=$(done);
+    if(a)a.onclick=()=>snooze(1);if(b)b.onclick=()=>snooze(7);
+    if(c)c.onclick=()=>setFollowUp(null,"done")};
+  bindSnoozeDone("#fuSnooze1","#fuSnooze7","#fuDone");
+  bindSnoozeDone("#remSnooze1","#remSnooze7","#remDone");
+  const saveCustomer=()=>{file.customer={name:$("#cuName").value.trim(),phone:$("#cuPhone").value.trim(),email:$("#cuEmail").value.trim()};
+    file.address=$("#cuAddr").value.trim();saveFiles();queueIfOffline("customer")};
+  ["cuName","cuPhone","cuEmail","cuAddr"].forEach(id=>$("#"+id).addEventListener("change",()=>{saveCustomer();logActivity("Customer contact updated");toast("Contact saved to file")}));
+  $("#saveEst").onclick=()=>{file.estimate={amount:$("#estAmt").value,notes:$("#estNotes").value.trim()};
+    file.claim={number:$("#clmNum").value.trim(),carrier:$("#clmCarrier").value.trim(),status:$("#clmStatus").value};
+    mutate("estimate-claim","Estimate/claim saved — estimate "+money(file.estimate.amount)+", claim "+(file.claim.number||"—")+" ("+file.claim.status+")");
+    renderFile();toast("Estimate & claim saved")};
+  const addPhotos=async input=>{const list=[...input.files];input.value="";if(!list.length)return;
+    toast("Adding "+list.length+" photo"+(list.length>1?"s":"")+"…");
+    for(const f of list){const p={id:uid("ph"),name:f.name,caption:"",size:f.size,type:f.type,added:new Date().toISOString()};
+      await storeBlob(p,f);meta.photos.unshift(p)}
+    mutate("photos-add",list.length+" photo(s) added");renderFile();switchTab("photos");toast("Photos attached to file")};
+  $("#camIn").onchange=e=>addPhotos(e.target);$("#phIn").onchange=e=>addPhotos(e.target);
+  $("#docIn").onchange=async e=>{const list=[...e.target.files];const label=$("#docLabel").value;e.target.value="";if(!list.length)return;
+    for(const f of list){const d={id:uid("doc"),name:f.name,label,size:f.size,type:f.type,added:new Date().toISOString()};
+      await storeBlob(d,f);meta.docs.unshift(d)}
+    mutate("docs-add",list.length+" document(s) added ("+label+")");renderFile();switchTab("docs");toast("Documents attached to file")};
+  $("#addNote").onclick=()=>{const t=$("#noteIn").value.trim();if(!t){toast("Write the note first");return}
+    meta.notes.unshift({id:uid("note"),text:t,by:actingAgent,at:new Date().toISOString()});
+    mutate("note-add","Internal note added");renderFile();switchTab("notes");toast("Note saved")};
+  const when=$("#callWhen");if(when){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());when.value=d.toISOString().slice(0,16)}
+  $("#addCall").onclick=()=>{saveCall({outcome:$("#callOutcome").value,duration:$("#callDur").value,notes:$("#callNotes").value.trim(),
+    at:when.value?new Date(when.value).toISOString():new Date().toISOString()});
+    renderFile();switchTab("calls");toast("Call logged on file")};
+  const armCallPrompt=()=>{try{sessionStorage.setItem("amr-pending-call",JSON.stringify({fileId:file.id,at:Date.now()}))}catch(e){}
+    setTimeout(()=>maybePromptCallLog(true),1600)};
+  const cb=$("#callBtn"),cb2=$("#callBtn2");if(cb)cb.addEventListener("click",armCallPrompt);if(cb2)cb2.addEventListener("click",armCallPrompt);
+  paintPhotos();paintDocs();paintNotes();paintCalls();paintActivity();
+}
+function saveCall(c){meta.calls.unshift({id:uid("call"),outcome:c.outcome,duration:c.duration,notes:c.notes,by:actingAgent,at:c.at||new Date().toISOString()});
+  mutate("call-log","Call logged: "+c.outcome+(c.duration?" ("+c.duration+" min)":""))}
+/* Tap-Call auto-prompt: when the rep returns to the page, ask for the outcome */
+function maybePromptCallLog(fromTimer){
+  let p=null;try{p=JSON.parse(sessionStorage.getItem("amr-pending-call")||"null")}catch(e){}
+  if(!p||!file||p.fileId!==file.id)return;
+  if(!fromTimer&&document.visibilityState!=="visible")return;
+  try{sessionStorage.removeItem("amr-pending-call")}catch(e){}
+  $("#callModalSub").textContent="Call with "+(file.customer?.name||"homeowner")+" at "+(file.address||"this house")+" — attach the outcome to this file.";
+  $("#cmFileId").textContent="File ID: "+file.id;
+  $("#cmDuration").value="";$("#cmNotes").value="";
+  $("#callModal").classList.add("on");
+}
+document.addEventListener("visibilitychange",()=>maybePromptCallLog(false));
+addEventListener("focus",()=>maybePromptCallLog(false));
+$("#cmSkip").onclick=()=>$("#callModal").classList.remove("on");
+$("#callModal").addEventListener("click",e=>{if(e.target.id==="callModal")e.target.classList.remove("on")});
+$("#cmSave").onclick=()=>{saveCall({outcome:$("#cmOutcome").value,duration:$("#cmDuration").value,notes:$("#cmNotes").value.trim()});
+  $("#callModal").classList.remove("on");renderFile();switchTab("calls");toast("Call logged on file")};
+
+/* ---------- boot ---------- */
+(async function boot(){
+  paintNet();loadFiles();
+  if(params.get("demo")==="1"){await createDemo(true);return}
+  if(fileId){file=files.find(f=>String(f.id)===String(fileId))||null}
+  if(file){file.customer=file.customer||{name:"",phone:"",email:""};loadMeta(file.id);renderFile();
+    setTimeout(()=>maybePromptCallLog(false),600)}
+  else{
+    if(fileId)toast("That house file isn't on this device — showing all files");
+    renderList();
+  }
+})();
+</script>
+</body></html>
