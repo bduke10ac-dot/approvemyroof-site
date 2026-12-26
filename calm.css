@@ -58,3 +58,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 [data-seo-nav] strong{color:#fff}
 [data-seo-nav] a{color:#8ec9ee}
 @media(max-width:760px){body{padding-bottom:180px}}
+[data-seo-nav]{background:#0f2a4a;border-radius:16px}
+.calm-saved,.calm-progress{color:#0f2a4a!important}
+div[style*="background:#fff"] p,div[style*="background: #fff"] p,div[style*="background:#ffffff"] p{color:#24384f}
