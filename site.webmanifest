@@ -1,0 +1,16 @@
+{
+  "name": "ApproveMyRoof",
+  "short_name": "ApproveMyRoof",
+  "icons": [
+    {
+      "src": "/favicon.svg?v=maddie-a-20261225",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "theme_color": "#0d2a4a",
+  "background_color": "#0d2a4a",
+  "display": "standalone",
+  "start_url": "/"
+}
