@@ -27,11 +27,13 @@ header .t b{font-size:16px;letter-spacing:.1px;white-space:nowrap}
 header .t span{display:block;font-size:12px;color:#b9cadd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.07em;background:rgba(232,106,23,.18);color:#ffb27a;border:1px solid rgba(255,178,122,.45);padding:5px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 @media (max-width:430px){header .pill{display:none}}
-#install{display:none;position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:650;margin:0;background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(13,42,74,.06)}
-#install h2{margin:0 0 6px;font-size:16px;color:var(--navy)}
-#install p{margin:0 0 8px;font-size:14px;line-height:1.5;color:#33465e}
-#install ol{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55;color:#33465e}
-#install .row{display:flex;gap:9px;flex-wrap:wrap}
+#install{display:none;position:fixed;left:12px;right:12px;top:calc(74px + env(safe-area-inset-top));z-index:650;margin:0;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 14px 38px rgba(13,42,74,.35);max-height:26dvh;overflow-y:auto}
+#install h2{margin:0 34px 3px 0;font-size:15px;color:var(--navy)}
+#install p{margin:0 0 9px;font-size:13px;line-height:1.4;color:#33465e}
+#install ol{display:none}
+#install .row{display:flex;gap:8px;flex-wrap:wrap}
+#install .btn{min-height:42px;padding:9px 15px;font-size:14px}
+#install-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:#eef2f7;color:var(--navy);font-size:16px;font-weight:800;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 18px;border-radius:12px;border:0;background:var(--orange-d);color:#fff;font-size:15px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
 .btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
 .btn[hidden]{display:none}
@@ -68,13 +70,13 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
 </header>
 
 <section id="install" aria-label="Install the Contractor app">
-  <h2>Put the Contractor app on your home screen</h2>
-  <p>Install it once, sign in once inside the app, and it <strong>stays signed in on this phone</strong> — no website login every time. Website leads land in the Inbox automatically.</p>
+  <button id="install-x" type="button" aria-label="Dismiss">✕</button>
+  <h2>📲 Get the Contractor app</h2>
+  <p id="install-line">Sign in once — stays signed in. Website leads land in your Inbox.</p>
   <ol id="install-steps"></ol>
   <div class="row">
     <button class="btn" id="install-btn" type="button" hidden>Install the app</button>
-    <button class="btn alt" id="install-hide" type="button">I&rsquo;m in — hide this</button>
-  <button class="tile" data-go="team"><span class="ic" style="background:#e2f4e4">👥</span>Team Settings<small>roles + Lead Man</small></button>
+    <button class="btn alt" id="install-hide" type="button">Not now</button>
   </div>
 </section>
 
@@ -172,10 +174,13 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
   var ua=navigator.userAgent||"";
   var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   var isAndroid=/Android/.test(ua);
-  if(!standalone&&localStorage.getItem("amr-contractor-install-hide")!=="1"){
+  var inApp=/; wv\)/.test(ua)||/AMRContractor/.test(ua);
+  var seen=false;try{seen=localStorage.getItem("amr-contractor-install-seen")==="1"||localStorage.getItem("amr-contractor-install-hide")==="1"}catch(e){}
+  if(!standalone&&!inApp&&!seen){
+    try{localStorage.setItem("amr-contractor-install-seen","1")}catch(e){} // first open only, ever
     box.style.display="block";
     if(isIOS){
-      steps.innerHTML="<li>Tap the <strong>Share</strong> button in Safari (square with the arrow).</li>"+
+      document.getElementById("install-line").innerHTML="iPhone: tap <strong>Share → Add to Home Screen</strong>. Sign in once — stays signed in.";steps.innerHTML="<li>Tap the <strong>Share</strong> button in Safari (square with the arrow).</li>"+
         "<li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>"+
         "<li>Open <strong>AMR Contractor</strong> from your home screen and sign in once inside the app.</li>";
     }else if(isAndroid){
@@ -191,18 +196,17 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
   }
   window.addEventListener("beforeinstallprompt",function(e){
     e.preventDefault();deferred=e;
-    if(!isIOS) installBtn.hidden=false; // iPhone installs via Share → Add to Home Screen
-    if(!standalone) box.style.display="block";
+    if(!isIOS) installBtn.hidden=false;
   });
   installBtn.addEventListener("click",function(){
     if(!deferred) return;
     deferred.prompt();
     deferred.userChoice.then(function(){deferred=null;installBtn.hidden=true;});
   });
-  document.getElementById("install-hide").addEventListener("click",function(){
-    box.style.display="none";
-    try{localStorage.setItem("amr-contractor-install-hide","1");}catch(e){}
-  });
+  function hideInstall(){box.style.display="none";
+    try{localStorage.setItem("amr-contractor-install-hide","1");localStorage.setItem("amr-contractor-install-seen","1")}catch(e){}}
+  document.getElementById("install-hide").addEventListener("click",hideInstall);
+  document.getElementById("install-x").addEventListener("click",hideInstall);
 
   if("serviceWorker" in navigator){
     window.addEventListener("load",function(){

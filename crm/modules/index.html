@@ -118,6 +118,13 @@ nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
 #toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + env(safe-area-inset-bottom));z-index:950;background:rgba(13,42,74,.96);color:#fff;border-radius:22px;padding:12px 16px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(13,42,74,.4);display:flex;align-items:center;gap:12px}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast a{background:var(--orange);color:#fff;text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:800;white-space:nowrap}
+/* inside app shell: clear the shell bottom bar (~84px) — Pin house/legend never under it */
+body.embedded .fabs{bottom:calc(122px + env(safe-area-inset-bottom))}
+body.embedded #legend{bottom:calc(122px + env(safe-area-inset-bottom));max-width:48vw}
+body.embedded #pinHere{bottom:calc(130px + env(safe-area-inset-bottom))}
+body.embedded #toast{bottom:calc(196px + env(safe-area-inset-bottom))}
+body.embedded #overduePanel{bottom:calc(176px + env(safe-area-inset-bottom))}
+#gps.follow{background:#1a73e8;color:#fff;box-shadow:0 0 0 5px rgba(26,115,232,.3),0 10px 26px rgba(13,42,74,.3)}
 @media(min-width:700px){nav.bar{left:50%;right:auto;transform:translateX(-50%);width:520px}.tiles{grid-template-columns:repeat(4,1fr)}.sheet{left:50%;right:auto;transform:translate(-50%,105%);width:560px;border-radius:30px}.sheet.on{transform:translate(-50%,0)}}
 </style></head><body>
 <div id="map" aria-label="CRM map"></div>
@@ -215,6 +222,7 @@ nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
 <script>
 "use strict";
 if(window.self!==window.top){ /* inside Contractor app shell: shell owns header+bottom bar */
+  document.body.classList.add("embedded");
   document.querySelector(".top").style.display="none";
   document.querySelector("nav.bar").style.display="none";
   document.querySelector(".chips").style.top="calc(12px + env(safe-area-inset-top))";
@@ -535,15 +543,29 @@ function onFix(p,fly){
   if(fly)map.flyTo({center:[lng,lat],zoom:Math.max(map.getZoom(),16),pitch:Math.max(map.getPitch(),35),duration:1100});
   $("where").textContent="You're here · ±"+Math.round(accuracy||0)+"m";
 }
+let follow=false,followWatch=null;
+function setFollow(on){
+  follow=on;$("gps").classList.toggle("follow",on);
+  if(on&&followWatch==null&&navigator.geolocation)
+    followWatch=navigator.geolocation.watchPosition(p=>{
+      onFix(p,false);
+      if(follow)map.easeTo({center:[p.coords.longitude,p.coords.latitude],duration:600});
+    },()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  if(!on&&followWatch!=null){navigator.geolocation.clearWatch(followWatch);followWatch=null}
+}
+map.on("dragstart",()=>{if(follow){setFollow(false);toast("Follow off — tap ◎ to recenter on you.")}});
 $("gps").onclick=()=>{
-  if(!navigator.geolocation){toast("GPS isn't available in this browser.");return}
-  const b=$("gps");b.classList.add("busy");toast("Finding you…");
+  if(!navigator.geolocation){toast("GPS isn't available here. Open the Contractor app and allow location.");return}
+  if(follow){setFollow(false);toast("Follow off. Tap ◎ again to follow you.");return}
+  const b=$("gps");b.classList.add("busy");
+  toast("📍 Allow location when asked — finding you…");
   navigator.geolocation.getCurrentPosition(p=>{
-    b.classList.remove("busy");onFix(p,true);
-    toast("That's you. Tap 📍 Pin house to save a house.");
+    b.classList.remove("busy");onFix(p,true);setFollow(true);
+    toast("That's you (±"+Math.round(p.coords.accuracy||0)+"m) — following. Drag map to stop, 📍 Pin house to save.");
   },err=>{b.classList.remove("busy");
-    toast(err.code===1?"Location is off — allow it in your browser settings, then tap ◎ again.":"Couldn't get a GPS fix. Try again outside.");
-  },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+    toast(err.code===1?"Location blocked — tap Allow when asked, or turn on Location for this app in phone Settings, then tap ◎."
+      :err.code===3?"GPS timed out — step outside and tap ◎ again.":"Couldn't get a GPS fix — tap ◎ again outside.");
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 };
 
 /* ---------- compass: tap = north · long-press / double-tap = heading-up ---------- */
