@@ -28,7 +28,7 @@
 - [Free roof estimate](https://approvemyroof.com/measure/): Address-only estimated roof area/squares; pitch where aerial data is available, otherwise a labeled range (estimate only, not a field measurement).
 - [Instant Estimator](https://approvemyroof.com/instant-estimate/): Free address + satellite pin-confirm roof estimate in squares; contractors can build a shareable link with their own Good/Better/Best rates. Estimate only, not a field measurement or bid.
 - [Guides](https://approvemyroof.com/guides/): Plain-English roof claim guides.
-- [13 Roof Insurance Myths, Busted](https://approvemyroof.com/myths/): 3 estimates not generally required, contractor choice, deductible-waiver red flags, ACV vs recoverable depreciation, storm date, mitigation duty. Educational only; policy/state vary.
+- [14 Roof Insurance Myths, Busted](https://approvemyroof.com/myths/): 3 estimates not generally required, contractor choice, deductible-waiver red flags, ACV vs recoverable depreciation, storm date, mitigation duty, additional insured (not beneficiary) + $1M general liability floor / workers' comp verification. Educational only; policy/state vary.
 - [Free Storm Damage Checklist + Claim Kit](https://approvemyroof.com/kit/): Free checklist, $9 Adjuster Meeting Cheat Sheet, $47 Homeowner Storm-Claim Kit, $97 Complete Bundle. Educational PDFs only; no outcome guaranteed.
 - [Free Storm Damage Mini-Pack — The First 48 Hours](https://approvemyroof.com/mini-pack/): Free first-48-hours storm pack (photo walk, notes, hail-or-wind filing, word-for-word questions) plus optional Claim Packet Pro $9.99 (was $19). Educational only; no outcome guaranteed.
 - [Free review](https://approvemyroof.com/free-review/): Free Middle TN roof inspection (formal report paid).
