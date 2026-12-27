@@ -240,7 +240,14 @@
     if (xBtn) xBtn.classList.add("on");
   }, 1000);
   setTimeout(function () { if (hasAskMaddie()) hideBubble(); }, 2800);
-  var amrSingle=setInterval(function(){if(hasAskMaddie()){hideBubble();clearInterval(amrSingle)}},500);
+  /* tailfix1 watchdog: SPA hydration can wipe the pill from body (e.g. /start/);
+     re-append while no Ask Maddie exists. hideBubble() nulls pill, so a real
+     Ask/dismiss/capture never resurrects it. */
+  var amrSingle=setInterval(function(){
+    if(hasAskMaddie()){hideBubble();clearInterval(amrSingle);return}
+    if(pill&&!document.contains(pill)){document.body.appendChild(pill);pill.classList.add("on")}
+    if(xBtn&&!document.contains(xBtn)){document.body.appendChild(xBtn);xBtn.classList.add("on")}
+  },500);
   setTimeout(function(){clearInterval(amrSingle)},60000);document.body.style.paddingBottom="110px";if("MutationObserver" in window){var mo3=new MutationObserver(function(){if(hasAskMaddie()){hideBubble();mo3.disconnect()}});mo3.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo3.disconnect()},20000);}
   setTimeout(applyLift, 2800);
 })();
