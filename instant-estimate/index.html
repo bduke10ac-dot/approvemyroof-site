@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://rygksnckojqeponmewax.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://nominatim.openstreetmap.org https://overpass-api.de https://services2.arcgis.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instant Roof Estimate — Find Your Property, Confirm Your Roof | ApproveMyRoof</title>
+<meta name="description" content="Step 1: find the property you want an estimate for. Step 2: confirm your roof on the satellite image. Free instant roof-size estimate in about a minute — address in, plain-English answer out.">
+<link rel="canonical" href="https://approvemyroof.com/instant-estimate/">
+<meta property="og:title" content="Instant Roof Estimate | ApproveMyRoof">
+<meta property="og:description" content="Find your property, confirm your roof on satellite, get a free instant roof-size estimate. Estimate only — verify on site.">
+<meta property="og:url" content="https://approvemyroof.com/instant-estimate/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://approvemyroof.com/images/og-default.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f2a4a">
+<link rel="icon" href="/favicon.svg?v=maddie-a-20261225" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=maddie-a-20261225">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DZM7B3R5Q6"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-DZM7B3R5Q6');</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f7;color:#1a2b38;line-height:1.55}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.topbar::-webkit-scrollbar{display:none}background:#0f2a4a;color:#fff;padding:12px 16px}
+.topbar a{color:#fff;text-decoration:none;font-weight:600;font-size:15px}.topbar .brand{font-weight:800;font-size:17px}
+.topbar nav{display:flex;gap:14px;flex-wrap:nowrap}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.pill{display:inline-block;background:rgb(15,42,74);color:#fff;font-weight:800;letter-spacing:1.5px;font-size:12px;padding:6px 12px;border-radius:999px}
+h1{font-size:32px;line-height:1.15;margin:14px 0 8px;color:#0f2a4a}
+.card{background:#fff;border:1px solid #dfe6ea;border-radius:16px;padding:20px;margin:16px 0}
+.step{font-weight:800;color:#a84503;letter-spacing:1px;font-size:13px;text-transform:uppercase}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,select{width:100%;padding:14px;border:1px solid #c9d4dc;border-radius:10px;font-size:17px}
+button,.btn{display:inline-block;width:100%;border:0;cursor:pointer;background:#cf5704;color:#fff;font-weight:800;font-size:18px;padding:16px;border-radius:12px;margin-top:14px;text-align:center;text-decoration:none}
+button:disabled{opacity:.6}
+.ghost{background:#fff;color:#0f2a4a;border:2px solid #0f2a4a}
+.nudge{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.nudge button{margin:0;padding:10px;font-size:15px;background:#eef3f7;color:#0f2a4a;border:1px solid #c9d4dc}
+.satwrap{position:relative;border-radius:12px;overflow:hidden;background:#223}
+.satwrap img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));pointer-events:none}
+.tiers{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:560px){.tiers{grid-template-columns:1fr 1fr 1fr}}
+.tier{border:2px solid #dfe6ea;border-radius:14px;padding:16px;text-align:center}
+.tier.best{border-color:#cf5704}.tier b{font-size:22px;color:#0f2a4a;display:block}
+.warn{background:#fff8e1;border:1px solid #f5b921;border-radius:12px;padding:14px;margin:14px 0}
+.fine{font-size:13px;color:#5b6b78}
+[hidden]{display:none!important}
+code{word-break:break-all;background:#eef3f7;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../">ApproveMyRoof</a>
+  <nav aria-label="Site">
+    <a href="../">Home</a><a href="../measure/">Free Estimate</a><a href="../partners/">For Roofers</a><a href="../download/iphone/">Download the app</a>
+  </nav>
+</header>
+<main>
+  <span class="pill">FREE &middot; ABOUT 1 MINUTE &middot; NO LADDER</span>
+  <h1 id="h1">Instant roof estimate</h1>
+  <p id="co-line" hidden></p>
+  <p>Your website visit should end with a number, not a &ldquo;call for pricing.&rdquo; Find your property, confirm your roof on the satellite image, and get a plain-English roof-size estimate. No account, no card, no sales call to see it.</p>
+
+  <section class="card" id="step1">
+    <div class="step">Step 1 of 3</div>
+    <h2>Find the property you want an estimate for</h2>
+    <label for="addr">Property address — street, city, state</label>
+    <input id="addr" autocomplete="street-address" placeholder="e.g. 123 Main St, Hendersonville, TN">
+    <button id="btn-find" type="button">Continue</button>
+    <p class="fine">Your address is sent to OpenStreetMap geocoding and public building-footprint lookup (FEMA USA Structures / OpenStreetMap) to locate your home. Running the estimate does not submit any contact info.</p>
+    <p id="msg1" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="step2" hidden>
+    <div class="step">Step 2 of 3</div>
+    <h2>Is the pin on your roof?</h2>
+    <p id="matched"></p>
+    <div class="satwrap"><img id="sat" alt="Satellite image centered on the matched property"><span class="pin" aria-hidden="true">&#128205;</span></div>
+    <p class="fine">Automated matching can pick a neighboring building. If the pin is not on your roof, nudge it — this check is what keeps the estimate about <em>your</em> home.</p>
+    <div class="nudge" aria-label="Nudge pin">
+      <span></span><button type="button" data-nudge="0,1">&#8593; North</button><span></span>
+      <button type="button" data-nudge="-1,0">&#8592; West</button><button type="button" data-nudge="0,-1">&#8595; South</button><button type="button" data-nudge="1,0">East &#8594;</button>
+    </div>
+    <label for="pitch">How steep is your roof? (best guess is fine)</label>
+    <select id="pitch">
+      <option value="0">Not sure — use a wide honest range</option>
+      <option value="3">Low slope — almost flat</option>
+      <option value="5">Gentle</option>
+      <option value="7" selected>Typical</option>
+      <option value="10">Steep</option>
+      <option value="12">Very steep</option>
+    </select>
+    <button id="btn-est" type="button">Get my estimate</button>
+    <p id="msg2" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="step3" hidden>
+    <div class="step">Step 3 of 3</div>
+    <h2>Your free estimate</h2>
+    <p id="res-line"></p>
+    <div class="tiers" id="tiers"></div>
+    <div class="warn"><b>Estimate only.</b> This is a planning estimate from a public building footprint — not a field measurement or a bid. Pitch is your pick (or a wide assumed range), and footprint data can include or exclude porches and garages. Verify on site before ordering or signing. ApproveMyRoof is an educational tool, not an appraiser, public adjuster, or attorney.</div>
+
+    <h3>Want it verified on site — free?</h3>
+    <p>Tell us how to reach you. Submitting creates a follow-up request; Preferred Providers serving your area may reach out. No obligation.</p>
+    <form id="lead-form" novalidate>
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Phone<input name="phone" autocomplete="tel" inputmode="tel" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Roof age / what&rsquo;s going on? (optional)<input name="note" placeholder="e.g. 15 years old, storm damage, leaking"></label>
+      <label style="font-weight:400"><input type="checkbox" name="consent" style="width:auto"> I agree my contact, property, and request details may be shared with Preferred Providers serving my area, and to be contacted by phone, text, or email about this request. I can opt out anytime; reply STOP to opt out of texts.</label>
+      <button type="submit">Request my free follow-up</button>
+      <p id="lead-msg" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="card" id="for-roofers">
+    <div class="step">For roofing companies</div>
+    <h2>Put this estimator behind one link — free</h2>
+    <p>Other instant estimators charge about $104/month for a link like this. Ours is part of ApproveMyRoof: paste your link on a website button, in your Google or Meta ads, your social bio, or a QR code on a yard sign. Add your company name, phone, and your own Good / Better / Best rates per square — the homeowner sees <em>your</em> price ranges, and the lead arrives with the address, roof size, pitch pick, and the ranges they saw.</p>
+    <label>Company name<input id="b-co" placeholder="Your Roofing Co."></label>
+    <label>Phone<input id="b-phone" placeholder="(615) 555-0100"></label>
+    <label>Good rate — $ per square<input id="b-good" inputmode="decimal" placeholder="e.g. 450"></label>
+    <label>Better rate — $ per square<input id="b-better" inputmode="decimal" placeholder="e.g. 550"></label>
+    <label>Best rate — $ per square<input id="b-best" inputmode="decimal" placeholder="e.g. 675"></label>
+    <button id="btn-build" type="button" class="ghost">Build my estimator link</button>
+    <p id="built" aria-live="polite"></p>
+    <p class="fine">Rates are yours — ApproveMyRoof never invents a price for your company. Leave rates blank and homeowners see roof size only. Full CRM, proposals, and crew tools: <a href="../partners/">Preferred Provider system</a>.</p>
+  </section>
+
+  <p class="fine">Address lookup: &copy; OpenStreetMap contributors (ODbL). Building footprints: FEMA USA Structures (ORNL/FEMA) and OpenStreetMap. Satellite imagery: Esri World Imagery. <a href="../measure/">Full free measure tool</a> &middot; <a href="../privacy/">Privacy</a> &middot; <a href="../terms/">Terms</a></p>
+</main>
+<script>
+(function(){
+"use strict";
+var Q=new URLSearchParams(location.search);
+var co=(Q.get("co")||"").slice(0,80), cophone=(Q.get("phone")||"").slice(0,30);
+var rates={good:parseFloat(Q.get("good")),better:parseFloat(Q.get("better")),best:parseFloat(Q.get("best"))};
+var hasRates=[rates.good,rates.better,rates.best].every(function(r){return r>50&&r<5000;});
+if(co){document.getElementById("h1").textContent="Instant roof estimate from "+co;
+  var cl=document.getElementById("co-line");cl.hidden=false;
+  cl.textContent="Powered by ApproveMyRoof"+(cophone?" · "+co+": "+cophone:"");}
+var state={lat:null,lng:null,addr:"",matched:"",foot:null,squares:null};
+function $(id){return document.getElementById(id);}
+function fmt(n){return Math.round(n).toLocaleString("en-US");}
+function money(n){return "$"+fmt(Math.round(n/100)*100);}
+function fetchJson(url,init,ms){init=init||{};var c=("AbortController" in window)?new AbortController():null;
+  var t=c?setTimeout(function(){c.abort();},ms||10000):null;if(c)init.signal=c.signal;
+  return fetch(url,init).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});}
+function satUrl(lat,lng){var d=0.0016,dl=d/Math.max(0.3,Math.cos(lat*Math.PI/180));
+  return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox="+
+  (lng-dl)+","+(lat-d)+","+(lng+dl)+","+(lat+d)+"&bboxSR=4326&size=800,600&format=jpg&f=image";}
+function showSat(){$("sat").src=satUrl(state.lat,state.lng);}
+$("btn-find").addEventListener("click",function(){
+  var addr=$("addr").value.trim();if(addr.length<8){$("msg1").textContent="Please enter a full street address, city, and state.";return;}
+  state.addr=addr;$("btn-find").disabled=true;$("msg1").textContent="Finding your property…";
+  fetchJson("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=us&q="+encodeURIComponent(addr),{headers:{Accept:"application/json"}},8000)
+  .then(function(d){if(!d||!d.length)throw new Error("nomatch");
+    state.lat=parseFloat(d[0].lat);state.lng=parseFloat(d[0].lon);state.matched=d[0].display_name||addr;
+    $("matched").textContent="Matched to: "+state.matched;
+    $("step2").hidden=false;showSat();$("step2").scrollIntoView({behavior:"smooth"});
+    $("msg1").textContent="";})
+  .catch(function(){$("msg1").textContent="We couldn't match that address. Check the spelling, or use the full free measure tool below.";})
+  .then(function(){$("btn-find").disabled=false;});
+});
+document.querySelectorAll("[data-nudge]").forEach(function(b){b.addEventListener("click",function(){
+  var p=b.getAttribute("data-nudge").split(",").map(Number);
+  state.lng+=p[0]*0.00012;state.lat+=p[1]*0.00012;showSat();});});
+function polyArea(pts){var kx=111320*Math.cos(pts[0][0]*Math.PI/180),ky=110574,sum=0;
+  for(var i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];sum+=a[1]*kx*(b[0]*ky)-b[1]*kx*(a[0]*ky);}
+  return Math.abs(sum)/2*10.7639;}
+function femaFoot(lat,lng){
+  var q="https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query?geometry="+lng+","+lat+"&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=60&units=esriSRUnit_Meter&outFields=SQFEET,OCC_CLS,PROP_ADDR,LATITUDE,LONGITUDE&returnGeometry=false&f=json";
+  return fetchJson(q,{},12000).then(function(d){
+    var c=(d.features||[]).map(function(f){return f.attributes;}).filter(function(a){return a.SQFEET>200&&a.SQFEET<20000;});
+    if(!c.length)return null;
+    c.sort(function(a,b){return Math.hypot((a.LATITUDE||lat)-lat,(a.LONGITUDE||lng)-lng)-Math.hypot((b.LATITUDE||lat)-lat,(b.LONGITUDE||lng)-lng);});
+    return c[0].SQFEET;}).catch(function(){return null;});}
+function osmFoot(lat,lng){
+  var q="[out:json][timeout:10];way[\"building\"](around:60,"+lat+","+lng+");out geom;";
+  return fetchJson("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)},12000)
+  .then(function(d){var best=null;
+    (d.elements||[]).forEach(function(el){var pts=(el.geometry||[]).map(function(g){return [g.lat,g.lon];});
+      if(pts.length<4)return;var area=polyArea(pts);
+      var cLat=pts.reduce(function(s,p){return s+p[0];},0)/pts.length;
+      var cLng=pts.reduce(function(s,p){return s+p[1];},0)/pts.length;
+      var dist=Math.hypot(cLat-lat,cLng-lng);
+      if(area>200&&area<20000&&(!best||dist<best.dist))best={area:area,dist:dist};});
+    return best?best.area:null;}).catch(function(){return null;});}
+$("btn-est").addEventListener("click",function(){
+  $("btn-est").disabled=true;$("msg2").textContent="Measuring your roof footprint…";
+  femaFoot(state.lat,state.lng).then(function(f){return f||osmFoot(state.lat,state.lng);})
+  .then(function(foot){
+    if(!foot){$("msg2").textContent="No public footprint found for this pin. Nudge the pin onto the roof, or use the full free measure tool — we won't invent a number.";
+      $("btn-est").disabled=false;return;}
+    state.foot=foot;
+    var pitch=parseFloat($("pitch").value),low,high,mid;
+    if(pitch>0){var slope=Math.sqrt(1+Math.pow(pitch/12,2));
+      low=foot*slope;high=foot*slope*1.15;mid=foot*slope*1.07;}
+    else{low=foot*1.02;high=foot*1.44;mid=foot*1.23;} /* calibrated Dec 13 2026 vs 38 aerial reports, same as /measure/ */
+    var sqLow=low*1.12/100,sqHigh=high*1.12/100; /* +12% waste, same as /measure/ */
+    state.squares={low:sqLow,high:sqHigh,mid:mid*1.12/100};
+    $("res-line").innerHTML="Estimate for <b></b>: about <b>"+state.squares.low.toFixed(1)+"–"+state.squares.high.toFixed(1)+" squares</b> with waste (1 square = 100 sq ft of roof), from a "+fmt(foot)+" sq ft building footprint."+(pitch>0?" Pitch: your pick.":" Pitch not measured — wide range on purpose.");
+    $("res-line").querySelector("b").textContent=state.addr;
+    var tiers=$("tiers");tiers.innerHTML="";
+    if(hasRates){[["Good",rates.good,""],["Better",rates.better,"best"],["Best",rates.best,""]].forEach(function(t){
+      var div=document.createElement("div");div.className="tier "+t[2];
+      div.innerHTML="<span></span><b>"+money(sqLow*t[1])+"–"+money(sqHigh*t[1])+"</b><span class='fine'>"+(co?co+" rate":"contractor rate")+" $"+fmt(t[1])+"/square</span>";
+      div.querySelector("span").textContent=t[0];tiers.appendChild(div);});}
+    else{var div=document.createElement("div");div.className="tier best";
+      div.innerHTML="<span>Your roof size</span><b>"+state.squares.low.toFixed(1)+"–"+state.squares.high.toFixed(1)+" squares</b><span class='fine'>Dollar ranges appear when your roofer shares their link with their own rates — we never invent a price.</span>";
+      tiers.appendChild(div);}
+    $("step3").hidden=false;$("step3").scrollIntoView({behavior:"smooth"});
+    $("msg2").textContent="";$("btn-est").disabled=false;
+    try{if(window.gtag)gtag("event","amr_instant_estimate",{has_rates:hasRates,company:co||"none"});}catch(e){}
+  });});
+/* Lead -> existing Supabase lead_captures (anon INSERT-only), same pattern as /measure/. */
+$("lead-form").addEventListener("submit",function(ev){
+  ev.preventDefault();var f=ev.target,d=new FormData(f);
+  var val=function(k){return (d.get(k)||"").toString().trim();};
+  var name=val("name"),phone=val("phone"),email=val("email").toLowerCase();
+  if(name.length<2||phone.length<7||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){
+    $("lead-msg").textContent="Please add your name, phone, a valid email, and check the consent box.";return;}
+  var btn=f.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Sending…";
+  var note=val("note").slice(0,120);
+  var source=("instant-estimate"+(co?"|"+co:"")+(state.squares?"|"+state.squares.low.toFixed(1)+"-"+state.squares.high.toFixed(1)+"sq":"")+(note?"|"+note:"")).slice(0,200);
+  var cityZip=state.addr.match(/,\s*([^,]+?)(?:,?\s+([A-Z]{2}))?\s*(\d{5})?\s*$/i);
+  var body={name:name,phone:phone,email:email,property_address:state.addr||null,
+    city:cityZip?cityZip[1].slice(0,80):null,zip:cityZip&&cityZip[3]?cityZip[3]:null,
+    source:source,consent_follow_up:true};
+  fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures",{method:"POST",
+    headers:{apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca","Content-Type":"application/json",Prefer:"return=minimal"},
+    body:JSON.stringify(body)})
+  .then(function(r){if(!r.ok)throw new Error(r.status);
+    $("lead-msg").textContent="✓ Received — we'll follow up within one business day.";
+    f.querySelectorAll("input,button").forEach(function(el){el.disabled=true;});})
+  .catch(function(){btn.disabled=false;btn.textContent="Request my free follow-up";
+    $("lead-msg").textContent="We couldn't save that right now — please try again in a few minutes.";});
+});
+$("btn-build").addEventListener("click",function(){
+  var p=new URLSearchParams();
+  var c=$("b-co").value.trim(),ph=$("b-phone").value.trim();
+  if(c)p.set("co",c);if(ph)p.set("phone",ph);
+  [["good","b-good"],["better","b-better"],["best","b-best"]].forEach(function(x){
+    var v=parseFloat($(x[1]).value);if(v>50&&v<5000)p.set(x[0],v);});
+  var url=location.origin+"/instant-estimate/"+(p.toString()?"?"+p.toString():"");
+  $("built").innerHTML="Your link (paste it on a button, in ads, or your bio):<br><code></code><br>Button code: <code></code>";
+  var codes=$("built").querySelectorAll("code");
+  codes[0].textContent=url;
+  codes[1].textContent='<a href="'+url+'">Get an instant roof estimate</a>';
+});
+})();
+</script>
+<script src="/maddie-help.js" defer></script>
+<script src="/attribution.js" defer></script>
+</body>
+</html>
