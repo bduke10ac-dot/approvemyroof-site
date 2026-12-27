@@ -1,3 +1,3 @@
-sha256=2d3bd9ccbe62ee32cdc69103da7b7911fd173541e8a0afaa460ff639af5cba36
+sha256=4b692cd83cfcfbb78be4d690deafcc9b1f19fc2b2ae2c4e9ed70363f063ecf05
 parts=8
-version=1.7
+version=1.8
