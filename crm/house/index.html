@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Safe-area floor (Brian Dec 26): Android WebView reports env(safe-area-inset-bottom)=0 and targetSdk35 draws under the phone nav. APK <=1.6 has no native inset padding, so give it a 34px floor; 1.7+ pads natively and uses the real env() value. iPhone/browser: env() as-is. */(function(){var m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);if(m&&(+m[1]*100+ +m[2])<107)document.documentElement.style.setProperty('--sab','34px');})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Safe-area v2 (Brian Dec 26): phone status/nav bars covered header+Save.
+APK<=1.7 drew under system bars (WebView env()=0, WebView padding ignored):
+floor --sat 36px (standalone only; shell owns top in iframe) / --sab 52px (3-button nav).
+1.8+ native container insets resize viewport between bars, env() as-is.
+--vvh tracks visualViewport so dvh sheets resize with bars/keyboard. */
+(function(){var r=document.documentElement,m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);
+var old=m&&(+m[1]*100+ +m[2])<108;
+r.style.setProperty('--sat',old&&window.top===window?'36px':'env(safe-area-inset-top,0px)');
+r.style.setProperty('--sab',old?'52px':'env(safe-area-inset-bottom,0px)');
+function vv(){var h=(window.visualViewport?visualViewport.height:innerHeight);r.style.setProperty('--vvh',h+'px')}
+vv();addEventListener('resize',vv);if(window.visualViewport)visualViewport.addEventListener('resize',vv);})();</script><style id="amr-safearea2">
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html,body{height:var(--vvh,100dvh)!important;max-height:var(--vvh,100dvh)}
+body{padding-bottom:0}
+.sheet,#sheet{max-height:calc(var(--vvh,100dvh) - var(--sat) - 8px)!important;padding-bottom:calc(10px + var(--sab))!important}
+.modal{padding-top:var(--sat);padding-bottom:var(--sab)}
+.toast{bottom:calc(24px + var(--sab))!important}
+.wrap{padding-bottom:calc(110px + var(--sab))!important}
+.top:has(.toprow){padding-top:calc(14px + var(--sat))}
+header{padding-top:calc(10px + var(--sat))!important}
+#fsBtn{flex:0 0 auto;width:44px;height:44px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:14px;font-size:19px;cursor:pointer}
+</style>
 <title>House File · ApproveMyRoof CRM</title>
 <meta name="theme-color" content="#07182e">
 <style>
@@ -76,7 +97,7 @@ textarea{min-height:84px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:800;padding:13px 18px;border-radius:999px;box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:90;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(7,24,46,.62);z-index:80;display:none;align-items:flex-end;justify-content:center}
-.modal.on{display:flex}.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--sab,env(safe-area-inset-bottom,0px)));max-height:92vh;overflow:auto}
+.modal.on{display:flex}.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--sab));max-height:92vh;overflow:auto}
 .sheet h2{margin:0 0 4px}
 .foot{margin-top:18px;text-align:center;color:var(--mut);font-size:12px;line-height:1.6}
 .hidden{display:none!important}

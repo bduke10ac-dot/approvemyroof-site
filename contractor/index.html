@@ -2,7 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Safe-area floor (Brian Dec 26): Android WebView reports env(safe-area-inset-bottom)=0 and targetSdk35 draws under the phone nav. APK <=1.6 has no native inset padding, so give it a 34px floor; 1.7+ pads natively and uses the real env() value. iPhone/browser: env() as-is. */(function(){var m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);if(m&&(+m[1]*100+ +m[2])<107)document.documentElement.style.setProperty('--sab','34px');})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Safe-area v2 (Brian Dec 26): phone status/nav bars covered header+Save.
+APK<=1.7 drew under system bars (WebView env()=0, WebView padding ignored):
+floor --sat 36px (standalone only; shell owns top in iframe) / --sab 52px (3-button nav).
+1.8+ native container insets resize viewport between bars, env() as-is.
+--vvh tracks visualViewport so dvh sheets resize with bars/keyboard. */
+(function(){var r=document.documentElement,m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);
+var old=m&&(+m[1]*100+ +m[2])<108;
+r.style.setProperty('--sat',old&&window.top===window?'36px':'env(safe-area-inset-top,0px)');
+r.style.setProperty('--sab',old?'52px':'env(safe-area-inset-bottom,0px)');
+function vv(){var h=(window.visualViewport?visualViewport.height:innerHeight);r.style.setProperty('--vvh',h+'px')}
+vv();addEventListener('resize',vv);if(window.visualViewport)visualViewport.addEventListener('resize',vv);})();</script><style id="amr-safearea2">
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html,body{height:var(--vvh,100dvh)!important;max-height:var(--vvh,100dvh)}
+body{padding-bottom:0}
+.sheet,#sheet{max-height:calc(var(--vvh,100dvh) - var(--sat) - 8px)!important;padding-bottom:calc(10px + var(--sab))!important}
+.modal{padding-top:var(--sat);padding-bottom:var(--sab)}
+.toast{bottom:calc(24px + var(--sab))!important}
+.wrap{padding-bottom:calc(110px + var(--sab))!important}
+.top:has(.toprow){padding-top:calc(14px + var(--sat))}
+header{padding-top:calc(10px + var(--sat))!important}
+#fsBtn{flex:0 0 auto;width:44px;height:44px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:14px;font-size:19px;cursor:pointer}
+</style>
 <meta name="robots" content="noindex,nofollow">
 <title>ApproveMyRoof Contractor</title>
 <meta name="description" content="The ApproveMyRoof Contractor app: CRM, canvassing, estimator and website leads in one place. Sign in once — it stays signed in on your phone.">
@@ -20,14 +41,14 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
-header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:11px;flex:0 0 auto}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:calc(10px + var(--sat)) 16px 10px;display:flex;align-items:center;gap:11px;flex:0 0 auto}
 header img{width:38px;height:38px;border-radius:10px;flex:0 0 auto}
 header .t{line-height:1.2;flex:1 1 auto;min-width:0}
 header .t b{font-size:16px;letter-spacing:.1px;white-space:nowrap}
 header .t span{display:block;font-size:12px;color:#b9cadd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.07em;background:rgba(232,106,23,.18);color:#ffb27a;border:1px solid rgba(255,178,122,.45);padding:5px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 @media (max-width:430px){header .pill{display:none}}
-#install{display:none;position:fixed;left:12px;right:12px;top:calc(74px + env(safe-area-inset-top));z-index:650;margin:0;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 14px 38px rgba(13,42,74,.35);max-height:26dvh;overflow-y:auto}
+#install{display:none;position:fixed;left:12px;right:12px;top:calc(74px + var(--sat));z-index:650;margin:0;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 14px 38px rgba(13,42,74,.35);max-height:26dvh;overflow-y:auto}
 #install h2{margin:0 34px 3px 0;font-size:15px;color:var(--navy)}
 #install p{margin:0 0 9px;font-size:13px;line-height:1.4;color:#33465e}
 #install ol{display:none}
@@ -43,7 +64,7 @@ header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.0
 #loading.off{opacity:0;pointer-events:none}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--orange);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:700;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);padding:8px 4px;transition:transform .34s cubic-bezier(.32,.9,.3,1),opacity .25s}
+nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sab));z-index:700;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);padding:8px 4px;transition:transform .34s cubic-bezier(.32,.9,.3,1),opacity .25s}
 /* Brian Dec 26: bottom bar disappears/minimizes on sheet/modal/other screens so it never blocks content or Save */
 nav.tabs.mini{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
 #navPill{position:fixed;right:10px;bottom:34dvh;min-height:44px;visibility:hidden;z-index:710;border:0;background:rgba(13,42,74,.92);backdrop-filter:blur(12px);color:#ffb27a;font:800 13px inherit;padding:11px 13px 11px 17px;border-radius:999px 0 0 999px;box-shadow:0 10px 28px rgba(13,42,74,.4);cursor:pointer;opacity:0;transform:translateX(110%);pointer-events:none;transition:transform .34s cubic-bezier(.32,.9,.3,1),opacity .25s}
@@ -51,7 +72,7 @@ nav.tabs.mini{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:n
 nav.tabs button{appearance:none;border:0;background:none;font-family:inherit;padding:7px 0 5px;cursor:pointer;color:#c7d6e8;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;border-radius:18px}
 #scrim{position:fixed;inset:0;background:rgba(8,24,43,.45);z-index:800;opacity:0;pointer-events:none;transition:opacity .28s}
 #scrim.on{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);max-height:82dvh;display:flex;flex-direction:column;padding-bottom:var(--sab,env(safe-area-inset-bottom,0px))}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#f7f9fc;border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(13,42,74,.4);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.9,.3,1);max-height:82dvh;display:flex;flex-direction:column;padding-bottom:var(--sab)}
 #sheet.on{transform:none}
 .grab{padding:12px 0 4px;display:flex;justify-content:center}.grab i{width:46px;height:5px;border-radius:4px;background:#c3cfdd;display:block}
 #sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy)}#sheet p{margin:0 22px 14px;font-size:13.5px;color:var(--mut)}
@@ -70,6 +91,7 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
 <header>
   <img src="icons/icon-192.png" alt="">
   <div class="t" id="brandHome" style="cursor:pointer"><b>ApproveMyRoof Contractor</b><span>Map home · tap for map · ☰ everything</span></div>
+  <button id="fsBtn" type="button" aria-label="Hide phone bars (full screen)" title="Full screen — hide phone bars" hidden>⛶</button>
   <button class="burger" id="burger" aria-label="All modules"><i></i><i></i><i></i></button>
 </header>
 
@@ -342,5 +364,15 @@ nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,
   }
 })();
 </script>
-</body>
+<script>/* Immersive toggle (Brian Dec 26): hide phone status/nav bars, swipe edge brings them back transiently. */
+(function(){var b=document.getElementById('fsBtn');if(!b)return;
+var native=window.AndroidPush&&AndroidPush.setImmersive;
+if(!native&&!document.documentElement.requestFullscreen)return;
+b.hidden=false;var on=localStorage.getItem('amr-immersive')==='1';
+function apply(){b.textContent=on?'⛶':'⛶';b.style.background=on?'#e86a17':'rgba(255,255,255,.12)';
+ if(native)AndroidPush.setImmersive(on);
+ else if(on)document.documentElement.requestFullscreen().catch(function(){});
+ else if(document.fullscreenElement)document.exitFullscreen();}
+b.addEventListener('click',function(){on=!on;localStorage.setItem('amr-immersive',on?'1':'0');apply();});
+if(on&&native)apply();})();</script></body>
 </html>

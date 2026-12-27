@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Safe-area floor (Brian Dec 26): Android WebView reports env(safe-area-inset-bottom)=0 and targetSdk35 draws under the phone nav. APK <=1.6 has no native inset padding, so give it a 34px floor; 1.7+ pads natively and uses the real env() value. iPhone/browser: env() as-is. */(function(){var m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);if(m&&(+m[1]*100+ +m[2])<107)document.documentElement.style.setProperty('--sab','34px');})();</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Safe-area v2 (Brian Dec 26): phone status/nav bars covered header+Save.
+APK<=1.7 drew under system bars (WebView env()=0, WebView padding ignored):
+floor --sat 36px (standalone only; shell owns top in iframe) / --sab 52px (3-button nav).
+1.8+ native container insets resize viewport between bars, env() as-is.
+--vvh tracks visualViewport so dvh sheets resize with bars/keyboard. */
+(function(){var r=document.documentElement,m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);
+var old=m&&(+m[1]*100+ +m[2])<108;
+r.style.setProperty('--sat',old&&window.top===window?'36px':'env(safe-area-inset-top,0px)');
+r.style.setProperty('--sab',old?'52px':'env(safe-area-inset-bottom,0px)');
+function vv(){var h=(window.visualViewport?visualViewport.height:innerHeight);r.style.setProperty('--vvh',h+'px')}
+vv();addEventListener('resize',vv);if(window.visualViewport)visualViewport.addEventListener('resize',vv);})();</script><style id="amr-safearea2">
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html,body{height:var(--vvh,100dvh)!important;max-height:var(--vvh,100dvh)}
+body{padding-bottom:0}
+.sheet,#sheet{max-height:calc(var(--vvh,100dvh) - var(--sat) - 8px)!important;padding-bottom:calc(10px + var(--sab))!important}
+.modal{padding-top:var(--sat);padding-bottom:var(--sab)}
+.toast{bottom:calc(24px + var(--sab))!important}
+.wrap{padding-bottom:calc(110px + var(--sab))!important}
+.top:has(.toprow){padding-top:calc(14px + var(--sat))}
+header{padding-top:calc(10px + var(--sat))!important}
+#fsBtn{flex:0 0 auto;width:44px;height:44px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:14px;font-size:19px;cursor:pointer}
+</style>
 <meta name="robots" content="noindex,nofollow">
 <title>ApproveMyRoof CRM — Map</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -10,10 +31,10 @@
 html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);overscroll-behavior:none}
 #map{position:fixed;inset:0;background:#dfe7ee;z-index:0}
 .maplibregl-ctrl-attrib{font-size:9px!important;background:rgba(255,255,255,.75)!important}
-.maplibregl-ctrl-bottom-right{bottom:calc(92px + var(--sab,env(safe-area-inset-bottom,0px)))!important;right:4px}
+.maplibregl-ctrl-bottom-right{bottom:calc(92px + var(--sab))!important;right:4px}
 .maplibregl-canvas{outline:none}
 /* floating glass header */
-.top{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;z-index:600;display:flex;gap:9px;align-items:center;pointer-events:none}
+.top{position:fixed;top:calc(10px + var(--sat));left:12px;right:12px;z-index:600;display:flex;gap:9px;align-items:center;pointer-events:none}
 .brand{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(13,42,74,.92);backdrop-filter:blur(14px);color:#fff;border-radius:999px;padding:8px 16px 8px 9px;box-shadow:0 10px 30px rgba(13,42,74,.35);text-decoration:none}
 .brand img{width:34px;height:34px;border-radius:50%}
 .brand b{font-size:15px;line-height:1.1;display:block}
@@ -22,11 +43,11 @@ html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Ro
 .burger i{display:block;width:20px;height:2.6px;border-radius:3px;background:var(--navy)}
 .burger:active{transform:scale(.94)}
 /* stat chips */
-.chips{position:fixed;top:calc(72px + env(safe-area-inset-top));left:12px;z-index:600;display:flex;gap:7px;flex-wrap:wrap;max-width:78vw}
+.chips{position:fixed;top:calc(72px + var(--sat));left:12px;z-index:600;display:flex;gap:7px;flex-wrap:wrap;max-width:78vw}
 .chip{background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--navy);box-shadow:0 6px 18px rgba(13,42,74,.18);text-decoration:none}
 .chip b{color:var(--orange-d)}
 /* layer + compass + gps + pin */
-.fabs{position:fixed;right:12px;bottom:calc(104px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:600;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.fabs{position:fixed;right:12px;bottom:calc(104px + var(--sab));z-index:600;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .layer{border:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:999px;padding:10px 15px;font:700 13px inherit;color:var(--navy);box-shadow:0 8px 22px rgba(13,42,74,.25);cursor:pointer}
 .round{width:58px;height:58px;border:0;border-radius:50%;background:#fff;color:var(--navy);font-size:25px;box-shadow:0 10px 26px rgba(13,42,74,.3);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .round:active{transform:scale(.93)}
@@ -45,16 +66,16 @@ html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Ro
 .housePin i{transform:rotate(45deg);font-style:normal;font-size:15px;line-height:1}
 .pinDot{width:22px;height:22px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#175cd3;border:2.5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer}
 /* pin mode */
-#pinBanner{position:fixed;top:calc(156px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-16px);z-index:650;background:rgba(13,42,74,.95);color:#fff;border-radius:999px;padding:11px 12px 11px 18px;font-size:15px;font-weight:800;box-shadow:0 14px 34px rgba(13,42,74,.45);display:none;align-items:center;gap:12px;white-space:nowrap}
+#pinBanner{position:fixed;top:calc(156px + var(--sat));left:50%;transform:translate(-50%,-16px);z-index:650;background:rgba(13,42,74,.95);color:#fff;border-radius:999px;padding:11px 12px 11px 18px;font-size:15px;font-weight:800;box-shadow:0 14px 34px rgba(13,42,74,.45);display:none;align-items:center;gap:12px;white-space:nowrap}
 #pinBanner.on{display:flex;transform:translate(-50%,0)}
 #pinBanner button{border:0;border-radius:999px;padding:8px 13px;font:800 13px inherit;background:#fff;color:var(--navy);cursor:pointer}
 #crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);z-index:640;font-size:44px;pointer-events:none;display:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 #crosshair.on{display:block}
-#pinHere{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:650;border:0;background:var(--orange);color:#fff;border-radius:999px;padding:15px 26px;font:800 17px inherit;box-shadow:0 14px 34px rgba(232,106,23,.55);cursor:pointer;display:none}
+#pinHere{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sab));z-index:650;border:0;background:var(--orange);color:#fff;border-radius:999px;padding:15px 26px;font:800 17px inherit;box-shadow:0 14px 34px rgba(232,106,23,.55);cursor:pointer;display:none}
 #pinHere.on{display:block}
 body.pinmode #pinBtn{display:none}
 /* bottom thumb bar */
-nav.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:700;background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px}
+nav.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sab));z-index:700;background:rgba(13,42,74,.94);backdrop-filter:blur(16px);border-radius:26px;box-shadow:0 16px 40px rgba(13,42,74,.45);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px}
 nav.bar a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#c7d6e8;text-decoration:none;font-size:11.5px;font-weight:700;padding:7px 0 5px;border-radius:18px}
 nav.bar a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav.bar a:active{background:rgba(255,255,255,.12);color:#fff}
@@ -70,7 +91,7 @@ body.sheet-open nav.bar{transform:translateY(calc(100% + 28px));opacity:0;pointe
 .grab i{width:46px;height:5px;border-radius:4px;background:#c3cfdd;display:block}
 .sheet h2{margin:4px 22px 2px;font-size:20px;color:var(--navy);flex:0 0 auto}
 .sheet p{margin:0 22px 10px;font-size:13.5px;color:var(--mut);flex:0 0 auto}
-.tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px calc(30px + var(--sab,env(safe-area-inset-bottom,0px)));align-content:start}
+.tiles{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 18px calc(30px + var(--sab));align-content:start}
 .tile{background:#fff;border-radius:22px;padding:17px 8px 14px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 4px 16px rgba(13,42,74,.07);font-size:13px;font-weight:750;line-height:1.25}
 .tile:active{transform:scale(.96)}
 .tile .ic{width:50px;height:50px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px}
@@ -85,31 +106,31 @@ body.sheet-open nav.bar{transform:translateY(calc(100% + 28px));opacity:0;pointe
 .dispo button.sel{background:var(--orange);border-color:var(--orange);color:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .coords{font-size:12px;color:var(--mut);margin-top:5px}
-.sheetFoot{flex:0 0 auto;background:#f7f9fc;border-top:1px solid #e2eaf3;box-shadow:0 -10px 26px rgba(13,42,74,.10);padding:12px 20px calc(16px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:2}
-body.embedded .sheetFoot{padding-bottom:calc(16px + var(--sab,env(safe-area-inset-bottom,0px)))} /* shell bottom bar auto-hides when sheet open (Brian Dec 26) — Save at true bottom */
+.sheetFoot{flex:0 0 auto;background:#f7f9fc;border-top:1px solid #e2eaf3;box-shadow:0 -10px 26px rgba(13,42,74,.10);padding:12px 20px calc(16px + var(--sab));z-index:2}
+body.embedded .sheetFoot{padding-bottom:calc(16px + var(--sab))} /* shell bottom bar auto-hides when sheet open (Brian Dec 26) — Save at true bottom */
 #pinError{display:none;background:#fef2f2;border:2px solid #fca5a5;color:#991b1b;border-radius:14px;padding:11px 13px;font-size:14px;font-weight:750;line-height:1.4;margin:0 0 10px}
 #pinError.on{display:block}
 .actions{display:flex;gap:10px;margin:0}
 #savePin{flex:1;border:0;background:linear-gradient(180deg,#f47a20,var(--orange-d));color:#fff;border-radius:17px;padding:16px;font:800 17px inherit;cursor:pointer;box-shadow:0 10px 26px rgba(232,106,23,.4)}
 #openFile{flex:1;display:none;align-items:center;justify-content:center;background:var(--navy);color:#fff;border-radius:17px;padding:16px;font:800 17px inherit;text-decoration:none}
-#filters{position:fixed;top:calc(110px + env(safe-area-inset-top));left:0;right:0;z-index:590;display:flex;gap:7px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#filters{position:fixed;top:calc(110px + var(--sat));left:0;right:0;z-index:590;display:flex;gap:7px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #filters::-webkit-scrollbar{display:none}
 #filters button{flex:0 0 auto;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-radius:999px;padding:8px 13px;font:750 12.5px inherit;color:var(--navy);box-shadow:0 6px 18px rgba(13,42,74,.18);cursor:pointer;display:flex;align-items:center;gap:6px}
 #filters button.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
 #filters .dot{width:12px;height:12px;border-radius:50% 50% 50% 3px;transform:rotate(-45deg);border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 #filters button.overdue.sel{background:#b91c1c;border-color:#b91c1c}
-#legend{position:fixed;left:12px;bottom:calc(104px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:600;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:18px;padding:11px 14px;box-shadow:0 10px 28px rgba(13,42,74,.25);font-size:12px;font-weight:650;color:var(--navy);max-width:62vw}
+#legend{position:fixed;left:12px;bottom:calc(104px + var(--sab));z-index:600;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-radius:18px;padding:11px 14px;box-shadow:0 10px 28px rgba(13,42,74,.25);font-size:12px;font-weight:650;color:var(--navy);max-width:62vw}
 #legend .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 #legendToggle{border:0;background:none;font:800 11px inherit;letter-spacing:.06em;color:var(--mut);padding:0;cursor:pointer}
 #legend.closed .grid,#legend.closed .terr,#legend.closed b{display:none}
-#reminder{position:fixed;top:calc(152px + env(safe-area-inset-top));left:12px;right:12px;z-index:660;background:rgba(185,28,28,.96);color:#fff;border-radius:20px;padding:13px 15px;box-shadow:0 16px 38px rgba(185,28,28,.45);display:none}
+#reminder{position:fixed;top:calc(152px + var(--sat));left:12px;right:12px;z-index:660;background:rgba(185,28,28,.96);color:#fff;border-radius:20px;padding:13px 15px;box-shadow:0 16px 38px rgba(185,28,28,.45);display:none}
 #reminder.on{display:block}
 #reminder b{font-size:15px;display:block}
 #reminder span{font-size:13px;opacity:.92;display:block;margin:2px 0 10px}
 #reminder .row{display:flex;gap:7px;flex-wrap:wrap}
 #reminder button,#reminder a{border:0;border-radius:999px;padding:9px 13px;font:800 13px inherit;background:#fff;color:#991b1b;cursor:pointer;text-decoration:none}
 #reminder button.ghost{background:rgba(255,255,255,.2);color:#fff}
-#overduePanel{position:fixed;bottom:calc(158px + var(--sab,env(safe-area-inset-bottom,0px)));left:12px;z-index:655;width:252px;max-width:72vw;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-radius:20px;padding:13px 15px;box-shadow:0 16px 38px rgba(13,42,74,.35);display:none;max-height:46dvh;overflow-y:auto}
+#overduePanel{position:fixed;bottom:calc(158px + var(--sab));left:12px;z-index:655;width:252px;max-width:72vw;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-radius:20px;padding:13px 15px;box-shadow:0 16px 38px rgba(13,42,74,.35);display:none;max-height:46dvh;overflow-y:auto}
 #overduePanel.on{display:block}
 #overduePanel b{color:#b91c1c;font-size:14px}
 #overduePanel .item{display:block;width:100%;text-align:left;border:0;border-top:1px solid #e5ebf3;background:none;padding:10px 0;font:650 13px inherit;color:var(--ink);cursor:pointer}
@@ -122,15 +143,15 @@ body.embedded .sheetFoot{padding-bottom:calc(16px + var(--sab,env(safe-area-inse
 #legend b{display:block;font-size:11px;letter-spacing:.06em;color:var(--mut);margin-bottom:6px}
 #legend .row{display:flex;align-items:center;gap:8px;padding:2.5px 0}
 #legend .sw{width:15px;height:15px;border-radius:5px;flex:0 0 auto;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
-#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:950;background:rgba(13,42,74,.96);color:#fff;border-radius:22px;padding:12px 16px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(13,42,74,.4);display:flex;align-items:center;gap:12px}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(112px + var(--sab));z-index:950;background:rgba(13,42,74,.96);color:#fff;border-radius:22px;padding:12px 16px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 12px 30px rgba(13,42,74,.4);display:flex;align-items:center;gap:12px}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast a{background:var(--orange);color:#fff;text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:800;white-space:nowrap}
 /* inside app shell: clear the shell bottom bar (~84px) — Pin house/legend never under it */
-body.embedded .fabs{bottom:calc(122px + var(--sab,env(safe-area-inset-bottom,0px)))}
-body.embedded #legend{bottom:calc(122px + var(--sab,env(safe-area-inset-bottom,0px)));max-width:48vw}
-body.embedded #pinHere{bottom:calc(130px + var(--sab,env(safe-area-inset-bottom,0px)))}
-body.embedded #toast{bottom:calc(196px + var(--sab,env(safe-area-inset-bottom,0px)))}
-body.embedded #overduePanel{bottom:calc(176px + var(--sab,env(safe-area-inset-bottom,0px)))}
+body.embedded .fabs{bottom:calc(122px + var(--sab))}
+body.embedded #legend{bottom:calc(122px + var(--sab));max-width:48vw}
+body.embedded #pinHere{bottom:calc(130px + var(--sab))}
+body.embedded #toast{bottom:calc(196px + var(--sab))}
+body.embedded #overduePanel{bottom:calc(176px + var(--sab))}
 #gps.follow{background:#1a73e8;color:#fff;box-shadow:0 0 0 5px rgba(26,115,232,.3),0 10px 26px rgba(13,42,74,.3)}
 @media(min-width:700px){nav.bar{left:50%;right:auto;transform:translateX(-50%);width:520px}.tiles{grid-template-columns:repeat(4,1fr)}.sheet{left:50%;right:auto;transform:translate(-50%,105%);width:560px;border-radius:30px}.sheet.on{transform:translate(-50%,0)}}
 </style></head><body>
@@ -235,7 +256,7 @@ if(window.self!==window.top){ /* inside Contractor app shell: shell owns header+
   document.body.classList.add("embedded");
   document.querySelector(".top").style.display="none";
   document.querySelector("nav.bar").style.display="none";
-  document.querySelector(".chips").style.top="calc(12px + env(safe-area-inset-top))";
+  document.querySelector(".chips").style.top="calc(12px + var(--sat))";
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

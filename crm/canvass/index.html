@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://gumroad.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://rygksnckojqeponmewax.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://nominatim.openstreetmap.org https://overpass-api.de https://services2.arcgis.com https://api.weather.gov https://api.zippopotam.us https://challenges.cloudflare.com; frame-src https://gumroad.com https://approvemyroof.gumroad.com https://challenges.cloudflare.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://gumroad.com https://approvemyroof.gumroad.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><script>/* Safe-area v2 (Brian Dec 26): phone status/nav bars covered header+Save.
+APK<=1.7 drew under system bars (WebView env()=0, WebView padding ignored):
+floor --sat 36px (standalone only; shell owns top in iframe) / --sab 52px (3-button nav).
+1.8+ native container insets resize viewport between bars, env() as-is.
+--vvh tracks visualViewport so dvh sheets resize with bars/keyboard. */
+(function(){var r=document.documentElement,m=/AMRContractor\/(\d+)\.(\d+)/.exec(navigator.userAgent);
+var old=m&&(+m[1]*100+ +m[2])<108;
+r.style.setProperty('--sat',old&&window.top===window?'36px':'env(safe-area-inset-top,0px)');
+r.style.setProperty('--sab',old?'52px':'env(safe-area-inset-bottom,0px)');
+function vv(){var h=(window.visualViewport?visualViewport.height:innerHeight);r.style.setProperty('--vvh',h+'px')}
+vv();addEventListener('resize',vv);if(window.visualViewport)visualViewport.addEventListener('resize',vv);})();</script><style id="amr-safearea2">
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html,body{height:var(--vvh,100dvh)!important;max-height:var(--vvh,100dvh)}
+body{padding-bottom:0}
+.sheet,#sheet{max-height:calc(var(--vvh,100dvh) - var(--sat) - 8px)!important;padding-bottom:calc(10px + var(--sab))!important}
+.modal{padding-top:var(--sat);padding-bottom:var(--sab)}
+.toast{bottom:calc(24px + var(--sab))!important}
+.wrap{padding-bottom:calc(110px + var(--sab))!important}
+.top:has(.toprow){padding-top:calc(14px + var(--sat))}
+header{padding-top:calc(10px + var(--sat))!important}
+#fsBtn{flex:0 0 auto;width:44px;height:44px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:14px;font-size:19px;cursor:pointer}
+</style>
 <meta name="robots" content="noindex,nofollow">
 <title>Canvass — ApproveMyRoof CRM</title>
 <link rel="canonical" href="https://approvemyroof.com/crm/canvass/">
