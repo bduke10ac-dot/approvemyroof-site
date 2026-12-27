@@ -1,0 +1,1 @@
+{"name": "Roof Twin", "short_name": "Roof Twin", "start_url": "/rooftwin/", "scope": "/rooftwin/", "display": "standalone", "background_color": "#0d2a4a", "theme_color": "#0d2a4a", "icons": [{"src": "/rooftwin/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
