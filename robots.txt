@@ -39,6 +39,14 @@ Disallow: /crm/
 Disallow: /account/
 Disallow: /auth/
 Disallow: /checkout/
+Disallow: /tools/
+Disallow: /local615/
+Disallow: /porchlight/
+Disallow: /sql/
+Disallow: /sql-v2/
+Disallow: /sql-v3/
+Disallow: /sql-v4/
+Disallow: /sql-v5/
 
 # Blocked: AI training / dataset harvesters (no referral value)
 User-agent: GPTBot

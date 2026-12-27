@@ -26,6 +26,7 @@
 - [Complete Pack — All 5 Claim Packs](https://approvemyroof.gumroad.com/l/iewhln): $47 bundle ($65 value) of Winter Freeze, Smart Leak, New-Roof Premium, Roof Credit, and Loss-Draft packs. Educational only; no outcome guaranteed.
 - [Calculator](https://approvemyroof.com/calculator.html): Free deductible / ACV vs RCV / file-or-don't-file math.
 - [Free roof estimate](https://approvemyroof.com/measure/): Address-only estimated roof area/squares; pitch where aerial data is available, otherwise a labeled range (estimate only, not a field measurement).
+- [Instant Estimator](https://approvemyroof.com/instant-estimate/): Free address + satellite pin-confirm roof estimate in squares; contractors can build a shareable link with their own Good/Better/Best rates. Estimate only, not a field measurement or bid.
 - [Guides](https://approvemyroof.com/guides/): Plain-English roof claim guides.
 - [Free Storm Damage Checklist + Claim Kit](https://approvemyroof.com/kit/): Free checklist, $9 Adjuster Meeting Cheat Sheet, $47 Homeowner Storm-Claim Kit, $97 Complete Bundle. Educational PDFs only; no outcome guaranteed.
 - [Free Storm Damage Mini-Pack — The First 48 Hours](https://approvemyroof.com/mini-pack/): Free first-48-hours storm pack (photo walk, notes, hail-or-wind filing, word-for-word questions) plus optional Claim Packet Pro $19. Educational only; no outcome guaranteed.
@@ -62,7 +63,11 @@
 - [Privacy Policy](https://approvemyroof.com/privacy/)
 - [Claim photo tool](https://approvemyroof.com/claim-photos/): Free room-by-room claim photos; photos stay on your device.
 - [Preferred Provider directory](https://approvemyroof.com/partners/): Roofing companies vetted to a published standard (licensed, insured, reputation floor, response SLA, removable badge). Open network, no territory caps. Founding cohort launches January 1, 2027; no companies listed until vetting passes.
-- [Preferred Provider application](https://approvemyroof.com/apply/): Roofing companies apply to become a Preferred Provider in their area and get the system (CRM, estimator, claim-photo tools, estimate translator) at $159/$129/$109 per user/month by seat count (5-9 / 10-24 / 25+), 5-seat minimum. Application is not approval or payment; vetting + signed agreement required. No guaranteed lead volume.
+- [Preferred Provider application](https://approvemyroof.com/apply/): Roofing companies apply to become a Preferred Provider in their area and get the system (CRM, estimator, claim-photo tools, estimate translator) at $159/$129/$109 per user/month by seat count, no setup fee and no seat minimum. Application is not approval or payment; vetting + signed agreement required. No guaranteed lead volume.
+- [Appraisal clause guide](https://approvemyroof.com/appraisal/): When a roof claim dispute may use the policy appraisal clause for amount-of-loss only, if the policy has one. Educational only; not lawyers or appraisers, no outcome guaranteed.
+- [For Adjusters & Agents](https://approvemyroof.com/for-adjusters-agents/): One-pager on how ApproveMyRoof helps homeowners read estimates clearly so adjusters/agents get cleaner documentation. Educational only.
+- [Roof Re-Inspection Request Guide](https://approvemyroof.com/guides/roof-re-inspection-request/): How to request a second look with an evidence packet, request letter, and meeting-day prep. Educational only; no outcome guaranteed.
+- [Reviews](https://approvemyroof.com/reviews/): Homeowner reviews, published only after moderation; honest empty state until real approved reviews exist.
 - [Terms of Service](https://approvemyroof.com/terms/): Educational use only; copyright and anti-scraping rules.
 - [Refund Policy](https://approvemyroof.com/refunds/)
 
