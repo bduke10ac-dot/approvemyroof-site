@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b3d2e">
+<title>Maddie Books — Cleaner books, done for you</title>
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#f2f6f3;color:#12241b;padding-bottom:92px}
+header{background:linear-gradient(150deg,#0b3d2e,#127a4d);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 20px}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;color:#cdeeda;font-size:15px;line-height:1.45}
+select,input,textarea{width:100%;padding:13px;border:1.5px solid #c8d8cd;border-radius:12px;font-size:16px;background:#fff;font-family:inherit}
+header select{margin-top:14px;font-weight:800;color:#0b3d2e}
+main{max-width:640px;margin:0 auto;padding:16px 14px}
+.card{background:#fff;border:1px solid #dce7de;border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 2px 10px rgba(11,61,46,.06)}
+.big{font-size:36px;font-weight:900;color:#0b3d2e}.lab{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5b7264}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+button{border:0;border-radius:13px;padding:15px 14px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+.primary{background:#127a4d;color:#fff;width:100%}.alt{background:#e7f2ea;color:#0b3d2e;width:100%}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ef}
+.tx b{font-size:15px}.tx small{display:block;color:#5b7264;margin-top:2px;line-height:1.4}
+.amt{font-weight:900;white-space:nowrap}.pos{color:#127a4d}.neg{color:#b42318}
+.chip{display:inline-block;background:#e7f2ea;color:#0b3d2e;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800}
+.warn{background:#fff7e6;border-color:#f0d48a}.note{font-size:13.5px;color:#5b7264;line-height:1.55}
+.bar{height:12px;background:#e7f2ea;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#127a4d}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dce7de;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;font-size:12px;padding:10px 2px;color:#5b7264;border-radius:0}nav button.on{color:#0b3d2e;box-shadow:inset 0 3px 0 #127a4d}
+label{font-size:13px;font-weight:800;color:#335243;display:block;margin:12px 0 5px}
+h2{margin:0 0 10px;color:#0b3d2e;font-size:20px}.hidden{display:none}
+</style></head><body>
+<header><h1>🐾 Maddie Books</h1><p>Cleaner books, done for you — auto-categorized, tax-ready, free. Your numbers stay on this phone. No signup, no monthly bill.</p>
+<select id="biz" aria-label="Business"></select></header>
+<main>
+<section id="tab-home">
+ <div class="card"><div class="lab" id="monthLab">Profit this month</div><div class="big" id="profit">$0.00</div>
+ <p class="note" id="homeNote">No entries yet — add one, import a bank CSV, or tap “See demo” to look around. Demo numbers are labeled and never mixed with yours.</p>
+ <div class="bar"><i id="marginBar" style="width:0%"></i></div><p class="note" id="marginNote"></p></div>
+ <div class="grid">
+  <div class="card"><div class="lab">Money in</div><div class="big" style="font-size:25px" id="income">$0</div></div>
+  <div class="card"><div class="lab">Money out</div><div class="big" style="font-size:25px;color:#b42318" id="expenses">$0</div></div>
+  <div class="card"><div class="lab">Set aside for tax*</div><div class="big" style="font-size:25px" id="taxAside">$0</div></div>
+  <div class="card"><div class="lab">Needs a category</div><div class="big" style="font-size:25px;color:#b54708" id="uncat">0</div></div>
+ </div>
+ <div class="card"><h2>Where it went</h2><div id="byCat"><p class="note">Nothing yet.</p></div>
+ <p class="note">*25% of profit, a savings habit — not tax advice and not a tax filing. Maddie Books organizes; your CPA / tax software files.</p></div>
+ <div class="row"><button class="primary" onclick="show('add')">＋ Add entry</button><button class="alt" onclick="show('import')">⬆ Import bank CSV</button></div>
+ <p><button class="alt" id="demoBtn" onclick="toggleDemo()">See demo numbers</button></p>
+</section>
+
+<section id="tab-add" class="hidden"><div class="card"><h2>Add money in / out</h2>
+<label>Type</label><select id="aType"><option value="-1">Money out (expense)</option><option value="1">Money in (income)</option></select>
+<label>What was it?</label><input id="aDesc" placeholder="e.g. Home Depot shingles, Gumroad payout">
+<label>Amount $</label><input id="aAmt" inputmode="decimal" placeholder="0.00">
+<label>Date</label><input id="aDate" type="date">
+<label>Category (auto-picked, change if wrong — it learns)</label><select id="aCat"></select>
+<p class="note" id="aWhy"></p><button class="primary" onclick="addEntry()">Save entry</button><p class="note" id="aMsg"></p></div>
+<div class="card"><h2>📸 Receipt</h2><p class="note">Snap it for your records, then paste any receipt text (from your banking/email app) and I'll pull vendor + total + date. Photo stays on this phone.</p>
+<input type="file" accept="image/*" capture="environment" id="rPhoto"><img id="rImg" style="width:100%;border-radius:12px;margin-top:10px" class="hidden">
+<label>Receipt text</label><textarea id="rText" rows="4" placeholder="HOME DEPOT&#10;12/28/2026&#10;TOTAL $84.17"></textarea>
+<button class="alt" onclick="readReceipt()">Read receipt text</button><p class="note" id="rMsg"></p></div></section>
+
+<section id="tab-import" class="hidden"><div class="card"><h2>Import bank CSV</h2>
+<p class="note">In your bank app: Statements / Export → CSV. Pick it here — every line auto-categorized in seconds, duplicates skipped. Nothing leaves this phone.</p>
+<input type="file" accept=".csv,text/csv" id="csvFile">
+<label>…or paste CSV</label><textarea id="csvText" rows="5" placeholder="Date,Description,Amount"></textarea>
+<button class="primary" onclick="doImport()">Import + auto-categorize</button><p class="note" id="impMsg"></p></div>
+<div class="card"><h2>🚗 Mileage</h2><label>Miles</label><input id="miMiles" inputmode="decimal" placeholder="e.g. 42">
+<label>Trip</label><input id="miNote" placeholder="e.g. inspection run">
+<button class="alt" onclick="addMileage()">Log miles</button><p class="note" id="miMsg"></p></div></section>
+
+<section id="tab-books" class="hidden"><div class="card"><h2>Books</h2>
+<label>Month</label><input type="month" id="bookMonth"><div id="txList"></div></div></section>
+
+<section id="tab-more" class="hidden">
+<div class="card"><h2>🧾 Invoice</h2><label>Customer</label><input id="invCust" placeholder="Name">
+<label>For what</label><input id="invWhat" placeholder="e.g. Claim packet / roof job deposit">
+<label>Amount $</label><input id="invAmt" inputmode="decimal">
+<button class="primary" onclick="addInvoice()">Create invoice</button><div id="invList"></div></div>
+<div class="card"><h2>Tax pack + backup</h2>
+<p class="note">Schedule-C-mapped totals for the year, ready to hand a CPA or type into tax software. Not a filing.</p>
+<div class="row"><button class="alt" onclick="exportTax()">⬇ Tax pack CSV</button><button class="alt" onclick="exportBooks()">⬇ Books CSV</button></div>
+<p><button class="alt" onclick="backup()">⬇ Backup (JSON)</button></p>
+<label>Restore backup</label><input type="file" accept=".json,application/json" id="restoreFile">
+<p class="note" id="moreMsg"></p></div>
+<div class="card warn"><h2>Honest limits</h2><p class="note">No bank login / auto-sync (you import CSV — that's why it's free and private). No payroll, no sales-tax filing, no tax filing. Auto-categories are smart guesses — fix one and it learns. Data lives on this device: back up before switching phones.</p></div>
+</section>
+</main>
+<nav>
+<button data-t="home" class="on" onclick="show('home')">🏠<br>Home</button>
+<button data-t="add" onclick="show('add')">＋<br>Add</button>
+<button data-t="import" onclick="show('import')">⬆<br>Import</button>
+<button data-t="books" onclick="show('books')">📒<br>Books</button>
+<button data-t="more" onclick="show('more')">🧾<br>More</button></nav>
+<script src="core.js"></script>
+<script>
+const $=id=>document.getElementById(id),C=window.BooksCore;
+const BIZ=[["approvemyroof","ApproveMyRoof"],["maddogads","Mad Dog Ads"],["orivaz","Orivaz"],["dropship","Dropship store"],["work","Work — scrubbed (no customer names)"],["personal","Personal / other"]];
+let biz=localStorage.getItem("mb-biz")||"approvemyroof",demo=false;
+const DEMO=[{date:today(),desc:"DEMO Gumroad payout",amount:249,cat:"Sales"},{date:today(),desc:"DEMO Meta ads",amount:-60,cat:"Advertising"},{date:today(),desc:"DEMO GitHub + domain",amount:-32,cat:"Software & subscriptions"},{date:today(),desc:"DEMO Home Depot",amount:-84.17,cat:"Materials & inventory"}];
+function today(){return new Date().toISOString().slice(0,10)}
+function load(){try{return JSON.parse(localStorage.getItem("mb-"+biz)||'{"txns":[],"invoices":[],"miles":[],"learned":{}}')}catch(e){return{txns:[],invoices:[],miles:[],learned:{}}}}
+function save(d){localStorage.setItem("mb-"+biz,JSON.stringify(d))}
+function txns(){return demo?DEMO:load().txns}
+$("biz").innerHTML=BIZ.map(b=>`<option value="${b[0]}">${b[1]}</option>`).join("");$("biz").value=biz;
+$("biz").onchange=e=>{biz=e.target.value;localStorage.setItem("mb-biz",biz);demo=false;$("demoBtn").textContent="See demo numbers";render()};
+$("aCat").innerHTML=C.CATS.map(c=>`<option>${c}</option>`).join("");
+$("aDate").value=today();$("bookMonth").value=today().slice(0,7);
+$("aDesc").oninput=()=>{const c=C.categorize($("aDesc").value,load().learned);$("aCat").value=c.cat;$("aWhy").textContent=$("aDesc").value?"Auto-picked: "+c.cat+" ("+c.why+")":""};
+$("bookMonth").onchange=render;
+function show(t){["home","add","import","books","more"].forEach(x=>$("tab-"+x).classList.toggle("hidden",x!==t));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));window.scrollTo(0,0)}
+function toggleDemo(){demo=!demo;$("demoBtn").textContent=demo?"Hide demo — show my real books":"See demo numbers";render()}
+function render(){
+ const m=today().slice(0,7),s=C.summarize(txns(),m);
+ $("monthLab").textContent=(demo?"DEMO — ":"")+"Profit this month · "+BIZ.find(b=>b[0]===biz)[1];
+ $("profit").textContent=C.money(s.profit);$("profit").style.color=s.profit<0?"#b42318":"#0b3d2e";
+ $("income").textContent=C.money(s.income);$("expenses").textContent=C.money(s.expenses);
+ $("taxAside").textContent=C.money(s.taxSetAside);$("uncat").textContent=s.uncat;
+ $("marginBar").style.width=(s.margin==null?0:Math.max(0,Math.min(100,s.margin)))+"%";
+ $("marginNote").textContent=s.margin==null?"":("You keep "+s.margin+"¢ of every $1 in, this month.");
+ $("homeNote").textContent=s.count? s.count+" entries this month"+(s.uncat?(" · "+s.uncat+" need a category — tap Books."):" · all categorized ✓"):"No entries yet — add one, import a bank CSV, or tap “See demo”.";
+ const cats=Object.entries(s.byCat).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ $("byCat").innerHTML=cats.length?cats.map(([c,v])=>`<div class="tx"><span><b>${c}</b><small>${C.SCHEDC[c]||""}</small></span><span class="amt ${v>=0?"pos":"neg"}">${C.money(v)}</span></div>`).join(""):'<p class="note">Nothing yet.</p>';
+ const bm=$("bookMonth").value,list=txns().filter(t=>t.date.startsWith(bm)).sort((a,b)=>b.date.localeCompare(a.date));
+ $("txList").innerHTML=list.length?list.map(t=>`<div class="tx"><span><b>${esc(t.desc)}</b><small>${t.date} · <span class="chip">${t.cat}</span> ${t.why||""}</small>
+ <small><a href="#" onclick="recat('${t.id}');return false">fix category</a> · <a href="#" onclick="delTx('${t.id}');return false">delete</a></small></span>
+ <span class="amt ${t.amount>=0?"pos":"neg"}">${C.money(t.amount)}</span></div>`).join(""):'<p class="note">No entries this month.</p>';
+ const inv=load().invoices;
+ $("invList").innerHTML=inv.length?inv.map((v,i)=>`<div class="tx"><span><b>${esc(v.cust)}</b><small>${esc(v.what)} · ${v.date} · ${v.paid?"PAID ✓":"open"}</small></span>
+ <span class="amt">${C.money(v.amt)} ${v.paid?"":`<button class="alt" style="width:auto;padding:8px 10px" onclick="payInv(${i})">Mark paid</button>`}</span></div>`).join(""):'<p class="note">No invoices yet.</p>';
+ const miles=load().miles.reduce((a,x)=>a+x.miles,0);
+ if(miles)$("miMsg").textContent="Logged: "+miles.toLocaleString()+" miles total (keep the log — deduction rate changes yearly, check IRS rate at tax time).";
+}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function addEntry(){const amt=parseFloat($("aAmt").value);if(!amt||!$("aDesc").value.trim()){$("aMsg").textContent="Need what + amount.";return}
+ const d=load(),cat=$("aCat").value,desc=$("aDesc").value.trim();
+ const auto=C.categorize(desc,d.learned).cat;
+ if(cat!==auto){const key=desc.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).slice(0,3).join(" ");if(key)d.learned[key]=cat;}
+ d.txns.push({id:C.hash(Date.now()+desc+amt),date:$("aDate").value||today(),desc,amount:Math.round(amt*100)/100*(+$("aType").value),cat,why:"added by you"});
+ save(d);demo=false;$("aMsg").textContent="Saved ✓ "+desc+" "+C.money(amt)+" → "+cat;$("aDesc").value="";$("aAmt").value="";render()}
+function recat(id){if(demo)return;const d=load(),t=d.txns.find(x=>x.id===id);if(!t)return;
+ const c=prompt("Category for “"+t.desc+"”:\n"+C.CATS.join("\n"),t.cat);if(!c||!C.CATS.includes(c))return;
+ t.cat=c;t.why="fixed by you — learned";
+ const key=t.desc.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/).filter(w=>w.length>2).slice(0,3).join(" ");if(key)d.learned[key]=c;
+ save(d);render()}
+function delTx(id){if(demo||!confirm("Delete this entry?"))return;const d=load();d.txns=d.txns.filter(x=>x.id!==id);save(d);render()}
+$("csvFile").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$("csvText").value=t;doImport()})};
+function doImport(){const d=load(),r=C.importBankCSV($("csvText").value,d.learned);
+ if(r.error){$("impMsg").textContent=r.error;return}
+ const seen=new Set(d.txns.map(t=>t.id));let added=0,skip=0,uncat=0;
+ for(const t of r.txns){if(seen.has(t.id)){skip++;continue}d.txns.push(t);added++;if(t.cat==="Uncategorized")uncat++}
+ save(d);demo=false;$("impMsg").textContent="Imported "+added+" entries ✓ ("+skip+" duplicates skipped, "+uncat+" need a category). Tap Books to review.";render()}
+function readReceipt(){const r=C.parseReceipt($("rText").value);
+ if(!r.total){$("rMsg").textContent="Couldn't find a total — type it in Add instead.";return}
+ $("aDesc").value=r.vendor;$("aAmt").value=r.total;$("aDate").value=r.date;$("aType").value="-1";$("aDesc").oninput();
+ $("rMsg").textContent="Read: "+r.vendor+" · "+C.money(r.total)+" · "+r.date+" — filled in above, tap Save entry.";show("add")}
+$("rPhoto").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=$("rImg");img.src=URL.createObjectURL(f);img.classList.remove("hidden")};
+function addMileage(){const m=parseFloat($("miMiles").value);if(!m)return;const d=load();
+ d.miles.push({date:today(),miles:m,note:$("miNote").value});save(d);$("miMiles").value="";render()}
+function addInvoice(){const amt=parseFloat($("invAmt").value);if(!amt||!$("invCust").value.trim())return;const d=load();
+ d.invoices.push({cust:$("invCust").value.trim(),what:$("invWhat").value.trim(),amt,date:today(),paid:false});save(d);render()}
+function payInv(i){const d=load(),v=d.invoices[i];v.paid=true;
+ d.txns.push({id:C.hash(Date.now()+v.cust+v.amt),date:today(),desc:"Invoice paid — "+v.cust,amount:v.amt,cat:"Sales",why:"invoice"});
+ save(d);render()}
+function download(name,text,mime){if(window.Android&&Android.saveFile){Android.saveFile(name,mime||"text/csv",btoa(unescape(encodeURIComponent(text))));$("moreMsg").textContent="Saved "+name+" to Downloads ✓";return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime||"text/csv"}));a.download=name;a.click()}
+function exportTax(){download("maddie-books-tax-pack-"+biz+"-"+today().slice(0,4)+".csv",C.taxPack(load().txns,today().slice(0,4)))}
+function exportBooks(){const rows=[["Date","Description","Amount","Category","Schedule C"]].concat(load().txns.map(t=>[t.date,t.desc,t.amount,t.cat,C.SCHEDC[t.cat]||""]));
+ download("maddie-books-"+biz+".csv",rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n"))}
+function backup(){download("maddie-books-backup-"+biz+".json",JSON.stringify(load(),null,1),"application/json")}
+$("restoreFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
+ if(!Array.isArray(d.txns))throw 0;save(d);$("moreMsg").textContent="Restored "+d.txns.length+" entries ✓";render()}catch(x){$("moreMsg").textContent="That file isn't a Maddie Books backup."}})};
+render();
+</script></body></html>

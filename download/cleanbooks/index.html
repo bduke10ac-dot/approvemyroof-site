@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Maddie Books — Android Download</title>
+<meta name="description" content="Download Maddie Books for Android: cleaner books, auto-categorized, free.">
+<link rel="canonical" href="https://approvemyroof.com/download/cleanbooks/">
+<meta property="og:title" content="Maddie Books — Android Download">
+<meta property="og:url" content="https://approvemyroof.com/download/cleanbooks/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://approvemyroof.com/images/og-default.jpg">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="icon" type="image/svg+xml" href="/cleanbooks/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/cleanbooks/icon.svg">
+<style>
+:root{--navy:#0b3d2e;--navy2:#173a63;--orange:#e86a17;--orange-d:#c2410c;--ink:#12233d;--mut:#5b6b80;--line:#d8e0e8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f4f6f9}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:calc(30px + env(safe-area-inset-top)) 20px 34px;text-align:center}
+.hero img{width:86px;height:86px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero .kicker{margin:16px 0 6px;font-size:12px;font-weight:800;letter-spacing:.14em;color:#ffb27a}
+.hero h1{margin:0 0 10px;font-size:30px;line-height:1.15}
+.hero p{margin:0 auto;max-width:460px;font-size:16px;line-height:1.55;color:#dbe6f5}
+main{max-width:560px;margin:0 auto;padding:22px 18px 48px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px;margin:0 0 16px;box-shadow:0 2px 12px rgba(13,42,74,.05)}
+.card h2{margin:0 0 8px;font-size:19px;color:var(--navy)}
+.card p,.card li{font-size:15px;line-height:1.6;color:#33465e}
+.card ol{margin:8px 0;padding-left:21px}
+.btn{display:block;text-align:center;padding:17px 20px;border-radius:14px;background:var(--orange-d);color:#fff;font-size:17px;font-weight:800;text-decoration:none;border:0;width:100%;cursor:pointer;font-family:inherit}
+.btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+#st{margin:13px 0 0;font-size:14px;line-height:1.55;color:var(--mut);text-align:center}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 2px}
+.tabs div{background:#f4f6f9;border:1px solid var(--line);border-radius:13px;padding:13px 14px}
+.tabs b{display:block;color:var(--navy);font-size:15px;margin-bottom:3px}
+.tabs span{font-size:13.5px;line-height:1.45;color:#46586e}
+.note{font-size:13.5px;color:var(--mut);line-height:1.6;text-align:center}
+.note a{color:var(--orange-d);font-weight:700}
+</style>
+</head>
+<body>
+<div class="hero">
+  <img src="/cleanbooks/icon.svg" alt="Maddie Books app icon">
+  <p class="kicker">FREE · NO SIGNUP · NO MONTHLY BILL</p>
+  <h1>Maddie Books,<br>cleaner books.</h1>
+  <p>Import a bank CSV and every line auto-categorized in seconds. Profit, tax set-aside, invoices, tax pack — your numbers stay on your phone.</p>
+</div>
+<main>
+  <section class="card">
+    <h2>Android</h2>
+    <p id="ver">Maddie Books for Android.</p>
+    <button class="btn" id="dl" type="button">Download Maddie Books</button>
+    <p id="st">Tap download, then open the file to install. If Android asks, allow installs from your browser — one tap, one time. Updates install right over the old version.</p>
+  </section>
+
+  <section class="card">
+    <h2>iPhone</h2>
+    <p>No App Store needed. Open the app page in Safari, tap <strong>Share → Add to Home Screen</strong>, and it installs like a regular app.</p>
+    <a class="btn alt" href="/cleanbooks/">Get it on iPhone</a>
+  </section>
+
+  <section class="card">
+    <h2>What&rsquo;s inside</h2>
+    <div class="tabs">
+      <div><b>Auto-categorize</b><span>Bank CSV in, clean books out. Fix one, it learns.</span></div><div><b>Every business</b><span>ApproveMyRoof, Mad Dog Ads, Orivaz, dropship, work.</span></div><div><b>Tax pack</b><span>Schedule-C-mapped totals for your CPA.</span></div><div><b>Private</b><span>On-device only. No bank login, no signup.</span></div>
+    </div>
+    <ol>
+      <li>Install the app (Android above, or iPhone home screen).</li>
+      <li>Pick your business, import a bank CSV.</li>
+      <li>Review anything uncategorized — done.</li>
+    </ol>
+  </section>
+
+  <p class="note">Honest limits: no bank auto-sync, payroll, or tax filing. It organizes your books tax-ready; your CPA / tax software files.</p>
+</main>
+<script>
+/* Roof Twin APK assembly — same verified pattern as
+   /download/approvemyroof/: base64 parts (books-part-0.txt …),
+   every part must return ok (3 tries with backoff), decoded bytes must
+   look like a real APK (ZIP magic + sane size), and SHA-256 must match
+   BOOKS-SHA.txt before the download is triggered.
+   BOOKS-SHA.txt (same folder) is filled in by the release step:
+     sha256=<64 hex chars>
+     parts=<number of books-part-N.txt files>
+     version=<e.g. 1.0>
+   Until it holds a real checksum, this page says so honestly and
+   does not start a download. */
+var PART_PREFIX = 'books-part-';
+async function loadRelease(){
+  var r = await fetch('BOOKS-SHA.txt?v='+Date.now(), {cache:'no-store'});
+  if(!r.ok) throw new Error('release info unavailable');
+  var txt = await r.text(), out = {};
+  txt.split(/\r?\n/).forEach(function(line){
+    var m = line.match(/^\s*(sha256|parts|version)\s*=\s*(\S+)\s*$/i);
+    if(m) out[m[1].toLowerCase()] = m[2];
+  });
+  if(!/^[0-9a-f]{64}$/i.test(out.sha256||'')) throw new Error('not released yet');
+  out.parts = parseInt(out.parts, 10);
+  if(!(out.parts > 0)) throw new Error('not released yet');
+  return out;
+}
+async function fetchPart(i){
+  var lastErr;
+  for(var attempt=1; attempt<=3; attempt++){
+    try{
+      var r = await fetch(PART_PREFIX + i + '.txt?v='+(release?release.version+'-'+release.sha256.slice(0,8):Date.now()), {cache:'no-store'});
+      if(!r.ok) throw new Error('part ' + i + ' HTTP ' + r.status);
+      var txt = (await r.text()).trim();
+      if(!/^[A-Za-z0-9+/=\s]+$/.test(txt) || txt.length < 100) throw new Error('part ' + i + ' bad data');
+      return txt;
+    }catch(err){
+      lastErr = err;
+      if(attempt < 3) await new Promise(function(res){ setTimeout(res, attempt * 800); });
+    }
+  }
+  throw lastErr;
+}
+var release = null;
+loadRelease().then(function(rel){
+  release = rel;
+  if(rel.version) document.getElementById('ver').textContent =
+    'Maddie Books for Android · version ' + rel.version + '.';
+}).catch(function(){
+  var btn = document.getElementById('dl');
+  btn.setAttribute('aria-disabled','true');
+  btn.textContent = 'Android build being finalized';
+  document.getElementById('st').textContent =
+    'The Android app file is being finalized right now. The iPhone version below works today — and on Android you can open approvemyroof.com/cleanbooks/ and tap “Install app” to get the same app on your home screen in the meantime.';
+});
+document.getElementById('dl').onclick = async function(){
+  var st = document.getElementById('st');
+  var btn = document.getElementById('dl');
+  if(!release) return;
+  btn.style.pointerEvents = 'none';
+  try{
+    var b = '';
+    for(var i=0; i<release.parts; i++){
+      st.textContent = 'Preparing download ' + (i+1) + '/' + release.parts + '…';
+      b += await fetchPart(i);
+    }
+    st.textContent = 'Verifying download…';
+    var bin = atob(b.replace(/\s+/g,'')), bytes = new Uint8Array(bin.length);
+    for(var k=0; k<bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    if(bytes.length < 10000) throw new Error('file too small (' + bytes.length + ' bytes)');
+    if(!(bytes[0]===0x50 && bytes[1]===0x4B && bytes[2]===0x03 && bytes[3]===0x04))
+      throw new Error('not a valid app file (bad file signature)');
+    var hashHex = '';
+    if(window.crypto && crypto.subtle){
+      var digest = await crypto.subtle.digest('SHA-256', bytes);
+      hashHex = Array.prototype.map.call(new Uint8Array(digest),
+        function(x){ return x.toString(16).padStart(2,'0'); }).join('');
+      if(hashHex !== release.sha256.toLowerCase())
+        throw new Error('checksum mismatch — download not started');
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], {type:'application/vnd.android.package-archive'}));
+    a.download = 'MaddieBooks.apk'; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+    st.textContent = 'Downloaded (' + (bytes.length/1048576).toFixed(1) + ' MB' +
+      (hashHex ? ', verified ✓' : '') + ') — open the file to install.';
+  }catch(err){
+    st.textContent = 'Download failed (' + err.message + ') — check your connection and tap download to try again.';
+  }finally{
+    btn.style.pointerEvents = '';
+  }
+};
+</script>
+</body>
+</html>
