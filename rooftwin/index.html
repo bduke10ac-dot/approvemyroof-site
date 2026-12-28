@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roof Twin 2.1 — Check Your Roof From the Ground</title>
+<title>Roof Twin 2.3 — Check Your Roof From the Ground</title>
 <meta name="theme-color" content="#0d2a4a">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -25,6 +25,7 @@ h2{font-size:26px;margin:0 0 10px;line-height:1.2}p,li{font-size:17px;line-heigh
 label.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #e5ebf1;font-size:17px}
 label.chk input{width:26px;height:26px;flex:none}
 .small{font-size:14px;color:#5b6b80}
+.sensor{background:#0d2a4a;color:#fff;border-radius:16px;padding:16px;margin:12px 0;text-align:center}.sensor .face{font-size:24px;font-weight:900}.sensor .guide{font-size:19px;font-weight:800;color:#ffb27a;margin:6px 0}.bubble{width:110px;height:110px;border:3px solid #fff;border-radius:50%;margin:10px auto;position:relative;background:rgba(255,255,255,.08)}.bubble i{position:absolute;width:26px;height:26px;border-radius:50%;background:#e86a17;left:39px;top:39px}.compass{font-size:34px;display:inline-block}.meta{font-size:15px;font-weight:700;color:#0d2a4a;background:#fff7ed;border:2px solid #e86a17;border-radius:12px;padding:10px;margin:8px 0}
 iframe{width:100%;height:82dvh;min-height:520px;border:0;border-radius:14px;background:#0b1626}
 </style></head><body>
 <header><h1>🏠 Roof Twin</h1><p>Check your roof with your phone.<br>From the ground. No ladder.</p></header>
@@ -39,7 +40,7 @@ iframe{width:100%;height:82dvh;min-height:520px;border:0;border-radius:14px;back
   <button class="big" onclick="start()">📸 Start my 8 photos</button>
   <button class="big big2" onclick="show('drone')">🚁 I have drone photos — upload them</button>
   <button class="big ghost" onclick="show('example')">👀 See an example first</button>
-  <p class="small">Your photos stay on your phone. Nothing is uploaded.</p>
+  <p class="small">🧭 New: your phone's compass + tilt guide helps you face the right way for each photo. Your photos stay on your phone. Nothing is uploaded.</p>
  </div>
  <div class="card"><h2>What you get</h2>
   <ul><li>All 8 photos in one tidy report</li>
@@ -56,11 +57,13 @@ iframe{width:100%;height:82dvh;min-height:520px;border:0;border-radius:14px;back
   <h2 id="steptitle"></h2>
   <div class="diagram" id="diagram"></div>
   <p id="stephelp"></p>
+  <div class="sensor" id="sensor"><div class="face"><span class="compass" id="compass">🧭</span> <span id="facing">Compass starting…</span></div><div class="guide" id="guide">Hold your phone up and point it at the house.</div><div class="bubble"><i id="dot"></i></div><div id="tilt" style="font-weight:700">Level bubble: keep the orange dot near the middle.</div><div id="gps" class="small" style="color:#dbe6f5"></div><button class="big ghost" id="sensorbtn" onclick="enableSensors()">🧭 Turn on compass + location help</button><p class="small" style="color:#dbe6f5">Plain permission: compass/tilt shows which way you face. Location saves where each photo was taken, on your phone only.</p></div>
+  <div class="meta" id="photometa" style="display:none"></div>
   <img class="preview" id="preview" alt="Your photo">
   <input type="file" id="cam" accept="image/*" capture="environment" hidden>
   <input type="file" id="gal" accept="image/*" hidden>
-  <button class="big" id="takebtn" onclick="document.getElementById('cam').click()">📸 Take this photo</button>
-  <button class="big ghost" onclick="document.getElementById('gal').click()">🖼️ Pick from my photos instead</button>
+  <button class="big" id="takebtn" onclick="pendingMeta=snapshotMeta(false);document.getElementById('cam').click()">📸 Take this photo</button>
+  <button class="big ghost" onclick="pendingMeta=snapshotMeta(true);document.getElementById('gal').click()">🖼️ Pick from my photos instead</button>
   <button class="big big2" id="nextbtn" style="display:none" onclick="next()">✅ Good — next photo</button>
   <p id="upmsg" style="font-weight:800"></p><button class="big ghost" id="backbtn" onclick="back()">← Back</button><button class="big ghost" onclick="show('home')">🏠 Home</button>
  </div>
@@ -123,6 +126,34 @@ const STEPS=[
  {t:"Front-left corner",x:8,y:8,h:"Last one! Front-left corner. Stand back so you can see the left side AND the front at the same time."}];
 const CHECKS=["Shingles missing or lifted","Shingles in the yard","Dark stains or streaks","Sagging or wavy roof lines","Damaged or bent gutters","Tree limbs touching the roof","Water stains inside the house","Nothing looks wrong"];
 let dronePhotos=[];let cur=0,photos=JSON.parse(localStorage.getItem('rt2photos')||'[]');
+
+let metas=JSON.parse(localStorage.getItem('rt2meta')||'[]');
+let sensor={heading:null,tilt:null,roll:null,lat:null,lon:null,alt:null,pressure:null,source:null,ts:null};
+let pendingMeta=null,sensorsOn=false;
+const DIRS=['north','northeast','east','southeast','south','southwest','west','northwest'];
+function dirName(h){return h==null?'':DIRS[Math.round(((h%360)+360)%360/45)%8]}
+function angDiff(a,b){let d=((a-b+540)%360)-180;return d}
+function expectedHeading(i){const base=(metas[0]&&metas[0].heading!=null)?metas[0].heading:null;if(base==null||i===0)return null;return (base-i*45+360)%360}
+function metaLine(m,i){if(!m)return 'No direction saved for this photo.';let t=STEPS[i].t+' photo';if(m.heading!=null)t+=', facing '+dirName(m.heading)+' ('+Math.round(m.heading)+'°)';if(m.tilt!=null)t+=', phone '+(m.tilt>12?'tilted up':m.tilt<-12?'tilted down':'held level');if(m.alt!=null)t+=', height about '+Math.round(m.alt)+' m';if(m.ts)t+=', '+new Date(m.ts).toLocaleString();if(m.picked)t+=' (picked from photos — direction is from when you added it, may not match when taken)';const ex=expectedHeading(i);if(ex!=null&&m.heading!=null&&Math.abs(angDiff(m.heading,ex))>35)t+=' ⚠️ This may be the wrong side — check it.';return t}
+function saveMetas(){try{localStorage.setItem('rt2meta',JSON.stringify(metas))}catch(e){}}
+function updateSensorUI(){const f=document.getElementById('facing');if(!f)return;
+ if(sensor.heading==null){f.textContent=sensorsOn?'Compass warming up — move phone in a figure-8':'Compass off';}
+ else{f.textContent='Facing '+dirName(sensor.heading)+' ('+Math.round(sensor.heading)+'°)';document.getElementById('compass').style.transform='rotate('+(-sensor.heading)+'deg)'}
+ const g=document.getElementById('guide');const ex=expectedHeading(cur);
+ if(sensor.heading!=null&&cur===0)g.textContent='Point at the FRONT of the house. This sets the direction for all 8 photos.';
+ else if(sensor.heading!=null&&ex!=null){const d=angDiff(ex,sensor.heading);g.textContent=Math.abs(d)<=20?'✅ Good direction for '+STEPS[cur].t+'.':(d>0?'↪ Turn right about '+Math.round(Math.abs(d))+'° for '+STEPS[cur].t+'.':'↩ Turn left about '+Math.round(Math.abs(d))+'° for '+STEPS[cur].t+'.')}
+ else if(sensor.heading!=null)g.textContent='Walk to spot '+(cur+1)+' ('+STEPS[cur].t+') and point at the house.';
+ const dot=document.getElementById('dot');const x=Math.max(-38,Math.min(38,(sensor.roll||0)*1.2)),y=Math.max(-38,Math.min(38,-(sensor.tilt||0)*1.2));dot.style.transform='translate('+x+'px,'+y+'px)';
+ document.getElementById('tilt').textContent=sensor.tilt==null?'Level bubble: keep the orange dot near the middle.':'Phone '+(sensor.tilt>12?'tilted up — good for the roof':sensor.tilt<-12?'tilted down — lift it a little':'held level')+' ('+Math.round(sensor.tilt)+'°)';
+ document.getElementById('gps').textContent=(sensor.lat!=null?'📍 Location saved on phone'+(sensor.alt!=null?' · height about '+Math.round(sensor.alt)+' m':''):'📍 Location not on yet — photos still work without it.');}
+window.__rtSensor=function(j){try{const d=typeof j==='string'?JSON.parse(j):j;Object.assign(sensor,d);sensor.ts=Date.now();updateSensorUI()}catch(e){}};
+async function enableSensors(){sensorsOn=true;document.getElementById('sensorbtn').textContent='🧭 Compass help is on';
+ if(window.Android&&Android.startSensors){Android.startSensors()}
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){await DeviceOrientationEvent.requestPermission()}}catch(e){}
+ window.addEventListener('deviceorientationabsolute',onOrient,true);window.addEventListener('deviceorientation',onOrient,true);
+ if(navigator.geolocation)navigator.geolocation.watchPosition(pos=>{sensor.lat=pos.coords.latitude;sensor.lon=pos.coords.longitude;if(pos.coords.altitude!=null)sensor.alt=pos.coords.altitude;sensor.source=sensor.source||'web';updateSensorUI()},()=>{},{enableHighAccuracy:true,maximumAge:10000});updateSensorUI()}
+function onOrient(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.alpha!=null)h=(360-e.alpha)%360;if(h!=null)sensor.heading=h;if(e.beta!=null)sensor.tilt=Math.max(-90,Math.min(90,e.beta-90));if(e.gamma!=null)sensor.roll=e.gamma;sensor.source=sensor.source||'web';updateSensorUI()}
+function snapshotMeta(picked){return{heading:sensor.heading,tilt:sensor.tilt,roll:sensor.roll,lat:sensor.lat,lon:sensor.lon,alt:sensor.alt,pressure:sensor.pressure,source:sensor.source,ts:Date.now(),picked:!!picked}}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0);if(id==='example')loadExample()}
 let exLoaded=false;function loadExample(){if(exLoaded)return;exLoaded=true;const f=document.getElementById('exframe');f.src='example.html';setTimeout(()=>{if(f.style.display!=='block')document.getElementById('exmsg').textContent='The spinning example could not start here — this picture is the same example roof. Try again or use the Android app.'},9000)}
 function diagram(s){const spots=STEPS.map((q,i)=>{const on=s&&q===s;return `<line x1="${q.x}" y1="${q.y}" x2="50" y2="50" stroke="${on?'#e86a17':'#cbd5e1'}" stroke-width="${on?1.6:.7}" stroke-dasharray="2 2"/><circle cx="${q.x}" cy="${q.y}" r="${on?8:6.5}" fill="${on?'#e86a17':'#0d2a4a'}" stroke="#fff" stroke-width="1.6"/><text x="${q.x}" y="${q.y+2.6}" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="bold">${i+1}</text>`}).join('');
@@ -137,25 +168,25 @@ function render(){const s=STEPS[cur];
  if(photos[cur]){p.src=photos[cur];p.style.display='block';document.getElementById('nextbtn').style.display='block';document.getElementById('takebtn').textContent='📸 Retake this photo'}
  else{p.style.display='none';document.getElementById('nextbtn').style.display='none';document.getElementById('takebtn').textContent='📸 Take this photo'}
  document.getElementById('nextbtn').textContent=cur===7?'✅ Good — see my report':'✅ Good — next photo';
- document.getElementById('backbtn').style.visibility=cur===0?'hidden':'visible';}
-function start(){cur=photos.findIndex(p=>!p);if(cur<0)cur=0;show('capture');render()}
+ document.getElementById('backbtn').style.visibility=cur===0?'hidden':'visible';const pm=document.getElementById('photometa');if(photos[cur]&&metas[cur]){pm.style.display='block';pm.textContent='🧭 '+metaLine(metas[cur],cur)}else pm.style.display='none';updateSensorUI();}
+function start(){cur=photos.findIndex(p=>!p);if(cur<0)cur=0;show('capture');render();if(!sensorsOn)enableSensors()}
 function back(){if(cur>0){cur--;render()}}
 function next(){if(cur<7){cur++;render()}else{result()}}
 async function fileToData(f){try{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});const sc=Math.min(1,900/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.68)}catch(e){return await new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,900/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.68))};img.onerror=()=>rej(new Error('bad image'));img.src=URL.createObjectURL(f)})}}
-async function handleFile(f){if(!f)return;const m=document.getElementById('upmsg');m.textContent='Adding your photo…';try{photos[cur]=await fileToData(f);try{localStorage.setItem('rt2photos',JSON.stringify(photos))}catch(e){m.textContent='Photo added (too big to save for next time, report still works).'}render();if(!m.textContent.includes('too big'))m.textContent='✅ Photo added.'}catch(e){m.textContent='⚠️ That photo would not open. Try a JPG photo, or take a new one.'}}
+async function handleFile(f){if(!f)return;const m=document.getElementById('upmsg');m.textContent='Adding your photo…';try{photos[cur]=await fileToData(f);metas[cur]=pendingMeta||snapshotMeta(false);pendingMeta=null;saveMetas();try{localStorage.setItem('rt2photos',JSON.stringify(photos))}catch(e){m.textContent='Photo added (too big to save for next time, report still works).'}render();if(!m.textContent.includes('too big'))m.textContent='✅ Photo added.'}catch(e){m.textContent='⚠️ That photo would not open. Try a JPG photo, or take a new one.'}}
 document.getElementById('cam').onchange=e=>{handleFile(e.target.files[0]);e.target.value=''};
 document.getElementById('gal').onchange=e=>{handleFile(e.target.files[0]);e.target.value=''};
 document.getElementById('dronefiles').onchange=async e=>{const files=[...e.target.files];e.target.value='';let bad=0;document.getElementById('dronecount').textContent='Adding '+files.length+' photos…';for(const f of files){try{dronePhotos.push(await fileToData(f))}catch(err){bad++}}
  document.getElementById('dronecount').textContent=dronePhotos.length+' drone photo'+(dronePhotos.length===1?'':'s')+' added. More = better!'+(bad?' ('+bad+' would not open — JPG works best.)':'');
  document.getElementById('dronegrid').innerHTML=dronePhotos.slice(0,12).map(d=>`<figure><img src="${d}"></figure>`).join('')+(dronePhotos.length>12?`<p class="small">…and ${dronePhotos.length-12} more</p>`:'')};
-function startOver(){if(confirm('Clear all photos and start over?')){photos=[];dronePhotos=[];localStorage.removeItem('rt2photos');show('home')}}
+function startOver(){if(confirm('Clear all photos and start over?')){photos=[];metas=[];dronePhotos=[];localStorage.removeItem('rt2photos');localStorage.removeItem('rt2meta');show('home')}}
 function result(){show('result');
- const got=photos.filter(Boolean).length;document.getElementById('resulthead').textContent='✅ Done — '+got+' of 8 ground photos'+(dronePhotos.length?' + '+dronePhotos.length+' drone':'');document.getElementById('grid').innerHTML=STEPS.map((s,i)=>photos[i]?`<figure><img src="${photos[i]}" alt=""><figcaption>${i+1}. ${s.t}</figcaption></figure>`:`<figure><div style="height:130px;border-radius:12px;background:#fff7ed;border:2px dashed #e86a17;display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center">No photo yet</div><figcaption>${i+1}. ${s.t}</figcaption></figure>`).join('');
+ const got=photos.filter(Boolean).length;document.getElementById('resulthead').textContent='✅ Done — '+got+' of 8 ground photos'+(dronePhotos.length?' + '+dronePhotos.length+' drone':'');document.getElementById('grid').innerHTML=STEPS.map((s,i)=>photos[i]?`<figure><img src="${photos[i]}" alt=""><figcaption>${i+1}. ${s.t}<br><span style="font-weight:400">${metaLine(metas[i],i)}</span></figcaption></figure>`:`<figure><div style="height:130px;border-radius:12px;background:#fff7ed;border:2px dashed #e86a17;display:flex;align-items:center;justify-content:center;font-weight:800;padding:8px;text-align:center">No photo yet</div><figcaption>${i+1}. ${s.t}<br><span style="font-weight:400">${metaLine(metas[i],i)}</span></figcaption></figure>`).join('');
  document.getElementById('dronehead').textContent=dronePhotos.length?('🚁 Your '+dronePhotos.length+' drone photos'):'';
  document.getElementById('dronegrid2').innerHTML=dronePhotos.map((d,i)=>`<figure><img src="${d}"><figcaption>Drone ${i+1}</figcaption></figure>`).join('');
  document.getElementById('checks').innerHTML=CHECKS.map(c=>`<label class="chk"><input type="checkbox" value="${c}">${c}</label>`).join('');}
 function ticked(){return [...document.querySelectorAll('#checks input:checked')].map(i=>i.value)}
-function reportHTML(){return `<!doctype html><meta charset=utf-8><title>My Roof Photo Report</title><body style="font-family:sans-serif;max-width:700px;margin:auto;padding:20px"><h1>My Roof Photo Report</h1><p>8 photos taken from the ground on ${new Date().toLocaleDateString()}. Ground photos only — steepness and roof size need a pro measurement.</p>${STEPS.map((s,i)=>`<h3>${i+1}. ${s.t}</h3><img style="width:100%" src="${photos[i]||''}">`).join('')}${dronePhotos.length?'<h2>Drone photos ('+dronePhotos.length+')</h2>'+dronePhotos.map((d,i)=>`<h3>Drone ${i+1}</h3><img style="width:100%" src="${d}">`).join(''):''}<h2>What I noticed</h2><ul>${(ticked().length?ticked():['Nothing ticked']).map(c=>`<li>${c}</li>`).join('')}</ul></body>`}
+function reportHTML(){return `<!doctype html><meta charset=utf-8><title>My Roof Photo Report</title><body style="font-family:sans-serif;max-width:700px;margin:auto;padding:20px"><h1>My Roof Photo Report</h1><p>8 photos taken from the ground on ${new Date().toLocaleDateString()}. Ground photos only — steepness and roof size need a pro measurement.</p>${STEPS.map((s,i)=>`<h3>${i+1}. ${s.t}</h3><p>🧭 ${metaLine(metas[i],i)}</p><img style="width:100%" src="${photos[i]||''}">`).join('')}${dronePhotos.length?'<h2>Drone photos ('+dronePhotos.length+')</h2>'+dronePhotos.map((d,i)=>`<h3>Drone ${i+1}</h3><img style="width:100%" src="${d}">`).join(''):''}<h2>What I noticed</h2><ul>${(ticked().length?ticked():['Nothing ticked']).map(c=>`<li>${c}</li>`).join('')}</ul></body>`}
 async function shareReport(){const text='My roof photo report ('+photos.filter(Boolean).length+' ground photos'+(dronePhotos.length?', '+dronePhotos.length+' drone photos':'')+'). Noticed: '+(ticked().join(', ')||'nothing ticked')+'. Made with Roof Twin: https://approvemyroof.com/rooftwin/';
  if(window.Android&&Android.shareText){Android.shareText(text)}else if(navigator.share){try{await navigator.share({title:'My Roof Photo Report',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('Copied! Paste it into a text or email. For the photos, use Save report.')}catch(e){alert(text)}}}
 function downloadReport(){if(window.Android&&Android.saveReport){Android.saveReport(reportHTML());return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([reportHTML()],{type:'text/html'}));a.download='my-roof-report.html';a.click()}
