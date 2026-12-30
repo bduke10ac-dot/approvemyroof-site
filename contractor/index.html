@@ -41,11 +41,12 @@ header{padding-top:calc(10px + var(--sat))!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
-header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:calc(10px + var(--sat)) 16px 10px;display:flex;align-items:center;gap:11px;flex:0 0 auto}
-header img{width:38px;height:38px;border-radius:10px;flex:0 0 auto}
-header .t{line-height:1.2;flex:1 1 auto;min-width:0}
-header .t b{font-size:16px;letter-spacing:.1px;white-space:nowrap}
-header .t span{display:block;font-size:12px;color:#b9cadd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:calc(10px + var(--sat)) 12px 10px;display:flex;align-items:center;gap:8px;flex:0 0 auto;overflow:hidden}
+header img{width:36px;height:36px;border-radius:10px;flex:0 0 auto}
+header .t{line-height:1.2;flex:1 1 auto;min-width:0;overflow:hidden}
+header .t b{display:block;font-size:clamp(14px,4.4vw,16px);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t span{display:block;font-size:11.5px;color:#b9cadd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #fsBtn,header .burger{flex:0 0 auto;margin-left:0}
 header .pill{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.07em;background:rgba(232,106,23,.18);color:#ffb27a;border:1px solid rgba(255,178,122,.45);padding:5px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 @media (max-width:430px){header .pill{display:none}}
 #install{display:none;position:fixed;left:12px;right:12px;top:calc(74px + var(--sat));z-index:650;margin:0;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 14px 38px rgba(13,42,74,.35);max-height:26dvh;overflow-y:auto}
@@ -80,7 +81,7 @@ nav.tabs button{appearance:none;border:0;background:none;font-family:inherit;pad
 .tile{background:#fff;border:0;border-radius:22px;padding:17px 8px 14px;text-align:center;color:var(--ink);box-shadow:0 4px 16px rgba(13,42,74,.07);font:750 13px inherit;cursor:pointer}
 .tile .ic{width:50px;height:50px;margin:0 auto 9px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px}
 .tile small{display:block;font-weight:600;color:var(--mut);font-size:11px;margin-top:3px}
-.burger{margin-left:auto;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.14);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;flex:0 0 auto}
+.burger{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;flex:0 0 auto}
 .burger i{display:block;width:19px;height:2.6px;border-radius:3px;background:#fff}
 nav.tabs button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-selected="true"]{color:#ffb27a;background:rgba(255,255,255,.1)}
