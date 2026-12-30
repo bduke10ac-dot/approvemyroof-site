@@ -435,7 +435,7 @@ select{background:var(--glass2);border:1px solid var(--line);border-radius:12px;
     <h3>Encore Pro</h3>
     <p id="proStatus">All 12 levels unlocked, double game XP, Pro badge. $4.99/month, cancel anytime.</p>
     <a class="btn primary wide" id="proBuyBtn" href="https://approvemyroof.gumroad.com/l/dcwevp" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Get Encore Pro — $4.99/mo</a>
-    <button class="btn ghost wide" id="proUnlockBtn" style="margin-top:10px">I already paid — Unlock Pro</button>
+    <button class="btn ghost wide" id="proUnlockBtn" style="margin-top:10px">I already paid — Unlock Pro (receipt verified by email)</button>
     <p class="sub center">Checkout is handled securely. Keep your receipt email.</p>
   </div>
   <h2>Achievements</h2>
@@ -1581,7 +1581,7 @@ $("resetBtn").addEventListener("click",function(){
   toast("Progress reset. Fresh stage.");
 });
 $("proUnlockBtn").addEventListener("click",function(){
-  if(!confirm("Only tap OK if you completed Encore Pro checkout and have your checkout receipt. Unlock Pro on this device?")) return;
+  if(!confirm("Receipt verification: only unlock if you paid. We may verify your receipt by email and revoke unpaid unlocks. Continue?")) return;
   S.pro=true; S.unlocked=12; save(); renderProfile(); renderPlay(); successArp(); confettiBurst();
   toast("Encore Pro active — all 12 levels unlocked");
 });
