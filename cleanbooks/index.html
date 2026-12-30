@@ -49,7 +49,7 @@ h2{margin:0 0 10px;color:#0b3d2e;font-size:20px}.hidden{display:none}
 
 <section id="tab-add" class="hidden"><div class="card"><h2>Add money in / out</h2>
 <label>Type</label><select id="aType"><option value="-1">Money out (expense)</option><option value="1">Money in (income)</option></select>
-<label>What was it?</label><input id="aDesc" placeholder="e.g. Home Depot shingles, Gumroad payout">
+<label>What was it?</label><input id="aDesc" placeholder="e.g. Home Depot shingles, checkout payout">
 <label>Amount $</label><input id="aAmt" inputmode="decimal" placeholder="0.00">
 <label>Date</label><input id="aDate" type="date">
 <label>Category (auto-picked, change if wrong — it learns)</label><select id="aCat"></select>
@@ -96,7 +96,7 @@ h2{margin:0 0 10px;color:#0b3d2e;font-size:20px}.hidden{display:none}
 const $=id=>document.getElementById(id),C=window.BooksCore;
 const BIZ=[["approvemyroof","ApproveMyRoof"],["maddogads","Mad Dog Ads"],["orivaz","Orivaz"],["dropship","Dropship store"],["work","Work — scrubbed (no customer names)"],["personal","Personal / other"]];
 let biz=localStorage.getItem("mb-biz")||"approvemyroof",demo=false;
-const DEMO=[{date:today(),desc:"DEMO Gumroad payout",amount:249,cat:"Sales"},{date:today(),desc:"DEMO Meta ads",amount:-60,cat:"Advertising"},{date:today(),desc:"DEMO GitHub + domain",amount:-32,cat:"Software & subscriptions"},{date:today(),desc:"DEMO Home Depot",amount:-84.17,cat:"Materials & inventory"}];
+const DEMO=[{date:today(),desc:"DEMO checkout payout",amount:249,cat:"Sales"},{date:today(),desc:"DEMO Meta ads",amount:-60,cat:"Advertising"},{date:today(),desc:"DEMO GitHub + domain",amount:-32,cat:"Software & subscriptions"},{date:today(),desc:"DEMO Home Depot",amount:-84.17,cat:"Materials & inventory"}];
 function today(){return new Date().toISOString().slice(0,10)}
 function load(){try{return JSON.parse(localStorage.getItem("mb-"+biz)||'{"txns":[],"invoices":[],"miles":[],"learned":{}}')}catch(e){return{txns:[],invoices:[],miles:[],learned:{}}}}
 function save(d){localStorage.setItem("mb-"+biz,JSON.stringify(d))}
