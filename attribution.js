@@ -88,12 +88,12 @@ function buildChips(container){
 }
 
 /* --- Form guard: honeypot + time-trap + soft throttle ---
-   Bot fill / instant no-interaction submit = silently fake-success (201,
+   Bot fill / instant no-interaction submit = error response (400,
    NO insert), so no welcome email/alert fires. Honest limit: this only
    guards the browser path — a script POSTing straight to Supabase with the
    public publishable key bypasses it. Real fix = Turnstile + Edge Function
    rate limit (TURNSTILE-RATELIMIT-PREP.md). */
-var AMR_LOAD_T=Date.now(),AMR_INTERACTED=false,AMR_SUBMITS=[];
+var AMR_LOAD_T=Date.now(),AMR_INTERACTED=false;
 ["pointerdown","keydown","touchstart","focusin"].forEach(function(ev){
   document.addEventListener(ev,function(){AMR_INTERACTED=true},{capture:true,passive:true});
 });
@@ -119,15 +119,9 @@ function amrIsBot(){
   });
   if(filled)return true;
   if(!AMR_INTERACTED&&(Date.now()-AMR_LOAD_T)<2500)return true;
-  /* soft throttle: >3 capture submits / 10 min from this browser */
-  var now=Date.now();AMR_SUBMITS=AMR_SUBMITS.filter(function(t){return now-t<600000});
-  if(AMR_SUBMITS.length>=3)return true;
-  AMR_SUBMITS.push(now);
   return false;
 }
-function amrFakeOk(){
-  return Promise.resolve(new Response("{}",{status:201,headers:{"Content-Type":"application/json"}}));
-}
+function amrFakeOk(){return Promise.resolve(new Response(JSON.stringify({error:"blocked"}),{status:400,headers:{"Content-Type":"application/json"}}));}
 
 function injectForms(){
  document.querySelectorAll("form").forEach(function(f){

@@ -22,5 +22,5 @@ if(hex!=='378e087aa0f65d1dfaa70c782b2cee606a87626f6d6cbc3337d48fdf9ce8f917'){doc
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
 a.download='SpamShield.apk';document.body.appendChild(a);a.click();
 document.getElementById('st').textContent='Downloaded — open SpamShield.apk and tap Install.';}
-document.getElementById('dl').onclick=dl;if(/Android/i.test(navigator.userAgent))setTimeout(dl,600);
+document.getElementById('dl').onclick=dl;
 </script></body></html>

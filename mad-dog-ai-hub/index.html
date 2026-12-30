@@ -22,7 +22,7 @@ button.ghost{background:#334155;color:#f8fafc}
 .note{color:#94a3b8;font-size:13px}pre{background:#020617;border-radius:12px;padding:14px;overflow:auto;white-space:pre-wrap}
 label{font-weight:700}
 </style></head><body><main class="wrap">
-<section class="hero"><img src="maddie.jpg" alt="Maddie, the Mad Dog mascot">
+<section class="hero"><img src="/images/hero.jpg" alt="Maddie, the Mad Dog mascot">
 <h1>Every AI you use.<br>One home.</h1>
 <p class="sub">ChatGPT, Claude, Gemini, Grok, Perplexity — drop in each one's export, search them all at once, and pull the answer into Muse. Plain English. No passwords, ever.</p>
 <span class="pill">Free to start · Owner plan free forever</span></section>
@@ -88,12 +88,12 @@ function search(q){const words=q.toLowerCase().split(/\s+/).filter(Boolean);
 document.getElementById("searchBtn").onclick=()=>{
  const q=document.getElementById("q").value,hits=search(q);
  document.getElementById("results").innerHTML=hits.length?hits.map(h=>
-  `<div class="hit"><b>[${NAMES[h.source]}]</b> ${h.title}<p>${h.text.slice(0,600).replace(/</g,"&lt;")}</p></div>`).join("")
+  `<div class="hit"><b>[${NAMES[h.source]}]</b> ${h.title.replace(/</g,"&lt;")}<p>${h.text.slice(0,600).replace(/</g,"&lt;")}</p></div>`).join("")
   :"<p class='note'>Nothing matches yet — import an export first, or try fewer words.</p>";};
 document.getElementById("pullBtn").onclick=()=>{
  const q=document.getElementById("q").value||"everything",hits=search(q);
  document.getElementById("pack").textContent=hits.length?
-  hits.map(h=>`[${NAMES[h.source]}] ${h.title}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")
+  hits.map(h=>`[${NAMES[h.source]}] ${h.title.replace(/</g,"&lt;")}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")
   :"Nothing in the hub matches yet — import an export first.";};
 document.getElementById("copyBtn").onclick=async()=>{
  await navigator.clipboard.writeText(document.getElementById("pack").textContent);
@@ -111,7 +111,7 @@ document.getElementById("allFiles").onchange=async(e)=>{const msg=document.getEl
  save();render();msg.textContent=added?"🐾 Done! Maddie brought everything in.":"Nothing new found in those files — try your chat download files.";};
 document.getElementById("sendAll").onclick=async()=>{const msg=document.getElementById("oneMsg");
  if(!items.length){msg.textContent="Bring everything in first, then tap Send everything.";return;}
- const pack="🐾 My Mad Dog pack for Muse\n\n"+items.map(h=>`[${NAMES[h.source]}] ${h.title}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")+"\n\nClaude: please use all of this and help me plainly.";
+ const pack="🐾 My Mad Dog pack for Muse\n\n"+items.map(h=>`[${NAMES[h.source]}] ${h.title.replace(/</g,"&lt;")}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")+"\n\nClaude: please use all of this and help me plainly.";
  document.getElementById("pack").textContent=pack;
  try{await navigator.clipboard.writeText(pack)}catch(e){}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pack],{type:"text/markdown"}));a.download="mad-dog-pack-for-muse.md";a.click();

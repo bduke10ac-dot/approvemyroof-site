@@ -85,3 +85,9 @@ User-agent: HTTrack
 Disallow: /
 
 Sitemap: https://approvemyroof.com/sitemap.xml
+Disallow: /orivaz-preview/
+Disallow: /sql/
+Disallow: /sql-v2/
+Disallow: /sql-v3/
+Disallow: /sql-v4/
+Disallow: /sql-v5/

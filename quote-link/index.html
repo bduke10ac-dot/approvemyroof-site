@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .qr{text-align:center}.qr img{width:220px;height:220px}
 [hidden]{display:none!important}
 @media print{.topbar,.noprint{display:none}body{background:#fff}}
-</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Free 60-Second Roof Quote Link for Roofers | ApproveMyRoof","url":"https://approvemyroof.com/quote-link/","isPartOf":{"@type":"WebSite","name":"ApproveMyRoof","url":"https://approvemyroof.com/"}}</script></head><body>
+table{display:block;overflow-x:auto;max-width:100%}nav,.menu{max-width:100vw;overflow-x:auto}*{overflow-wrap:anywhere}</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Free 60-Second Roof Quote Link for Roofers | ApproveMyRoof","url":"https://approvemyroof.com/quote-link/","isPartOf":{"@type":"WebSite","name":"ApproveMyRoof","url":"https://approvemyroof.com/"}}</script></head><body>
 <header class="topbar"><a class="brand" href="../">ApproveMyRoof 🐾</a><nav aria-label="Site"><a href="../">Home</a><a href="../instant-estimate/">Instant Estimate</a><a href="../get/">Claim Packs</a><a href="../partners/">For Roofers</a><a href="../download/iphone/">Download the app</a></nav></header>
 
 <div class="hero"><div class="in">
@@ -141,7 +141,7 @@ function $(id){return document.getElementById(id);}
 function fmt(n){return Math.round(n).toLocaleString("en-US");}
 function money(n){return "$"+fmt(Math.round(n/100)*100);}
 if(co){$("h1").textContent="60-second roof quote from "+co;
-$("hero-sub").innerHTML="Type your address, see your roof from above, get "+(hasRate?"<b>"+co+"&rsquo;s price range</b>":"your roof size")+" in about a minute. No ladder, no sales call to see it.";
+$("hero-sub").textContent="Type your address, see your roof from above, get "+(hasRate?co+"\u2019s price range":"your roof size")+" in about a minute. No ladder, no sales call to see it.";
 var cl=$("co-line");cl.hidden=false;cl.textContent="🐾 Powered by ApproveMyRoof"+(area?" · Serving "+area:"")+(cophone?" · "+co+": "+cophone:"");
 $("lead-h").textContent="Want "+co+" to verify this free on site?";
 document.title="60-Second Roof Quote — "+co+" | ApproveMyRoof";}
@@ -213,11 +213,11 @@ var name=val("name"),phone=val("phone"),email=val("email").toLowerCase();
 if(name.length<2||phone.length<7||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){
 $("lead-msg").textContent="Please add your name, phone, a valid email, and check the consent box.";return;}
 var btn=f.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Sending…";
-var source=("quote-link"+(co?"|"+co:"")+(coemail?"|to:"+coemail:"")+(state.squares?"|"+state.squares.low.toFixed(1)+"-"+state.squares.high.toFixed(1)+"sq":"")+"|"+state.material+"|"+state.situation).slice(0,200);
+var detail=("quote-link"+(co?"|"+co:"")+(coemail?"|to:"+coemail:"")+(state.squares?"|"+state.squares.low.toFixed(1)+"-"+state.squares.high.toFixed(1)+"sq":"")+"|"+state.material+"|"+state.situation).slice(0,200);
 var cityZip=state.addr.match(/,\s*([^,]+?)(?:,?\s+([A-Z]{2}))?\s*(\d{5})?\s*$/i);
 var body={name:name,phone:phone,email:email,property_address:state.addr||null,
 city:cityZip?cityZip[1].slice(0,80):null,zip:cityZip&&cityZip[3]?cityZip[3]:null,
-source:source,consent_follow_up:true};
+source:"funnel",note:detail,consent_follow_up:true};
 fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures",{method:"POST",
 headers:{apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca","Content-Type":"application/json",Prefer:"return=minimal"},
 body:JSON.stringify(body)})
@@ -225,7 +225,7 @@ body:JSON.stringify(body)})
 $("lead-msg").textContent="✓ Received — "+(co||"your roofer")+" will follow up within one business day."+(cophone?" Need them now? Call "+cophone+".":"");
 f.querySelectorAll("input,button").forEach(function(el){el.disabled=true;});})
 .catch(function(){btn.disabled=false;btn.textContent="Send to my roofer →";
-$("lead-msg").innerHTML="We couldn't save that right now."+(cophone?" Call/text "+cophone+" and mention your address.":" Please try again in a few minutes.");});
+$("lead-msg").textContent="We couldn't save that right now."+(cophone?" Call/text "+cophone+" and mention your address.":" Please try again in a few minutes.");});
 });
 function copyText(t,el){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){el.textContent="Copied ✓";setTimeout(function(){el.textContent="Copy";},1600);});}
 $("btn-build").addEventListener("click",function(){

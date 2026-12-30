@@ -1649,7 +1649,7 @@ async function queueEraseJob(jobId,consent,m){
  try{const r=await fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures",{method:"POST",
   headers:{"apikey":SUPA_PUB,"Content-Type":"application/json","Prefer":"return=minimal"},
   body:JSON.stringify({name:consent.name,email:idsOf("email")[0]||"",phone:idsOf("phone")[0]||"",
-   source:"houdini-erase",note:"HOUDINI ERASE JOB | id="+jobId+" | consent="+consent.at+
+   source:"funnel",note:"HOUDINI ERASE JOB | id="+jobId+" | consent="+consent.at+
    " | emails="+m.emailTodo.length+" | forms="+m.formTodo.length+" | status=queued"})});
   return r.ok}catch(e){return false}}
 function masterPlan(){

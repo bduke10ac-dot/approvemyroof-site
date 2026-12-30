@@ -214,7 +214,7 @@ $("btn-est").addEventListener("click",function(){
     var tiers=$("tiers");tiers.innerHTML="";
     if(hasRates){[["Good",rates.good,""],["Better",rates.better,"best"],["Best",rates.best,""]].forEach(function(t){
       var div=document.createElement("div");div.className="tier "+t[2];
-      div.innerHTML="<span></span><b>"+money(sqLow*t[1])+"–"+money(sqHigh*t[1])+"</b><span class='fine'>"+(co?co+" rate":"contractor rate")+" $"+fmt(t[1])+"/square</span>";
+      div.innerHTML="<span></span><b>"+money(sqLow*t[1])+"–"+money(sqHigh*t[1])+"</b><span class='fine'></span>";div.querySelector(".fine").textContent=(co?co+" rate":"contractor rate")+" $"+fmt(t[1])+"/square";
       div.querySelector("span").textContent=t[0];tiers.appendChild(div);});}
     else{var div=document.createElement("div");div.className="tier best";
       div.innerHTML="<span>Your roof size</span><b>"+state.squares.low.toFixed(1)+"–"+state.squares.high.toFixed(1)+" squares</b><span class='fine'>Dollar ranges appear when your roofer shares their link with their own rates — we never invent a price.</span>";
@@ -232,11 +232,11 @@ $("lead-form").addEventListener("submit",function(ev){
     $("lead-msg").textContent="Please add your name, phone, a valid email, and check the consent box.";return;}
   var btn=f.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Sending…";
   var note=val("note").slice(0,120);
-  var source=("instant-estimate"+(co?"|"+co:"")+(state.squares?"|"+state.squares.low.toFixed(1)+"-"+state.squares.high.toFixed(1)+"sq":"")+(note?"|"+note:"")).slice(0,200);
+  var detail=("instant-estimate"+(co?"|"+co:"")+(state.squares?"|"+state.squares.low.toFixed(1)+"-"+state.squares.high.toFixed(1)+"sq":"")+(note?"|"+note:"")).slice(0,200);
   var cityZip=state.addr.match(/,\s*([^,]+?)(?:,?\s+([A-Z]{2}))?\s*(\d{5})?\s*$/i);
   var body={name:name,phone:phone,email:email,property_address:state.addr||null,
     city:cityZip?cityZip[1].slice(0,80):null,zip:cityZip&&cityZip[3]?cityZip[3]:null,
-    source:source,consent_follow_up:true};
+    source:"funnel",note:detail,consent_follow_up:true};
   fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures",{method:"POST",
     headers:{apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca","Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify(body)})
