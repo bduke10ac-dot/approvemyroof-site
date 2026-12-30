@@ -4,7 +4,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free 60-Second Roof Quote Link for Roofers | ApproveMyRoof</title>
-<meta name="description" content="Your own branded roof quote link, free: homeowner enters address, sees their roof from above, gets your price range in about 60 seconds. Lead goes only to you. Claim help built in.">
+<meta name="description" content="Your own branded roof quote link, free: homeowner enters address, sees their roof from above, gets your price range in about 60 seconds. lead is tagged to your link. Claim help built in.">
 <link rel="canonical" href="https://approvemyroof.com/quote-link/">
 <meta property="og:title" content="Free 60-Second Roof Quote Link | ApproveMyRoof">
 <meta property="og:description" content="Branded quote link + QR + ready-to-post text. Price range first, lead only to you, storm-claim help built in.">
@@ -134,7 +134,7 @@ table{display:block;overflow-x:auto;max-width:100%}nav,.menu{max-width:100vw;ove
 <script>
 (function(){"use strict";
 var Q=new URLSearchParams(location.search);
-var co=(Q.get("co")||"").slice(0,80),cophone=(Q.get("phone")||"").slice(0,30),coemail=(Q.get("email")||"").slice(0,80),area=(Q.get("area")||"").slice(0,60);
+var co=(Q.get("co")||"").slice(0,80),cophone=(Q.get("phone")||"").replace(/[^0-9+() .-]/g,"").slice(0,30),coemail=(Q.get("email")||"").slice(0,80),area=(Q.get("area")||"").slice(0,60);
 var rate=parseFloat(Q.get("rate")),hide=Q.get("hide")==="1",claimOn=Q.get("claim")!=="0";
 var hasRate=rate>50&&rate<5000&&!hide;
 function $(id){return document.getElementById(id);}
@@ -210,7 +210,7 @@ $("lead-form").addEventListener("submit",function(ev){
 ev.preventDefault();var f=ev.target,d=new FormData(f);
 var val=function(k){return (d.get(k)||"").toString().trim();};
 var name=val("name"),phone=val("phone"),email=val("email").toLowerCase();
-if(name.length<2||phone.length<7||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){
+if(name.length<2||phone.replace(/\D/g,"").length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){
 $("lead-msg").textContent="Please add your name, phone, a valid email, and check the consent box.";return;}
 var btn=f.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Sending…";
 var detail=("quote-link"+(co?"|"+co:"")+(coemail?"|to:"+coemail:"")+(state.squares?"|"+state.squares.low.toFixed(1)+"-"+state.squares.high.toFixed(1)+"sq":"")+"|"+state.material+"|"+state.situation).slice(0,200);
@@ -232,7 +232,7 @@ $("btn-build").addEventListener("click",function(){
 var p=new URLSearchParams();
 var c=$("b-co").value.trim(),ph=$("b-phone").value.trim(),em=$("b-email").value.trim(),ar=$("b-area").value.trim();
 var r=parseFloat($("b-rate").value);
-if(c)p.set("co",c);if(ph)p.set("phone",ph);if(em)p.set("email",em);if(ar)p.set("area",ar);
+if(c)p.set("co",c);if(ph)p.set("phone",ph);p.set("utm_campaign","roofer-quote-link");if(em)p.set("email",em);if(ar)p.set("area",ar);
 if(r>50&&r<5000)p.set("rate",r);if($("b-hide").value)p.set("hide","1");if(!$("b-claim").checked)p.set("claim","0");
 var url=location.origin+"/quote-link/"+(p.toString()?"?"+p.toString():"");
 $("built").hidden=false;$("built-url").textContent=url;$("open-url").href=url;

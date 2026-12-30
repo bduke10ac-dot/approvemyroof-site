@@ -407,7 +407,7 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
                    means saved in the admin lead portal for follow-up. -->
               <form id="captureForm" novalidate style="margin-top:18px;border-top:1px solid var(--line);padding-top:18px">
                 <label for="captureEmail">Want claim-season guidance by email too? (optional)</label>
-                <input type="email" id="captureEmail" name="email" placeholder="you@example.com" autocomplete="email">
+                <input type="email" id="captureEmail" name="email" placeholder="you@example.com" autocomplete="email" aria-label="captureEmail">
                 <p class="fineprint">We only use your email to follow up about your claim. No spam, never sold.</p>
                 <button class="cta wide" type="submit" id="captureBtn">Join the list</button>
                 <p class="fineprint" id="captureMsg" role="status" aria-live="polite"></p>
@@ -533,14 +533,14 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
               <li>You schedule the inspection — no obligation to hire anyone.</li>
             </ol>
             <form class="lead-form" data-lead-form novalidate>
-              <div><label>Name</label><input type="text" name="name" autocomplete="name" maxlength="120" required></div>
-              <div><label>Phone</label><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" required></div>
-              <div><label>Email</label><input type="email" name="email" autocomplete="email" maxlength="254" required></div>
-              <div class="full"><label>Property address</label><input type="text" name="property_address" autocomplete="street-address" maxlength="300" required></div>
-              <div><label>Town</label><input type="text" name="city" autocomplete="address-level2" maxlength="80" required></div>
-              <div><label>ZIP</label><input type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="16" required></div>
-              <div class="hp-field" aria-hidden="true"><label>Leave this blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-              <label class="lead-consent full"><input type="checkbox" name="consent" required><span>Yes — our Middle Tennessee partner may call, text, or email me about a free roof inspection. Consent is not a condition of buying anything. Reply STOP to end texts.</span></label>
+              <div><label>Name</label><input type="text" name="name" autocomplete="name" maxlength="120" required aria-label="name"></div>
+              <div><label>Phone</label><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" required aria-label="phone"></div>
+              <div><label>Email</label><input type="email" name="email" autocomplete="email" maxlength="254" required aria-label="email"></div>
+              <div class="full"><label>Property address</label><input type="text" name="property_address" autocomplete="street-address" maxlength="300" required aria-label="property_address"></div>
+              <div><label>Town</label><input type="text" name="city" autocomplete="address-level2" maxlength="80" required aria-label="city"></div>
+              <div><label>ZIP</label><input type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="16" required aria-label="zip"></div>
+              <div class="hp-field" aria-hidden="true"><label>Leave this blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-label="company_website"></label></div>
+              <label class="lead-consent full"><input type="checkbox" name="consent" required aria-label="consent"><span>Yes — our Middle Tennessee partner may call, text, or email me about a free roof inspection. Consent is not a condition of buying anything. Reply STOP to end texts.</span></label>
               <div class="full"><button class="cta wide" type="submit">Request My Free Inspection</button></div>
               <p class="fineprint full" data-lead-msg role="status" aria-live="polite"></p>
               <p class="fineprint full">If you hire our Middle Tennessee partner for roofing work, they may earn revenue from that work. Outside Middle Tennessee? The checklist and Kit above work anywhere — inspections are Middle Tennessee only.</p>
@@ -752,14 +752,14 @@ label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px;d
               <li>You schedule the inspection — no obligation to hire anyone.</li>
             </ol>
             <form class="lead-form" data-lead-form novalidate>
-              <div><label>Name</label><input type="text" name="name" autocomplete="name" maxlength="120" required></div>
-              <div><label>Phone</label><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" required></div>
-              <div><label>Email</label><input type="email" name="email" autocomplete="email" maxlength="254" required></div>
-              <div class="full"><label>Property address</label><input type="text" name="property_address" autocomplete="street-address" maxlength="300" required></div>
-              <div><label>Town</label><input type="text" name="city" autocomplete="address-level2" maxlength="80" required></div>
-              <div><label>ZIP</label><input type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="16" required></div>
-              <div class="hp-field" aria-hidden="true"><label>Leave this blank<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-              <label class="lead-consent full"><input type="checkbox" name="consent" required><span>Yes — our Middle Tennessee partner may call, text, or email me about a free roof inspection. Consent is not a condition of buying anything. Reply STOP to end texts.</span></label>
+              <div><label>Name</label><input type="text" name="name" autocomplete="name" maxlength="120" required aria-label="name"></div>
+              <div><label>Phone</label><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" required aria-label="phone"></div>
+              <div><label>Email</label><input type="email" name="email" autocomplete="email" maxlength="254" required aria-label="email"></div>
+              <div class="full"><label>Property address</label><input type="text" name="property_address" autocomplete="street-address" maxlength="300" required aria-label="property_address"></div>
+              <div><label>Town</label><input type="text" name="city" autocomplete="address-level2" maxlength="80" required aria-label="city"></div>
+              <div><label>ZIP</label><input type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="16" required aria-label="zip"></div>
+              <div class="hp-field" aria-hidden="true"><label>Leave this blank<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-label="company_website"></label></div>
+              <label class="lead-consent full"><input type="checkbox" name="consent" required aria-label="consent"><span>Yes — our Middle Tennessee partner may call, text, or email me about a free roof inspection. Consent is not a condition of buying anything. Reply STOP to end texts.</span></label>
               <div class="full"><button class="cta wide" type="submit">Request My Free Inspection</button></div>
               <p class="fineprint full" data-lead-msg role="status" aria-live="polite"></p>
               <p class="fineprint full">If you hire our Middle Tennessee partner for roofing work, they may earn revenue from that work. Outside Middle Tennessee? The checklist and Kit above work anywhere — inspections are Middle Tennessee only.</p>

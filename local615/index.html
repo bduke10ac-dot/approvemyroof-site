@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Beyond the Local — Nashville Christmas Weekend + things to do</title>
-<meta name="description" content="Beyond the Local: past the tourist traps, where locals actually go. Nashville edition: Christmas lights, Santa, markets, shows, brunch — updated every day, check the edition date when you open it.">
+<meta name="description" content="Beyond the Local: past the tourist traps, where locals actually go. Nashville edition: Christmas lights, Santa, markets, shows, brunch — last checked Dec 27, 2026 when you open it.">
 <meta property="og:title" content="Beyond the Local 🎄 Nashville Christmas Weekend Edition">
 <meta property="og:description" content="69 Christmas picks, 29 free. Lights, Santa, markets, shows. Share it — check the edition date on the page.">
 <link rel="manifest" href="manifest.json">
@@ -31,11 +31,11 @@ a.btn.green{background:#22c55e;color:#fff}button.btn.ghost{background:rgba(255,2
 <img class="icon" src="icon.svg" alt="Beyond the Local icon — city skyline, dotted path to a hidden locals pin">
 <h1>🎄 Beyond the Local</h1>
 <p class="sub">Just landed and no clue what to do? Past the tourist traps, where locals actually go — tonight and this weekend, free first. Nashville Christmas Weekend Edition inside.</p>
-<p id="today"></p>
+<p id="today"></p><p><small>Listings last checked Dec 27, 2026.</small></p>
 <a class="btn" id="installBtn" href="../download/local-615/?v=2.9">📱 Install the app — one tap</a>
 <a class="btn ghost" href="app/">🎄 Open today's edition</a>
 <button class="btn ghost" id="share">📤 Share it</button>
-<p><small>Self-updates every day. Nobody has to install an update, ever — open it and it's current.</small></p>
+<p><small>Listings last checked Dec 27, 2026 — verify hours before you go.</small></p>
 
 
 <div class="card"><h2>✈️ Travelers &amp; crew — start here</h2>
@@ -70,7 +70,7 @@ const days=Math.ceil((new Date(ct.getFullYear(),11,25)-new Date(ct.getFullYear()
 document.getElementById('today').textContent=ct.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
  +(days>0?` · 🎅 ${days} day${days==1?'':'s'} to Christmas`:' · 🎄 Merry Christmas!');
 document.getElementById('share').onclick=async()=>{
- const data={title:'Beyond the Local 🎄',text:'Nashville Christmas Weekend Edition — lights, Santa, markets, shows. Check the date on the page:',url:'https://approvemyroof.com/local615/app/'};
+ const data={title:'Beyond the Local 🎄',text:'Nashville Christmas Weekend Edition — lights, Santa, markets, shows. Check the date on the page:',url:'https://approvemyroof.com/local615/'};
  if(navigator.share){try{await navigator.share(data)}catch(e){}}
  else{await navigator.clipboard.writeText(data.url);alert('Link copied — paste it anywhere. ')}};
 const snow=document.getElementById('snow');
@@ -79,7 +79,7 @@ for(let i=0;i<36;i++){const f=document.createElement('i'),s=3+Math.random()*5;
  snow.appendChild(f);}
 
 
-const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://approvemyroof.com/local615/app/'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
+const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://approvemyroof.com/local615/'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
 function setCity(k){const c=CITIES[k];document.getElementById('cityName').textContent=c.name;
  const st=document.getElementById('citySt');
  if(c.url){st.innerHTML='<small>'+c.name+' edition is live — buttons above open it.</small>';

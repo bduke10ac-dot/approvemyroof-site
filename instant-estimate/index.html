@@ -47,7 +47,7 @@ button:disabled{opacity:.6}
 .fine{font-size:13px;color:#5b6b78}
 [hidden]{display:none!important}
 code{word-break:break-all;background:#eef3f7;padding:2px 6px;border-radius:6px}
-</style>
+*{box-sizing:border-box}body{overflow-x:hidden}nav{flex-wrap:wrap}table{display:block;overflow-x:auto}code,.desc{overflow-wrap:anywhere;word-break:break-word}@media(max-width:700px){.topbar,header{flex-wrap:wrap}}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Instant Roof Estimate | ApproveMyRoof","url":"https://approvemyroof.com/instant-estimate/","isPartOf":{"@type":"WebSite","name":"ApproveMyRoof","url":"https://approvemyroof.com/"}}</script></head>
 <body>
 <header class="topbar">
@@ -143,7 +143,7 @@ code{word-break:break-all;background:#eef3f7;padding:2px 6px;border-radius:6px}
 (function(){
 "use strict";
 var Q=new URLSearchParams(location.search);
-var co=(Q.get("co")||"").slice(0,80), cophone=(Q.get("phone")||"").slice(0,30);
+var co=(Q.get("co")||"").slice(0,80), cophone=(Q.get("phone")||"").replace(/[^0-9+() .-]/g,"").slice(0,30);
 var rates={good:parseFloat(Q.get("good")),better:parseFloat(Q.get("better")),best:parseFloat(Q.get("best"))};
 var hasRates=[rates.good,rates.better,rates.best].every(function(r){return r>50&&r<5000;});
 if(co){document.getElementById("h1").textContent="Instant roof estimate from "+co;
@@ -228,7 +228,7 @@ $("lead-form").addEventListener("submit",function(ev){
   ev.preventDefault();var f=ev.target,d=new FormData(f);
   var val=function(k){return (d.get(k)||"").toString().trim();};
   var name=val("name"),phone=val("phone"),email=val("email").toLowerCase();
-  if(name.length<2||phone.length<7||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){
+  if(name.length<2||phone.replace(/\D/g,"").length<10||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!d.get("consent")){
     $("lead-msg").textContent="Please add your name, phone, a valid email, and check the consent box.";return;}
   var btn=f.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Sending…";
   var note=val("note").slice(0,120);
@@ -249,7 +249,7 @@ $("lead-form").addEventListener("submit",function(ev){
 $("btn-build").addEventListener("click",function(){
   var p=new URLSearchParams();
   var c=$("b-co").value.trim(),ph=$("b-phone").value.trim();
-  if(c)p.set("co",c);if(ph)p.set("phone",ph);
+  if(c)p.set("co",c);if(ph)p.set("phone",ph);p.set("utm_campaign","roofer-quote-link");
   [["good","b-good"],["better","b-better"],["best","b-best"]].forEach(function(x){
     var v=parseFloat($(x[1]).value);if(v>50&&v<5000)p.set(x[0],v);});
   var url=location.origin+"/instant-estimate/"+(p.toString()?"?"+p.toString():"");
