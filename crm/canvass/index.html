@@ -78,7 +78,7 @@ dialog::backdrop{background:rgba(10,20,35,.55)}
 <section class="panel" id="authBox">
 <h2>🔐 Partner sign-in</h2>
 <div id="signedOut"><p class="small">Same account as the CRM. Email me a sign-in link (no password). Sales members see only their own turf and pins; master/manager see the whole team.</p>
-<div class="row"><input id="authEmail" type="email" placeholder="you@email.com" style="flex:1;margin:0">
+<div class="row"><input id="authEmail" aria-label="Email" type="email" placeholder="you@email.com" style="flex:1;margin:0">
 <button class="btn" id="magicBtn" type="button">Email sign-in link</button></div><p class="small" id="authMsg"></p></div>
 <div id="signedIn" hidden><div class="row">
 <label id="orgWrap" hidden>Workspace <select id="orgSel" style="width:auto;margin:0"></select></label>

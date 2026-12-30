@@ -39,12 +39,12 @@ label{font-weight:700}
 <label for="src">Which AI is this file from?</label>
 <select id="src"><option value="auto">Figure it out for me</option><option>chatgpt</option><option>claude</option>
 <option>gemini</option><option>grok</option><option>perplexity</option><option>local</option></select>
-<input type="file" id="file" accept=".json,.md,.txt">
+<input type="file" id="file" aria-label="Export file to import" accept=".json,.md,.txt">
 <button id="importBtn">Import into my hub</button><p id="importMsg" role="status"></p>
 <p class="note">On this phone, imports stay on this phone. The full hub server (computer) also takes ZIP exports and folders.</p></section>
 
 <section class="card"><h2>2 · Search everything at once</h2>
-<input id="q" placeholder="Try: deductible, chlorine, hail leads…" autocomplete="off">
+<input id="q" aria-label="Search your imports" placeholder="Try: deductible, chlorine, hail leads…" autocomplete="off">
 <button id="searchBtn">Search all my AIs</button><div id="results"></div></section>
 
 <section class="card"><h2>3 · Pull it into Muse</h2>
@@ -93,7 +93,7 @@ document.getElementById("searchBtn").onclick=()=>{
 document.getElementById("pullBtn").onclick=()=>{
  const q=document.getElementById("q").value||"everything",hits=search(q);
  document.getElementById("pack").textContent=hits.length?
-  hits.map(h=>`[${NAMES[h.source]}] ${h.title.replace(/</g,"&lt;")}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")
+  hits.map(h=>`[${NAMES[h.source]}] ${h.title}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")
   :"Nothing in the hub matches yet — import an export first.";};
 document.getElementById("copyBtn").onclick=async()=>{
  await navigator.clipboard.writeText(document.getElementById("pack").textContent);
@@ -111,7 +111,7 @@ document.getElementById("allFiles").onchange=async(e)=>{const msg=document.getEl
  save();render();msg.textContent=added?"🐾 Done! Maddie brought everything in.":"Nothing new found in those files — try your chat download files.";};
 document.getElementById("sendAll").onclick=async()=>{const msg=document.getElementById("oneMsg");
  if(!items.length){msg.textContent="Bring everything in first, then tap Send everything.";return;}
- const pack="🐾 My Mad Dog pack for Muse\n\n"+items.map(h=>`[${NAMES[h.source]}] ${h.title.replace(/</g,"&lt;")}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")+"\n\nClaude: please use all of this and help me plainly.";
+ const pack="🐾 My Mad Dog pack for Muse\n\n"+items.map(h=>`[${NAMES[h.source]}] ${h.title}\n${h.text.slice(0,900)}`).join("\n\n---\n\n")+"\n\nClaude: please use all of this and help me plainly.";
  document.getElementById("pack").textContent=pack;
  try{await navigator.clipboard.writeText(pack)}catch(e){}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pack],{type:"text/markdown"}));a.download="mad-dog-pack-for-muse.md";a.click();

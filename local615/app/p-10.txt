@@ -2676,7 +2676,7 @@ function rollWeekendHeading(){
     document.title = "Beyond the Local — Nashville · " + heading + ", Free First";
   }
   var pill = $("#wkUpdatedPill");
-  if (pill) pill.textContent = (ctTodayStr() === "2026-12-27" ? "Sun Dec 27 edition · checked late morning CT Dec 27" : "Auto-updates daily · " + now.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" }));
+  if (pill) pill.textContent = "Event list last checked Sun, Dec 27, 2026"; /* change only when the list is really rechecked */
 }
 
 /* One self-update pass: Christmas edition + weekend visibility +

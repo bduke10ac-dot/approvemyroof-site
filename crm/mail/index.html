@@ -106,9 +106,9 @@ document.getElementById('sAddr').textContent=A.length;
 document.getElementById('sCost').textContent='$'+(A.length*(rate+0.18)).toFixed(0);
 document.getElementById('sQueue').textContent=Q.length;}
 function queueAll(){if(!A.length){qmsg('Load addresses first.');return}
-const c={campaign:document.getElementById('camp').value,mode:document.getElementById('mode').value,center:document.getElementById('center').value,template:document.getElementById('tpl').value,count:A.length,queued:new Date().toISOString(),status:'Queued — awaiting owner approval to mail'};
+const c={campaign:document.getElementById('camp').value,mode:document.getElementById('mode').value,center:document.getElementById('center').value,template:document.getElementById('tpl').value,count:A.length,queued:new Date().toISOString(),status:'Saved on this device — not sent to anyone'};
 Q.push(c);localStorage.setItem('amr-mail-queue',JSON.stringify(Q));stats();
-qmsg('✅ “'+c.campaign+'” queued: '+c.count+' postcards. Nothing mailed or charged — owner approves spend, then export to printer/USPS.');}
+qmsg('✅ “'+c.campaign+'” saved on this device: '+c.count+' postcards. Nothing was mailed, charged or sent for approval. Export the list for your printer/USPS.');}
 function exportCSV(){if(!A.length){qmsg('Load addresses first.');return}
 const csv='name,address,campaign,template\n'+A.map(a=>'"'+a.name.replace(/"/g,'""')+'","'+a.addr.replace(/"/g,'""')+'","'+document.getElementById('camp').value+'","'+document.getElementById('tpl').value+'"').join('\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='neighbor-mail-queue.csv';a.click();}
