@@ -1,7 +1,7 @@
-version=3.6
-sha256=a205fac08887733cf6ef59eb3cc098568be8f4c0610fc9373ddc1ad39dc1deff
+version=3.7
+sha256=0959aaad7ff64193105e85702fb8fba5a3e1679b9434c5675e8576020b2756f6
 parts=41
-version=3.6
+version=3.7
 partlen=260000
 lastlen=234596
 b64len=10634596
