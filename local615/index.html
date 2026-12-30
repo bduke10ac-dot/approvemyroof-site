@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Beyond the Local — Nashville Christmas Weekend + things to do</title>
-<meta name="description" content="Beyond the Local: past the tourist traps, where locals actually go. Nashville edition: Christmas lights, Santa, markets, shows, brunch — last checked Dec 27, 2026 when you open it.">
+<meta name="description" content="Beyond the Local: past the tourist traps, where locals actually go. Nashville edition: Christmas lights, Santa, markets, shows, brunch — last checked Dec 27, 2026.">
 <meta property="og:title" content="Beyond the Local 🎄 Nashville Christmas Weekend Edition">
 <meta property="og:description" content="69 Christmas picks, 29 free. Lights, Santa, markets, shows. Share it — check the edition date on the page.">
 <link rel="manifest" href="manifest.json">
@@ -58,7 +58,7 @@ a.btn.green{background:#22c55e;color:#fff}button.btn.ghost{background:rgba(255,2
 <ol><li>Open this page in <b>Safari</b> (not Chrome)</li>
 <li>Tap the <b>Share</b> button (square with arrow up)</li>
 <li>Tap <b>Add to Home Screen</b> → <b>Add</b></li>
-<li>Open <b>Beyond Local</b> from your home screen — full-screen app, same icon, always current</li></ol>
+<li>Open <b>Beyond Local</b> from your home screen — full-screen app, same icon</li></ol>
 <small>No App Store, no payment. Apple only allows home-screen apps this way without a store listing.</small></div>
 
 <div class="card"><h2>📍 See what's near you</h2>
@@ -79,7 +79,7 @@ for(let i=0;i<36;i++){const f=document.createElement('i'),s=3+Math.random()*5;
  snow.appendChild(f);}
 
 
-const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://approvemyroof.com/local615/'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
+const CITIES={nashville:{name:'Nashville',lat:36.16,lng:-86.78,url:'https://approvemyroof.com/local615/app/'},sanantonio:{name:'San Antonio',lat:29.42,lng:-98.49,url:null}};
 function setCity(k){const c=CITIES[k];document.getElementById('cityName').textContent=c.name;
  const st=document.getElementById('citySt');
  if(c.url){st.innerHTML='<small>'+c.name+' edition is live — buttons above open it.</small>';

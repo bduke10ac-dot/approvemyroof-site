@@ -26,14 +26,25 @@ header{padding-top:calc(10px + var(--sat))!important}
 <label>Caption (what the adjuster should see)</label><input id="cap" placeholder="e.g. Hail hits, north slope, coin for scale">
 <label>Photos</label><input id="files" type="file" accept="image/*" capture="environment" multiple>
 <div class="row" style="margin-top:12px"><button onclick="add()">Add to job</button><button class="alt" onclick="packet()">Build photo packet</button></div>
-<p class="note" id="msg">Photos stay on this device until cloud job sync is on. Packet = printable before/after sheet for homeowner + adjuster.</p></div>
-<div class="card"><h2>Job gallery</h2><div class="grid" id="gal"><p class="note">No photos yet this session.</p></div></div>
+<p class="note" id="msg">Photos are saved in this browser only. Clearing browser data deletes them. The packet prints photos for the job name typed above.</p></div>
+<div class="card"><h2>Job gallery</h2><div class="grid" id="gal"><p class="note">No photos yet.</p></div></div>
 <script>let P=[];
-function add(){const f=[...document.getElementById('files').files];if(!f.length){msg('Pick or take photos first.');return}
-f.forEach(file=>{const r=new FileReader();r.onload=e=>{P.push({src:e.target.result,job:jobEl(),stage:document.getElementById('stage').value,cap:document.getElementById('cap').value});render()};r.readAsDataURL(file)});
-msg('Added '+f.length+' photo(s).');}
+const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+function store(mode){const r=indexedDB.open('amr-job-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true});
+return ask(r).then(d=>d.transaction('photos',mode).objectStore('photos'))}
+const read=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(file)});
+async function add(){const input=document.getElementById('files'),f=[...input.files];if(!f.length){msg('Pick or take photos first.');return}
+const job=jobEl(),stage=document.getElementById('stage').value,cap=document.getElementById('cap').value;let n=0;
+for(const file of f){let p;try{p={src:await read(file),job,stage,cap}}catch(e){continue}
+try{p.id=await ask((await store('readwrite')).add(p));n++}catch(e){}
+P.push(p)}
+input.value='';render();
+msg(n===f.length?'Saved '+n+' photo(s) on this device.':'Only '+n+' of '+f.length+' photo(s) were saved. Unsaved photos will be lost when you close this page.')}
+async function del(i){if(!confirm('Delete this photo from this device?'))return;
+try{if(P[i].id!=null)await ask((await store('readwrite')).delete(P[i].id));P.splice(i,1);render()}catch(e){msg('Could not delete that photo.')}}
+store('readonly').then(s=>ask(s.getAll())).then(r=>{P=r.concat(P);render()}).catch(()=>msg('This browser is blocking storage. Photos will be lost when you close this page.'));
 function jobEl(){return document.getElementById('job').value||'Untitled job'}
-function render(){document.getElementById('gal').innerHTML=P.map(p=>'<div><img src="'+p.src+'"><span class="pill">'+p.stage+'</span><div class="note">'+esc(p.job)+(p.cap?' — '+esc(p.cap):'')+'</div></div>').join('')||'<p class="note">No photos yet.</p>'}
-function packet(){if(!P.length){msg('Add photos first.');return}const w=window.open('','_blank');
-w.document.write('<title>Photo packet</title><h1>'+jobEl()+' — photo packet</h1>'+P.map(p=>'<h3>'+p.stage+(p.cap?' — '+p.cap:'')+'</h3><img style="max-width:100%" src="'+p.src+'">').join(''));w.document.close();setTimeout(()=>w.print(),400)}
+function render(){document.getElementById('gal').innerHTML=P.map((p,i)=>'<div><img alt="" src="'+esc(p.src)+'"><span class="pill">'+esc(p.stage)+'</span><div class="note">'+esc(p.job)+(p.cap?' — '+esc(p.cap):'')+'</div><button class="alt" onclick="del('+i+')">Delete</button></div>').join('')||'<p class="note">No photos yet.</p>'}
+function packet(){const J=P.filter(p=>p.job===jobEl());if(!J.length){msg('No photos saved for “'+jobEl()+'”. Type the job name exactly as you saved it.');return}const w=window.open('','_blank');
+w.document.write('<title>Photo packet</title><h1>'+esc(jobEl())+' — photo packet</h1>'+J.map(p=>'<h3>'+esc(p.stage)+(p.cap?' — '+esc(p.cap):'')+'</h3><img style="max-width:100%" src="'+esc(p.src)+'">').join(''));w.document.close();setTimeout(()=>w.print(),400)}
 function msg(s){document.getElementById('msg').textContent=s}</script></div></body></html>

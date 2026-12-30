@@ -4,10 +4,10 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free 60-Second Roof Quote Link for Roofers | ApproveMyRoof</title>
-<meta name="description" content="Your own branded roof quote link, free: homeowner enters address, sees their roof from above, gets your price range in about 60 seconds. lead is tagged to your link. Claim help built in.">
+<meta name="description" content="Your own branded roof quote link, free: homeowner enters address, sees their roof from above, gets your price range in about 60 seconds. Each lead names your company. Claim help built in.">
 <link rel="canonical" href="https://approvemyroof.com/quote-link/">
 <meta property="og:title" content="Free 60-Second Roof Quote Link | ApproveMyRoof">
-<meta property="og:description" content="Branded quote link + QR + ready-to-post text. Price range first, lead only to you, storm-claim help built in.">
+<meta property="og:description" content="Branded quote link + QR + ready-to-post text. Price range first, storm-claim help built in.">
 <meta property="og:url" content="https://approvemyroof.com/quote-link/"><meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://approvemyroof.com/images/og-default.jpg">
 <meta name="theme-color" content="#0f2a4a">
@@ -44,7 +44,7 @@ table{display:block;overflow-x:auto;max-width:100%}nav,.menu{max-width:100vw;ove
 <header class="topbar"><a class="brand" href="../">ApproveMyRoof 🐾</a><nav aria-label="Site"><a href="../">Home</a><a href="../instant-estimate/">Instant Estimate</a><a href="../get/">Claim Packs</a><a href="../partners/">For Roofers</a><a href="../download/iphone/">Download the app</a></nav></header>
 
 <div class="hero"><div class="in">
-<span class="pill" id="hero-pill">FREE · 60 SECONDS · LEAD ONLY TO YOU</span>
+<span class="pill" id="hero-pill">FREE · 60 SECONDS</span>
 <h1 id="h1">Your free 60-second roof quote link</h1>
 <p id="hero-sub">Homeowner types their address, sees their own roof from above, and gets <b>your</b> price range — before they ever talk to another roofer. No account. No card. No $995/mo mail contract to unlock it.</p>
 <p class="fine" style="color:#dbe7f2" id="co-line" hidden></p>
@@ -124,7 +124,6 @@ table{display:block;overflow-x:auto;max-width:100%}nav,.menu{max-width:100vw;ove
 <tr><td><b>Metal / tile</b></td><td>Size only, no price</td><td><b>Priced, material multipliers</b></td></tr>
 <tr><td><b>Price shown</b></td><td>After name + number</td><td><b>Range first, then lead</b></td></tr>
 <tr><td><b>Storm claim</b></td><td>Nothing</td><td><b>Claim help + checklist built in</b></td></tr>
-<tr><td><b>Lead</b></td><td>Only to you</td><td><b>Only to you — same, kept</b></td></tr>
 <tr><td><b>QR + posts</b></td><td>QR included</td><td><b>QR + FB/text/GBP/button/letter copy</b></td></tr>
 </table>
 <p class="fine">Honest limit: we don&rsquo;t print or mail letters for you. The letter line + QR above is print-ready for your own mailer, door hangers, or knock list.</p>
@@ -217,12 +216,12 @@ var detail=("quote-link"+(co?"|"+co:"")+(coemail?"|to:"+coemail:"")+(state.squar
 var cityZip=state.addr.match(/,\s*([^,]+?)(?:,?\s+([A-Z]{2}))?\s*(\d{5})?\s*$/i);
 var body={name:name,phone:phone,email:email,property_address:state.addr||null,
 city:cityZip?cityZip[1].slice(0,80):null,zip:cityZip&&cityZip[3]?cityZip[3]:null,
-source:"funnel",note:detail,consent_follow_up:true};
+source:"funnel",utm_campaign:"quote-link",note:detail,consent_follow_up:true};
 fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures",{method:"POST",
 headers:{apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca","Content-Type":"application/json",Prefer:"return=minimal"},
 body:JSON.stringify(body)})
 .then(function(r){if(!r.ok)throw new Error(r.status);
-$("lead-msg").textContent="✓ Received — "+(co||"your roofer")+" will follow up within one business day."+(cophone?" Need them now? Call "+cophone+".":"");
+$("lead-msg").textContent="✓ Saved with ApproveMyRoof. Your roofer is not notified automatically."+(cophone?" Call "+(co||"them")+" now: "+cophone+".":"");
 f.querySelectorAll("input,button").forEach(function(el){el.disabled=true;});})
 .catch(function(){btn.disabled=false;btn.textContent="Send to my roofer →";
 $("lead-msg").textContent="We couldn't save that right now."+(cophone?" Call/text "+cophone+" and mention your address.":" Please try again in a few minutes.");});

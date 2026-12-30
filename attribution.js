@@ -56,7 +56,7 @@ function collectTags(){
 function tagList(t){var out=[];["heard","stage","city","storm"].forEach(function(k){if(t[k])out.push(k+":"+t[k])});return out}
 function encodeCampaign(base,t,other){
  var c=base||"capture";
- if(/__heard-/.test(c))return c; /* already encoded upstream */
+ if(/__heard-/.test(c))return c.slice(0,80); /* already encoded upstream */
  if(t.heard)c+="__heard-"+t.heard+(t.heard==="other"&&other?"-"+slug(other):"");
  if(t.stage)c+="__stage-"+t.stage;
  if(t.city)c+="__city-"+t.city;

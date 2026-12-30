@@ -236,7 +236,7 @@ $("lead-form").addEventListener("submit",function(ev){
   var cityZip=state.addr.match(/,\s*([^,]+?)(?:,?\s+([A-Z]{2}))?\s*(\d{5})?\s*$/i);
   var body={name:name,phone:phone,email:email,property_address:state.addr||null,
     city:cityZip?cityZip[1].slice(0,80):null,zip:cityZip&&cityZip[3]?cityZip[3]:null,
-    source:"funnel",note:detail,consent_follow_up:true};
+    source:"funnel",utm_campaign:"instant-estimate",note:detail,consent_follow_up:true};
   fetch("https://rygksnckojqeponmewax.supabase.co/rest/v1/lead_captures",{method:"POST",
     headers:{apikey:"sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca","Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify(body)})

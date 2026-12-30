@@ -61,7 +61,7 @@ document.getElementById('fc-form').addEventListener('submit',function(ev){
  msg.textContent='Sending\u2026';
  fetch('https://rygksnckojqeponmewax.supabase.co/rest/v1/email_captures',{method:'POST',
   headers:{apikey:'sb_publishable_8IlTm9R8Z8sUm0tInR-zLw_ekIXODca','Content-Type':'application/json',Prefer:'return=minimal'},
-  body:JSON.stringify({email:email,source:'funnel',note:'Free storm checklist request from roof-re-inspection-request Dec 2026'})})
+  body:JSON.stringify({email:email.toLowerCase(),source:'funnel',utm_campaign:'guide-roof-re-inspection-request'})})
  .then(function(r){msg.textContent=(r.ok||r.status===409)?'Got it \u2014 check your inbox.':'That did not go through \u2014 try again, or use the free checklist page.';if(r.ok||r.status===409)ev.target.reset();})
  .catch(function(){msg.textContent='That did not go through \u2014 try again, or use the free checklist page.';});
 });

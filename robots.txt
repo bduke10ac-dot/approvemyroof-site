@@ -14,11 +14,6 @@ Disallow: /dashboard/
 Disallow: /account/
 Disallow: /auth/
 Disallow: /checkout/
-Disallow: /sql/
-Disallow: /sql-v2/
-Disallow: /sql-v3/
-Disallow: /sql-v4/
-Disallow: /sql-v5/
 Disallow: /crm/
 
 # Welcome: search + answer engines that cite/link back

@@ -1718,7 +1718,7 @@ async function masterEraseRun(){
    }
  }catch(e){backendOk=false;log("backend","houdini-erase",HOUDINI_BACKEND,"unavailable "+e.message)}
  if(!backendOk){const q=await queueEraseJob(jobId,consent,m);
-   log("queue","houdini-erase",jobId,q?"queued in Supabase lead_captures":"queue insert failed")}
+   log("queue","houdini-erase",jobId,q?"saved on this device only, not sent: backend unavailable":"could not save on this device")}
  /* Phase 1b: fallback real emails from user's account (optional connect) */
  if(!backendOk&&native&&cred){
   for(const b of m.emailTodo){
