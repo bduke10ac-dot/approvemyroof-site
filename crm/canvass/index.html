@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://gumroad.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://rygksnckojqeponmewax.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://nominatim.openstreetmap.org https://overpass-api.de https://services2.arcgis.com https://api.weather.gov https://api.zippopotam.us https://challenges.cloudflare.com; frame-src https://gumroad.com https://approvemyroof.gumroad.com https://challenges.cloudflare.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://gumroad.com https://approvemyroof.gumroad.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://gumroad.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src https://services5.arcgis.com 'self' https://rygksnckojqeponmewax.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://nominatim.openstreetmap.org https://overpass-api.de https://services2.arcgis.com https://api.weather.gov https://api.zippopotam.us https://challenges.cloudflare.com; frame-src https://gumroad.com https://approvemyroof.gumroad.com https://challenges.cloudflare.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://gumroad.com https://approvemyroof.gumroad.com; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>/* Safe-area v2 (Brian Dec 26): phone status/nav bars covered header+Save.
 APK<=1.7 drew under system bars (WebView env()=0, WebView padding ignored):
 floor --sat 36px (standalone only; shell owns top in iframe) / --sab 52px (3-button nav).
@@ -105,6 +105,41 @@ dialog::backdrop{background:rgba(10,20,35,.55)}
 </div>
 </section>
 
+
+<section class="panel" id="targetPanel">
+<h2>🏠 Homeowner targets <span class="badge">private · team only</span></h2>
+<p class="warn" id="targetLock">🔒 Sign in with your team account above to unlock homeowner targets. This list is never public and is not stored on this device.</p>
+<div id="targetBody" hidden>
+<p class="small">Rutherford County tax records: single-family homes built 2006–2016 (10–20 yr) scored against NOAA hail/wind reports. Year built ≠ roof age — TN re-roofs often have no permit. Verify at the door.</p>
+<div class="chips" role="group" aria-label="Target layers">
+<button class="chip on" id="tAge" type="button">Age zones</button>
+<button class="chip on" id="tBand0" type="button">17–20 yr</button>
+<button class="chip on" id="tBand1" type="button">13–16 yr</button>
+<button class="chip on" id="tBand2" type="button">10–12 yr</button>
+<button class="chip on" id="tHail" type="button">● Hail</button>
+<button class="chip on" id="tWind" type="button">◆ Wind</button>
+<button class="chip" id="tFit" type="button">🎯 Fit target zone</button>
+</div>
+<details><summary style="font-weight:800;min-height:44px;cursor:pointer">🌩️ Storm dates — switch each storm on/off (<span id="tDateCount"></span>)</summary>
+<div class="row"><button class="btn alt sm" id="tAllDates" type="button">All ON</button>
+<button class="btn alt sm" id="tNoDates" type="button">All OFF</button>
+<button class="btn alt sm" id="tHailDates" type="button">Hail dates only</button></div>
+<div id="tDates" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px;max-height:320px;overflow:auto"></div>
+<p class="small">Hail 0.75″+ and wind reports, last 24 months (NOAA SPC preliminary points, not damage proof). No SPC hail 0.75″+ points fell inside Rutherford in the last 12 months; big local hail date here is May 20, 2025.</p>
+</details>
+<div class="row"><button class="btn yellow" id="tLoad" type="button">⬇️ Load homeowner list</button>
+<button class="btn alt" id="tCsv" type="button" hidden>Export filtered CSV</button></div>
+<p class="small" id="tStatus">List loads live from county tax records into memory only — closing the app clears it.</p>
+<div class="grid2">
+<label>Search owner / address / subdivision<input id="tSearch" placeholder="e.g. Woodmont or Smith"></label>
+<label>Minimum score<select id="tMin"><option value="70">70+ priority</option><option value="60" selected>60+</option><option value="50">50+</option><option value="0">All loaded</option></select></label>
+<label>ZIP<select id="tZip"><option value="">All ZIPs</option></select></label>
+<label>Sort<select id="tSort"><option value="score">Score (high first)</option><option value="year">Oldest home first</option><option value="addr">Address A–Z</option></select></label>
+</div>
+<p class="small" id="tCount"></p>
+<div id="tList"></div>
+</div>
+</section>
 <section class="panel">
 <h2>🏆 Production board <span class="small" id="boardScope"></span></h2>
 <div class="row" style="margin:0"><button class="btn sm on" id="boardToday" type="button">Today</button>
@@ -450,7 +485,7 @@ function renderPins(){
   document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{
     const p=pins.find(x=>x.id===b.dataset.pin);if(p)openPin(p);});
 }
-function renderAll(){renderMap();renderBoard();renderTerritories();renderPins();
+function renderAll(){renderMap();renderBoard();renderTerritories();renderPins();if(typeof tGate==="function")tGate();
   $("modeDraw").hidden=!isAdmin();
   $("whoami").textContent=ME?`${ME.email} · ${ROLE_LABEL[ROLE]||ROLE}`:"";}
 
@@ -556,6 +591,179 @@ function loadDemo(role){
   map.fitBounds([[36.151,-86.794],[36.170,-86.762]],{animate:false});
   renderAll();
 }
+
+
+/* ===== PRIVATE homeowner targets (Brian Dec 30: app-only, nowhere public) =====
+   Gate: cloud org member only. Demo/device/signed-out never fetch homeowner data.
+   Rows live in memory only (no localStorage, not in page bundle). */
+const TGT={"bounds":{"lat0":35.52,"lat1":36.12,"lon0":-86.9,"lon1":-86.05},"cell":0.02,"grid":[{"r":7,"c":20,"a":[6,0,2]},{"r":7,"c":21,"a":[1,2,0]},{"r":7,"c":25,"a":[1,2,0]},{"r":7,"c":26,"a":[4,2,0]},{"r":7,"c":31,"a":[2,0,1]},{"r":8,"c":19,"a":[0,0,3]},{"r":8,"c":20,"a":[20,2,7]},{"r":8,"c":21,"a":[10,2,25]},{"r":8,"c":22,"a":[9,2,0]},{"r":8,"c":25,"a":[1,2,0]},{"r":8,"c":27,"a":[3,0,1]},{"r":8,"c":30,"a":[0,1,6]},{"r":8,"c":31,"a":[1,1,1]},{"r":9,"c":12,"a":[3,0,1]},{"r":9,"c":18,"a":[6,1,1]},{"r":9,"c":19,"a":[5,3,3]},{"r":9,"c":20,"a":[9,1,3]},{"r":9,"c":21,"a":[1,0,3]},{"r":9,"c":22,"a":[3,0,0]},{"r":9,"c":23,"a":[79,25,57]},{"r":9,"c":24,"a":[1,1,1]},{"r":9,"c":25,"a":[2,0,1]},{"r":9,"c":26,"a":[4,0,1]},{"r":9,"c":27,"a":[4,1,0]},{"r":9,"c":29,"a":[13,0,3]},{"r":9,"c":31,"a":[2,1,1]},{"r":10,"c":11,"a":[4,2,0]},{"r":10,"c":12,"a":[0,2,1]},{"r":10,"c":13,"a":[3,0,0]},{"r":10,"c":14,"a":[3,1,3]},{"r":10,"c":15,"a":[4,2,5]},{"r":10,"c":17,"a":[7,2,6]},{"r":10,"c":18,"a":[1,0,2]},{"r":10,"c":19,"a":[3,1,2]},{"r":10,"c":21,"a":[4,4,0]},{"r":10,"c":22,"a":[1,2,1]},{"r":10,"c":23,"a":[4,0,4]},{"r":10,"c":24,"a":[4,16,32]},{"r":10,"c":25,"a":[3,1,0]},{"r":10,"c":26,"a":[3,4,1]},{"r":10,"c":27,"a":[9,3,0]},{"r":10,"c":28,"a":[177,44,4]},{"r":11,"c":11,"a":[2,12,13]},{"r":11,"c":12,"a":[26,8,11]},{"r":11,"c":14,"a":[3,2,1]},{"r":11,"c":15,"a":[1,1,4]},{"r":11,"c":16,"a":[0,1,5]},{"r":11,"c":17,"a":[6,4,6]},{"r":11,"c":18,"a":[2,1,2]},{"r":11,"c":21,"a":[0,3,1]},{"r":11,"c":22,"a":[18,2,1]},{"r":11,"c":23,"a":[68,52,18]},{"r":11,"c":24,"a":[124,28,47]},{"r":11,"c":25,"a":[35,47,56]},{"r":11,"c":26,"a":[28,4,4]},{"r":11,"c":27,"a":[29,16,56]},{"r":11,"c":28,"a":[1,25,76]},{"r":11,"c":29,"a":[3,3,3]},{"r":11,"c":30,"a":[2,1,1]},{"r":11,"c":31,"a":[0,1,2]},{"r":12,"c":11,"a":[2,4,3]},{"r":12,"c":12,"a":[1,1,2]},{"r":12,"c":15,"a":[2,2,1]},{"r":12,"c":16,"a":[2,3,0]},{"r":12,"c":17,"a":[2,0,1]},{"r":12,"c":18,"a":[1,0,3]},{"r":12,"c":20,"a":[4,1,4]},{"r":12,"c":21,"a":[3,3,1]},{"r":12,"c":22,"a":[20,25,15]},{"r":12,"c":23,"a":[0,17,70]},{"r":12,"c":24,"a":[18,79,11]},{"r":12,"c":25,"a":[5,7,7]},{"r":12,"c":26,"a":[0,4,7]},{"r":12,"c":27,"a":[1,1,2]},{"r":12,"c":28,"a":[5,0,35]},{"r":12,"c":29,"a":[121,48,50]},{"r":12,"c":30,"a":[1,2,3]},{"r":12,"c":31,"a":[2,3,2]},{"r":12,"c":32,"a":[2,0,2]},{"r":12,"c":35,"a":[2,0,1]},{"r":13,"c":12,"a":[2,0,1]},{"r":13,"c":14,"a":[0,1,2]},{"r":13,"c":16,"a":[2,0,1]},{"r":13,"c":17,"a":[2,0,1]},{"r":13,"c":19,"a":[93,34,1]},{"r":13,"c":20,"a":[12,26,22]},{"r":13,"c":21,"a":[5,1,1]},{"r":13,"c":22,"a":[26,11,4]},{"r":13,"c":23,"a":[81,86,22]},{"r":13,"c":24,"a":[7,29,9]},{"r":13,"c":25,"a":[98,11,8]},{"r":13,"c":26,"a":[52,6,5]},{"r":13,"c":27,"a":[34,24,61]},{"r":13,"c":29,"a":[2,19,35]},{"r":13,"c":32,"a":[3,1,0]},{"r":13,"c":33,"a":[9,1,1]},{"r":13,"c":34,"a":[1,0,2]},{"r":14,"c":15,"a":[2,1,0]},{"r":14,"c":16,"a":[3,1,1]},{"r":14,"c":17,"a":[2,1,0]},{"r":14,"c":19,"a":[2,2,0]},{"r":14,"c":20,"a":[13,38,3]},{"r":14,"c":21,"a":[2,2,1]},{"r":14,"c":22,"a":[247,176,254]},{"r":14,"c":23,"a":[32,78,218]},{"r":14,"c":24,"a":[158,24,42]},{"r":14,"c":25,"a":[8,6,9]},{"r":14,"c":26,"a":[9,17,66]},{"r":14,"c":27,"a":[9,12,9]},{"r":14,"c":28,"a":[10,2,1]},{"r":14,"c":29,"a":[2,2,0]},{"r":14,"c":30,"a":[7,0,1]},{"r":14,"c":31,"a":[3,0,0]},{"r":14,"c":32,"a":[3,0,2]},{"r":14,"c":33,"a":[2,0,5]},{"r":14,"c":35,"a":[1,2,2]},{"r":15,"c":15,"a":[4,2,4]},{"r":15,"c":17,"a":[1,1,2]},{"r":15,"c":18,"a":[1,0,2]},{"r":15,"c":20,"a":[3,4,1]},{"r":15,"c":21,"a":[27,101,145]},{"r":15,"c":22,"a":[271,181,232]},{"r":15,"c":23,"a":[64,1,0]},{"r":15,"c":24,"a":[38,1,0]},{"r":15,"c":26,"a":[3,0,4]},{"r":15,"c":27,"a":[24,33,31]},{"r":15,"c":28,"a":[5,0,0]},{"r":15,"c":30,"a":[2,1,1]},{"r":15,"c":33,"a":[0,0,3]},{"r":15,"c":36,"a":[1,2,1]},{"r":16,"c":15,"a":[0,3,0]},{"r":16,"c":18,"a":[1,1,3]},{"r":16,"c":19,"a":[16,0,0]},{"r":16,"c":20,"a":[52,19,4]},{"r":16,"c":21,"a":[198,44,119]},{"r":16,"c":22,"a":[188,79,31]},{"r":16,"c":23,"a":[2,1,1]},{"r":16,"c":26,"a":[34,20,10]},{"r":16,"c":27,"a":[0,7,2]},{"r":16,"c":28,"a":[11,1,2]},{"r":16,"c":29,"a":[30,0,0]},{"r":16,"c":30,"a":[0,1,2]},{"r":16,"c":31,"a":[8,3,0]},{"r":16,"c":32,"a":[22,34,6]},{"r":16,"c":35,"a":[5,0,2]},{"r":17,"c":14,"a":[2,0,1]},{"r":17,"c":15,"a":[1,7,0]},{"r":17,"c":17,"a":[1,0,2]},{"r":17,"c":18,"a":[6,34,40]},{"r":17,"c":19,"a":[8,4,22]},{"r":17,"c":20,"a":[156,73,116]},{"r":17,"c":21,"a":[251,198,211]},{"r":17,"c":22,"a":[338,92,121]},{"r":17,"c":23,"a":[2,5,0]},{"r":17,"c":25,"a":[3,6,2]},{"r":17,"c":26,"a":[6,3,5]},{"r":17,"c":27,"a":[31,12,35]},{"r":17,"c":28,"a":[80,14,47]},{"r":17,"c":32,"a":[1,2,1]},{"r":17,"c":33,"a":[3,0,0]},{"r":17,"c":34,"a":[1,2,2]},{"r":18,"c":16,"a":[30,3,2]},{"r":18,"c":17,"a":[111,63,57]},{"r":18,"c":18,"a":[1,4,1]},{"r":18,"c":20,"a":[3,13,1]},{"r":18,"c":21,"a":[28,18,21]},{"r":18,"c":23,"a":[1,1,1]},{"r":18,"c":24,"a":[7,6,3]},{"r":18,"c":25,"a":[18,12,2]},{"r":18,"c":26,"a":[23,7,11]},{"r":18,"c":27,"a":[34,32,55]},{"r":18,"c":28,"a":[22,5,6]},{"r":18,"c":29,"a":[3,2,1]},{"r":18,"c":30,"a":[4,0,1]},{"r":18,"c":31,"a":[2,1,1]},{"r":18,"c":32,"a":[1,0,3]},{"r":18,"c":33,"a":[8,0,4]},{"r":18,"c":34,"a":[1,2,1]},{"r":18,"c":35,"a":[1,2,0]},{"r":18,"c":37,"a":[2,1,3]},{"r":19,"c":15,"a":[15,1,0]},{"r":19,"c":16,"a":[41,23,5]},{"r":19,"c":17,"a":[37,23,17]},{"r":19,"c":18,"a":[5,3,2]},{"r":19,"c":19,"a":[104,18,4]},{"r":19,"c":20,"a":[63,32,29]},{"r":19,"c":21,"a":[82,24,107]},{"r":19,"c":22,"a":[13,0,1]},{"r":19,"c":23,"a":[2,10,0]},{"r":19,"c":24,"a":[14,23,45]},{"r":19,"c":25,"a":[66,81,61]},{"r":19,"c":26,"a":[61,21,5]},{"r":19,"c":27,"a":[192,83,95]},{"r":19,"c":28,"a":[24,30,30]},{"r":19,"c":29,"a":[9,19,11]},{"r":19,"c":30,"a":[8,4,5]},{"r":19,"c":33,"a":[2,1,3]},{"r":19,"c":34,"a":[3,0,1]},{"r":19,"c":36,"a":[3,0,1]},{"r":19,"c":37,"a":[11,1,2]},{"r":20,"c":14,"a":[1,4,1]},{"r":20,"c":15,"a":[13,3,3]},{"r":20,"c":16,"a":[5,0,3]},{"r":20,"c":17,"a":[9,2,45]},{"r":20,"c":18,"a":[35,34,0]},{"r":20,"c":19,"a":[9,0,1]},{"r":20,"c":20,"a":[10,1,3]},{"r":20,"c":21,"a":[5,12,13]},{"r":20,"c":23,"a":[1,5,1]},{"r":20,"c":24,"a":[28,13,19]},{"r":20,"c":25,"a":[10,3,3]},{"r":20,"c":27,"a":[5,1,1]},{"r":20,"c":28,"a":[12,1,3]},{"r":20,"c":29,"a":[4,1,3]},{"r":20,"c":30,"a":[5,1,0]},{"r":20,"c":31,"a":[11,4,9]},{"r":20,"c":32,"a":[3,1,2]},{"r":20,"c":33,"a":[2,4,4]},{"r":20,"c":35,"a":[2,2,1]},{"r":20,"c":36,"a":[1,0,5]},{"r":21,"c":15,"a":[4,2,1]},{"r":21,"c":16,"a":[7,12,109]},{"r":21,"c":17,"a":[6,2,10]},{"r":21,"c":18,"a":[84,17,24]},{"r":21,"c":19,"a":[91,36,36]},{"r":21,"c":20,"a":[54,68,80]},{"r":21,"c":21,"a":[14,1,5]},{"r":21,"c":22,"a":[3,3,1]},{"r":21,"c":23,"a":[1,3,0]},{"r":21,"c":24,"a":[2,5,5]},{"r":21,"c":25,"a":[124,90,93]},{"r":21,"c":26,"a":[1,1,1]},{"r":21,"c":27,"a":[5,0,0]},{"r":21,"c":28,"a":[50,62,8]},{"r":21,"c":30,"a":[12,14,27]},{"r":21,"c":31,"a":[40,13,39]},{"r":21,"c":32,"a":[13,1,0]},{"r":21,"c":33,"a":[3,5,7]},{"r":21,"c":34,"a":[3,3,6]},{"r":21,"c":35,"a":[7,0,3]},{"r":21,"c":36,"a":[2,1,1]},{"r":22,"c":14,"a":[67,33,21]},{"r":22,"c":15,"a":[44,23,73]},{"r":22,"c":16,"a":[203,105,69]},{"r":22,"c":17,"a":[27,23,13]},{"r":22,"c":18,"a":[196,33,57]},{"r":22,"c":21,"a":[157,53,15]},{"r":22,"c":22,"a":[8,53,84]},{"r":22,"c":23,"a":[2,0,2]},{"r":22,"c":24,"a":[6,21,33]},{"r":22,"c":26,"a":[9,14,45]},{"r":22,"c":28,"a":[1,2,0]},{"r":22,"c":29,"a":[1,1,6]},{"r":22,"c":30,"a":[2,1,3]},{"r":22,"c":31,"a":[1,0,2]},{"r":22,"c":32,"a":[16,15,33]},{"r":22,"c":33,"a":[4,0,0]},{"r":23,"c":15,"a":[76,13,20]},{"r":23,"c":16,"a":[22,14,2]},{"r":23,"c":17,"a":[60,0,7]},{"r":23,"c":18,"a":[31,7,4]},{"r":23,"c":19,"a":[18,6,2]},{"r":23,"c":21,"a":[24,15,8]},{"r":23,"c":23,"a":[0,0,7]},{"r":23,"c":24,"a":[1,7,2]},{"r":23,"c":25,"a":[71,6,3]},{"r":23,"c":26,"a":[81,46,28]},{"r":23,"c":28,"a":[5,0,2]},{"r":24,"c":16,"a":[9,0,0]},{"r":24,"c":17,"a":[51,18,12]},{"r":24,"c":18,"a":[13,5,3]},{"r":24,"c":19,"a":[2,0,1]},{"r":24,"c":21,"a":[10,2,14]},{"r":24,"c":24,"a":[52,5,3]},{"r":24,"c":25,"a":[68,19,1]},{"r":24,"c":26,"a":[71,42,5]},{"r":24,"c":27,"a":[3,1,0]},{"r":25,"c":16,"a":[4,0,3]},{"r":25,"c":17,"a":[21,0,6]},{"r":25,"c":18,"a":[3,2,2]},{"r":25,"c":19,"a":[9,0,5]},{"r":25,"c":21,"a":[47,12,12]},{"r":25,"c":24,"a":[0,0,11]},{"r":25,"c":25,"a":[2,1,1]},{"r":25,"c":26,"a":[85,71,71]},{"r":25,"c":27,"a":[14,15,31]},{"r":26,"c":17,"a":[119,0,10]},{"r":26,"c":18,"a":[377,45,30]},{"r":26,"c":22,"a":[3,0,0]},{"r":27,"c":18,"a":[44,0,11]},{"r":27,"c":21,"a":[6,2,2]},{"r":27,"c":22,"a":[7,3,4]},{"r":28,"c":20,"a":[6,3,2]},{"r":28,"c":21,"a":[2,2,3]}],"dates":[{"date":"2026-08-08","hail":0,"wind":1,"max_hail":null,"pts":[{"k":"wind","lat":35.83,"lon":-86.74,"size":null,"county":"Williamson"}]},{"date":"2026-08-07","hail":0,"wind":1,"max_hail":null,"pts":[{"k":"wind","lat":35.84,"lon":-86.49,"size":null,"county":"Rutherford"}]},{"date":"2026-07-03","hail":0,"wind":4,"max_hail":null,"pts":[{"k":"wind","lat":35.94,"lon":-86.64,"size":null,"county":"Williamson"},{"k":"wind","lat":36.1,"lon":-86.18,"size":null,"county":"Wilson"},{"k":"wind","lat":35.9,"lon":-86.85,"size":null,"county":"Williamson"},{"k":"wind","lat":35.93,"lon":-86.89,"size":null,"county":"Williamson"}]},{"date":"2026-07-02","hail":0,"wind":2,"max_hail":null,"pts":[{"k":"wind","lat":35.94,"lon":-86.66,"size":null,"county":"Williamson"},{"k":"wind","lat":35.86,"lon":-86.58,"size":null,"county":"Rutherford"}]},{"date":"2026-06-09","hail":0,"wind":6,"max_hail":null,"pts":[{"k":"wind","lat":36.11,"lon":-86.42,"size":null,"county":"Wilson"},{"k":"wind","lat":35.93,"lon":-86.58,"size":null,"county":"Rutherford"},{"k":"wind","lat":36.0,"lon":-86.49,"size":null,"county":"Rutherford"},{"k":"wind","lat":36.06,"lon":-86.37,"size":null,"county":"Wilson"},{"k":"wind","lat":36.02,"lon":-86.42,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.97,"lon":-86.41,"size":null,"county":"Rutherford"}]},{"date":"2026-04-27","hail":0,"wind":1,"max_hail":null,"pts":[{"k":"wind","lat":35.82,"lon":-86.42,"size":null,"county":"Rutherford"}]},{"date":"2026-04-16","hail":0,"wind":6,"max_hail":null,"pts":[{"k":"wind","lat":35.85,"lon":-86.85,"size":null,"county":"Williamson"},{"k":"wind","lat":36.12,"lon":-86.68,"size":null,"county":"Davidson"},{"k":"wind","lat":36.07,"lon":-86.61,"size":null,"county":"Davidson"},{"k":"wind","lat":35.77,"lon":-86.52,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.8,"lon":-86.47,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.63,"lon":-86.7,"size":null,"county":"Marshall"}]},{"date":"2026-03-15","hail":0,"wind":1,"max_hail":null,"pts":[{"k":"wind","lat":35.86,"lon":-86.79,"size":null,"county":"Williamson"}]},{"date":"2025-12-18","hail":0,"wind":1,"max_hail":null,"pts":[{"k":"wind","lat":35.7,"lon":-86.15,"size":null,"county":"Cannon"}]},{"date":"2025-11-07","hail":1,"wind":3,"max_hail":1.0,"pts":[{"k":"hail","lat":35.87,"lon":-86.71,"size":1.0,"county":"Williamson"},{"k":"wind","lat":36.02,"lon":-86.89,"size":null,"county":"Williamson"},{"k":"wind","lat":35.98,"lon":-86.88,"size":null,"county":"Williamson"},{"k":"wind","lat":35.99,"lon":-86.76,"size":null,"county":"Williamson"}]},{"date":"2025-09-21","hail":0,"wind":1,"max_hail":null,"pts":[{"k":"wind","lat":35.85,"lon":-86.38,"size":null,"county":"Rutherford"}]},{"date":"2025-07-21","hail":0,"wind":2,"max_hail":null,"pts":[{"k":"wind","lat":36.06,"lon":-86.76,"size":null,"county":"Davidson"},{"k":"wind","lat":36.07,"lon":-86.75,"size":null,"county":"Davidson"}]},{"date":"2025-06-06","hail":0,"wind":2,"max_hail":null,"pts":[{"k":"wind","lat":35.95,"lon":-86.57,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.74,"lon":-86.9,"size":null,"county":"Maury"}]},{"date":"2025-05-20","hail":22,"wind":6,"max_hail":3.0,"pts":[{"k":"hail","lat":35.79,"lon":-86.86,"size":1.5,"county":"Williamson"},{"k":"hail","lat":35.82,"lon":-86.89,"size":2.5,"county":"Williamson"},{"k":"hail","lat":35.82,"lon":-86.88,"size":1.75,"county":"Williamson"},{"k":"hail","lat":35.85,"lon":-86.89,"size":3.0,"county":"Williamson"},{"k":"hail","lat":35.9,"lon":-86.88,"size":1.75,"county":"Williamson"},{"k":"hail","lat":35.86,"lon":-86.85,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.89,"lon":-86.85,"size":1.75,"county":"Williamson"},{"k":"hail","lat":35.9,"lon":-86.85,"size":1.75,"county":"Williamson"},{"k":"hail","lat":35.89,"lon":-86.86,"size":1.25,"county":"Williamson"},{"k":"hail","lat":35.84,"lon":-86.8,"size":3.0,"county":"Williamson"},{"k":"hail","lat":35.91,"lon":-86.83,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.91,"lon":-86.84,"size":2.0,"county":"Williamson"},{"k":"hail","lat":35.92,"lon":-86.83,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.91,"lon":-86.82,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.9,"lon":-86.8,"size":1.5,"county":"Williamson"},{"k":"hail","lat":35.92,"lon":-86.78,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.92,"lon":-86.78,"size":1.75,"county":"Williamson"},{"k":"hail","lat":35.89,"lon":-86.85,"size":2.0,"county":"Williamson"},{"k":"hail","lat":35.74,"lon":-86.53,"size":1.75,"county":"Rutherford"},{"k":"hail","lat":35.73,"lon":-86.35,"size":1.5,"county":"Rutherford"},{"k":"hail","lat":35.76,"lon":-86.32,"size":1.5,"county":"Rutherford"},{"k":"hail","lat":35.95,"lon":-86.1,"size":1.0,"county":"Cannon"},{"k":"wind","lat":35.52,"lon":-86.78,"size":null,"county":"Marshall"},{"k":"wind","lat":35.87,"lon":-86.5,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.88,"lon":-86.47,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.91,"lon":-86.5,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.91,"lon":-86.47,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.53,"lon":-86.27,"size":null,"county":"Bedford"}]},{"date":"2025-05-19","hail":0,"wind":2,"max_hail":null,"pts":[{"k":"wind","lat":35.97,"lon":-86.86,"size":null,"county":"Williamson"},{"k":"wind","lat":36.12,"lon":-86.77,"size":null,"county":"Davidson"}]},{"date":"2025-05-08","hail":5,"wind":0,"max_hail":2.0,"pts":[{"k":"hail","lat":35.89,"lon":-86.89,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.92,"lon":-86.85,"size":2.0,"county":"Williamson"},{"k":"hail","lat":35.93,"lon":-86.84,"size":1.0,"county":"Williamson"},{"k":"hail","lat":36.0,"lon":-86.78,"size":1.0,"county":"Williamson"},{"k":"hail","lat":36.08,"lon":-86.13,"size":1.25,"county":"Wilson"}]},{"date":"2025-05-02","hail":5,"wind":0,"max_hail":1.25,"pts":[{"k":"hail","lat":36.09,"lon":-86.73,"size":1.0,"county":"Davidson"},{"k":"hail","lat":36.02,"lon":-86.68,"size":1.0,"county":"Davidson"},{"k":"hail","lat":36.04,"lon":-86.66,"size":1.0,"county":"Davidson"},{"k":"hail","lat":36.1,"lon":-86.65,"size":1.25,"county":"Davidson"},{"k":"hail","lat":35.6,"lon":-86.55,"size":1.0,"county":"Bedford"}]},{"date":"2025-04-23","hail":1,"wind":0,"max_hail":1.0,"pts":[{"k":"hail","lat":35.78,"lon":-86.07,"size":1.0,"county":"Cannon"}]},{"date":"2025-04-10","hail":0,"wind":4,"max_hail":null,"pts":[{"k":"wind","lat":36.11,"lon":-86.81,"size":null,"county":"Davidson"},{"k":"wind","lat":36.0,"lon":-86.83,"size":null,"county":"Williamson"},{"k":"wind","lat":35.86,"lon":-86.66,"size":null,"county":"Williamson"},{"k":"wind","lat":36.01,"lon":-86.52,"size":null,"county":"Rutherford"}]},{"date":"2025-04-05","hail":0,"wind":2,"max_hail":null,"pts":[{"k":"wind","lat":36.1,"lon":-86.86,"size":null,"county":"Davidson"},{"k":"wind","lat":36.11,"lon":-86.86,"size":null,"county":"Davidson"}]},{"date":"2025-04-03","hail":1,"wind":1,"max_hail":1.25,"pts":[{"k":"hail","lat":35.92,"lon":-86.87,"size":1.25,"county":"Williamson"},{"k":"wind","lat":36.07,"lon":-86.34,"size":null,"county":"Wilson"}]},{"date":"2025-04-02","hail":3,"wind":2,"max_hail":1.25,"pts":[{"k":"hail","lat":36.0,"lon":-86.79,"size":1.25,"county":"Williamson"},{"k":"hail","lat":35.96,"lon":-86.89,"size":1.25,"county":"Williamson"},{"k":"hail","lat":36.02,"lon":-86.82,"size":1.0,"county":"Williamson"},{"k":"wind","lat":36.05,"lon":-86.69,"size":null,"county":"Davidson"},{"k":"wind","lat":35.87,"lon":-86.69,"size":null,"county":"Williamson"}]},{"date":"2025-03-30","hail":6,"wind":1,"max_hail":2.0,"pts":[{"k":"hail","lat":35.96,"lon":-86.89,"size":1.25,"county":"Williamson"},{"k":"hail","lat":35.91,"lon":-86.82,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.97,"lon":-86.83,"size":1.0,"county":"Williamson"},{"k":"hail","lat":35.91,"lon":-86.8,"size":1.5,"county":"Williamson"},{"k":"hail","lat":35.95,"lon":-86.68,"size":2.0,"county":"Williamson"},{"k":"hail","lat":35.96,"lon":-86.57,"size":2.0,"county":"Rutherford"},{"k":"wind","lat":35.83,"lon":-86.14,"size":null,"county":"Cannon"}]},{"date":"2025-03-23","hail":3,"wind":0,"max_hail":1.25,"pts":[{"k":"hail","lat":35.93,"lon":-86.81,"size":1.0,"county":"Williamson"},{"k":"hail","lat":36.01,"lon":-86.55,"size":1.25,"county":"Rutherford"},{"k":"hail","lat":36.11,"lon":-86.41,"size":1.0,"county":"Wilson"}]},{"date":"2025-03-19","hail":0,"wind":2,"max_hail":null,"pts":[{"k":"wind","lat":36.02,"lon":-86.86,"size":null,"county":"Williamson"},{"k":"wind","lat":36.01,"lon":-86.78,"size":null,"county":"Williamson"}]},{"date":"2025-03-15","hail":0,"wind":9,"max_hail":null,"pts":[{"k":"wind","lat":35.68,"lon":-86.58,"size":null,"county":"Bedford"},{"k":"wind","lat":35.64,"lon":-86.57,"size":null,"county":"Bedford"},{"k":"wind","lat":35.56,"lon":-86.44,"size":null,"county":"Bedford"},{"k":"wind","lat":35.75,"lon":-86.38,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.76,"lon":-86.43,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.74,"lon":-86.23,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.68,"lon":-86.51,"size":null,"county":"Bedford"},{"k":"wind","lat":35.7,"lon":-86.49,"size":null,"county":"Rutherford"},{"k":"wind","lat":35.67,"lon":-86.28,"size":null,"county":"Rutherford"}]},{"date":"2025-03-04","hail":0,"wind":1,"max_hail":null,"pts":[{"k":"wind","lat":35.74,"lon":-86.65,"size":null,"county":"Rutherford"}]}],"counts":{"parcels_in_bounds":16408,"parcels_total":16408,"storm_reports_in_zone":108,"storm_dates":27,"storm_reports_fetched":108}};
+const tState={age:true,bands:[true,true,true],hail:true,wind:true,
+  dates:new Set(TGT.dates.map(d=>d.date)),homes:[],loaded:false};
+let tAgeLayer=L.layerGroup(),tStormLayer=L.layerGroup(),tHomeLayer=L.layerGroup();
+function tGate(){
+  const ok=(mode==="cloud"&&!!ROLE);
+  $("targetLock").hidden=ok;$("targetBody").hidden=!ok;
+  if(ok&&!tState._shown){tState._shown=true;
+    tAgeLayer.addTo(map);tStormLayer.addTo(map);tHomeLayer.addTo(map);
+    tRenderAge();tRenderStorm();tFit();}
+  if(!ok){tState.homes=[];tState.loaded=false;
+    [tAgeLayer,tStormLayer,tHomeLayer].forEach(l=>l.clearLayers());}
+}
+function tFit(){const b=TGT.bounds;map.fitBounds([[b.lat0,b.lon0],[b.lat1,b.lon1]],{padding:[16,16]});}
+function tSel(g){return g.a.reduce((s,v,i)=>s+(tState.bands[i]?v:0),0);}
+function tRenderAge(){
+  tAgeLayer.clearLayers();if(!tState.age)return;
+  const b=TGT.bounds,max=Math.max(...TGT.grid.map(tSel),1);
+  for(const g of TGT.grid){const v=tSel(g);if(!v)continue;
+    const lat=b.lat0+g.r*TGT.cell,lon=b.lon0+g.c*TGT.cell,h=TGT.cell/2,t=Math.sqrt(v/max);
+    const col=t<.5?"#f2a541":"#b91c1c";
+    L.rectangle([[lat-h,lon-h],[lat+h,lon+h]],
+      {color:"#fff",weight:.5,fillColor:col,fillOpacity:.25+.55*t})
+     .addTo(tAgeLayer)
+     .bindTooltip(v.toLocaleString()+" homes here (selected age bands)<br>17–20yr "+g.a[0]+" · 13–16yr "+g.a[1]+" · 10–12yr "+g.a[2]);}
+}
+function tPts(){const out=[];
+  for(const d of TGT.dates){if(!tState.dates.has(d.date))continue;
+    for(const p of d.pts){if(p.k==="hail"&&!tState.hail)continue;
+      if(p.k==="wind"&&!tState.wind)continue;out.push({...p,date:d.date});}}
+  return out;}
+function tRenderStorm(){
+  tStormLayer.clearLayers();
+  for(const p of tPts()){
+    if(p.k==="hail")L.circleMarker([p.lat,p.lon],
+      {radius:7+Math.min((p.size||.75)*6,13),color:"#fff",weight:2,fillColor:"#2563eb",fillOpacity:.85})
+      .addTo(tStormLayer).bindTooltip("● Hail "+(p.size||"")+"″ · "+p.date+"<br>"+esc(p.county||"")+" County · SPC report point");
+    else L.circleMarker([p.lat,p.lon],
+      {radius:7,color:"#fff",weight:2,fillColor:"#9333ea",fillOpacity:.9})
+      .addTo(tStormLayer).bindTooltip("◆ Wind · "+p.date+"<br>"+esc(p.county||"")+" County · SPC report point");}
+  $("tDateCount").textContent=tState.dates.size+"/"+TGT.dates.length+" on · "+tPts().length+" reports shown";
+}
+function tChip(id,fn){const el=$(id);el.onclick=()=>{el.classList.toggle("on");fn(el.classList.contains("on"));tRenderAge();tRenderStorm();};}
+tChip("tAge",v=>tState.age=v);tChip("tHail",v=>tState.hail=v);tChip("tWind",v=>tState.wind=v);
+[0,1,2].forEach(i=>tChip("tBand"+i,v=>tState.bands[i]=v));
+$("tFit").onclick=tFit;
+(function buildDates(){
+  const nice=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  for(const d of TGT.dates){
+    const lab=document.createElement("label");
+    lab.style.cssText="display:flex;gap:8px;align-items:flex-start;background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:9px;min-height:48px";
+    lab.innerHTML=`<input type="checkbox" checked data-date="${d.date}" style="width:22px;height:22px;flex:0 0 auto">
+      <span><strong>${nice(d.date)}</strong><br><span class="small">${d.hail?d.hail+" hail"+(d.max_hail?" · max "+d.max_hail+"″":""):""}${d.hail&&d.wind?" · ":""}${d.wind?d.wind+" wind":""}</span></span>`;
+    lab.querySelector("input").onchange=e=>{
+      e.target.checked?tState.dates.add(d.date):tState.dates.delete(d.date);tRenderStorm();};
+    $("tDates").appendChild(lab);}
+  const set=fn=>{tState.dates=new Set(TGT.dates.filter(fn).map(d=>d.date));
+    document.querySelectorAll("#tDates input").forEach(i=>i.checked=tState.dates.has(i.dataset.date));
+    tRenderStorm();};
+  $("tAllDates").onclick=()=>set(()=>true);
+  $("tNoDates").onclick=()=>set(()=>false);
+  $("tHailDates").onclick=()=>set(d=>d.hail>0);
+})();
+function tHav(a,b,c,d){const R=3958.8,p=Math.PI/180;
+  const h=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));}
+function tScore(h){
+  const age=new Date().getFullYear()-h.year;let s=age>=12?40:age>=10?30:0,best=null;
+  for(const d of TGT.dates)for(const p of d.pts){
+    const dist=tHav(h.lat,h.lon,p.lat,p.lon);
+    let pts=p.k==="hail"?Math.max(0,45-dist*6)+((p.size||0)>=1.25?10:(p.size||0)>=1?5:0)
+                        :Math.max(0,25-dist*4);
+    if(!best||pts>best.pts)best={pts,dist,p,date:d.date};}
+  if(best&&best.pts>0){s+=Math.round(best.pts);
+    h.nearest=(best.p.k==="hail"?"hail "+(best.p.size||"")+"″ ":"wind ")+best.date+" · "+best.dist.toFixed(1)+"mi";}
+  else h.nearest="—";
+  h.ownerOcc=!!(h.mailing&&h.mailing.trim().toUpperCase()===(h.address||"").trim().toUpperCase());
+  const entity=/\b(LLC|INC|CORP|TRUST|LP|COMPANY|PROPERTIES|HOMES)\b/i.test(h.owner||"");
+  if(h.ownerOcc&&!entity)s+=10;
+  h.score=s;return h;
+}
+$("tLoad").onclick=async()=>{
+  if(!(mode==="cloud"&&ROLE)){$("tStatus").textContent="🔒 Team sign-in required.";return;}
+  const btn=$("tLoad");btn.disabled=true;
+  const base="https://services5.arcgis.com/A5C0MR9xfkxVRwat/arcgis/rest/services/Parcel_Data/FeatureServer/1/query";
+  const fields="YearBuilt,BuildingTypeDescription,FormattedLocation,LocationCity,LocationZip,Owner1,MailingAddress,MailingCity,MailingState,MailingZipCode,SUBDIVISION";
+  let out=[],off=0;
+  try{
+    while(true){
+      $("tStatus").textContent="Loading homeowner list… "+out.length.toLocaleString()+" homes";
+      const q=new URLSearchParams({where:"YearBuilt>=2006 AND YearBuilt<=2016 AND BuildingTypeDescription='Single Family'",
+        outFields:fields,orderByFields:"OBJECTID",resultOffset:off,resultRecordCount:2000,
+        returnGeometry:"false",returnCentroid:"true",f:"json"});
+      const r=await fetch(base+"?"+q);const j=await r.json();
+      if(j.error)throw new Error(j.error.message||"parcel query failed");
+      for(const f of j.features||[]){const a=f.attributes,c=f.centroid;if(!c)continue;
+        const lon=c.x/6378137*180/Math.PI,
+              lat=(2*Math.atan(Math.exp(c.y/6378137))-Math.PI/2)*180/Math.PI;
+        out.push(tScore({owner:a.Owner1||"",address:a.FormattedLocation||"",city:a.LocationCity||"",
+          zip:String(a.LocationZip||""),sub:(a.SUBDIVISION||"").trim(),year:a.YearBuilt,
+          mailing:a.MailingAddress||"",mailCity:a.MailingCity||"",mailState:a.MailingState||"",
+          mailZip:String(a.MailingZipCode||""),lat,lon}));}
+      if(!j.features||j.features.length<2000)break;off+=2000;}
+    tState.homes=out;tState.loaded=true;
+    const zips=[...new Set(out.map(h=>h.zip).filter(Boolean))].sort();
+    $("tZip").innerHTML='<option value="">All ZIPs</option>'+zips.map(z=>`<option>${esc(z)}</option>`).join("");
+    $("tCsv").hidden=false;
+    $("tStatus").textContent="✅ "+out.length.toLocaleString()+" homes loaded (memory only). "+
+      out.filter(h=>h.score>=70).length.toLocaleString()+" priority 70+ · "+
+      out.filter(h=>h.score>=60).length.toLocaleString()+" score 60+.";
+    tRenderList();
+  }catch(e){$("tStatus").textContent="Load failed: "+e.message;}
+  btn.disabled=false;
+};
+function tFiltered(){
+  const q=$("tSearch").value.trim().toLowerCase(),min=+$("tMin").value,zip=$("tZip").value;
+  let rows=tState.homes.filter(h=>h.score>=min&&(!zip||h.zip===zip)&&
+    (!q||(h.owner+" "+h.address+" "+h.sub+" "+h.city).toLowerCase().includes(q)));
+  const sort=$("tSort").value;
+  rows.sort((a,b)=>sort==="year"?a.year-b.year||b.score-a.score
+    :sort==="addr"?a.address.localeCompare(b.address):b.score-a.score);
+  return rows;
+}
+function tRenderList(){
+  if(!tState.loaded)return;
+  const rows=tFiltered();
+  $("tCount").textContent=rows.length.toLocaleString()+" homes match · showing first 100 · map dots = first 300";
+  tHomeLayer.clearLayers();
+  rows.slice(0,300).forEach(h=>{
+    L.circleMarker([h.lat,h.lon],{radius:6,color:"#fff",weight:2,
+      fillColor:h.score>=70?"#b91c1c":"#f2762e",fillOpacity:.95})
+     .addTo(tHomeLayer)
+     .bindPopup(`<strong>${esc(h.owner)}</strong><br>${esc(h.address)}, ${esc(h.city)} ${esc(h.zip)}<br>
+       Built ${h.year} · score ${h.score}${h.ownerOcc?" · owner-occupied":""}<br>
+       ${h.sub?esc(h.sub)+"<br>":""}Nearest storm: ${esc(h.nearest)}<br>
+       <button class="btn sm" data-knock="${tState.homes.indexOf(h)}" type="button">🚪 Knock this door</button>`);});
+  $("tList").innerHTML=rows.slice(0,100).map(h=>{
+    const i=tState.homes.indexOf(h);
+    return `<div style="border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;background:#fff">
+     <strong>${esc(h.owner)||"(no owner on tax record)"}</strong>
+     <span class="badge">score ${h.score}</span>${h.ownerOcc?' <span class="badge">owner-occupied</span>':""}<br>
+     ${esc(h.address)}, ${esc(h.city)} ${esc(h.zip)}${h.sub?" · "+esc(h.sub):""}<br>
+     <span class="small">Built ${h.year} (${new Date().getFullYear()-h.year} yr) · nearest storm ${esc(h.nearest)}
+     · mailing ${esc(h.mailing)}, ${esc(h.mailCity)} ${esc(h.mailState)} ${esc(h.mailZip)}</span>
+     <div class="row"><button class="btn alt sm" data-tmap="${i}" type="button">🗺️ Map</button>
+     <button class="btn sm" data-knock="${i}" type="button">🚪 Knock</button></div></div>`;}).join("")
+    ||'<p class="small">No homes match those filters.</p>';
+}
+["tSearch","tMin","tZip","tSort"].forEach(id=>$(id).addEventListener("input",tRenderList));
+document.addEventListener("click",e=>{
+  const km=e.target.closest("[data-knock]"),mm=e.target.closest("[data-tmap]");
+  if(mm){const h=tState.homes[+mm.dataset.tmap];map.setView([h.lat,h.lon],17);
+    document.getElementById("map").scrollIntoView({behavior:"smooth"});}
+  if(km){const h=tState.homes[+km.dataset.knock];
+    openPin(null,{lat:h.lat,lng:h.lon});
+    $("p_address").value=h.address+", "+h.city+" "+h.zip;
+    $("p_name").value=h.owner||"";
+    $("p_notes").value="Target: built "+h.year+" · score "+h.score+" · nearest storm "+h.nearest+(h.sub?" · "+h.sub:"");}
+});
+$("tCsv").onclick=()=>{
+  const rows=tFiltered();
+  const cols=["score","owner","address","city","zip","sub","year","ownerOcc","nearest","mailing","mailCity","mailState","mailZip","lat","lon"];
+  const csv=[cols.join(",")].concat(rows.map(h=>cols.map(c=>
+    '"'+String(h[c]??"").replace(/"/g,'""')+'"').join(","))).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="homeowner-targets-private.csv";a.click();URL.revokeObjectURL(a.href);
+};
 
 /* ---------- boot ---------- */
 (async()=>{
