@@ -1368,7 +1368,7 @@ function letterHTML(p){
   <h2>Your roof at ${esc(addr)}, from above.</h2>
   ${letterPhoto?`<img class="aerial" src="${letterPhoto}" alt="Aerial view of the roof at ${esc(addr)}"><div style="font-size:13px;color:#555">${esc($('photoCap').value)}${$('photoDate').value?' · '+esc($('photoDate').value):''} — attached by Brian, not a satellite diagnosis.</div>`:''}
   <p>Hi ${esc(name||'Neighbor')},</p>
-  <p>I'm Brian Duke, with Quality Exteriors — I cover Middle Tennessee and the Nashville area. ${wear.length?`Looking at your roof ${letterPhoto?'in the photo above':'from the street / aerial view'}, I noticed <b>${wear.map(esc).join('; ')}</b>.`:'Your roof caught my eye as one that may be showing its age.'}</p>
+  <p>I'm Brian Duke, with ApproveMyRoof — I cover Middle Tennessee and the Nashville area. ${wear.length?`Looking at your roof ${letterPhoto?'in the photo above':'from the street / aerial view'}, I noticed <b>${wear.map(esc).join('; ')}</b>.`:'Your roof caught my eye as one that may be showing its age.'}</p>
   <p>Honest version: that's a sign of possible wear, <b>not a diagnosis</b>. Nobody can call a roof from a photo — only a hands-on look can tell for sure, and plenty of roofs that look worn have years left.</p>
   ${hail}
   <p>So here's the offer: a <b>free look, not a sales visit</b>. I'll check it, show you photos of what I find, and lay out your options plainly — a tune-up, a repair, or replacement if it's truly time. If it's fine, I'll tell you that too.${e?` If replacement ever is needed, a roof your size runs roughly <b>${money(e.lo)} – ${money(e.hi)}</b> (estimate only, ~${p.squares} squares; final price after inspection).`:''}</p>

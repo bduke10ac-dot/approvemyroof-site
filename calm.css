@@ -189,3 +189,11 @@ button.amrh-x{position:fixed!important;right:14px!important;bottom:max(22px,calc
 body:has([aria-label^="Ask Maddie"]) .amrh-pill,body:has([aria-label^="Ask Maddie"]) .amrh-x{display:none!important}
 .amrh-pill{background:#0f2a4a!important;color:#fff!important;opacity:1}
 .amrh-pill.on{opacity:1!important}
+
+/* Brian Dec 30: Download-the-app contrast + invisible primary button fix.
+   Header pill was 13px navy on yellow (hard to read on phone); coloring-page
+   download button rendered white-on-white (unlayered button{background:transparent}
+   beat Tailwind layered bg-primary, leaving white text on white card). */
+[data-amr-download-app],.amr-hdr-dl{background:#ffd400!important;background-color:#ffd400!important;color:#07182e!important;font-size:15px!important;font-weight:900!important;letter-spacing:.01em!important;min-height:44px!important;padding:10px 16px!important;border:2px solid #07182e!important;border-radius:999px!important;opacity:1!important;text-decoration:none!important}
+button.bg-primary,a.bg-primary{background-color:#b44a02!important;color:#fff!important;opacity:1!important}
+button.bg-primary:hover,a.bg-primary:hover{background-color:#933d02!important;color:#fff!important}

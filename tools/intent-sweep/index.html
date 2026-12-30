@@ -43,9 +43,9 @@ let hook="Sorry you're dealing with that — storm stuff is stressful enough wit
 if(/denied|cosmetic/i.test(p))hook="“Cosmetic” is the word that stops a lot of good claims cold. It doesn't always mean the roof is fine.";
 else if(/leak|drip|stain/i.test(p))hook="A new drip or stain after hail is worth taking seriously — small now can mean decking later.";
 else if(/shingle|yard/i.test(p))hook="Shingles in the yard means the roof took a real hit, not just a scare.";
-const body=toneV=="short"?`${hook} I'm Brian with Quality Exteriors, I cover ${t} and the Nashville area. Happy to take a free look and tell you straight what I see — no pressure either way.`
-:toneV=="expert"?`${hook} Quick plain-English version: photos from the ground first (don't climb it), note the storm date, and get the damage documented before anyone argues about words like “cosmetic.” I'm Brian Duke with Quality Exteriors — I cover ${t} and the Nashville area and do free inspections. There's also a free storm checklist in my bio if you want the steps first. Want me to look?`
-:`${hook} I'm Brian — I live/work around ${t} with Quality Exteriors and cover the Nashville area. If it helps, I'll come do a free inspection and show you photos of exactly what I find, good or bad. No sales pitch, just answers. There's a free storm checklist in my bio too.`;
+const body=toneV=="short"?`${hook} I'm Brian with ApproveMyRoof, I cover ${t} and the Nashville area. Happy to take a free look and tell you straight what I see — no pressure either way.`
+:toneV=="expert"?`${hook} Quick plain-English version: photos from the ground first (don't climb it), note the storm date, and get the damage documented before anyone argues about words like “cosmetic.” I'm Brian Duke with ApproveMyRoof — I cover ${t} and the Nashville area and do free inspections. There's also a free storm checklist in my bio if you want the steps first. Want me to look?`
+:`${hook} I'm Brian — I live/work around ${t} with ApproveMyRoof and cover the Nashville area. If it helps, I'll come do a free inspection and show you photos of exactly what I find, good or bad. No sales pitch, just answers. There's a free storm checklist in my bio too.`;
 out.textContent=body;}
 function copyOut(){navigator.clipboard.writeText(out.textContent);alert("Copied — paste it where the homeowner posted.");}
 </script></body></html>
