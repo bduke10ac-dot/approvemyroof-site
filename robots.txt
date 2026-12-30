@@ -14,7 +14,6 @@ Disallow: /dashboard/
 Disallow: /account/
 Disallow: /auth/
 Disallow: /checkout/
-Disallow: /orivaz-preview/
 Disallow: /sql/
 Disallow: /sql-v2/
 Disallow: /sql-v3/
