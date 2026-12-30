@@ -454,4 +454,10 @@
 <url><loc>https://approvemyroof.com/get/approvemyroof-contractor/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://approvemyroof.com/get/homeowner-storm-claim-kit-kwwkp/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://approvemyroof.com/get/homeowner-storm-claim-kit/</loc><lastmod>2026-12-30</lastmod></url>
+  <url>
+    <loc>https://approvemyroof.com/guides/roof-flagged-home-inspection/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
 </urlset>
