@@ -61,7 +61,7 @@ function encodeCampaign(base,t,other){
  if(t.stage)c+="__stage-"+t.stage;
  if(t.city)c+="__city-"+t.city;
  if(t.storm)c+="__storm-"+t.storm;
- return c;
+ return c.slice(0,80);
 }
 var css=document.createElement("style");css.textContent=".amr-heard{margin:14px 0;text-align:left}.amr-heard p{font-weight:700;margin:0 0 8px;font-size:15px}.amr-heard .opt{font-weight:400;color:inherit;opacity:.85;font-size:13px}.amr-chips{display:flex;flex-wrap:wrap;gap:8px}.amr-chips button{border:1.5px solid #cbd5e1;background:#fff;color:#0f2a4a;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;min-height:44px}.amr-chips button[aria-pressed='true']{background:#0f2a4a;color:#fff;border-color:#0f2a4a}.amr-heard input{margin-top:8px;width:100%;box-sizing:border-box;padding:11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px}.amr-review-prompt{margin-top:14px;background:#fbf7ea;border:1px solid #e7d9a8;border-radius:12px;padding:14px;text-align:center}.amr-review-prompt a{font-weight:800;color:#0f2a4a}";
 document.head.appendChild(css);
