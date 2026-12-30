@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0d0b16">
-<title>Encore — Singing Game</title>
+<title>Encore — Singing Game</title><link rel="icon" href="/favicon.ico?v=maddie-a-20261225"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=maddie-a-20261225">
 <style>
 :root{
   --bg:#0d0b16; --bg2:#14101f; --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09);
@@ -436,7 +436,7 @@ select{background:var(--glass2);border:1px solid var(--line);border-radius:12px;
     <p id="proStatus">All 12 levels unlocked, double game XP, Pro badge. $4.99/month, cancel anytime.</p>
     <a class="btn primary wide" id="proBuyBtn" href="https://approvemyroof.gumroad.com/l/dcwevp" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Get Encore Pro — $4.99/mo</a>
     <button class="btn ghost wide" id="proUnlockBtn" style="margin-top:10px">I already paid — Unlock Pro</button>
-    <p class="sub center">Checkout is handled securely by Gumroad. Keep your receipt email.</p>
+    <p class="sub center">Checkout is handled securely. Keep your receipt email.</p>
   </div>
   <h2>Achievements</h2>
   <div id="achList"></div>
@@ -453,7 +453,7 @@ select{background:var(--glass2);border:1px solid var(--line);border-radius:12px;
     <div><div class="t danger">Reset progress</div><div class="d">XP, coins, stars and stats on this device</div></div>
     <button class="btn ghost small danger" id="resetBtn">Reset</button>
   </div>
-  <p class="sub center mt">Encore v4.2 · Progress lives on this device only. Pro checkout by Gumroad.</p>
+  <p class="sub center mt">Encore v4.2 · Progress lives on this device only. Secure Pro checkout.</p>
 </section>
 </div>
 
@@ -1581,7 +1581,7 @@ $("resetBtn").addEventListener("click",function(){
   toast("Progress reset. Fresh stage.");
 });
 $("proUnlockBtn").addEventListener("click",function(){
-  if(!confirm("Only tap OK if you completed Encore Pro checkout and have your Gumroad receipt. Unlock Pro on this device?")) return;
+  if(!confirm("Only tap OK if you completed Encore Pro checkout and have your checkout receipt. Unlock Pro on this device?")) return;
   S.pro=true; S.unlocked=12; save(); renderProfile(); renderPlay(); successArp(); confettiBurst();
   toast("Encore Pro active — all 12 levels unlocked");
 });
